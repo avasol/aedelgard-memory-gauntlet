@@ -49,6 +49,19 @@ the ``.af`` file into the target server and adopts the freshly created
 directory, the ``.af`` file itself, or the mapping returned by
 ``export_state()`` -- the runner's swap path hands over that dict directly.
 
+The real Letta 0.16.8 server's ``agents.export_file`` payload (``.af``) carries
+agents, blocks and tools but *no* archival passages, so core blocks round-trip
+through ``import_file`` while the passage journal would be silently dropped.
+:meth:`export_state` therefore also reads the agent's archival passages through
+``client.agents.passages.list`` and records their text in the returned state
+(``archival_passages``, plus the ``passages_exported`` count) and in
+``letta_state.json``; :meth:`import_state` re-creates any exported passage the
+imported agent does not already hold (``client.agents.passages.create``), using
+multiset bookkeeping so an ``.af`` that *does* restore passages is not
+duplicated.  A plain ``.af`` source simply has no passage payload, and servers
+without a passage listing surface degrade to "nothing to carry" rather than
+failing the swap.
+
 Dependency injection and failure modes
 --------------------------------------
 The client is never faked silently.  ``letta_client`` may be injected (that is
@@ -75,6 +88,7 @@ import json
 import os
 import re
 import time
+from collections import Counter
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 from urllib.parse import urlsplit
@@ -113,6 +127,11 @@ _AF_UPLOAD_NAME = "agent.af"
 
 #: Version stamp for the JSON mirror written next to ``agent.af``.
 _STATE_VERSION = 1
+
+#: Generous page size used when reading archival passages for an export.
+#: ``agents.passages.list`` has no "count everything" mode, so a single big
+#: ``limit`` read is used (and paged only if the server enforces a smaller cap).
+_PASSAGE_EXPORT_LIMIT = 1000
 
 #: Tag order used when rendering a fact line into the core block.
 _FACT_TAG_ORDER: tuple[str, ...] = (
@@ -475,8 +494,11 @@ class LettaAdapter:
 
         ``client.agents.export_file`` is the only .af producer, so its payload is
         written verbatim; ``letta_state.json`` records the agent identity, the
-        .af digest and the core-block snapshot for auditability.  With no
-        ``dest_dir`` the same state is returned as a dict (protocol shape).
+        .af digest, the core-block snapshot and -- because the real 0.16.8 .af
+        omits them -- the full archival passage journal, for auditability.  With
+        no ``dest_dir`` the same state is returned as a dict (protocol shape).
+        ``state["archival_passages"]`` lists the passage texts in server order
+        and ``state["passages_exported"]`` counts them.
         """
         agent_id = self._ensure_agent()
         client = self._ensure_client()
@@ -488,6 +510,9 @@ class LettaAdapter:
                 f"letta-server: failed to export agent {agent_id!r} to .af: {exc}"
             ) from exc
         af_bytes = self._coerce_af_bytes(payload)
+        # The real server's .af omits archival passages: read the journal here so
+        # import_state() can re-create it on the post-swap agent.
+        archival_passages = self._read_passage_texts(agent_id)
 
         state: dict[str, Any] = {
             "version": _STATE_VERSION,
@@ -500,6 +525,8 @@ class LettaAdapter:
             "af_sha256": _sha256(af_bytes),
             "af_bytes": len(af_bytes),
             "core_blocks": self._block_snapshot(),
+            "archival_passages": archival_passages,
+            "passages_exported": len(archival_passages),
             "ingested_sessions": self._ingested_sessions,
             "passages_written": self._passages_written,
             "block_updates": self._block_updates,
@@ -527,8 +554,14 @@ class LettaAdapter:
         * the ``.af`` file itself;
         * the mapping returned by :meth:`export_state`, whose ``agent_af`` value
           is the .af payload as raw ``bytes`` or as its UTF-8 ``str`` mirror.
+
+        Archival passages the ``.af`` did not restore (the real 0.16.8 export
+        never carries them) are re-created from the exported
+        ``archival_passages`` payload; passages the ``.af`` itself already
+        restored are left alone, so a swap never duplicates the journal.
         """
         af_bytes = self._resolve_af_bytes(src_dir)
+        exported_passages = self._resolve_exported_passages(src_dir)
 
         client = self._ensure_client()
         response = self._call_import(client, af_bytes)
@@ -539,6 +572,7 @@ class LettaAdapter:
                 f"(response={response!r})"
             )
         self._agent_id = str(list(agent_ids)[0])
+        self._restore_passages(self._agent_id, exported_passages)
 
     @staticmethod
     def _resolve_af_bytes(src_dir: str | Path | Mapping[str, Any]) -> bytes:
@@ -576,6 +610,148 @@ class LettaAdapter:
                 f"letta-server: no Letta agent file to import at {af_path!s}"
             )
         return af_path.read_bytes()
+
+    @staticmethod
+    def _resolve_exported_passages(
+        src_dir: str | Path | Mapping[str, Any],
+    ) -> list[str]:
+        """Archival passage texts carried by an import source ([] when absent).
+
+        The mapping from :meth:`export_state` carries them directly; a directory
+        carries them in its ``letta_state.json`` mirror.  A bare ``.af`` file has
+        no passage payload at all (the real 0.16.8 export never carries one), so
+        it simply contributes nothing.
+        """
+        payload: Any = None
+        if isinstance(src_dir, Mapping):
+            payload = src_dir.get("archival_passages")
+        else:
+            source = Path(src_dir)
+            state_path = (
+                source / "letta_state.json" if source.suffix != ".af" else None
+            )
+            if state_path is not None and state_path.is_file():
+                try:
+                    mirror = json.loads(state_path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):  # unreadable mirror: nothing to carry
+                    mirror = None
+                if isinstance(mirror, Mapping):
+                    payload = mirror.get("archival_passages")
+
+        if payload is None:
+            return []
+        if isinstance(payload, Mapping):
+            payload = _field(payload, "passages") or _field(payload, "items")
+            if payload is None:
+                return []
+        if isinstance(payload, str):
+            texts: Iterable[Any] = [payload]
+        elif isinstance(payload, Iterable):
+            texts = payload
+        else:
+            texts = [payload]
+        resolved: list[str] = []
+        for entry in texts:
+            if isinstance(entry, str):
+                text = entry.strip()
+            else:
+                text = _passage_text(entry)
+            if text:
+                resolved.append(text)
+        return resolved
+
+    def _read_passage_texts(self, agent_id: str) -> list[str]:
+        """Every archival passage text on ``agent_id``, in server order.
+
+        Uses ``client.agents.passages.list`` (the real signature is
+        ``list(agent_id, *, after, ascending, before, limit, search)``) with a
+        generous ``limit``, falling back through keyword/positional shapes on
+        ``TypeError``.  A server or client without a passage listing surface
+        yields ``[]`` -- exporting must never fail just because passages cannot
+        be enumerated.
+        """
+        client = self._ensure_client()
+        passages_api = getattr(getattr(client, "agents", None), "passages", None)
+        lister = getattr(passages_api, "list", None)
+        if not callable(lister):
+            return []
+
+        raw: Any = None
+        for attempt in (
+            lambda: lister(agent_id=agent_id, limit=_PASSAGE_EXPORT_LIMIT),
+            lambda: lister(agent_id, limit=_PASSAGE_EXPORT_LIMIT),
+            lambda: lister(agent_id=agent_id),
+            lambda: lister(agent_id),
+        ):
+            try:
+                raw = attempt()
+            except TypeError:
+                continue
+            except Exception:  # noqa: BLE001 - export must not die on enumeration
+                return []
+            break
+        if raw is None:
+            return []
+        if not isinstance(raw, (list, tuple, dict, str)) and hasattr(raw, "__iter__"):
+            # Lazy iterators/paginators: materialise them so every page is read.
+            try:
+                raw = list(raw)
+            except Exception:  # noqa: BLE001 - export must not die on enumeration
+                return []
+
+        texts: list[str] = []
+        for passage in _as_sequence(raw, ("passages", "items", "data")):
+            text = _passage_text(passage)
+            if text:
+                texts.append(text)
+        return texts
+
+    def _restore_passages(self, agent_id: str, expected: Sequence[str]) -> int:
+        """Create the exported passages the imported agent does not already hold.
+
+        Multiset-aware: the ``.af`` may already have restored some (or all) of
+        the journal, so each already-present occurrence cancels one exported
+        occurrence and only the remainder is re-created.  Returns the number of
+        passages created.
+        """
+        wanted = [str(text) for text in expected if str(text).strip()]
+        if not wanted:
+            return 0
+        outstanding = Counter(wanted)
+        for text in self._read_passage_texts(agent_id):
+            if outstanding[text] > 0:
+                outstanding[text] -= 1
+
+        missing = [text for text in wanted if outstanding[text] > 0]
+        if not missing:
+            return 0
+
+        client = self._ensure_client()
+        create = getattr(getattr(client.agents, "passages", None), "create", None)
+        if not callable(create):
+            raise RuntimeError(
+                "letta-server: the Letta client exposes no "
+                "agents.passages.create, so the exported archival passages "
+                f"cannot be restored onto agent {agent_id!r}"
+            )
+
+        created = 0
+        for text in wanted:
+            if outstanding[text] <= 0:
+                continue
+            outstanding[text] -= 1
+            try:
+                try:
+                    create(agent_id=agent_id, text=text)
+                except TypeError:
+                    create(agent_id, text=text)
+            except Exception as exc:  # noqa: BLE001 - re-raised with context
+                raise RuntimeError(
+                    "letta-server: failed to re-create an archival passage on "
+                    f"agent {agent_id!r}: {exc}"
+                ) from exc
+            created += 1
+        return created
 
     def close(self) -> None:
         """Delete this adapter's agent, then close the SDK client (never raises).
