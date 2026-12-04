@@ -1213,7 +1213,25 @@ def _live_factory(
     return factory
 
 
-def _phase2_factory(name: str, *, output_dir: Path) -> Callable[[], Any]:
+def _non_empty(value: Any) -> bool:
+    """True when ``value`` carries a usable string (``None`` / ``""`` do not)."""
+
+    if value is None:
+        return False
+    try:
+        return bool(str(value).strip())
+    except Exception:  # pragma: no cover - defensive
+        return False
+
+
+def _phase2_factory(
+    name: str,
+    *,
+    output_dir: Path,
+    base_url: str | None = None,
+    model: str | None = None,
+    embedding: str | None = None,
+) -> Callable[[], Any]:
     """Factory for a Phase 2 (real vendor) adapter with isolated on-disk state.
 
     Every call returns a *brand-new* adapter instance whose ``storage_dir`` is a
@@ -1221,6 +1239,10 @@ def _phase2_factory(name: str, *, output_dir: Path) -> Callable[[], Any]:
     ``output_dir/_live_state/<canonical-adapter-name>/`` -- the same isolation
     guarantee :func:`_live_factory` gives the on-disk Aedelgard adapters, so a
     Session-16 swap can never share vendor memory between arms.
+
+    ``base_url`` / ``model`` / ``embedding`` are optional connection overrides
+    for the ``letta-local`` arm (typically supplied from the CLI); an empty value
+    means "leave the adapter's own default / environment lookup in place".
 
     Nothing vendor-specific is imported while building the factory: the adapter
     module is resolved on each call (and each adapter imports its SDK only when
@@ -1239,6 +1261,12 @@ def _phase2_factory(name: str, *, output_dir: Path) -> Callable[[], Any]:
         kwargs = dict(extra_kwargs)
         if name == "letta-local":
             kwargs.setdefault("agent_name", f"g1-letta-{storage_dir.name}")
+            if _non_empty(base_url):
+                kwargs["base_url"] = str(base_url).strip()
+            if _non_empty(model):
+                kwargs["model"] = str(model).strip()
+            if _non_empty(embedding):
+                kwargs["embedding"] = str(embedding).strip()
             instance = adapter_cls(**kwargs)
             instance.storage_dir = storage_dir
             instance.name = name
@@ -1254,8 +1282,17 @@ def build_adapter_factories(
     *,
     output_dir: Path | str,
     core_root: str | Path | None = None,
+    letta_base_url: str | None = None,
+    letta_model: str | None = None,
+    letta_embedding: str | None = None,
 ) -> dict[str, Callable[[], Any]]:
-    """Resolve CLI adapter names into runner factories (fresh instance per call)."""
+    """Resolve CLI adapter names into runner factories (fresh instance per call).
+
+    ``letta_base_url`` / ``letta_model`` / ``letta_embedding`` configure the
+    ``letta-local`` arm (points it at a self-hosted Letta server and the chosen
+    models).  Empty values are ignored, so the adapter's own defaults (and its
+    ``LETTA_*`` environment lookups) still apply.
+    """
 
     out = Path(output_dir)
     factories: dict[str, Callable[[], Any]] = {}
@@ -1276,7 +1313,13 @@ def build_adapter_factories(
             )
             continue
         if canonical in _PHASE2_ADAPTERS:
-            factories[canonical] = _phase2_factory(canonical, output_dir=out)
+            factories[canonical] = _phase2_factory(
+                canonical,
+                output_dir=out,
+                base_url=letta_base_url,
+                model=letta_model,
+                embedding=letta_embedding,
+            )
             continue
         if canonical == "vendor-locked-native":
             factories[canonical] = VendorLockedNativeAdapter
@@ -1408,6 +1451,24 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="maximum memory snippets retrieved per probe (default: runner default)",
     )
+    parser.add_argument(
+        "--letta-base-url",
+        default=None,
+        help=(
+            "base URL of the Letta server used by the letta-local adapter "
+            "(default: LETTA_BASE_URL or the adapter's built-in default)"
+        ),
+    )
+    parser.add_argument(
+        "--letta-model",
+        default=None,
+        help="model id the letta-local adapter requests (default: adapter default)",
+    )
+    parser.add_argument(
+        "--letta-embedding",
+        default=None,
+        help="embedding model id the letta-local adapter requests (default: adapter default)",
+    )
     return parser
 
 def _read_json_file(path: Path) -> dict[str, Any]:
@@ -1535,6 +1596,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             adapters,
             output_dir=out,
             core_root=core_root,
+            letta_base_url=args.letta_base_url,
+            letta_model=args.letta_model,
+            letta_embedding=args.letta_embedding,
         )
         brain_a, brain_b = _resolve_brains(args)
     except (ValueError, OSError, ImportError) as exc:

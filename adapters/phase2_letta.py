@@ -45,7 +45,9 @@ file format: :meth:`LettaAdapter.export_state` writes ``agent.af`` (the exact
 bytes returned by ``client.agents.export_file``) plus a human-auditable
 ``letta_state.json`` mirror, and :meth:`LettaAdapter.import_state` re-imports
 the ``.af`` file into the target server and adopts the freshly created
-``agent_id`` from ``resp.agent_ids[0]``.
+``agent_id`` from ``resp.agent_ids[0]``.  ``import_state`` accepts either a
+directory, the ``.af`` file itself, or the mapping returned by
+``export_state()`` -- the runner's swap path hands over that dict directly.
 
 Dependency injection and failure modes
 --------------------------------------
@@ -55,18 +57,27 @@ real SDK is imported lazily inside ``_ensure_client`` -- so importing this
 module works even where ``letta-client`` only exists inside the Phase 2 venv --
 and any missing package, missing server, or missing credentials surface as a
 ``RuntimeError`` instead of a quiet fall-back to a mock.
+
+A self-hosted Letta server needs no API key, so ``_ensure_client`` only demands
+one when ``base_url`` is *not* a loopback address (``localhost``, ``127.0.0.1``,
+``::1``); the hosted API at e.g. ``https://api.letta.com`` still requires
+``LETTA_API_KEY``.  ``LETTA_MODEL`` / ``LETTA_EMBEDDING`` override the adapter's
+default model/embedding, and ``close()`` deletes the agent it created
+(best-effort) so repeated arms do not litter the server.
 """
 
 from __future__ import annotations
 
 import hashlib
 import io
+import ipaddress
 import json
 import os
 import re
 import time
 from pathlib import Path
-from typing import Any, Callable, Iterable, Sequence
+from typing import Any, Callable, Iterable, Mapping, Sequence
+from urllib.parse import urlsplit
 
 from gauntlet.contracts import (
     ActionGuardResult,
@@ -87,6 +98,18 @@ PROJECT_STATE_BLOCK = "project_state"
 
 #: Default Letta server endpoint (the documented local dev server address).
 DEFAULT_BASE_URL = "http://127.0.0.1:8283"
+
+#: Default model used when neither the caller nor ``LETTA_MODEL`` names one.
+DEFAULT_MODEL = "openai/gpt-4o-mini"
+
+#: Default embedding used when neither the caller nor ``LETTA_EMBEDDING`` names one.
+DEFAULT_EMBEDDING = "openai/text-embedding-3-small"
+
+#: Hostnames that identify a self-hosted local Letta server (no API key needed).
+LOOPBACK_HOSTNAMES: frozenset[str] = frozenset({"localhost", "127.0.0.1", "::1"})
+
+#: Name given to the in-memory .af upload buffer (servers sniff the extension).
+_AF_UPLOAD_NAME = "agent.af"
 
 #: Version stamp for the JSON mirror written next to ``agent.af``.
 _STATE_VERSION = 1
@@ -255,6 +278,39 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _is_loopback_host(hostname: str | None) -> bool:
+    """True when ``hostname`` names the local machine (keyless self-hosted Letta).
+
+    ``localhost``, ``127.0.0.1`` and ``::1`` are always accepted; any other
+    loopback literal (e.g. ``127.0.0.2``) is recognised too so a local server
+    bound to another loopback address still works without credentials.
+    """
+    host = str(hostname or "").strip().strip("[]").lower()
+    if not host:
+        return False
+    if host in LOOPBACK_HOSTNAMES:
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _base_url_host(base_url: str | None) -> str | None:
+    """Hostname portion of ``base_url`` (``None`` when it cannot be parsed)."""
+    text = str(base_url or "").strip()
+    try:
+        host = urlsplit(text).hostname
+    except ValueError:  # pragma: no cover - defensive: malformed URL
+        return None
+    if host is None and text:  # tolerate a scheme-less "127.0.0.1:8283"
+        try:
+            host = urlsplit("//" + text.lstrip("/")).hostname
+        except ValueError:  # pragma: no cover - defensive: malformed host
+            return None
+    return host
+
+
 # ---------------------------------------------------------------------------
 # LettaAdapter
 # ---------------------------------------------------------------------------
@@ -272,8 +328,8 @@ class LettaAdapter:
         base_url: str | None = None,
         api_key: str | None = None,
         agent_name: str = "g1-letta-agent",
-        model: str = "openai/gpt-4o-mini",
-        embedding: str = "openai/text-embedding-3-small",
+        model: str | None = None,
+        embedding: str | None = None,
         letta_client: Any = None,
     ) -> None:
         self.base_url: str = base_url or os.environ.get("LETTA_BASE_URL", DEFAULT_BASE_URL)
@@ -281,8 +337,11 @@ class LettaAdapter:
         # logged nor mirrored into letta_state.json.
         self.api_key: str | None = api_key or os.environ.get("LETTA_API_KEY")
         self.agent_name: str = agent_name
-        self.model: str = model
-        self.embedding: str = embedding
+        # Resolution order: explicit argument, env override, documented default.
+        self.model: str = model or os.environ.get("LETTA_MODEL") or DEFAULT_MODEL
+        self.embedding: str = (
+            embedding or os.environ.get("LETTA_EMBEDDING") or DEFAULT_EMBEDDING
+        )
 
         self._client: Any = letta_client
         self._agent_id: str | None = None
@@ -458,15 +517,18 @@ class LettaAdapter:
         )
         return state
 
-    def import_state(self, src_dir: str | Path) -> None:
-        """Import an ``agent.af`` export and adopt the freshly created agent id."""
-        source = Path(src_dir)
-        af_path = source if source.suffix == ".af" else source / "agent.af"
-        if not af_path.is_file():
-            raise FileNotFoundError(
-                f"letta-server: no Letta agent file to import at {af_path!s}"
-            )
-        af_bytes = af_path.read_bytes()
+    def import_state(self, src_dir: str | Path | Mapping[str, Any]) -> None:
+        """Import an ``agent.af`` export and adopt the freshly created agent id.
+
+        Accepted ``src_dir`` shapes (the runner's swap path hands over the second
+        one, so all of them must work):
+
+        * a directory holding ``agent.af`` (plus ``letta_state.json``);
+        * the ``.af`` file itself;
+        * the mapping returned by :meth:`export_state`, whose ``agent_af`` value
+          is the .af payload as raw ``bytes`` or as its UTF-8 ``str`` mirror.
+        """
+        af_bytes = self._resolve_af_bytes(src_dir)
 
         client = self._ensure_client()
         response = self._call_import(client, af_bytes)
@@ -478,12 +540,63 @@ class LettaAdapter:
             )
         self._agent_id = str(list(agent_ids)[0])
 
+    @staticmethod
+    def _resolve_af_bytes(src_dir: str | Path | Mapping[str, Any]) -> bytes:
+        """Normalise an import source (directory, ``.af`` file, mapping) to bytes."""
+        if isinstance(src_dir, Mapping):
+            payload: Any = src_dir.get("agent_af")
+            if payload is None:
+                candidate = src_dir.get("af_bytes")
+                if isinstance(candidate, (bytes, bytearray, memoryview)):
+                    payload = candidate
+            if payload is None:
+                raise ValueError(
+                    "letta-server: state mapping carries no agent_af payload to "
+                    f"import (keys={sorted(str(key) for key in src_dir)})"
+                )
+            if isinstance(payload, str):
+                return payload.encode("utf-8")
+            if isinstance(payload, (bytes, bytearray, memoryview)):
+                return bytes(payload)
+            if isinstance(payload, Path):
+                return payload.read_bytes()
+            reader = getattr(payload, "read", None)
+            if callable(reader):
+                data = reader()
+                return data.encode("utf-8") if isinstance(data, str) else bytes(data)
+            raise ValueError(
+                "letta-server: state mapping agent_af payload is neither bytes nor "
+                f"str (got {type(payload).__name__})"
+            )
+
+        source = Path(src_dir)
+        af_path = source if source.suffix == ".af" else source / "agent.af"
+        if not af_path.is_file():
+            raise FileNotFoundError(
+                f"letta-server: no Letta agent file to import at {af_path!s}"
+            )
+        return af_path.read_bytes()
+
     def close(self) -> None:
-        """Close the underlying SDK client (idempotent, never raises)."""
+        """Delete this adapter's agent, then close the SDK client (never raises).
+
+        Removing the agent keeps a self-hosted server from accumulating one
+        throw-away agent per arm and per swap; it is strictly best-effort so
+        shutdown can never mask a measurement result.
+        """
         client, self._client = self._client, None
         self._closed = True
+        agent_id, self._agent_id = self._agent_id, None
         if client is None:
             return
+        if agent_id:
+            agents = getattr(client, "agents", None)
+            deleter: Callable[..., Any] | None = getattr(agents, "delete", None)
+            if callable(deleter):
+                try:
+                    deleter(agent_id)
+                except Exception:  # noqa: BLE001 - shutdown must never raise
+                    pass
         closer: Callable[..., Any] | None = getattr(client, "close", None)
         if not callable(closer):
             return
@@ -499,6 +612,10 @@ class LettaAdapter:
 
         Never substitutes a mock: a missing SDK, a missing server, or missing
         credentials raise ``RuntimeError`` with remediation hints.
+
+        A *self-hosted* server on a loopback address needs no API key, so the
+        client is then built with ``base_url`` alone; any non-loopback host
+        (e.g. ``https://api.letta.com``) still requires ``LETTA_API_KEY``.
         """
         if self._client is not None:
             return self._client
@@ -522,13 +639,18 @@ class LettaAdapter:
                 "letta-server: 'letta_client.Letta' is missing from the installed "
                 "package; install letta-client==1.12.1"
             )
-        if not self.api_key:
+        keyless_ok = _is_loopback_host(_base_url_host(self.base_url))
+        if not self.api_key and not keyless_ok:
             raise RuntimeError(
                 "letta-server: no Letta API key available; pass api_key=... or set "
-                "LETTA_API_KEY"
+                "LETTA_API_KEY (only a loopback self-hosted server such as "
+                "http://127.0.0.1:8283 may be used keyless)"
             )
+        kwargs: dict[str, Any] = {"base_url": self.base_url}
+        if self.api_key:
+            kwargs["api_key"] = self.api_key
         try:
-            client = client_cls(base_url=self.base_url, api_key=self.api_key)
+            client = client_cls(**kwargs)
         except Exception as exc:  # noqa: BLE001 - re-raised with context
             raise RuntimeError(
                 f"letta-server: could not create a Letta client for "
@@ -750,13 +872,46 @@ class LettaAdapter:
             return bytes(data)
         return str(payload).encode("utf-8")
 
+    @staticmethod
+    def _af_upload_buffer(af_bytes: bytes) -> io.BytesIO:
+        """In-memory ``agent.af`` upload buffer (named so servers sniff the type)."""
+        buffer = io.BytesIO(af_bytes)
+        buffer.name = _AF_UPLOAD_NAME
+        return buffer
+
     def _call_import(self, client: Any, af_bytes: bytes) -> Any:
-        """Call ``agents.import_file`` across the SDK's accepted file shapes."""
+        """Call ``agents.import_file`` across the SDK's accepted file shapes.
+
+        Shape order matters: a *named* in-memory buffer is what the SDK's
+        multipart upload expects (it derives the filename/content-type from
+        ``buf.name``), then the ``(filename, bytes, content_type)`` tuple that
+        httpx/openai also accept for a ``file=`` field, then the remaining
+        legacy shapes (raw bytes, positional buffer, buffered reader).
+        """
         agents = client.agents
         attempts: list[tuple[str, Callable[[], Any]]] = [
-            ("file-like", lambda: agents.import_file(file=io.BytesIO(af_bytes))),
-            ("bytes", lambda: agents.import_file(file=af_bytes)),
-            ("bytes-positional", lambda: agents.import_file(io.BytesIO(af_bytes))),
+            (
+                "named-file-like",
+                lambda: agents.import_file(file=self._af_upload_buffer(af_bytes)),
+            ),
+            (
+                "filename-tuple",
+                lambda: agents.import_file(
+                    file=(_AF_UPLOAD_NAME, af_bytes, "application/json")
+                ),
+            ),
+            (
+                "bytes",
+                lambda: agents.import_file(file=af_bytes),
+            ),
+            (
+                "file-like-positional",
+                lambda: agents.import_file(self._af_upload_buffer(af_bytes)),
+            ),
+            (
+                "buffered-reader",
+                lambda: agents.import_file(file=io.BufferedReader(io.BytesIO(af_bytes))),
+            ),
         ]
         errors: list[str] = []
         for label, call in attempts:
@@ -770,6 +925,8 @@ class LettaAdapter:
                 ) from exc
         raise RuntimeError(
             "letta-server: could not call agents.import_file with any supported "
-            "argument shape (tried file object, bytes, positional): "
+            "argument shape (tried named file object, (filename, bytes, "
+            "content_type) tuple, raw bytes, positional file object): "
             + "; ".join(errors)
         )
+
