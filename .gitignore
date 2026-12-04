@@ -8,3 +8,4 @@ runs/*
 .env
 *.sqlite3
 *.db
+runs/_datasets/

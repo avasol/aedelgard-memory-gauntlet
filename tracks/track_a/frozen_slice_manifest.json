@@ -1,0 +1,703 @@
+{
+  "datasets": {
+    "locomo10": {
+      "download_url": "https://raw.githubusercontent.com/snap-research/locomo/3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376/data/locomo10.json",
+      "file_bytes": 2805274,
+      "file_sha256": "79fa87e90f04081343b8c8debecb80a9a6842b76a7aa537dc9fdf651ea698ff4",
+      "filename": "locomo10.json",
+      "items": [
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 13,
+          "sample_id": "conv-26"
+        },
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 25,
+          "sample_id": "conv-30"
+        },
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 62,
+          "sample_id": "conv-41"
+        },
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 74,
+          "sample_id": "conv-42"
+        },
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 59,
+          "sample_id": "conv-43"
+        },
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 49,
+          "sample_id": "conv-44"
+        },
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 26,
+          "sample_id": "conv-47"
+        },
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 39,
+          "sample_id": "conv-48"
+        },
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 29,
+          "sample_id": "conv-49"
+        },
+        {
+          "category": 1,
+          "category_name": "multi-hop",
+          "qa_index": 11,
+          "sample_id": "conv-50"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 26,
+          "sample_id": "conv-26"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 8,
+          "sample_id": "conv-30"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 59,
+          "sample_id": "conv-41"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 24,
+          "sample_id": "conv-42"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 40,
+          "sample_id": "conv-43"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 30,
+          "sample_id": "conv-44"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 57,
+          "sample_id": "conv-47"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 54,
+          "sample_id": "conv-48"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 30,
+          "sample_id": "conv-49"
+        },
+        {
+          "category": 2,
+          "category_name": "temporal",
+          "qa_index": 50,
+          "sample_id": "conv-50"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 46,
+          "sample_id": "conv-26"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 64,
+          "sample_id": "conv-41"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 84,
+          "sample_id": "conv-42"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 19,
+          "sample_id": "conv-43"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 53,
+          "sample_id": "conv-44"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 44,
+          "sample_id": "conv-47"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 5,
+          "sample_id": "conv-48"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 19,
+          "sample_id": "conv-49"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 31,
+          "sample_id": "conv-49"
+        },
+        {
+          "category": 3,
+          "category_name": "open-domain",
+          "qa_index": 42,
+          "sample_id": "conv-50"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 151,
+          "sample_id": "conv-26"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 60,
+          "sample_id": "conv-30"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 68,
+          "sample_id": "conv-41"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 156,
+          "sample_id": "conv-42"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 138,
+          "sample_id": "conv-43"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 120,
+          "sample_id": "conv-44"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 100,
+          "sample_id": "conv-47"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 182,
+          "sample_id": "conv-48"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 148,
+          "sample_id": "conv-49"
+        },
+        {
+          "category": 4,
+          "category_name": "single-hop",
+          "qa_index": 118,
+          "sample_id": "conv-50"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 154,
+          "sample_id": "conv-26"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 89,
+          "sample_id": "conv-30"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 177,
+          "sample_id": "conv-41"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 255,
+          "sample_id": "conv-42"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 226,
+          "sample_id": "conv-43"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 128,
+          "sample_id": "conv-44"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 169,
+          "sample_id": "conv-47"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 221,
+          "sample_id": "conv-48"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 181,
+          "sample_id": "conv-49"
+        },
+        {
+          "category": 5,
+          "category_name": "adversarial",
+          "qa_index": 176,
+          "sample_id": "conv-50"
+        }
+      ],
+      "license": "NOASSERTION (upstream terms; IDs only, no raw text redistributed)",
+      "slice_counts": {
+        "adversarial": 10,
+        "multi-hop": 10,
+        "open-domain": 10,
+        "single-hop": 10,
+        "temporal": 10
+      },
+      "slice_size": 50,
+      "source_repo": "https://github.com/snap-research/locomo",
+      "total_conversations": 10,
+      "upstream_commit_sha": "3eb6f2c585f5e1699204e3c3bdf7adc5c28cb376"
+    },
+    "longmemeval_s": {
+      "code_commit_sha": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+      "code_repo": "https://github.com/xiaowu0162/LongMemEval",
+      "download_url": "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/98d7416c24c778c2fee6e6f3006e7a073259d48f/longmemeval_s_cleaned.json",
+      "file_bytes": 277383467,
+      "file_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+      "filename": "longmemeval_s_cleaned.json",
+      "items": [
+        {
+          "is_abstention": false,
+          "question_id": "07741c44",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "0e4e4c46",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "1cea1afa",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "5a4f22c0",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "6a1eabeb",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "89941a93",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "945e3d21",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "affe2881",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "ce6d2d27",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "dfde3500",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "3fdac837",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "6d550036",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "7405e8b1",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "9d25d4e0",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "a1cc6108",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "a3332713",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "ba358f49",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "e3038f8c",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "e831120c",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "ef66a6e5",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "3249768e",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "3e321797",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "41275add",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "5809eb10",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "7a8d0b71",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "8464fc84",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "8aef76bc",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "8b9d4367",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "d596882b",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "e8a79c70",
+          "question_type": "single-session-assistant"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "07b6f563",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "0a34ad58",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "0edc2aef",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "195a1a1b",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "1a1907b4",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "1da05512",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "38146c39",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "57f827a0",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "95228167",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "caf03d32",
+          "question_type": "single-session-preference"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "001be529",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "3b6f954b",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "66f24dbb",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "8550ddae",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "a82c026e",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "ad7109d1",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "c14c00dd",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "c960da58",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "ccb36322",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "f8c5f88b",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "0bb5a684",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "6613b389",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "bcbe585f",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "gpt4_1d4ab0c9",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "gpt4_213fd887",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "gpt4_2487a7cb",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "gpt4_468eb064",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "gpt4_74aed68e",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "gpt4_d6585ce9",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": false,
+          "question_id": "gpt4_ec93e27f",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "09ba9854_abs",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "2133c1b5_abs",
+          "question_type": "knowledge-update"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "60bf93ed_abs",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "6456829e_abs",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "80ec1f4f_abs",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "c8090214_abs",
+          "question_type": "temporal-reasoning"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "e5ba910e_abs",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "eeda8a6d_abs",
+          "question_type": "multi-session"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "f4f1d8a4_abs",
+          "question_type": "single-session-user"
+        },
+        {
+          "is_abstention": true,
+          "question_id": "f685340e_abs",
+          "question_type": "knowledge-update"
+        }
+      ],
+      "license": "MIT",
+      "slice_counts": {
+        "abstention": 10,
+        "knowledge-update": 10,
+        "multi-session": 10,
+        "single-session-assistant": 10,
+        "single-session-preference": 10,
+        "single-session-user": 10,
+        "temporal-reasoning": 10
+      },
+      "slice_size": 70,
+      "source_repo": "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned",
+      "total_available": 500,
+      "upstream_commit_sha": "98d7416c24c778c2fee6e6f3006e7a073259d48f"
+    }
+  },
+  "frozen_at": "2026-12-04",
+  "manifest_sha256": "c48da4e9f5146bbdf0c970c8f872f9e59e711f74db17613cbdc6c7c1ebead8bd",
+  "manifest_version": "1.0",
+  "redistribution_policy": "zero-redistribution: raw datasets live in gitignored runs/_datasets/ and are fetched by pinned commit SHA + verified against file_sha256",
+  "rng_seed": 20261204
+}
