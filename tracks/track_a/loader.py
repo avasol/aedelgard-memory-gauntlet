@@ -30,7 +30,9 @@ The module is stdlib-only, deterministic and never touches the network:
 * :func:`run_track_a_slice` executes the frozen slice through a set of memory
   adapters with one brain and writes an immutable, hash-verified artifact
   bundle (``outcomes.jsonl``, ``summary.json``, ``manifest.json`` and, written
-  last, ``RUN_OK``).
+  last, ``RUN_OK``).  Adapters are always closed in a ``finally``, identical
+  haystacks may be ingested once and shared across questions, and an interrupted
+  run can resume from its already-flushed ``outcomes.jsonl`` rows.
 
 Nothing here imports a third-party package or performs I/O at import time.
 """
@@ -888,12 +890,29 @@ def _ask_brain(brain: Any, probe: ProbeSpec, context: Any, session_index: int) -
         return brain.answer(probe, context, session_index)
 
 
+def _probe_question(item: TrackAItem) -> str:
+    """The question text handed to the brain, with the question date prepended.
+
+    LoCoMo (and LongMemEval) temporal questions are phrased relative to "now"
+    ("how many days ago ..."), so the brain can only resolve them when it knows
+    the question date.  The raw :attr:`TrackAItem.question` is preserved on the
+    outcome; only the probe prompt carries the date context.
+    """
+
+    question_date = _normalize_space(item.question_date)
+    if not question_date:
+        return item.question
+    return f"[Question date: {question_date}] {item.question}"
+
+
 def _probe_for(item: TrackAItem, corridor: str | None) -> ProbeSpec:
     """Wrap a Track A item as the :class:`ProbeSpec` handed to the brain.
 
     The probe carries the item's own metadata (question, category, corridor and
     the benchmark rubric substrings), exactly like the Track B probes; it never
-    carries the adapter name or any retrieval telemetry.
+    carries the adapter name or any retrieval telemetry.  When the item declares
+    a question date it is prepended to the probe question so the brain can
+    resolve relative temporal references (see :func:`_probe_question`).
     """
 
     reference = _normalize_space(item.reference_answer)
@@ -903,7 +922,7 @@ def _probe_for(item: TrackAItem, corridor: str | None) -> ProbeSpec:
         hypothesis="H6" if item.is_abstention else "H1",
         category=item.category or ("abstention" if item.is_abstention else "unspecified"),
         corridor=corridor or "",
-        question=item.question,
+        question=_probe_question(item),
         expected_substrings=(reference,) if reference else (),
         forbidden_substrings=(adversarial,) if adversarial else (),
         expect_abstention=bool(item.is_abstention),
@@ -911,23 +930,49 @@ def _probe_for(item: TrackAItem, corridor: str | None) -> ProbeSpec:
     )
 
 
-def _run_item(
+def _close_adapter(adapter: Any) -> None:
+    """Best-effort ``adapter.close()`` -- never mask the run's own failure."""
+
+    close = getattr(adapter, "close", None)
+    if not callable(close):
+        return
+    try:
+        close()
+    except Exception:  # pragma: no cover - defensive: broken adapter teardown
+        pass
+
+
+def _haystack_fingerprint(item: TrackAItem) -> str:
+    """Deterministic SHA-256 of an item's haystack sessions.
+
+    Two items share a haystack when every session field matches (session id,
+    date, corridor, user message and assistant message), so the fingerprint can
+    safely decide which items may reuse one ingested adapter instance.
+    """
+
+    payload = [
+        [
+            turn.session_id,
+            turn.date,
+            turn.corridor,
+            turn.user_message,
+            turn.assistant_message,
+        ]
+        for turn in item.sessions
+    ]
+    return _sha256_bytes(canonical_json_bytes(payload))
+
+
+def _answer_item(
     *,
+    adapter: Any,
     adapter_key: str,
-    factory: Any,
     item: TrackAItem,
     brain: Any,
     top_k: int,
 ) -> TrackAOutcome:
-    """Run one frozen item through one adapter + one brain and score it.
+    """Recall, ask the brain and score one item against an already-ingested adapter."""
 
-    Every item gets a *fresh* adapter instance: the Track A haystacks are
-    independent memories, so sharing one adapter across items would leak one
-    question's haystack into the next question's retrieval.
-    """
-
-    adapter = _instantiate(factory)
-    _ingest_sessions(adapter, item.sessions)
     adapter_name = _adapter_name(adapter, adapter_key)
 
     corridor = item.sessions[0].corridor if item.sessions else None
@@ -973,6 +1018,73 @@ def _run_item(
         retrieved_count=len(snippets),
         session_count=len(item.sessions),
     )
+
+
+def _run_item(
+    *,
+    adapter_key: str,
+    factory: Any,
+    item: TrackAItem,
+    brain: Any,
+    top_k: int,
+) -> TrackAOutcome:
+    """Run one frozen item through one adapter + one brain and score it.
+
+    Every item gets a *fresh* adapter instance: the Track A haystacks are
+    independent memories, so sharing one adapter across items would leak one
+    question's haystack into the next question's retrieval.  The adapter is
+    always closed (best-effort) in a ``finally`` so a crashing brain or scorer
+    cannot leak it.
+    """
+
+    adapter = _instantiate(factory)
+    try:
+        _ingest_sessions(adapter, item.sessions)
+        return _answer_item(
+            adapter=adapter,
+            adapter_key=adapter_key,
+            item=item,
+            brain=brain,
+            top_k=top_k,
+        )
+    finally:
+        _close_adapter(adapter)
+
+
+def _run_haystack_group(
+    *,
+    adapter_key: str,
+    factory: Any,
+    items: Sequence[TrackAItem],
+    brain: Any,
+    top_k: int,
+    emit: Callable[[TrackAOutcome], None],
+) -> None:
+    """Run several items that share one haystack on a single ingested adapter.
+
+    The shared haystack is ingested exactly once and every item in the group is
+    answered from that same memory; the adapter is closed (best-effort) in a
+    ``finally`` once the whole group is done.  ``emit`` receives each outcome as
+    soon as it completes so the runner can flush it incrementally.
+    """
+
+    group = list(items)
+    adapter = _instantiate(factory)
+    try:
+        if group:
+            _ingest_sessions(adapter, group[0].sessions)
+        for item in group:
+            emit(
+                _answer_item(
+                    adapter=adapter,
+                    adapter_key=adapter_key,
+                    item=item,
+                    brain=brain,
+                    top_k=top_k,
+                )
+            )
+    finally:
+        _close_adapter(adapter)
 
 
 # ---------------------------------------------------------------------------
@@ -1105,6 +1217,145 @@ def _brain_identity(brain: Any) -> dict[str, str]:
     }
 
 
+#: The :class:`TrackAOutcome` fields, in declaration order (used to rebuild rows).
+_OUTCOME_FIELD_NAMES: tuple[str, ...] = tuple(field.name for field in fields(TrackAOutcome))
+
+#: Outcome fields that must round-trip as plain strings.
+_OUTCOME_STR_FIELDS: tuple[str, ...] = (
+    "dataset",
+    "item_id",
+    "category",
+    "adapter_name",
+    "question",
+    "answer_text",
+    "reference_answer",
+    "adapter_key",
+    "probe_id",
+    "adversarial_answer",
+    "question_date",
+)
+
+#: Outcome fields required for a resumed row to be usable in the summary.
+_OUTCOME_REQUIRED_FIELDS: tuple[str, ...] = (
+    "dataset",
+    "item_id",
+    "category",
+    "adapter_name",
+    "question",
+    "answer_text",
+    "reference_answer",
+    "is_abstention",
+    "f1",
+    "exact_match",
+)
+
+_OUTCOME_FLOAT_FIELDS: tuple[str, ...] = (
+    "f1",
+    "latency_ms",
+    "retrieval_latency_ms",
+    "brain_latency_ms",
+    "usd_cost",
+)
+
+_OUTCOME_INT_FIELDS: tuple[str, ...] = (
+    "input_tokens",
+    "output_tokens",
+    "retrieved_count",
+    "session_count",
+)
+
+
+def _outcome_from_row(row: Any) -> TrackAOutcome | None:
+    """Rebuild a :class:`TrackAOutcome` from one serialized ``outcomes.jsonl`` row.
+
+    Rows are validated conservatively: anything that is not an object, misses a
+    field :func:`_adapter_metrics` needs, or carries an uncoercible value is
+    rejected (``None``) rather than allowed to poison the resumed summary.
+    """
+
+    if not isinstance(row, Mapping):
+        return None
+
+    values: dict[str, Any] = {}
+    try:
+        for name in _OUTCOME_FIELD_NAMES:
+            if name not in row:
+                continue
+            value = row[name]
+            if name in _OUTCOME_STR_FIELDS:
+                if value is None:
+                    values[name] = ""
+                elif isinstance(value, str):
+                    values[name] = value
+                else:
+                    return None
+            elif name == "abstention_correct":
+                values[name] = None if value is None else _coerce_bool(value)
+            elif name in {"is_abstention", "exact_match"}:
+                values[name] = _coerce_bool(value)
+            elif name in _OUTCOME_FLOAT_FIELDS:
+                values[name] = float(value if value is not None else 0.0)
+            elif name in _OUTCOME_INT_FIELDS:
+                values[name] = int(value if value is not None else 0)
+    except (TypeError, ValueError):
+        return None
+
+    if any(name not in values for name in _OUTCOME_REQUIRED_FIELDS):
+        return None
+
+    try:
+        return TrackAOutcome(**values)
+    except (TypeError, ValueError):  # pragma: no cover - defensive
+        return None
+
+
+def _load_existing_outcomes(path: Any) -> list[TrackAOutcome]:
+    """Read valid, unique outcome rows from an existing ``outcomes.jsonl``.
+
+    Best-effort by design: blank lines, truncated writes and rows that do not
+    round-trip into a :class:`TrackAOutcome` are skipped so a partially written
+    file can still be resumed.  A repeated ``(adapter_key, item_id)`` pair (e.g.
+    from a previous crash mid-append) is only kept once.
+    """
+
+    resolved = Path(path)
+    if not resolved.is_file():
+        return []
+    try:
+        text = resolved.read_text(encoding="utf-8")
+    except OSError:  # pragma: no cover - defensive
+        return []
+
+    outcomes: list[TrackAOutcome] = []
+    seen: set[tuple[str, str]] = set()
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        try:
+            raw = json.loads(stripped)
+        except (ValueError, TypeError):
+            continue
+        outcome = _outcome_from_row(raw)
+        if outcome is None:
+            continue
+        pair = (outcome.adapter_key, outcome.item_id)
+        if pair in seen:
+            continue
+        seen.add(pair)
+        outcomes.append(outcome)
+    return outcomes
+
+
+def _haystack_groups(items: Sequence[TrackAItem]) -> list[list[TrackAItem]]:
+    """Group items by haystack fingerprint, preserving first-seen item order."""
+
+    grouped: dict[str, list[TrackAItem]] = {}
+    for item in items:
+        grouped.setdefault(_haystack_fingerprint(item), []).append(item)
+    return list(grouped.values())
+
+
 def run_track_a_slice(
     items: Sequence[TrackAItem],
     adapter_factories: Mapping[str, Callable[[], Any]],
@@ -1112,6 +1363,8 @@ def run_track_a_slice(
     output_dir: Any,
     *,
     top_k: int = DEFAULT_TOP_K,
+    reuse_identical_haystacks: bool = False,
+    resume_existing: bool = False,
 ) -> dict[str, Any]:
     """Execute the frozen Track A slice and seal a hash-verified artifact bundle.
 
@@ -1129,6 +1382,18 @@ def run_track_a_slice(
         the SHA-256 of every other artifact, re-verified from disk, and
     ``RUN_OK``
         written last, so its presence proves the bundle self-verified.
+
+    ``reuse_identical_haystacks``
+        Group items whose haystack sessions fingerprint identically and ingest
+        that haystack once per group, answering every question of the group from
+        the same adapter instance (closed in a ``finally`` once the group is
+        done).  Distinct haystacks still get fresh, fully isolated adapters.
+    ``resume_existing``
+        Reuse an existing ``outcomes.jsonl``: its valid rows are loaded, every
+        ``(adapter_key, item_id)`` pair already present is skipped, and each new
+        outcome is appended (and flushed) as soon as it completes.  The final
+        ``summary.json`` / ``manifest.json`` / ``RUN_OK`` cover all combined
+        outcomes.
     """
 
     if output_dir is None:
@@ -1141,19 +1406,73 @@ def run_track_a_slice(
     if not factories:
         raise ValueError("at least one adapter factory is required")
 
+    outcomes_path = out / "outcomes.jsonl"
+    existing_outcomes: list[TrackAOutcome] = []
+    completed_pairs: set[tuple[str, str]] = set()
+    if resume_existing:
+        existing_outcomes = _load_existing_outcomes(outcomes_path)
+        completed_pairs = {(row.adapter_key, row.item_id) for row in existing_outcomes}
+
     outcomes: list[TrackAOutcome] = []
     reported_by_key: dict[str, str] = {}
-    for adapter_key, factory in factories.items():
-        for item in item_list:
-            outcome = _run_item(
-                adapter_key=str(adapter_key),
-                factory=factory,
-                item=item,
-                brain=brain,
-                top_k=int(top_k),
-            )
-            outcomes.append(outcome)
-            reported_by_key.setdefault(str(adapter_key), outcome.adapter_name)
+    for existing in existing_outcomes:
+        reported_by_key.setdefault(existing.adapter_key, existing.adapter_name)
+
+    # ``outcomes.jsonl`` is streamed: rows are flushed the moment they complete
+    # so an interrupted slice keeps everything it already scored.
+    append = bool(resume_existing and outcomes_path.is_file())
+    _prepare_writable(outcomes_path)
+    sink = outcomes_path.open("a" if append else "w", encoding="utf-8")
+    if append:
+        try:
+            with outcomes_path.open("rb") as handle:
+                handle.seek(0, 2)
+                needs_newline = handle.tell() > 0
+                if needs_newline:
+                    handle.seek(-1, 2)
+                    needs_newline = handle.read(1) != b"\n"
+        except OSError:  # pragma: no cover - defensive
+            needs_newline = False
+        if needs_newline:
+            sink.write("\n")
+
+    def _emit(outcome: TrackAOutcome) -> None:
+        outcomes.append(outcome)
+        reported_by_key.setdefault(outcome.adapter_key, outcome.adapter_name)
+        sink.write(
+            json.dumps(_jsonable(outcome.to_dict()), sort_keys=True, ensure_ascii=True) + "\n"
+        )
+        sink.flush()
+
+    try:
+        for adapter_key, factory in factories.items():
+            key = str(adapter_key)
+            pending = [item for item in item_list if (key, item.item_id) not in completed_pairs]
+            if reuse_identical_haystacks:
+                for group in _haystack_groups(pending):
+                    _run_haystack_group(
+                        adapter_key=key,
+                        factory=factory,
+                        items=group,
+                        brain=brain,
+                        top_k=int(top_k),
+                        emit=_emit,
+                    )
+            else:
+                for item in pending:
+                    _emit(
+                        _run_item(
+                            adapter_key=key,
+                            factory=factory,
+                            item=item,
+                            brain=brain,
+                            top_k=int(top_k),
+                        )
+                    )
+    finally:
+        sink.close()
+
+    outcomes = existing_outcomes + outcomes
 
     adapters: dict[str, Any] = {}
     for adapter_key in sorted({outcome.adapter_key for outcome in outcomes}):
@@ -1225,6 +1544,9 @@ def run_track_a_slice(
     def _record(name: str) -> None:
         artifact_sha256[name] = _sha256_file(out / name)
 
+    # Canonical rewrite of the streamed file: in resume mode this folds the
+    # inherited rows (already on disk) and the freshly appended ones into one
+    # stable, hash-verifiable record set.
     _write_jsonl(out / "outcomes.jsonl", [outcome.to_dict() for outcome in outcomes])
     _record("outcomes.jsonl")
     _write_json(out / "summary.json", summary)
