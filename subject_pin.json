@@ -1,7 +1,8 @@
 {
-  "protocol_version": "1.1",
-  "preregistration_doc": "notarized/provenance/g1-memory-gauntlet-preregistration-protocol-v1-1.md",
-  "preregistration_sha256": "442b8759bbaecd9b8f89bbe518ccd684b3fd41de3793aa7c545a66649a785177",
+  "protocol_version": "1.2",
+  "preregistration_doc": "notarized/provenance/g1-memory-gauntlet-preregistration-protocol-v1-2.md",
+  "preregistration_sha256": "49119f97dc99584ec9525606837fe99341b5b5f36018ca12295b01010fd020d7",
+  "supersedes_preregistration_sha256": "442b8759bbaecd9b8f89bbe518ccd684b3fd41de3793aa7c545a66649a785177",
   "subject": {
     "repository": "https://github.com/avasol/aedelgard-core",
     "license": "MIT",
@@ -9,9 +10,13 @@
     "public_commit_sha": "51033683bd71a6e2ec313ede67ad325ca0ade552",
     "upstream_source_commit": "04947d0e250124359ade7f48e32bbb64e303f709",
     "runtime_arms": [
-      "aedelgard-overlaid",
-      "aedelgard-bare-pip"
+      "aedelgard-live-overlaid",
+      "aedelgard-live-bare-pip"
     ]
   },
-  "track_b_default_seed": 20261204
+  "track_b_default_seed": 20261204,
+  "track_b_version": "track-b-v1.2",
+  "track_b_probe_count": 17,
+  "track_b_workload_sha256": "1c23e5112575e6dcad439597b6793fe47a7b23b47c9d13998bc4de22abd409d9",
+  "track_a_slice_manifest_sha256": "c48da4e9f5146bbdf0c970c8f872f9e59e711f74db17613cbdc6c7c1ebead8bd"
 }

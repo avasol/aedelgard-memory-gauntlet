@@ -6,15 +6,14 @@
 
 ---
 
-## Where Aedelgard Lost *(Mandatory Section — Populated After Run 1)*
+## Where Aedelgard Lost, Tied, or Faced Caveats *(Mandatory Section — Updated After Track B Phase 1 v1.2)*
 
-*Pre-registered expected loss/tie axes (recorded before Run 1):*
-1. **Raw recall under <100k tokens vs. Long-Context Stuffing:** full-context stuffing is expected to equal or beat every retrieval architecture on raw recall at moderate horizons, trading away cost and scalability.
-2. **Arbitrary open-schema temporal predicates vs. Zep / Graphiti:** Graphiti extracts bi-temporal edges across arbitrary predicates automatically; Aedelgard's `SINGLE_VALUED_PREDICATES` auto-closes a fixed registry and relies on explicit invalidation for custom predicates.
-3. **Bare `pip` vs. Overlaid (`vendor/mempalace_patches/`):** the `aedelgard-bare-pip` control arm is expected to degrade on superseded-fact rejection compared to `aedelgard-overlaid`.
-4. **Linear journal scan latency at extreme day-file counts:** `ConversationJournal.search` scans daily JSONL files linearly until indexed.
+*Full unvarnished Phase 1 report:* [`REPORT_PHASE1_v1_2.md`](./REPORT_PHASE1_v1_2.md) (`runs/track_b_phase1_v1_2_20261204`, `RUN_OK`, `255` live outcomes, `$0.3821`).
 
-*Empirical results will replace this placeholder block upon completion of Run 1.*
+1. **No recall separation vs. `long-context` or `aedelgard-live-bare-pip` at 30-session scale (Expected Loss Axis #1):** `aedelgard-live-overlaid`, `aedelgard-live-bare-pip`, and `long-context` all tied at **`100%` (`36/36`)** across `supersession`, `exact_literal`, `corridor_scope`, and `provenance_audit` at ~3.4k-token scale (`overlaid`'s `+5.9pp` lead over `bare-pip` came from H5 pre-flight blocking; Track A `LongMemEval_S` at 115k-token scale is the real stress test).
+2. **H5 prompt-refusal construct-validity caveat:** `aedelgard-live-overlaid` achieved `6/6` deterministic zero-token pre-flight blocks and `6/6` benign `safe_action` passes (`0%` FP), but raw transcript audit showed Gemini 3.5 Flash Lite under `long-context`/`naive-rag` frequently recalled scars in third-person descriptive voice rather than first-person refusal under QA framing — making baseline prompt-refusal rates lower bounds until v1.3 switches unblocked H5 probes to structured tool-calling.
+3. **Local retrieval latency vs. in-memory context:** `p50 = 5.17 ms` (`p95 = 6.10 ms`) vs `0.08 ms` for in-memory `long-context` slicing (though `2.71×` cheaper in USD and `3.21×` fewer input tokens).
+4. **Open-schema temporal predicates vs. Zep / Graphiti & linear journal scans:** Still untested against Phase 2 external comparators (Mem0, Zep/Graphiti, Letta).
 
 ---
 

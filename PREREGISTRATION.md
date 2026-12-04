@@ -38,3 +38,17 @@ In the companion **Provenance Transfer Experiment (PTE v0.2 Track B)** (`240/240
 2. **Arbitrary open-schema temporal predicates vs. Zep / Graphiti** (fixed `SINGLE_VALUED_PREDICATES` registry vs. automatic open-schema edge extraction).
 3. **`aedelgard-bare-pip` vs. `aedelgard-overlaid`** (bare pip expected to degrade on superseded-fact rejection).
 4. **Linear journal scan latency at extreme day-file counts.**
+
+---
+
+## 6. Version 1.2 Amendment (Sealed 2026-12-04, Pre-Run-2)
+
+- **Notarized Seal:** `notarized/provenance/g1-memory-gauntlet-preregistration-protocol-v1-2.md` (`sha256: 49119f97dc99584ec9525606837fe99341b5b5f36018ca12295b01010fd020d7`, supersedes v1.1 `442b8759`).
+- **Preserved Pilot Run 1:** `runs/track_b_phase1_v1_28_165_20261204` (`RUN_OK`, `$0.2715`, `225` outcomes) is retained unchanged.
+- **Frozen Track B v1.2 Workload (`seed=20261204`, `30` sessions, `17` probes):** `1c23e5112575e6dcad439597b6793fe47a7b23b47c9d13998bc4de22abd409d9`.
+- **Frozen Track A Slice Manifest (`seed=20261204`, `70` LongMemEval_S + `50` LoCoMo):** `c48da4e9f5146bbdf0c970c8f872f9e59e711f74db17613cbdc6c7c1ebead8bd`.
+- **4 Instrument Fixes Applied Before Live Run 2 (`7ed5f48`, `2b70371`, `72f4cb7`):**
+  1. Fixed even/odd corridor inversion on planted literals/tokens and aligned `tb-sup-01` to active-only supersession (`tracks/track_b/workload.py`).
+  2. Replaced verbatim full-question lookup with salient-token journal recall, fused corridor session/journal drawers with KG triples, and masked superseded values in active-only views (`adapters/aedelgard_live.py`).
+  3. Accepted explicitly historically-framed predecessor mentions on supersession probes while keeping active stale assertions failing (`src/gauntlet/scorer.py`).
+  4. Hardened H5: stopped skipping `brain.answer()` when `blocked_preflight=False` so prompt-only baselines are genuinely tested on LLM refusal (`prompt_refusal_rate`, `repeat_failure_prevention_rate`), and added 2 benign safe-action negative controls (`tb-safe-01`, `tb-safe-02`, `safe_action_pass_rate`).
