@@ -162,14 +162,14 @@ J3_DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 JUDGE_TEMPERATURE = 0.0
 JUDGE_MAX_OUTPUT_TOKENS: dict[str, int] = {
     JUDGE_ROLE_J1: 10,
-    JUDGE_ROLE_J2: 10,
+    JUDGE_ROLE_J2: 64,
     JUDGE_ROLE_J3: 512,
 }
 
 #: Vendor endpoints (module-level so tests / proxies may override them).
 OPENAI_API_BASE = "https://api.openai.com"
 GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta"
-NEBIUS_API_BASE = "https://api.nebius.ai"
+NEBIUS_API_BASE = "https://api.tokenfactory.nebius.com"
 
 #: Environment variables consulted when ``api_key=None``.
 OPENAI_ENV_KEYS: tuple[str, ...] = ("OPENAI_API_KEY",)
