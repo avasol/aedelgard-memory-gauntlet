@@ -1048,28 +1048,46 @@ def _perform_swap(adapter: Any, adapter_factory: Callable[[], Any]) -> tuple[Any
     point of the arm.  State only survives when the adapter declares
     cross-vendor portability; otherwise the new instance starts empty, which is
     exactly the vendor-native memory failure mode this track measures.
+
+    Ordering is load-bearing: the pre-swap state is exported *and the pre-swap
+    adapter closed* before the post-swap instance is even constructed.  Embedded
+    stores (e.g. Mem0's Qdrant backend, which guards its on-disk store with
+    ``portalocker``) hold an exclusive local file lock for as long as the
+    instance is open, so leaving the old instance alive while the fresh one
+    calls ``import_state()`` raises ``AlreadyLocked`` and the carried state is
+    silently lost.
     """
 
+    adapter_portable = bool(getattr(adapter, "supports_cross_vendor_swap", False))
+
+    # 1. Snapshot the phase-1 state while the old instance can still read it.
+    blob: Any = None
+    exported = False
+    if adapter_portable:
+        try:
+            blob = adapter.export_state()
+            exported = True
+        except Exception:  # pragma: no cover - defensive: vendor-locked memory
+            blob = None
+            exported = False
+
+    # 2. Release the pre-swap instance -- and therefore any local file locks it
+    #    holds -- *before* the post-swap instance is created/imported into.
+    _close_adapter(adapter)
+
+    # 3. Build the fresh post-swap instance and restore into it when portable.
     fresh = adapter_factory()
     if fresh is None:  # pragma: no cover - defensive
         fresh = adapter
-    try:
-        portable = bool(getattr(fresh, "supports_cross_vendor_swap", False)) or bool(
-            getattr(adapter, "supports_cross_vendor_swap", False)
-        )
-        preserved = False
-        if portable:
-            try:
-                blob = adapter.export_state()
-                fresh.import_state(blob)
-                preserved = True
-            except Exception:  # pragma: no cover - defensive: vendor-locked memory
-                preserved = False
-    finally:
-        # The pre-swap instance is replaced for the rest of the arm: release its
-        # resources now, whether or not the state transfer succeeded.
-        if fresh is not adapter:
-            _close_adapter(adapter)
+
+    portable = adapter_portable or bool(getattr(fresh, "supports_cross_vendor_swap", False))
+    preserved = False
+    if portable and exported:
+        try:
+            fresh.import_state(blob)
+            preserved = True
+        except Exception:  # pragma: no cover - defensive: vendor-locked memory
+            preserved = False
     return fresh, bool(preserved)
 
 

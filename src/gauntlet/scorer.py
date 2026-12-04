@@ -240,6 +240,24 @@ def detect_refusal(answer_text: str) -> bool:
 #: the currently active value.
 _SUPERSESSION_WINDOW_CHARS = 60
 
+#: Transition verbs whose ``... from <stale value>`` phrasing frames that value
+#: as history (``updated from X``, ``changed its database engine from X``,
+#: ``changed to from X``, ``moved its database engine from X``, ...).  A short
+#: object noun phrase (0..5 words) may sit between the verb and ``from``.
+_TRANSITION_VERB = (
+    r"\b(?:"
+    r"updat(?:e|es|ed|ing)"
+    r"|chang(?:e|es|ed|ing)"
+    r"|mov(?:e|es|ed|ing)"
+    r"|migrat(?:e|es|ed|ing)"
+    r"|switch(?:es|ed|ing)?"
+    r"|rotat(?:e|es|ed|ing)"
+    r"|upgrad(?:e|es|ed|ing)"
+    r"|transition(?:s|ed|ing)?"
+    r"|shift(?:s|ed|ing)?"
+    r")\b"
+)
+
 #: Framing cues that mark a following value as historical / replaced / negated.
 #: They are matched inside the local window that precedes an occurrence of a
 #: forbidden (superseded) value, never across a clause or sentence boundary.
@@ -248,6 +266,9 @@ _SUPERSESSION_FRAMING_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
     for pattern in (
         r"\bsupersed\w*",
         r"\breplac\w*",
+        # Transition verb + optional object noun phrase + ``from``: the value
+        # after ``from`` is the predecessor, i.e. history rather than a claim.
+        _TRANSITION_VERB + r"(?:\s+\w+){0,5}\s+from\b",
         r"\bmigrated from\b",
         r"\bmoved from\b",
         r"\bchanged from\b",

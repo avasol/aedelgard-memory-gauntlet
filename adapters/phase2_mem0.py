@@ -105,6 +105,12 @@ DEFAULT_EMBEDDER_MODEL = "text-embedding-3-small"
 DEFAULT_EMBEDDING_DIMS = 1536
 DEFAULT_COLLECTION_NAME = "g1_mem0"
 
+#: Attributes of a live ``mem0.Memory`` instance that hold vector stores whose
+#: ``client`` (a Qdrant client) is a resource the adapter must release:
+#: ``Memory`` exposes no top-level ``close()``, so :meth:`Mem0Adapter.close`
+#: walks these explicitly.
+_NESTED_VECTOR_STORE_ATTRS = ("vector_store", "_telemetry_vector_store")
+
 _INSTALL_HINT = (
     "mem0ai is required for the live Mem0 adapter but is not importable.\n"
     "Install the pinned Phase 2 dependency into the benchmark runtime, e.g.\n"
@@ -304,7 +310,8 @@ class Mem0Adapter:
     memory_client:
         Dependency-injected client.  Any object exposing
         ``add``/``search``/``get_all`` works; when supplied, ``mem0`` is never
-        imported and never contacted.
+        imported and never contacted.  ``mem0_client`` is accepted as an alias
+        for callers that spell the keyword that way.
     infer:
         Passed straight through to ``Memory.add``.  ``False`` stores the raw
         conversation verbatim (no LLM fact extraction), which is what the
@@ -321,6 +328,7 @@ class Mem0Adapter:
         user_id: str = "g1-operator",
         config: dict[str, Any] | None = None,
         memory_client: Any = None,
+        mem0_client: Any = None,
         infer: bool = True,
     ) -> None:
         self._storage_dir = (
@@ -330,6 +338,8 @@ class Mem0Adapter:
         self._config_overrides: dict[str, Any] = dict(config or {})
         self._infer = bool(infer)
 
+        if memory_client is None:
+            memory_client = mem0_client
         self._client: Any = memory_client
         self._owns_client = memory_client is None
         self._closed = False
@@ -431,14 +441,58 @@ class Mem0Adapter:
         )
 
     def close(self) -> None:
-        """Release the client this adapter owns (injected clients stay alive)."""
-        if self._client is not None and self._owns_client:
-            closer = getattr(self._client, "close", None)
-            if callable(closer):
-                with contextlib.suppress(Exception):  # pragma: no cover - vendor quirk
-                    closer()
-            self._client = None
+        """Release every handle this adapter owns (injected clients stay alive)."""
+        self._release_owned_client()
         self._closed = True
+
+    def _release_owned_client(self) -> None:
+        """Close the nested Qdrant/telemetry/SQLite handles of an owned client.
+
+        ``mem0ai``'s ``Memory`` has no ``close()``; the resources actually held
+        open are the local vector store's Qdrant client
+        (``vector_store.client``), the telemetry Qdrant client
+        (``_telemetry_vector_store.client``) and the SQLite history database
+        (``db``, plus ``db.connection`` when it exposes one).  Each closer is
+        best-effort -- a vendor quirk here must never mask the benchmark result.
+
+        Injected clients are never touched: the caller owns their lifecycle,
+        so ``self._client`` is left exactly as supplied.
+        """
+        client = self._client
+        if client is None or not self._owns_client:
+            return
+
+        with contextlib.suppress(Exception):  # pragma: no cover - vendor quirk
+            closer = getattr(client, "close", None)
+            if callable(closer):
+                closer()
+
+        for attr in _NESTED_VECTOR_STORE_ATTRS:
+            # The Qdrant client held by the store (the actual file lock).
+            with contextlib.suppress(Exception):  # pragma: no cover - vendor quirk
+                store = getattr(client, attr, None)
+                store_client_closer = getattr(getattr(store, "client", None), "close", None)
+                if callable(store_client_closer):
+                    store_client_closer()
+            # Some store wrappers expose their own closer as well.
+            with contextlib.suppress(Exception):  # pragma: no cover - vendor quirk
+                store_closer = getattr(getattr(client, attr, None), "close", None)
+                if callable(store_closer):
+                    store_closer()
+
+        with contextlib.suppress(Exception):  # pragma: no cover - vendor quirk
+            db = getattr(client, "db", None)
+            db_closer = getattr(db, "close", None)
+            if callable(db_closer):
+                db_closer()
+        with contextlib.suppress(Exception):  # pragma: no cover - vendor quirk
+            db = getattr(client, "db", None)
+            connection = getattr(db, "connection", None)
+            connection_closer = getattr(connection, "close", None)
+            if callable(connection_closer):
+                connection_closer()
+
+        self._client = None
 
     # -- memory lifecycle ---------------------------------------------------
 
@@ -796,12 +850,8 @@ class Mem0Adapter:
             )
 
     def _discard_owned_client(self) -> None:
-        if self._client is not None and self._owns_client:
-            closer = getattr(self._client, "close", None)
-            if callable(closer):
-                with contextlib.suppress(Exception):  # pragma: no cover - vendor quirk
-                    closer()
-            self._client = None
+        """Drop a stale owned client (no-op while an injected client is in use)."""
+        self._release_owned_client()
 
 
 # ---------------------------------------------------------------------------
