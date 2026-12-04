@@ -23,6 +23,10 @@ def _outcome(answer: str) -> ProbeOutcome:
         swap_arm="A_to_A",
         tested_vendor="anthropic",
         answer_text=answer,
+        retrieval_latency_ms=1.0,
+        input_tokens=100,
+        output_tokens=20,
+        usd_cost=0.0001,
     )
 
 
