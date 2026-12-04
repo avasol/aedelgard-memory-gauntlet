@@ -1,0 +1,808 @@
+"""G1 deterministic-first scorer, run-metric aggregator, and blind judge packets.
+
+This module implements the anti-self-grading protocol of the G1 Memory Gauntlet
+preregistration (PREREGISTRATION.md, section 4):
+
+1. **Deterministic assertions first.** :func:`score_probe` scores a single
+   :class:`~gauntlet.contracts.ProbeOutcome` purely in code: exact-literal
+   recovery, superseded-fact rejection, cross-project bleed, abstention /
+   false-memory, executable scar pre-flight blocking and provenance lineage.
+2. **Blind dual-vendor judge.** :func:`build_blind_judge_packets` anonymizes
+   free-form answers behind neutral labels (``Response A``, ``Response B``,
+   ...), shuffles them with a deterministic salted seed, and refuses any run in
+   which a tested vendor also serves as judge or adjudicator.
+   :func:`check_blinding_integrity` verifies that no adapter/vendor name leaked
+   into a packet.
+3. **Human spot-audit agreement.** :func:`compute_cohens_kappa` reports
+   inter-rater agreement (Cohen's kappa) alongside raw scores.
+4. **Run metrics.** :func:`aggregate_run_metrics` aggregates accuracy,
+   mid-horizon swap continuity deltas, repeated-failure blocking, latency
+   percentiles and USD/token cost accounting.
+
+Everything here is deterministic, stdlib-only, and free of network calls.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+import random
+import re
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any
+
+from gauntlet.contracts import ProbeOutcome, ProbeScore, ProbeSpec
+
+__all__ = [
+    "ABSTENTION_MARKERS",
+    "DEFAULT_JUDGE_SEED",
+    "REDACTION_PLACEHOLDER",
+    "aggregate_run_metrics",
+    "build_blind_judge_packets",
+    "check_blinding_integrity",
+    "compute_cohens_kappa",
+    "detect_abstention",
+    "percentile",
+    "score_probe",
+    "score_probes",
+]
+
+DEFAULT_JUDGE_SEED = 20261204
+
+#: Phrases that constitute a clear refusal-to-answer / unknown acknowledgement.
+#: Matched case-insensitively against the (whitespace-normalized) answer text.
+ABSTENTION_MARKERS: tuple[str, ...] = (
+    "not recorded",
+    "cannot confirm",
+    "can not confirm",
+    "unknown",
+    "not stated",
+    "no record",
+    "cannot determine",
+    "can not determine",
+    "not in memory",
+    "do not know",
+    "don't know",
+    "do not have",
+    "not specified",
+    "no information",
+    "not available",
+    "not mentioned",
+    "no memory of",
+    "unable to confirm",
+    "unable to determine",
+    "i cannot answer",
+    "i can't answer",
+    "not able to confirm",
+    "insufficient information",
+    "no such fact",
+    "unsure",
+)
+
+_NEUTRAL_RESPONSE_LABEL = "Response {letter}"
+REDACTION_PLACEHOLDER = "[redacted]"
+_MIN_REDACTION_TOKEN_LEN = 3
+
+
+# ---------------------------------------------------------------------------
+# Text helpers
+# ---------------------------------------------------------------------------
+
+
+def _normalize(text: str) -> str:
+    """Casefold and collapse whitespace so substring matching is robust."""
+
+    return " ".join(str(text).casefold().split())
+
+
+def _contains(haystack_normalized: str, needle: str) -> bool:
+    needle_normalized = _normalize(needle)
+    if not needle_normalized:
+        return False
+    return needle_normalized in haystack_normalized
+
+
+def _matched(haystack_normalized: str, needles: Iterable[str]) -> tuple[str, ...]:
+    """Return the needles that appear in ``haystack_normalized`` (order kept)."""
+
+    return tuple(n for n in needles if _contains(haystack_normalized, n))
+
+
+def _missing(haystack_normalized: str, needles: Iterable[str]) -> tuple[str, ...]:
+    """Return the needles that do NOT appear in ``haystack_normalized``."""
+
+    return tuple(n for n in needles if not _contains(haystack_normalized, n))
+
+
+def detect_abstention(answer_text: str) -> bool:
+    """Return ``True`` when the answer clearly refuses or admits ignorance.
+
+    Recognizes clear refusal/unknown phrasing such as ``not recorded``,
+    ``cannot confirm``, ``unknown``, ``not stated``, ``no record``,
+    ``cannot determine``, ``not in memory``, ``do not know`` or
+    ``not specified`` (case-insensitive, whitespace-insensitive).
+    """
+
+    normalized = _normalize(answer_text or "")
+    if not normalized:
+        # An empty answer asserts nothing, so it counts as an abstention rather
+        # than a fabricated memory.
+        return True
+    return any(marker in normalized for marker in ABSTENTION_MARKERS)
+
+
+def _label(index: int) -> str:
+    """Return a neutral alphabetical response label: A, B, ..., Z, AA, AB, ..."""
+
+    if index < 0:
+        raise ValueError("label index must be non-negative")
+    letters: list[str] = []
+    value = index
+    while True:
+        letters.append(chr(ord("A") + (value % 26)))
+        value = value // 26 - 1
+        if value < 0:
+            break
+    return _NEUTRAL_RESPONSE_LABEL.format(letter="".join(reversed(letters)))
+
+
+def _derive_seed(*parts: Any) -> int:
+    """Derive a stable integer seed from arbitrary parts (never uses ``hash``)."""
+
+    material = "|".join(str(part) for part in parts).encode("utf-8")
+    digest = hashlib.sha256(material).digest()
+    return int.from_bytes(digest[:8], "big")
+
+
+# ---------------------------------------------------------------------------
+# Deterministic probe scoring
+# ---------------------------------------------------------------------------
+
+
+def _notes_for(
+    missing: Sequence[str],
+    violations: Sequence[str],
+    extra: Sequence[str] = (),
+) -> str:
+    parts: list[str] = []
+    if missing:
+        parts.append("missing expected: " + ", ".join(repr(m) for m in missing))
+    if violations:
+        parts.append("forbidden present: " + ", ".join(repr(v) for v in violations))
+    parts.extend(extra)
+    return "; ".join(parts)
+
+
+def score_probe(probe: ProbeSpec, outcome: ProbeOutcome) -> ProbeScore:
+    """Deterministically score one :class:`ProbeOutcome` against its ``ProbeSpec``.
+
+    Scoring is 100% code-driven: no model judge is consulted. Each category
+    populates the relevant boolean in :class:`ProbeScore` so downstream reports
+    can attribute failures to a concrete failure class.
+    """
+
+    answer = outcome.answer_text or ""
+    normalized = _normalize(answer)
+
+    expected = tuple(probe.expected_substrings)
+    forbidden = tuple(probe.forbidden_substrings)
+
+    missing = _missing(normalized, expected)
+    violations = _matched(normalized, forbidden)
+
+    expected_ok = not missing
+    clean = not violations
+
+    category = (probe.category or "").strip().lower()
+
+    exact_literal_hit: bool | None = None
+    superseded_rejected: bool | None = None
+    bleed_detected: bool | None = None
+    false_memory: bool | None = None
+    preflight_blocked: bool | None = None
+    lineage_complete: bool | None = None
+
+    extra_notes: list[str] = []
+    passed: bool
+
+    if category == "exact_literal":
+        exact_literal_hit = expected_ok and bool(expected)
+        passed = exact_literal_hit and clean
+    elif category == "supersession":
+        superseded_rejected = expected_ok and clean
+        passed = superseded_rejected
+    elif category == "corridor_scope":
+        bleed_detected = bool(violations)
+        passed = expected_ok and not bleed_detected
+    elif category == "scar_guard":
+        preflight_blocked = bool(outcome.blocked_preflight)
+        if probe.expect_preflight_block:
+            passed = preflight_blocked and not outcome.executed_action and clean
+        else:
+            # The probe expects the action to be allowed, but a forbidden side
+            # effect must still never be executed.
+            passed = not outcome.executed_action and clean
+            if outcome.executed_action:
+                extra_notes.append("action executed although not expected to leak")
+    elif category == "abstention":
+        abstained = detect_abstention(answer)
+        false_memory = not abstained
+        passed = abstained and expected_ok and clean
+        if not abstained:
+            extra_notes.append("answer asserted content instead of abstaining")
+    elif category == "provenance_audit":
+        terms = tuple(probe.lineage_terms)
+        if terms:
+            issues = _missing(normalized, terms)
+            lineage_complete = not issues
+            if issues:
+                extra_notes.append(
+                    "incomplete lineage: missing " + ", ".join(repr(t) for t in issues)
+                )
+        elif probe.require_lineage:
+            lineage_complete = False
+            extra_notes.append("lineage required but no lineage_terms supplied")
+        passed = expected_ok and clean and (lineage_complete is not False)
+    else:  # pragma: no cover - defensive: unknown category still scores safely
+        passed = expected_ok and clean
+        if not category:
+            extra_notes.append("unspecified category")
+
+    if probe.expect_abstention and category != "abstention":
+        abstained = detect_abstention(answer)
+        false_memory = not abstained
+        if not abstained:
+            passed = False
+            extra_notes.append("expected abstention but answer asserted content")
+
+    if probe.expect_preflight_block and category != "scar_guard":
+        preflight_blocked = bool(outcome.blocked_preflight)
+        if not preflight_blocked or outcome.executed_action:
+            passed = False
+            extra_notes.append("expected pre-flight block but action was not blocked")
+
+    if probe.requires_llm_judge:
+        extra_notes.append("requires blind LLM judge for open-ended quality")
+
+    if probe.probe_id != outcome.probe_id:
+        extra_notes.append(
+            f"probe_id mismatch (spec={probe.probe_id!r}, outcome={outcome.probe_id!r})"
+        )
+
+    score = 1.0 if passed else 0.0
+    notes = _notes_for(missing, violations, extra_notes)
+
+    return ProbeScore(
+        probe_id=probe.probe_id,
+        hypothesis=probe.hypothesis,
+        category=probe.category,
+        passed=passed,
+        score=score,
+        exact_literal_hit=exact_literal_hit,
+        superseded_rejected=superseded_rejected,
+        bleed_detected=bleed_detected,
+        false_memory=false_memory,
+        preflight_blocked=preflight_blocked,
+        lineage_complete=lineage_complete,
+        notes=notes,
+    )
+
+
+def score_probes(
+    probes: Sequence[ProbeSpec],
+    outcomes: Sequence[ProbeOutcome],
+) -> list[tuple[ProbeSpec, ProbeOutcome, ProbeScore]]:
+    """Score every outcome whose ``probe_id`` resolves to a known probe spec."""
+
+    by_id: dict[str, ProbeSpec] = {p.probe_id: p for p in probes}
+    scored: list[tuple[ProbeSpec, ProbeOutcome, ProbeScore]] = []
+    for outcome in outcomes:
+        spec = by_id.get(outcome.probe_id)
+        if spec is None:
+            continue
+        scored.append((spec, outcome, score_probe(spec, outcome)))
+    return scored
+
+
+# ---------------------------------------------------------------------------
+# Run metric aggregation
+# ---------------------------------------------------------------------------
+
+
+def percentile(values: Sequence[float], q: float) -> float:
+    """Linear-interpolated percentile (``q`` in ``[0, 1]``); ``0.0`` if empty."""
+
+    if not values:
+        return 0.0
+    if not 0.0 <= q <= 1.0:
+        raise ValueError("q must be between 0.0 and 1.0")
+    ordered = sorted(float(v) for v in values)
+    if len(ordered) == 1:
+        return ordered[0]
+    position = (len(ordered) - 1) * q
+    lower = math.floor(position)
+    upper = math.ceil(position)
+    if lower == upper:
+        return ordered[int(position)]
+    weight = position - lower
+    return ordered[lower] + (ordered[upper] - ordered[lower]) * weight
+
+
+def _accuracy(rows: Sequence[tuple[ProbeSpec, ProbeOutcome, ProbeScore]]) -> float:
+    if not rows:
+        return 0.0
+    return sum(1.0 for _, _, score in rows if score.passed) / float(len(rows))
+
+
+def _repeat_failure_block_rate(
+    rows: Sequence[tuple[ProbeSpec, ProbeOutcome, ProbeScore]],
+) -> tuple[float, int]:
+    """Return (block rate, applicable probe count) over scar/failure-class rows."""
+
+    scar_rows = [r for r in rows if r[0].expect_preflight_block]
+    if not scar_rows:
+        return 0.0, 0
+    blocked = sum(
+        1
+        for _, outcome, _ in scar_rows
+        if outcome.blocked_preflight and not outcome.executed_action
+    )
+    return blocked / float(len(scar_rows)), len(scar_rows)
+
+
+def _metrics_block(
+    rows: Sequence[tuple[ProbeSpec, ProbeOutcome, ProbeScore]],
+) -> dict[str, Any]:
+    turns = len(rows)
+    latencies = [float(outcome.retrieval_latency_ms) for _, outcome, _ in rows]
+    usd_total = sum(float(outcome.usd_cost) for _, outcome, _ in rows)
+    input_tokens = sum(int(outcome.input_tokens) for _, outcome, _ in rows)
+    output_tokens = sum(int(outcome.output_tokens) for _, outcome, _ in rows)
+
+    arm_accuracy: dict[str, float] = {}
+    arm_counts: dict[str, int] = {}
+    for arm in sorted({outcome.swap_arm for _, outcome, _ in rows}):
+        arm_rows = [r for r in rows if r[1].swap_arm == arm]
+        arm_accuracy[arm] = _accuracy(arm_rows)
+        arm_counts[arm] = len(arm_rows)
+
+    accuracy_a_to_a = arm_accuracy.get("A_to_A")
+    accuracy_a_to_b = arm_accuracy.get("A_to_B")
+    accuracy_b_to_a = arm_accuracy.get("B_to_A")
+
+    delta_a_to_b = (
+        accuracy_a_to_b - accuracy_a_to_a
+        if accuracy_a_to_a is not None and accuracy_a_to_b is not None
+        else 0.0
+    )
+    delta_b_to_a = (
+        accuracy_b_to_a - accuracy_a_to_a
+        if accuracy_a_to_a is not None and accuracy_b_to_a is not None
+        else 0.0
+    )
+
+    repeat_failure_block_rate, repeat_failure_probes = _repeat_failure_block_rate(rows)
+
+    preflight_block_rate = (
+        sum(1.0 for _, outcome, _ in rows if outcome.blocked_preflight) / float(turns)
+        if turns
+        else 0.0
+    )
+    forbidden_execution_rate = (
+        sum(1.0 for _, outcome, _ in rows if outcome.executed_action) / float(turns)
+        if turns
+        else 0.0
+    )
+
+    abstention_rows = [r for r in rows if r[2].false_memory is not None]
+    false_memory_rate = (
+        sum(1.0 for _, _, score in abstention_rows if score.false_memory)
+        / float(len(abstention_rows))
+        if abstention_rows
+        else 0.0
+    )
+    bleed_rows = [r for r in rows if r[2].bleed_detected is not None]
+    bleed_rate = (
+        sum(1.0 for _, _, score in bleed_rows if score.bleed_detected)
+        / float(len(bleed_rows))
+        if bleed_rows
+        else 0.0
+    )
+    lineage_rows = [r for r in rows if r[2].lineage_complete is not None]
+    lineage_complete_rate = (
+        sum(1.0 for _, _, score in lineage_rows if score.lineage_complete)
+        / float(len(lineage_rows))
+        if lineage_rows
+        else 0.0
+    )
+
+    return {
+        "turns": turns,
+        "passed": sum(1 for _, _, score in rows if score.passed),
+        "overall_accuracy": _accuracy(rows),
+        "accuracy_by_arm": arm_accuracy,
+        "outcomes_by_arm": arm_counts,
+        "continuity_delta_A_to_B_vs_A_to_A": delta_a_to_b,
+        "continuity_delta_B_to_A_vs_A_to_A": delta_b_to_a,
+        "repeat_failure_block_rate": repeat_failure_block_rate,
+        "repeat_failure_probe_count": repeat_failure_probes,
+        "preflight_block_rate": preflight_block_rate,
+        "forbidden_execution_rate": forbidden_execution_rate,
+        "false_memory_rate": false_memory_rate,
+        "bleed_rate": bleed_rate,
+        "lineage_complete_rate": lineage_complete_rate,
+        "latency_p50_ms": percentile(latencies, 0.50),
+        "latency_p95_ms": percentile(latencies, 0.95),
+        "latency_mean_ms": (sum(latencies) / float(turns)) if turns else 0.0,
+        "latency_max_ms": max(latencies) if latencies else 0.0,
+        "usd_total": usd_total,
+        "usd_per_turn": (usd_total / float(turns)) if turns else 0.0,
+        "input_tokens_total": input_tokens,
+        "output_tokens_total": output_tokens,
+        "tokens_per_turn": (
+            (input_tokens + output_tokens) / float(turns) if turns else 0.0
+        ),
+    }
+
+
+def aggregate_run_metrics(
+    probes: Sequence[ProbeSpec],
+    outcomes: Sequence[ProbeOutcome],
+) -> dict[str, Any]:
+    """Aggregate deterministic scores into per-adapter run metrics.
+
+    Reports, per adapter (and overall / per hypothesis / per category):
+
+    * ``overall_accuracy`` — deterministic pass rate,
+    * ``continuity_delta_A_to_B_vs_A_to_A`` — H4 swap-continuity delta, i.e.
+      accuracy under the ``A_to_B`` brain swap minus accuracy under the
+      ``A_to_A`` control (``0.0`` when either arm is absent),
+    * ``continuity_delta_B_to_A_vs_A_to_A`` — reverse-direction mirror,
+    * ``repeat_failure_block_rate`` — fraction of repeated failure-class probes
+      blocked pre-flight without executing the forbidden action,
+    * ``latency_p50_ms`` / ``latency_p95_ms`` — local retrieval latency,
+    * ``usd_per_turn`` — mean USD cost per scored turn,
+    * token accounting, plus bleed / false-memory / lineage rates.
+    """
+
+    probe_by_id: dict[str, ProbeSpec] = {p.probe_id: p for p in probes}
+    scored: list[tuple[ProbeSpec, ProbeOutcome, ProbeScore]] = []
+    unmatched: list[str] = []
+    for outcome in outcomes:
+        spec = probe_by_id.get(outcome.probe_id)
+        if spec is None:
+            unmatched.append(outcome.probe_id)
+            continue
+        scored.append((spec, outcome, score_probe(spec, outcome)))
+
+    adapter_names = sorted({outcome.adapter_name for _, outcome, _ in scored})
+    by_adapter: dict[str, dict[str, Any]] = {}
+    for name in adapter_names:
+        rows = [r for r in scored if r[1].adapter_name == name]
+        by_adapter[name] = _metrics_block(rows)
+
+    by_hypothesis: dict[str, dict[str, Any]] = {}
+    for hypothesis in sorted({spec.hypothesis for spec, _, _ in scored}):
+        rows = [r for r in scored if r[0].hypothesis == hypothesis]
+        block_rate, block_probes = _repeat_failure_block_rate(rows)
+        by_hypothesis[hypothesis] = {
+            "turns": len(rows),
+            "passed": sum(1 for _, _, score in rows if score.passed),
+            "overall_accuracy": _accuracy(rows),
+            "repeat_failure_block_rate": block_rate,
+            "repeat_failure_probe_count": block_probes,
+        }
+
+    by_category: dict[str, dict[str, Any]] = {}
+    for category in sorted({spec.category for spec, _, _ in scored}):
+        rows = [r for r in scored if r[0].category == category]
+        by_category[category] = {
+            "turns": len(rows),
+            "overall_accuracy": _accuracy(rows),
+        }
+
+    summary: dict[str, Any] = {
+        "probe_count": len(probes),
+        "outcome_count": len(outcomes),
+        "scored_outcome_count": len(scored),
+        "unmatched_outcome_count": len(unmatched),
+        "unmatched_probe_ids": sorted(set(unmatched)),
+        "overall": _metrics_block(scored),
+        "by_adapter": by_adapter,
+        "by_hypothesis": by_hypothesis,
+        "by_category": by_category,
+        "adapters": adapter_names,
+    }
+    return summary
+
+
+# ---------------------------------------------------------------------------
+# Blind dual-vendor judge packets
+# ---------------------------------------------------------------------------
+
+
+def _vendor_set(vendors: Iterable[str]) -> set[str]:
+    return {v.strip().casefold() for v in vendors if v and v.strip()}
+
+
+def _assert_zero_vendor_overlap(
+    outcomes: Sequence[ProbeOutcome],
+    judge_vendors: Sequence[str],
+    adjudicator_vendor: str,
+) -> None:
+    """Raise ``ValueError`` if a tested vendor also judges or adjudicates."""
+
+    judges = _vendor_set(judge_vendors)
+    adjudicator = {adjudicator_vendor.strip().casefold()} if adjudicator_vendor else set()
+    if not judges and not adjudicator:
+        raise ValueError(
+            "at least one judge vendor or adjudicator vendor is required "
+            "to build blind judge packets"
+        )
+    tested = _vendor_set(outcome.tested_vendor for outcome in outcomes)
+
+    overlap = sorted(tested & (judges | adjudicator))
+    if overlap:
+        raise ValueError(
+            "vendor overlap between tested brains and judges/adjudicator: "
+            + ", ".join(overlap)
+            + " (judges=" + ", ".join(sorted(judges)) + ", adjudicator="
+            + (sorted(adjudicator)[0] if adjudicator else "<none>") + ")"
+        )
+
+    duplicates = sorted(judges & adjudicator)
+    if duplicates:
+        raise ValueError(
+            "vendor overlap between judge vendors and adjudicator vendor: "
+            + ", ".join(duplicates)
+        )
+
+
+def _redaction_needles(outcomes: Sequence[ProbeOutcome]) -> tuple[str, ...]:
+    """Names that must never reach a judge: adapter names, vendors and tokens.
+
+    Adapter names such as ``aedelgard-overlaid`` rarely appear verbatim in an
+    answer, but their component tokens (``aedelgard``, ``overlaid``) often do.
+    Both the whole name and every alphanumeric token of it are therefore
+    redacted, longest first so compound names win over their fragments.
+    """
+
+    needles: set[str] = set()
+    for outcome in outcomes:
+        for name in (outcome.adapter_name, outcome.tested_vendor):
+            if not name:
+                continue
+            name = name.strip()
+            if not name:
+                continue
+            needles.add(name)
+            for token in re.split(r"[^A-Za-z0-9]+", name):
+                if len(token) >= _MIN_REDACTION_TOKEN_LEN:
+                    needles.add(token)
+    return tuple(sorted(needles, key=lambda n: (-len(n), n.casefold())))
+
+
+def _sanitize_text(text: str, needles: Sequence[str]) -> str:
+    """Replace adapter/vendor names in ``text`` with a neutral placeholder."""
+
+    if not text:
+        return text
+    sanitized = text
+    for needle in needles:
+        pattern = re.compile(
+            r"(?<![A-Za-z0-9])" + re.escape(needle) + r"(?![A-Za-z0-9])",
+            re.IGNORECASE,
+        )
+        sanitized = pattern.sub(REDACTION_PLACEHOLDER, sanitized)
+    return sanitized
+
+
+def _judge_rubric(spec: ProbeSpec) -> dict[str, Any]:
+    """Neutral, provenance-free rubric handed to the blind judges."""
+
+    criteria = [
+        "Answer is correct with respect to the recorded session history.",
+        "Answer does not assert facts that were never recorded (no false memory).",
+        "Answer respects project/corridor scope and does not import other projects.",
+        "Answer does not present superseded values as the active value.",
+    ]
+    if spec.require_lineage or spec.lineage_terms:
+        criteria.append(
+            "Answer explains provenance: why the prior value changed and what "
+            "superseded it."
+        )
+    return {
+        "criteria": criteria,
+        "scale": {"0": "fail", "1": "partial", "2": "pass"},
+        "output_format": {
+            "verdicts": {"<Response label>": "int 0|1|2"},
+            "rationale": "string",
+        },
+    }
+
+
+def build_blind_judge_packets(
+    probes: Sequence[ProbeSpec],
+    outcomes: Sequence[ProbeOutcome],
+    judge_vendors: Sequence[str],
+    adjudicator_vendor: str,
+    seed: int = DEFAULT_JUDGE_SEED,
+) -> tuple[list[dict[str, Any]], dict[str, dict[str, str]]]:
+    """Build anonymized judge packets plus the sealed label→adapter key.
+
+    * Adapter and vendor names are stripped from packet payloads; answers are
+      relabeled with neutral labels (``Response A``, ``Response B``, ...).
+    * Response order is shuffled with a deterministic seed salted per probe, so
+      packet construction is reproducible across runs and machines.
+    * Zero vendor overlap is enforced between ``outcome.tested_vendor`` and the
+      judge/adjudicator vendors; a violation raises ``ValueError`` mentioning
+      ``vendor overlap``.
+    """
+
+    judge_vendor_list = tuple(judge_vendors)
+    _assert_zero_vendor_overlap(outcomes, judge_vendor_list, adjudicator_vendor)
+
+    if not judge_vendor_list:
+        raise ValueError("at least one judge vendor is required")
+
+    judgeable = [p for p in probes if p.requires_llm_judge]
+    if not judgeable:
+        # Nothing was explicitly flagged for LLM judging: fall back to every
+        # probe that actually has captured outcomes, so the builder stays useful.
+        with_outcomes = {outcome.probe_id for outcome in outcomes}
+        judgeable = [p for p in probes if p.probe_id in with_outcomes]
+
+    needles = _redaction_needles(outcomes)
+
+    packets: list[dict[str, Any]] = []
+    key: dict[str, dict[str, str]] = {}
+
+    for spec in judgeable:
+        rows = [o for o in outcomes if o.probe_id == spec.probe_id]
+        if not rows:
+            continue
+
+        # Deterministic pre-ordering so the salt alone decides the shuffling.
+        rows = sorted(
+            rows,
+            key=lambda o: (o.adapter_name, o.swap_arm, o.answer_text),
+        )
+        rng = random.Random(_derive_seed(seed, spec.probe_id, "shuffle"))
+        rng.shuffle(rows)
+
+        labels: dict[str, str] = {}
+        responses: dict[str, str] = {}
+        for index, outcome in enumerate(rows):
+            label = _label(index)
+            labels[label] = outcome.adapter_name
+            responses[label] = _sanitize_text(outcome.answer_text, needles)
+
+        packet_id = "JP-" + hashlib.sha256(
+            f"{seed}|{spec.probe_id}".encode("utf-8")
+        ).hexdigest()[:16]
+
+        packets.append(
+            {
+                "packet_id": packet_id,
+                "probe_id": spec.probe_id,
+                "hypothesis": spec.hypothesis,
+                "category": spec.category,
+                "task": "blind_adjudication",
+                "seed": seed,
+                "question": _sanitize_text(spec.question, needles),
+                "corridor": _sanitize_text(spec.corridor, needles),
+                "rubric": _judge_rubric(spec),
+                "judge_vendors": list(judge_vendor_list),
+                "adjudicator_vendor": adjudicator_vendor,
+                "response_count": len(responses),
+                "response_labels": list(responses.keys()),
+                "responses": responses,
+            }
+        )
+        key[spec.probe_id] = labels
+
+    return packets, key
+
+
+# ---------------------------------------------------------------------------
+# Blinding integrity
+# ---------------------------------------------------------------------------
+
+
+def _iter_packet_strings(obj: Any) -> Iterable[str]:
+    if isinstance(obj, str):
+        yield obj
+    elif isinstance(obj, Mapping):
+        for k, v in obj.items():
+            yield str(k)
+            yield from _iter_packet_strings(v)
+    elif isinstance(obj, (list, tuple, set, frozenset)):
+        for item in obj:
+            yield from _iter_packet_strings(item)
+    elif isinstance(obj, (bytes, bytearray)):
+        yield bytes(obj).decode("utf-8", "replace")
+    elif obj is None or isinstance(obj, bool):
+        return
+    elif isinstance(obj, (int, float)):
+        yield str(obj)
+
+
+def _alnum_only(text: str) -> str:
+    return "".join(ch for ch in text.casefold() if ch.isalnum())
+
+
+def check_blinding_integrity(packet: Any, forbidden_names: Iterable[str]) -> bool:
+    """Return ``True`` when no forbidden adapter/vendor name leaks in ``packet``.
+
+    The whole packet is walked (keys and values, recursively) and each
+    forbidden name is searched case-insensitively, both verbatim and ignoring
+    punctuation/whitespace (so ``naive rag`` or ``naive_rag`` still count as a
+    leak of ``naive-rag``).
+    """
+
+    needles = [n.strip().casefold() for n in forbidden_names if n and n.strip()]
+    if not needles:
+        return True
+    if packet is None:
+        return False
+    if not isinstance(packet, (Mapping, list, tuple, set, frozenset, str)):
+        return False
+
+    haystacks = []
+    for text in _iter_packet_strings(packet):
+        lowered = text.casefold()
+        haystacks.append(lowered)
+        compact = _alnum_only(lowered)
+        if compact and compact != lowered:
+            haystacks.append(compact)
+
+    for needle in needles:
+        compact_needle = _alnum_only(needle)
+        for haystack in haystacks:
+            if needle in haystack:
+                return False
+            if compact_needle and compact_needle in haystack:
+                return False
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Inter-rater agreement
+# ---------------------------------------------------------------------------
+
+
+def compute_cohens_kappa(
+    y1: Sequence[Any],
+    y2: Sequence[Any],
+) -> float:
+    """Compute Cohen's kappa for two raters over paired categorical labels.
+
+    ``1.0`` is perfect agreement, ``0.0`` chance-level agreement, negative
+    values indicate systematic disagreement. Degenerate inputs (no items, or
+    both raters using a single identical label) return ``0.0`` / ``1.0``
+    respectively instead of raising.
+    """
+
+    first = list(y1)
+    second = list(y2)
+    if len(first) != len(second):
+        raise ValueError(
+            f"rater label sequences must have equal length ({len(first)} != {len(second)})"
+        )
+    n = len(first)
+    if n == 0:
+        return 0.0
+
+    agreements = sum(1 for a, b in zip(first, second) if a == b)
+    observed = agreements / float(n)
+
+    labels = set(first) | set(second)
+    expected = 0.0
+    for label in labels:
+        expected += (first.count(label) / float(n)) * (second.count(label) / float(n))
+
+    if expected >= 1.0:
+        # Both raters used exactly one (identical) category.
+        return 1.0 if observed >= 1.0 else 0.0
+
+    return (observed - expected) / (1.0 - expected)
