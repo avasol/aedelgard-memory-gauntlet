@@ -230,6 +230,28 @@ async def _close_client(client: Any) -> None:
         pass
 
 
+_FALKOR_START_TIMEOUT_S = 60
+
+
+async def _close_falkor_db(db: Any) -> None:
+    """Best-effort teardown of an embedded ``AsyncFalkorDB`` / ``redislite`` server."""
+    if db is None:
+        return
+    closer = getattr(db, "close", None)
+    if closer is not None:
+        try:
+            await _await_maybe(closer())
+        except Exception:  # pragma: no cover - closing must never mask real errors
+            pass
+    inner = getattr(db, "client", None)
+    cleanup = getattr(inner, "_cleanup", None)
+    if callable(cleanup):
+        try:
+            cleanup()
+        except Exception:  # pragma: no cover - closing must never mask real errors
+            pass
+
+
 # ---------------------------------------------------------------------------
 # Edge / result coercion helpers (tolerant of graphiti-core version drift)
 # ---------------------------------------------------------------------------
@@ -450,6 +472,14 @@ class GraphitiAdapter:
                 "instance>."
             ) from exc
 
+        try:
+            import redislite.client as _redislite_client  # noqa: PLC0415
+
+            if getattr(_redislite_client.RedisMixin, "start_timeout", 0) < _FALKOR_START_TIMEOUT_S:
+                _redislite_client.RedisMixin.start_timeout = _FALKOR_START_TIMEOUT_S
+        except Exception:  # pragma: no cover - defensive
+            pass
+
         db = AsyncFalkorDB(dbfilename=str(storage / _DB_FILENAME))
         driver = FalkorDriver(falkor_db=db, database=self.database)
         client = Graphiti(
@@ -461,7 +491,16 @@ class GraphitiAdapter:
         self._driver = driver
         # Build the schema before publishing the client: a failure leaves the
         # adapter in a clean "not yet initialised" state so it can be retried.
-        self._build_indices(client)
+        try:
+            self._build_indices(client)
+        except Exception:
+            try:
+                self._run(_close_falkor_db(db))
+            except Exception:  # pragma: no cover - defensive
+                pass
+            self._falkor_db = None
+            self._driver = None
+            raise
         self._client = client
         return client
 
@@ -488,6 +527,11 @@ class GraphitiAdapter:
         if self._client is not None:
             try:
                 self._run(_close_client(self._client))
+            except Exception:  # pragma: no cover - defensive
+                pass
+        if self._falkor_db is not None:
+            try:
+                self._run(_close_falkor_db(self._falkor_db))
             except Exception:  # pragma: no cover - defensive
                 pass
         self._client = None
@@ -545,19 +589,56 @@ class GraphitiAdapter:
         snippets: tuple[str, ...] = ()
         raw_count = 0
         filtered_stale = 0
+        effective_group_ids: list[str] | None = (
+            [corridor]
+            if corridor
+            else (
+                sorted(
+                    {
+                        str(ep["group_id"])
+                        for ep in self._episodes
+                        if ep.get("group_id")
+                    }
+                )
+                or None
+            )
+        )
         if limit > 0:
             client = self._ensure_client()
             # Over-fetch when superseded edges will be dropped so that the
             # caller still receives ``top_k`` *active* facts.
             num_results = limit if include_stale else limit * 2
-            result = self._run(
-                client.search(
-                    query,
-                    group_ids=[corridor] if corridor else None,
-                    num_results=num_results,
+            edges: list[Any] = []
+            if effective_group_ids and len(effective_group_ids) > 1:
+                # FalkorDBLite partitions graphs by group_id; search each known
+                # group_id so unscoped recall never returns empty across corridors.
+                per_group = max(1, num_results)
+                seen_keys: set[str] = set()
+                for gid in effective_group_ids:
+                    res = self._run(
+                        client.search(
+                            query,
+                            group_ids=[gid],
+                            num_results=per_group,
+                        )
+                    )
+                    for edge in _coerce_edges(res):
+                        dedup_key = str(
+                            _edge_get(edge, "uuid", None)
+                            or _format_edge(edge)
+                        )
+                        if dedup_key not in seen_keys:
+                            seen_keys.add(dedup_key)
+                            edges.append(edge)
+            else:
+                result = self._run(
+                    client.search(
+                        query,
+                        group_ids=effective_group_ids,
+                        num_results=num_results,
+                    )
                 )
-            )
-            edges = _coerce_edges(result)
+                edges = _coerce_edges(result)
             raw_count = len(edges)
             if not include_stale:
                 kept = [
@@ -739,14 +820,29 @@ class GraphitiAdapter:
     # -- teardown -----------------------------------------------------------
 
     def close(self) -> None:
-        """Close the Graphiti client and shut down the dedicated event loop."""
+        """Close the Graphiti client, embedded FalkorDBLite server, and event loop."""
         client = self._client
+        falkor_db = self._falkor_db
         loop = self._loop
-        if client is not None and loop is not None and not loop.closed:
-            try:
-                loop.run(_close_client(client))
-            except Exception:  # pragma: no cover - never mask teardown errors
-                pass
+        if loop is not None and not loop.closed:
+            if client is not None:
+                try:
+                    loop.run(_close_client(client))
+                except Exception:  # pragma: no cover - never mask teardown errors
+                    pass
+            if falkor_db is not None:
+                try:
+                    loop.run(_close_falkor_db(falkor_db))
+                except Exception:  # pragma: no cover - never mask teardown errors
+                    pass
+        elif falkor_db is not None:
+            inner = getattr(falkor_db, "client", None)
+            cleanup = getattr(inner, "_cleanup", None)
+            if callable(cleanup):
+                try:
+                    cleanup()
+                except Exception:  # pragma: no cover - never mask teardown errors
+                    pass
         self._client = None
         self._falkor_db = None
         self._driver = None

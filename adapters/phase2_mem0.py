@@ -480,7 +480,16 @@ class Mem0Adapter:
             "timestamp": timestamp,
             "infer": bool(infer),
         }
-        return client.add(messages, **_call_kwargs(client.add, desired))
+        kwargs = _call_kwargs(client.add, desired)
+        try:
+            return client.add(messages, **kwargs)
+        except ValueError as exc:
+            # OSS mem0ai 2.2.1 exposes ``timestamp`` in ``Memory.add``'s
+            # signature but rejects it at runtime as a cloud-only parameter.
+            if "timestamp" in kwargs and "timestamp" in str(exc).lower():
+                kwargs.pop("timestamp", None)
+                return client.add(messages, **kwargs)
+            raise
 
     # -- retrieval ----------------------------------------------------------
 
@@ -621,8 +630,17 @@ class Mem0Adapter:
             "limit": 1000,
         }
         args = _call_kwargs(client.get_all, desired)
+        # mem0ai 2.2.1 forbids top-level ``user_id`` when ``filters`` is used.
+        if "filters" in args:
+            args.pop("user_id", None)
         try:
             return client.get_all(**args)
+        except ValueError as exc:
+            if "user_id" in args and "filters" in str(exc).lower():
+                args.pop("user_id", None)
+                args["filters"] = {"user_id": self._user_id}
+                return client.get_all(**args)
+            raise
         except TypeError:  # pragma: no cover - defensive: vendor signature drift
             return client.get_all()
 
@@ -768,15 +786,14 @@ class Mem0Adapter:
                 continue
             seen.add(key)
             timestamp = item.get("created_at") or metadata.get("date")
-            desired = {
-                "user_id": user_id,
-                "run_id": run_id,
-                "metadata": metadata,
-                "timestamp": timestamp,
-                "infer": False,
-            }
-            args = _call_kwargs(client.add, desired)
-            client.add([{"role": "user", "content": text}], **args)
+            self._add(
+                [{"role": "user", "content": text}],
+                user_id=user_id,
+                run_id=run_id,
+                metadata=metadata,
+                timestamp=timestamp,
+                infer=False,
+            )
 
     def _discard_owned_client(self) -> None:
         if self._client is not None and self._owns_client:

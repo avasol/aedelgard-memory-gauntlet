@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import importlib
 import json
 import os
 import re
@@ -1077,6 +1078,19 @@ _LIVE_ADAPTERS: dict[str, bool] = {
     "aedelgard-live-bare-pip": False,
 }
 
+#: Phase 2 (real vendor) adapters: canonical name -> (module, class, extra kwargs).
+#:
+#: The vendor SDKs (``mem0ai`` / ``graphiti-core`` / ``letta-client``) are never
+#: imported here: both the adapter module and the SDK it wraps are resolved
+#: lazily inside the per-instance factory, so this module (and
+#: :func:`build_adapter_factories`) stays importable in an environment where only
+#: the Phase 1 runtime is installed.
+_PHASE2_ADAPTERS: dict[str, tuple[str, str, Mapping[str, Any]]] = {
+    "mem0-local": ("adapters.phase2_mem0", "Mem0Adapter", {}),
+    "graphiti-falkor": ("adapters.phase2_graphiti", "GraphitiAdapter", {}),
+    "letta-local": ("adapters.phase2_letta", "LettaAdapter", {}),
+}
+
 _ADAPTER_ALIASES: dict[str, str] = {
     "aedelgard": "aedelgard-overlaid",
     "overlaid": "aedelgard-overlaid",
@@ -1092,6 +1106,13 @@ _ADAPTER_ALIASES: dict[str, str] = {
     "live": "aedelgard-live-overlaid",
     "live-overlaid": "aedelgard-live-overlaid",
     "live-bare-pip": "aedelgard-live-bare-pip",
+    "mem0": "mem0-local",
+    "mem0-qdrant": "mem0-local",
+    "graphiti": "graphiti-falkor",
+    "zep": "graphiti-falkor",
+    "zep-graphiti": "graphiti-falkor",
+    "graphiti-falkordb": "graphiti-falkor",
+    "letta": "letta-local",
     "vendor-locked": "vendor-locked-native",
     "native": "vendor-locked-native",
     "native-lab-memory": "vendor-locked-native",
@@ -1191,6 +1212,43 @@ def _live_factory(
     factory.__name__ = f"make_{name.replace('-', '_')}"
     return factory
 
+
+def _phase2_factory(name: str, *, output_dir: Path) -> Callable[[], Any]:
+    """Factory for a Phase 2 (real vendor) adapter with isolated on-disk state.
+
+    Every call returns a *brand-new* adapter instance whose ``storage_dir`` is a
+    unique ``mkdtemp`` directory underneath
+    ``output_dir/_live_state/<canonical-adapter-name>/`` -- the same isolation
+    guarantee :func:`_live_factory` gives the on-disk Aedelgard adapters, so a
+    Session-16 swap can never share vendor memory between arms.
+
+    Nothing vendor-specific is imported while building the factory: the adapter
+    module is resolved on each call (and each adapter imports its SDK only when
+    the client is actually needed), which keeps ``mem0ai``, ``graphiti-core`` and
+    ``letta-client`` optional at import time.
+    """
+
+    module_name, class_name, extra_kwargs = _PHASE2_ADAPTERS[name]
+    base = Path(output_dir) / "_live_state" / name
+
+    def factory() -> Any:
+        module = importlib.import_module(module_name)  # lazy: vendor SDK optional
+        adapter_cls = getattr(module, class_name)
+        base.mkdir(parents=True, exist_ok=True)
+        storage_dir = Path(tempfile.mkdtemp(prefix="instance-", dir=str(base)))
+        kwargs = dict(extra_kwargs)
+        if name == "letta-local":
+            kwargs.setdefault("agent_name", f"g1-letta-{storage_dir.name}")
+            instance = adapter_cls(**kwargs)
+            instance.storage_dir = storage_dir
+            instance.name = name
+            return instance
+        return adapter_cls(storage_dir=storage_dir, **kwargs)
+
+    factory.__name__ = f"make_{name.replace('-', '_')}"
+    return factory
+
+
 def build_adapter_factories(
     names: Sequence[str],
     *,
@@ -1217,12 +1275,20 @@ def build_adapter_factories(
                 core_root=core_root,
             )
             continue
+        if canonical in _PHASE2_ADAPTERS:
+            factories[canonical] = _phase2_factory(canonical, output_dir=out)
+            continue
         if canonical == "vendor-locked-native":
             factories[canonical] = VendorLockedNativeAdapter
             continue
         unknown.append(str(requested))
     if unknown:
-        known = sorted(_PHASE1_ADAPTERS | set(_LIVE_ADAPTERS) | {"vendor-locked-native"})
+        known = sorted(
+            _PHASE1_ADAPTERS
+            | set(_LIVE_ADAPTERS)
+            | set(_PHASE2_ADAPTERS)
+            | {"vendor-locked-native"}
+        )
         raise ValueError(
             f"unknown adapter(s) {', '.join(sorted(set(unknown)))}; known adapters: "
             f"{', '.join(known)}"

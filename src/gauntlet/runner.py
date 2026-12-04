@@ -291,6 +291,29 @@ def _adapter_name(adapter: Any) -> str:
     return type(adapter).__name__
 
 
+def _close_adapter(adapter: Any) -> None:
+    """Best-effort ``adapter.close()`` that never masks the caller's exception.
+
+    Memory adapters hold file handles, sqlite connections or embedded vector
+    stores open for the duration of an arm, so the runner must always release
+    them -- both for the pre-swap instance (replaced mid-horizon) and for the
+    final active instance.  A missing, non-callable or failing ``close`` must
+    never turn a completed measurement into a crash, so errors are swallowed
+    here; exceptions raised by the arm body itself are never touched because
+    this helper is only ever called from ``finally`` blocks and ``_perform_swap``.
+    """
+
+    if adapter is None:  # pragma: no cover - defensive
+        return
+    closer = getattr(adapter, "close", None)
+    if not callable(closer):
+        return
+    try:
+        closer()
+    except Exception:  # pragma: no cover - defensive: vendor close failures
+        pass
+
+
 def _question(probe: Any) -> str:
     """Natural-language question of ``probe`` (never ground truth)."""
 
@@ -1030,17 +1053,23 @@ def _perform_swap(adapter: Any, adapter_factory: Callable[[], Any]) -> tuple[Any
     fresh = adapter_factory()
     if fresh is None:  # pragma: no cover - defensive
         fresh = adapter
-    portable = bool(getattr(fresh, "supports_cross_vendor_swap", False)) or bool(
-        getattr(adapter, "supports_cross_vendor_swap", False)
-    )
-    preserved = False
-    if portable:
-        try:
-            blob = adapter.export_state()
-            fresh.import_state(blob)
-            preserved = True
-        except Exception:  # pragma: no cover - defensive: vendor-locked memory
-            preserved = False
+    try:
+        portable = bool(getattr(fresh, "supports_cross_vendor_swap", False)) or bool(
+            getattr(adapter, "supports_cross_vendor_swap", False)
+        )
+        preserved = False
+        if portable:
+            try:
+                blob = adapter.export_state()
+                fresh.import_state(blob)
+                preserved = True
+            except Exception:  # pragma: no cover - defensive: vendor-locked memory
+                preserved = False
+    finally:
+        # The pre-swap instance is replaced for the rest of the arm: release its
+        # resources now, whether or not the state transfer succeeded.
+        if fresh is not adapter:
+            _close_adapter(adapter)
     return fresh, bool(preserved)
 
 
@@ -1077,30 +1106,36 @@ def run_track_b_arm(
     swap_preserved = False
     swap_at = max(1, int(spec.swap_session or SWAP_SESSION))
 
-    for position, turn in enumerate(turns, start=1):
-        if swap_occurred and position == swap_at:
-            adapter, swap_preserved = _perform_swap(adapter, adapter_factory)
-            if phase2_brain is not None:
-                brain = phase2_brain
-        adapter.ingest_session(turn)
-
     outcomes: list[Any] = []
     scores: list[Any] = []
     total_cost = 0.0
     session_index = len(turns)
-    for probe in probes:
-        outcome = _run_probe(
-            adapter=adapter,
-            probe=probe,
-            brain=brain,
-            schedule_name=spec.name,
-            adapter_name=adapter_name,
-            session_index=session_index,
-            top_k=top_k,
-        )
-        outcomes.append(outcome)
-        scores.append(_score_probe(probe, outcome))
-        total_cost += float(_outcome_get(outcome, "usd_cost", "cost_usd", default=0.0) or 0.0)
+    try:
+        for position, turn in enumerate(turns, start=1):
+            if swap_occurred and position == swap_at:
+                adapter, swap_preserved = _perform_swap(adapter, adapter_factory)
+                if phase2_brain is not None:
+                    brain = phase2_brain
+            adapter.ingest_session(turn)
+
+        for probe in probes:
+            outcome = _run_probe(
+                adapter=adapter,
+                probe=probe,
+                brain=brain,
+                schedule_name=spec.name,
+                adapter_name=adapter_name,
+                session_index=session_index,
+                top_k=top_k,
+            )
+            outcomes.append(outcome)
+            scores.append(_score_probe(probe, outcome))
+            total_cost += float(_outcome_get(outcome, "usd_cost", "cost_usd", default=0.0) or 0.0)
+    finally:
+        # Always release the final active adapter -- after a swap this is the
+        # fresh post-swap instance, otherwise the only instance ever created.
+        # Any exception raised by the arm body propagates untouched.
+        _close_adapter(adapter)
 
     return ArmRunResult(
         adapter_name=adapter_name,
