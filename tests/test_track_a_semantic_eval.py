@@ -127,7 +127,7 @@ def test_dual_judge_blinding_tiebreak_kappa_paired_ci_and_cpcaq(tmp_path: Path) 
     def j1_fn(prompt: str) -> EvalReply:
         j1_seen.append(prompt)
         # Disagrees with J2 on "19 days" (says No)
-        verdict = "No" if "19 days" in prompt or "5 days" in prompt or "Max" in prompt or "Tesla Model 3." in prompt else "Yes"
+        verdict = "No" if "19 days between A and B" in prompt or "5 days" in prompt or "Max" in prompt or "Tesla Model 3." in prompt else "Yes"
         return EvalReply(text=verdict, input_tokens=100, output_tokens=2, cost_usd=0.00002, latency_ms=10.0)
 
     def j2_fn(prompt: str) -> EvalReply:
