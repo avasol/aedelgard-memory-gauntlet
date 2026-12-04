@@ -20,7 +20,7 @@
 
 ## Architecture & Tracks
 
-- **Subject Under Test:** Public MIT repository `avasol/aedelgard-core` (pinned tag recorded in `PREREGISTRATION.md` before Run 1), evaluated under both **`aedelgard-overlaid`** (with `vendor/mempalace_patches/`) and **`aedelgard-bare-pip`** (stock `mempalace` control).
+- **Subject Under Test:** Public MIT repository `avasol/aedelgard-core` pinned at **`v1.28.165-mind`** (`51033683bd71a6e2ec313ede67ad325ca0ade552`, see `PREREGISTRATION.md` & `subject_pin.json`), evaluated under both **`aedelgard-overlaid`** (with `vendor/mempalace_patches/`) and **`aedelgard-bare-pip`** (stock `mempalace` control).
 - **Track A (Standard Public Benchmark Slice):** Frozen stratified slices of **LongMemEval** and **LoCoMo** (exact question IDs, dataset commit hashes, and RNG seed locked before Run 1).
 - **Track B (30-Session Model-Swap & Supersession Gauntlet):** Deterministic 30-session engineering workload testing:
   - **H1:** Superseded-fact rejection & historical auditability (`2×–3×` config/DB/auth changes with explicit dates)
