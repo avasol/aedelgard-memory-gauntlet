@@ -162,8 +162,8 @@ J3_DEFAULT_MODEL = "deepseek-ai/DeepSeek-V4.1-Flash-1017"
 JUDGE_TEMPERATURE = 0.0
 JUDGE_MAX_OUTPUT_TOKENS: dict[str, int] = {
     JUDGE_ROLE_J1: 10,
-    JUDGE_ROLE_J2: 64,
-    JUDGE_ROLE_J3: 512,
+    JUDGE_ROLE_J2: 512,
+    JUDGE_ROLE_J3: 2048,
 }
 
 #: Vendor endpoints (module-level so tests / proxies may override them).
