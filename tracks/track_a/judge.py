@@ -295,7 +295,7 @@ def _float(value: Any, *, default: float = 0.0) -> float:
         return default
 
 
-def _int(value: Any, *, default: int = 0) -> int:
+def _int(value: Any, default: int = 0) -> int:
     try:
         return int(value) if value is not None else default
     except (TypeError, ValueError):
@@ -1650,23 +1650,24 @@ def run_blind_judge(
         if actual != expected:
             raise RuntimeError(f"judge artifact hash verification failed for {name!r}")
 
-    # JUDGE_OK is the seal: written last, only after every artifact verified.
-    _write_json(
-        judge_ok_path,
-        {
-            "status": "ok",
-            "suite": "track-a-judge",
-            "judge_model": str(judge_model),
-            "blinding_clean": True,
-            "total_items": len(rows),
-            "total_judged": len(judged),
-            "total_errors": len(errors),
-            "total_parse_failures": len(parse_failures),
-            "source_outcomes_sha256": source_sha256,
-            "artifact_sha256": artifact_sha256,
-            "artifacts": sorted(artifact_sha256),
-        },
-    )
+    # JUDGE_OK is the seal: written last, only after every artifact verified AND zero judge errors.
+    if summary.get("total_errors", 0) == 0:
+        _write_json(
+            judge_ok_path,
+            {
+                "status": "ok",
+                "suite": "track-a-judge",
+                "judge_model": str(judge_model),
+                "blinding_clean": True,
+                "total_items": len(rows),
+                "total_judged": len(judged),
+                "total_errors": len(errors),
+                "total_parse_failures": len(parse_failures),
+                "source_outcomes_sha256": source_sha256,
+                "artifact_sha256": artifact_sha256,
+                "artifacts": sorted(artifact_sha256),
+            },
+        )
     return summary
 
 
