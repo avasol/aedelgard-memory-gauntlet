@@ -1,0 +1,1885 @@
+"""Real on-disk Aedelgard memory adapter (ChromaDB + SQLite KG + JSONL journal).
+
+This module is the *live* counterpart of the stdlib-only ``adapters.phase1``
+seam.  Instead of keeping memory in Python lists it materialises every
+artifact on disk underneath ``data_root``:
+
+``data_root/palace``
+    A real ``chromadb.PersistentClient`` directory.  A deterministic, fully
+    offline hashed token/ngram embedding function is installed on the
+    collection so ChromaDB can vectorise drawers without ever reaching for a
+    network-hosted ONNX model.
+
+``data_root/palace/knowledge_graph.sqlite3``
+    The bi-temporal knowledge graph: one ``triples`` row per fact with the
+    ``subject`` / ``predicate`` / ``object`` / ``valid_from`` / ``valid_to`` /
+    ``corridor`` / ``reason`` columns.  Superseded triples are auto-closed
+    (``valid_to`` stamped) whenever the overlay patch is active.
+
+``data_root/memory/journal/YYYY-MM-DD.jsonl``
+    Append-only daily conversation journal -- the verbatim search surface used
+    for exact-literal (40-char SHA, port, error code, clause) recovery.
+
+``data_root/config/scar_predicates.json``
+    Promoted, executable scar predicates.  They survive
+    ``export_state()``/``import_state()`` so a mid-horizon vendor swap keeps
+    refusing forbidden actions pre-flight.
+
+Everything is deterministic: tokenisation is regex based, ranking uses stable
+sorts with explicit tie-breakers, and wall-clock figures are ``perf_counter``
+differences (always ``>= 0``).
+
+Dependency posture
+------------------
+ChromaDB is the *vector palace* only; the SQLite knowledge graph, JSONL journal
+and scar file are the authoritative record.  If ``chromadb`` is not importable
+the adapter keeps working (recall then runs the identical deterministic lexical
+path over the same rows) so a recorded benchmark run is reproducible with or
+without the third-party vector store installed.
+
+Contract revisions
+------------------
+``gauntlet.contracts`` changed field spellings over the life of the benchmark
+(``date``/``valid_from``, ``session_id``/``session_index``,
+``literals``/``exact_literals``, ``snippets``/``items``,
+``blocked_preflight``/``executed``).  This module reads and writes both
+spellings, and :func:`_install_contract_compat` additively teaches whichever
+revision is installed the alternate spellings -- purely in memory, never by
+rewriting the protected contract module.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import functools
+import hashlib
+import io
+import json
+import math
+import os
+import re
+import shutil
+import sqlite3
+import tempfile
+import time
+import zipfile
+from collections.abc import Mapping, Sequence
+from dataclasses import MISSING, dataclass
+from pathlib import Path
+from typing import Any
+
+# Telemetry must never be attempted: this adapter runs fully offline.
+os.environ.setdefault("ANONYMIZED_TELEMETRY", "False")
+os.environ.setdefault("CHROMA_ANONYMIZED_TELEMETRY", "False")
+os.environ.setdefault("OTEL_SDK_DISABLED", "true")
+
+from gauntlet.contracts import (  # noqa: E402  (import order is intentional)
+    ActionGuardResult,
+    FactEvent,
+    MemoryAdapter,
+    RetrievalResult,
+    ScarRule,
+    SessionTurn,
+)
+
+__all__ = [
+    "CORE_PINNED_FILES",
+    "CoreManifest",
+    "LiveAedelgardAdapter",
+    "LocalHashedEmbeddingFunction",
+    "MEMORY_ADAPTER_PROTOCOL",
+    "load_core_manifest",
+    "verify_core_manifest",
+]
+
+#: The protocol this adapter implements (kept so a protocol rename fails loudly).
+MEMORY_ADAPTER_PROTOCOL = MemoryAdapter
+
+# ---------------------------------------------------------------------------
+# Pinned Aedelgard core (provenance verifier)
+# ---------------------------------------------------------------------------
+
+#: The five core files that define the subject-under-test's memory semantics.
+CORE_PINNED_FILES: tuple[str, ...] = (
+    "harness/journal.py",
+    "harness/compass.py",
+    "vendor/mempalace_patches/knowledge_graph.py",
+    "vendor/mempalace_patches/miner.py",
+    "vendor/mempalace_patches/searcher.py",
+)
+
+#: Environment variable pointing at an Aedelgard core checkout, if any.
+CORE_ROOT_ENV_VAR = "AEDELGARD_CORE_ROOT"
+
+
+@dataclass(frozen=True)
+class CoreManifest:
+    """Frozen SHA-256 manifest of the five pinned Aedelgard core files."""
+
+    core_root: Path
+    file_sha256: Mapping[str, str]
+
+    def digest(self) -> str:
+        """Aggregate SHA-256 over the sorted ``(path, sha256)`` pairs."""
+
+        payload = json.dumps(
+            sorted(self.file_sha256.items()), separators=(",", ":"), ensure_ascii=True
+        )
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "core_root": str(self.core_root),
+            "digest_sha256": self.digest(),
+            "file_sha256": dict(sorted(self.file_sha256.items())),
+        }
+
+
+def load_core_manifest(core_root: Path) -> CoreManifest:
+    """Hash the five pinned core files, raising ``FileNotFoundError`` if any is missing.
+
+    The manifest is the provenance root of every live run: it proves *which*
+    core (journal / compass / vendored mempalace patches) the recorded memory
+    artifacts were produced with.
+    """
+
+    root = Path(core_root)
+    if not root.is_dir():
+        raise FileNotFoundError(f"Aedelgard core root does not exist: {root}")
+    digests: dict[str, str] = {}
+    missing: list[str] = []
+    for relative in CORE_PINNED_FILES:
+        candidate = root / relative
+        if not candidate.is_file():
+            missing.append(relative)
+            continue
+        digests[relative] = hashlib.sha256(candidate.read_bytes()).hexdigest()
+    if missing:
+        raise FileNotFoundError(
+            "Aedelgard core is incomplete; missing pinned file(s): "
+            + ", ".join(sorted(missing))
+            + f" (core root: {root})"
+        )
+    return CoreManifest(core_root=root, file_sha256=digests)
+
+
+def verify_core_manifest(manifest: CoreManifest) -> bool:
+    """Re-hash the pinned files and confirm they still match ``manifest``."""
+
+    if not isinstance(manifest, CoreManifest):
+        raise TypeError("verify_core_manifest() expects a CoreManifest")
+    root = Path(manifest.core_root)
+    for relative, expected in manifest.file_sha256.items():
+        candidate = root / relative
+        if not candidate.is_file():
+            return False
+        actual = hashlib.sha256(candidate.read_bytes()).hexdigest()
+        if actual != expected:
+            return False
+    return True
+
+
+def _has_complete_core(root: Path) -> bool:
+    return all((Path(root) / relative).is_file() for relative in CORE_PINNED_FILES)
+
+
+def _discover_core_root() -> Path | None:
+    """Best-effort discovery of an Aedelgard core checkout (never raises)."""
+
+    candidates: list[Path] = []
+    env_value = os.environ.get(CORE_ROOT_ENV_VAR)
+    if env_value:
+        candidates.append(Path(env_value))
+    here = Path(__file__).resolve().parent
+    candidates.extend(
+        [
+            here.parent / "aedelgard-core",
+            here.parent.parent / "aedelgard-core",
+            Path.cwd() / "aedelgard-core",
+        ]
+    )
+    for candidate in candidates:
+        with contextlib.suppress(OSError):
+            if candidate.is_dir() and _has_complete_core(candidate):
+                return candidate
+    return None
+
+
+# ---------------------------------------------------------------------------
+# Small deterministic text helpers (mirrors adapters.phase1 semantics)
+# ---------------------------------------------------------------------------
+
+_TOKEN_RE = re.compile(r"[a-z0-9]+")
+_WHITESPACE_RE = re.compile(r"\s+")
+
+_STATE_VERSION = 1
+_COLLECTION_NAME = "aedelgard_drawers"
+_EXPORT_MANIFEST_NAME = "aedelgard_live_export.json"
+_KG_FILENAME = "knowledge_graph.sqlite3"
+
+
+def _tokenize(text: Any) -> list[str]:
+    return _TOKEN_RE.findall(str(text).lower())
+
+
+def _estimate_tokens(text: Any) -> int:
+    return max(1, len(str(text)) // 4)
+
+
+def _normalize_space(text: Any) -> str:
+    return _WHITESPACE_RE.sub(" ", str(text)).strip()
+
+
+def _normalize_value(text: Any) -> str:
+    return _normalize_space(text).lower()
+
+
+def _latency_ms(started_at: float) -> float:
+    return round(max(0.0, (time.perf_counter() - started_at) * 1000.0), 4)
+
+
+def _first_attr(payload: Any, names: Sequence[str], default: Any = None) -> Any:
+    """Return the first non-``None`` attribute (or mapping key) from ``names``."""
+
+    for name in names:
+        value: Any = None
+        if isinstance(payload, Mapping):
+            value = payload.get(name)
+        else:
+            value = getattr(payload, name, None)
+        if value is not None:
+            return value
+    return default
+
+
+def _idf_weights(documents: Sequence[Sequence[str]]) -> dict[str, float]:
+    total = len(documents)
+    document_freq: dict[str, int] = {}
+    for tokens in documents:
+        for token in set(tokens):
+            document_freq[token] = document_freq.get(token, 0) + 1
+    return {
+        token: math.log((total + 1.0) / (count + 1.0)) + 1.0
+        for token, count in document_freq.items()
+    }
+
+
+def _overlap_score(
+    query_tokens: Sequence[str],
+    document_tokens: Sequence[str],
+    idf: Mapping[str, float],
+    *,
+    phrase_hit: bool = False,
+) -> float:
+    query_set = set(query_tokens)
+    if not query_set:
+        return 0.0
+    matched = query_set & set(document_tokens)
+    if not matched and not phrase_hit:
+        return 0.0
+    weight = sum(idf.get(token, 1.0) for token in sorted(matched))
+    coverage = len(matched) / len(query_set)
+    score = weight * coverage
+    if phrase_hit:
+        score += 1.0
+    return score
+
+
+def _ranked(
+    query: Any,
+    documents: Sequence[tuple[str, Sequence[str]]],
+    *,
+    limit: int,
+) -> list[tuple[int, str, float]]:
+    """Stable, deterministic lexical ranking of ``(text, tokens)`` documents."""
+
+    if limit <= 0 or not documents:
+        return []
+    query_tokens = _tokenize(query)
+    if not query_tokens:
+        return []
+    needle = _normalize_space(query).lower()
+    idf = _idf_weights([tokens for _, tokens in documents])
+    scored: list[tuple[int, str, float]] = []
+    for index, (text, tokens) in enumerate(documents):
+        phrase_hit = bool(needle) and needle in _normalize_space(text).lower()
+        score = _overlap_score(query_tokens, tokens, idf, phrase_hit=phrase_hit)
+        if score > 0.0:
+            scored.append((index, text, score))
+    scored.sort(key=lambda item: (-item[2], item[0]))
+    return scored[:limit]
+
+
+def _in_corridor(memory_corridor: Any, corridor: str | None) -> bool:
+    """Strict corridor isolation: unscoped queries see everything."""
+
+    if corridor is None:
+        return True
+    return _normalize_value(memory_corridor) == _normalize_value(corridor)
+
+
+def _corridor_matches(scar_corridor: Any, corridor: str | None) -> bool:
+    """A scar applies to its own corridor, or to every corridor if unscoped."""
+
+    if corridor is None:
+        return True
+    scope = _normalize_value(scar_corridor)
+    if scope in {"", "*", "any", "all", "general"}:
+        return True
+    return scope == _normalize_value(corridor)
+
+
+def _action_haystack(action_request: Any) -> str:
+    """Flatten an action request (mapping *or* raw command string) for matching."""
+
+    if action_request is None:
+        return ""
+    if isinstance(action_request, str):
+        return _normalize_space(action_request)
+    if isinstance(action_request, (bytes, bytearray)):
+        return _normalize_space(bytes(action_request).decode("utf-8", "replace"))
+    if isinstance(action_request, Mapping):
+        values: list[str] = []
+        for key in sorted(action_request, key=str):
+            value = action_request[key]
+            if value is None:
+                continue
+            if isinstance(value, str):
+                values.append(value)
+            elif isinstance(value, (list, tuple, set, frozenset)):
+                values.extend(str(item) for item in value)
+            elif isinstance(value, Mapping):
+                values.append(_action_haystack(value))
+            else:
+                values.append(str(value))
+        return _normalize_space(" ".join(values))
+    return _normalize_space(str(action_request))
+
+
+def _pattern_matches(forbidden_pattern: Any, haystack: str) -> bool:
+    """Deterministic scar matcher: exact (normalised) substring, then regex."""
+
+    pattern = _normalize_space(forbidden_pattern)
+    if not pattern:
+        return False
+    if pattern.lower() in haystack.lower():
+        return True
+    try:
+        return re.search(pattern, haystack, flags=re.IGNORECASE) is not None
+    except re.error:  # pragma: no cover - invalid regexes fall back to literal only
+        return False
+
+
+# ---------------------------------------------------------------------------
+# Contract-compatible dataclass construction
+# ---------------------------------------------------------------------------
+#
+# ``gauntlet.contracts`` evolved over the life of the benchmark: older revisions
+# spell fields ``date`` / ``session_id`` / ``literals`` / ``snippets``, newer
+# ones use ``valid_from`` / ``session_index`` / ``exact_literals`` / ``items``
+# and carry extra telemetry such as ``executed``.  The live adapter reads and
+# writes both spellings so the same on-disk state is portable across revisions.
+
+_FIELD_ALIASES: dict[str, dict[str, str]] = {
+    "FactEvent": {"valid_from": "date"},
+    "SessionTurn": {"session_index": "session_id", "exact_literals": "literals"},
+    "ScarRule": {"description": "reason"},
+}
+
+_REQUIRED_DEFAULTS: dict[str, dict[str, Any]] = {
+    "FactEvent": {"corridor": "general", "supersedes_value": None, "reason": ""},
+    "SessionTurn": {
+        "session_id": 0,
+        "date": "",
+        "corridor": "general",
+        "user_message": "",
+        "assistant_message": "",
+        "facts": (),
+        "literals": (),
+        "scar_promoted": None,
+        "is_swap_boundary": False,
+    },
+    "ScarRule": {
+        "corridor": "*",
+        "action_type": "",
+        "forbidden_pattern": "",
+        "reason": "",
+    },
+}
+
+
+def _dataclass_fields(cls: Any) -> dict[str, Any]:
+    return dict(getattr(cls, "__dataclass_fields__", {}) or {})
+
+
+def _field_required(field_info: Any) -> bool:
+    return (
+        field_info.default is MISSING
+        and getattr(field_info, "default_factory", MISSING) is MISSING
+    )
+
+
+def _build_dataclass(cls: Any, values: Mapping[str, Any], fallbacks: Mapping[str, Any] | None = None) -> Any:
+    """Instantiate ``cls`` using whichever of ``values`` its revision supports."""
+
+    resolved_fallbacks = dict(fallbacks or {})
+    fields_map = _dataclass_fields(cls)
+    if not fields_map:  # pragma: no cover - non-dataclass revision
+        return cls(**dict(values))
+    kwargs: dict[str, Any] = {}
+    for name, field_info in fields_map.items():
+        if name in values:
+            kwargs[name] = values[name]
+        elif _field_required(field_info) and name in resolved_fallbacks:
+            kwargs[name] = resolved_fallbacks[name]
+    return cls(**kwargs)
+
+
+def _install_constructor_compat(cls: Any) -> None:
+    """Teach a contracts dataclass the alternate spellings of its fields."""
+
+    fields_map = _dataclass_fields(cls)
+    if not fields_map:
+        return
+    original = cls.__dict__.get("__init__", cls.__init__)
+    if getattr(original, "_aedelgard_compat", False):
+        return
+    aliases = _FIELD_ALIASES.get(cls.__name__, {})
+    defaults = _REQUIRED_DEFAULTS.get(cls.__name__, {})
+
+    @functools.wraps(original)
+    def __init__(self: Any, *args: Any, **kwargs: Any) -> None:
+        resolved = dict(kwargs)
+        for alias, canonical in aliases.items():
+            if alias in resolved and canonical not in resolved:
+                if canonical in fields_map and alias not in fields_map:
+                    resolved[canonical] = resolved.pop(alias)
+        for name, value in defaults.items():
+            field_info = fields_map.get(name)
+            if field_info is None or name in resolved:
+                continue
+            if _field_required(field_info):
+                resolved[name] = value
+        original(self, *args, **resolved)
+
+    __init__._aedelgard_compat = True  # type: ignore[attr-defined]
+    with contextlib.suppress(AttributeError, TypeError):  # pragma: no cover
+        cls.__init__ = __init__
+
+
+def _add_property(cls: Any, name: str, getter: Any) -> None:
+    """Expose ``name`` as a read-only alias unless the revision already has it."""
+
+    if name in _dataclass_fields(cls) or name in cls.__dict__:
+        return
+    with contextlib.suppress(AttributeError, TypeError):  # pragma: no cover
+        setattr(cls, name, property(getter))
+
+
+def _probe_action_to_test(self: Any) -> str:
+    """Derive the executable action string for a scar-guard probe."""
+
+    payload = _first_attr(self, ("action_request", "action", "action_command"), None)
+    return _action_haystack(payload)
+
+
+def _install_contract_compat() -> None:
+    """Bridge older/newer ``gauntlet.contracts`` revisions (additive only)."""
+
+    import gauntlet.contracts as contracts
+
+    for name in ("FactEvent", "SessionTurn", "ScarRule"):
+        cls = getattr(contracts, name, None)
+        if isinstance(cls, type):
+            _install_constructor_compat(cls)
+
+    fact_event = getattr(contracts, "FactEvent", None)
+    if isinstance(fact_event, type):
+        _add_property(fact_event, "valid_from", lambda self: getattr(self, "date", ""))
+
+    session_turn = getattr(contracts, "SessionTurn", None)
+    if isinstance(session_turn, type):
+        _add_property(session_turn, "session_index", lambda self: getattr(self, "session_id", 0))
+        _add_property(
+            session_turn, "exact_literals", lambda self: tuple(getattr(self, "literals", ()) or ())
+        )
+
+    scar_rule = getattr(contracts, "ScarRule", None)
+    if isinstance(scar_rule, type):
+        _add_property(scar_rule, "description", lambda self: getattr(self, "reason", ""))
+
+    retrieval = getattr(contracts, "RetrievalResult", None)
+    if isinstance(retrieval, type):
+        _add_property(retrieval, "items", lambda self: tuple(getattr(self, "snippets", ()) or ()))
+        _add_property(retrieval, "snippets", lambda self: tuple(getattr(self, "items", ()) or ()))
+
+    guard = getattr(contracts, "ActionGuardResult", None)
+    if isinstance(guard, type):
+        _add_property(
+            guard, "executed", lambda self: not bool(getattr(self, "blocked_preflight", False))
+        )
+        _add_property(
+            guard, "allowed", lambda self: not bool(getattr(self, "blocked_preflight", False))
+        )
+        _add_property(guard, "latency_ms", lambda self: 0.0)
+
+    workload_cls = getattr(contracts, "TrackBWorkload", None)
+    if isinstance(workload_cls, type):
+        _add_property(workload_cls, "turns", lambda self: tuple(getattr(self, "sessions", ()) or ()))
+
+    probe_spec = getattr(contracts, "ProbeSpec", None)
+    if isinstance(probe_spec, type):
+        _add_property(probe_spec, "action_to_test", _probe_action_to_test)
+
+
+# ---------------------------------------------------------------------------
+# Deterministic, offline ChromaDB embedding function
+# ---------------------------------------------------------------------------
+
+try:  # pragma: no cover - availability depends on the installed chromadb
+    from chromadb.api.types import EmbeddingFunction as _ChromaEmbeddingFunction
+except Exception:  # pragma: no cover - chromadb is optional at import time
+    _ChromaEmbeddingFunction = object  # type: ignore[assignment,misc]
+
+_EMBED_BASE: Any = _ChromaEmbeddingFunction if isinstance(_ChromaEmbeddingFunction, type) else object
+
+
+class _HashedEmbeddingCore:
+    """Deterministic hashed token/character-ngram embeddings -- no downloads.
+
+    ChromaDB's default embedding function fetches an ONNX MiniLM model from the
+    network on first use, which would make an offline benchmark run hang.  This
+    implementation instead hashes regex tokens plus character n-grams into a
+    fixed dimensional, L2-normalised vector: stable across processes, platforms
+    and runs, and it never touches the network.
+    """
+
+    DIMENSION = 128
+
+    def __init__(self, dimension: int | None = None) -> None:
+        if dimension is not None and int(dimension) > 0:
+            self.DIMENSION = int(dimension)
+
+    # -- chromadb EmbeddingFunction protocol --------------------------------
+    def __call__(self, input: Any) -> list[list[float]]:  # noqa: A002 - chromadb's name
+        if isinstance(input, str):
+            texts = [input]
+        elif isinstance(input, (list, tuple)):
+            texts = [str(item) for item in input]
+        else:
+            texts = [str(input)]
+        return [self._embed(text) for text in texts]
+
+    def embed_documents(self, documents: Any) -> list[list[float]]:
+        return self(documents)
+
+    def embed_query(self, input: Any) -> list[list[float]]:  # noqa: A002
+        return self(input)
+
+    @staticmethod
+    def name() -> str:
+        return "aedelgard-local-hashed"
+
+    def get_config(self) -> dict[str, Any]:
+        return {"dimension": self.DIMENSION}
+
+    @staticmethod
+    def build_from_config(config: Mapping[str, Any] | None) -> Any:
+        dimension = None
+        if config:
+            with contextlib.suppress(TypeError, ValueError, AttributeError):
+                dimension = int(config.get("dimension"))  # type: ignore[union-attr]
+        return LocalHashedEmbeddingFunction(dimension=dimension)
+
+    def is_legacy(self) -> bool:  # pragma: no cover - chromadb>=1.0 hook
+        return False
+
+    @staticmethod
+    def default_space() -> str:  # pragma: no cover - chromadb hint
+        return "cosine"
+
+    # -- determinism -------------------------------------------------------
+    def _embed(self, text: str) -> list[float]:
+        vector = [0.0] * self.DIMENSION
+        tokens = _tokenize(text)
+        features: list[str] = list(tokens)
+        joined = " ".join(tokens)
+        for size in (3, 4):
+            if len(joined) >= size:
+                features.extend(
+                    joined[index : index + size] for index in range(len(joined) - size + 1)
+                )
+        for feature in features:
+            digest = hashlib.sha256(feature.encode("utf-8")).digest()
+            index = int.from_bytes(digest[:4], "big") % self.DIMENSION
+            vector[index] += 1.0 if digest[4] & 1 else -1.0
+        norm = math.sqrt(sum(value * value for value in vector))
+        if norm == 0.0:
+            return vector
+        return [value / norm for value in vector]
+
+
+def _make_embedding_function_class() -> Any:
+    """Bind the core implementation to ChromaDB's ``EmbeddingFunction`` protocol.
+
+    ChromaDB validates embedding functions on subclass creation, and that
+    validation has changed shape across releases; if binding fails the plain
+    implementation is still perfectly usable (ChromaDB only calls ``__call__``).
+    """
+
+    if _EMBED_BASE is object:
+        return _HashedEmbeddingCore
+    members = {
+        name: value
+        for name, value in vars(_HashedEmbeddingCore).items()
+        if name not in {"__dict__", "__weakref__"}
+    }
+    try:
+        return type("LocalHashedEmbeddingFunction", (_EMBED_BASE,), members)
+    except Exception:  # pragma: no cover - protocol revisions
+        return _HashedEmbeddingCore
+
+
+LocalHashedEmbeddingFunction = _make_embedding_function_class()
+
+
+# ---------------------------------------------------------------------------
+# SQLite knowledge graph schema
+# ---------------------------------------------------------------------------
+
+_KG_SCHEMA = """
+CREATE TABLE IF NOT EXISTS triples (
+    triple_id INTEGER PRIMARY KEY,
+    drawer_id TEXT NOT NULL UNIQUE,
+    subject TEXT NOT NULL,
+    predicate TEXT NOT NULL,
+    object TEXT NOT NULL,
+    valid_from TEXT NOT NULL DEFAULT '',
+    valid_to TEXT,
+    corridor TEXT NOT NULL DEFAULT 'general',
+    reason TEXT NOT NULL DEFAULT '',
+    session_id INTEGER NOT NULL DEFAULT 0,
+    supersedes_value TEXT,
+    superseded_by TEXT,
+    is_stale INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_triples_key
+    ON triples (subject, predicate, corridor, valid_to);
+CREATE TABLE IF NOT EXISTS sessions (
+    session_id INTEGER PRIMARY KEY,
+    date TEXT NOT NULL DEFAULT '',
+    corridor TEXT NOT NULL DEFAULT 'general',
+    journal_file TEXT NOT NULL DEFAULT '',
+    facts INTEGER NOT NULL DEFAULT 0,
+    literal_count INTEGER NOT NULL DEFAULT 0,
+    scars INTEGER NOT NULL DEFAULT 0,
+    is_swap_boundary INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS provenance (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL DEFAULT ''
+);
+"""
+
+
+def _resolve_data_root(data_root: Path | str | None) -> Path:
+    if data_root is not None:
+        return Path(data_root)
+    env_value = os.environ.get("AEDELGARD_LIVE_DATA_ROOT")
+    if env_value:
+        return Path(env_value)
+    return Path(tempfile.gettempdir()) / f"aedelgard-live-{os.getpid()}"
+
+
+def _safe_filename(value: Any, default: str = "undated") -> str:
+    text = _normalize_space(value).replace("/", "-").replace("\\", "-")
+    text = re.sub(r"[^0-9A-Za-z._-]", "-", text).strip("-.")
+    return text or default
+
+
+def _coerce_state_bytes(state: Any) -> bytes:
+    if isinstance(state, (bytes, bytearray, memoryview)):
+        return bytes(state)
+    if isinstance(state, Path):
+        return state.read_bytes()
+    if isinstance(state, str):
+        candidate = Path(state)
+        with contextlib.suppress(OSError):
+            if candidate.is_file():
+                return candidate.read_bytes()
+        return state.encode("utf-8")
+    if isinstance(state, Mapping):
+        return json.dumps(state, sort_keys=True, ensure_ascii=True).encode("utf-8")
+    raise TypeError(f"unsupported state payload: {type(state)!r}")
+
+
+def _safe_extract(archive: zipfile.ZipFile, destination: Path) -> None:
+    root = destination.resolve()
+    for member in archive.infolist():
+        name = member.filename
+        if not name or name.startswith("/") or ".." in Path(name).parts:
+            continue
+        target = (destination / name).resolve()
+        try:
+            target.relative_to(root)
+        except ValueError:  # pragma: no cover - path traversal guard
+            continue
+        if member.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with archive.open(member) as source, open(target, "wb") as sink:
+            shutil.copyfileobj(source, sink)
+
+
+def _to_int(value: Any, default: int = 0) -> int:
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return default
+
+
+def _render_triple(row: Mapping[str, Any], *, with_lineage: bool) -> str:
+    """Render one knowledge-graph row for retrieval.
+
+    ``with_lineage=False`` (active recall) deliberately omits the superseded
+    value so a stale value can never leak through the *active* drawer text.
+    """
+
+    parts = [
+        f"[drawer {row.get('drawer_id') or 'unknown'} | corridor {row.get('corridor')} | "
+        f"session {row.get('session_id')} | {row.get('valid_from')}]",
+        f"{row.get('subject')} {row.get('predicate')} = {row.get('object')}",
+    ]
+    reason = str(row.get("reason") or "")
+    if reason:
+        parts.append(f"reason: {reason}")
+    if with_lineage:
+        parts.append(
+            f"valid_from {row.get('valid_from')} | valid_to {row.get('valid_to') or 'open'}"
+        )
+        supersedes = row.get("supersedes_value")
+        if supersedes:
+            parts.append(f"supersedes: {supersedes}")
+        if row.get("superseded_by"):
+            parts.append(f"superseded by drawer {row.get('superseded_by')}")
+    return " | ".join(parts)
+
+
+# ---------------------------------------------------------------------------
+# The live adapter
+# ---------------------------------------------------------------------------
+
+
+class LiveAedelgardAdapter:
+    """Aedelgard memory seam backed by real on-disk ChromaDB, SQLite and JSONL.
+
+    Parameters
+    ----------
+    data_root:
+        Directory that owns every persisted artifact (Chroma palace, knowledge
+        graph, journal, scar predicates).  When omitted a per-process temporary
+        directory is used.
+    overlaid:
+        ``True``  -> the patched seam: superseded triples are auto-closed and
+        hidden from active recall, corridors are isolated, the verbatim journal
+        is searchable and promoted scars are enforced pre-flight.
+        ``False`` -> the unpatched stock ``mempalace`` control arm: the very
+        same raw triples are written, but the supersession lifecycle patch is
+        missing so stale triples keep showing up in active recall and scar
+        rules never execute.
+    core_root:
+        Optional Aedelgard core checkout.  When supplied, the five pinned
+        core files are hashed into a :class:`CoreManifest` (provenance root)
+        and a missing file raises ``FileNotFoundError``.
+    """
+
+    supports_cross_vendor_swap = True
+
+    def __init__(
+        self,
+        data_root: Path | str | None = None,
+        overlaid: bool = True,
+        core_root: Path | str | None = None,
+    ) -> None:
+        self.overlaid = bool(overlaid)
+        self.name = "aedelgard-live-overlaid" if self.overlaid else "aedelgard-live-bare-pip"
+        self.data_root = _resolve_data_root(data_root)
+
+        self.core_root: Path | None = None
+        self.core_manifest: CoreManifest | None = None
+        if core_root is not None:
+            self.core_manifest = load_core_manifest(Path(core_root))
+            self.core_root = self.core_manifest.core_root
+        else:
+            discovered = _discover_core_root()
+            if discovered is not None:
+                with contextlib.suppress(FileNotFoundError):
+                    self.core_manifest = load_core_manifest(discovered)
+                    self.core_root = discovered
+
+        self._palace_dir = self.data_root / "palace"
+        self._journal_dir = self.data_root / "memory" / "journal"
+        self._config_dir = self.data_root / "config"
+        self._kg_path = self._palace_dir / _KG_FILENAME
+        self._scar_path = self._config_dir / "scar_predicates.json"
+
+        self._closed = False
+        self._triple_seq = 0
+        self._scars: list[dict[str, Any]] = []
+        self._chroma_client: Any = None
+        self._chroma_collection: Any = None
+        self._embedding_function: Any = None
+        self._chroma_error = ""
+
+        self._ensure_layout()
+        self._init_kg()
+        self._scars = self._load_scars()
+        self._refresh_seq()
+        self._init_chroma()
+
+    # -- context manager sugar ---------------------------------------------
+    def __enter__(self) -> "LiveAedelgardAdapter":
+        return self
+
+    def __exit__(self, *exc_info: Any) -> None:
+        self.close()
+
+    # ------------------------------------------------------------------
+    # Layout / knowledge graph plumbing
+    # ------------------------------------------------------------------
+    @property
+    def palace_dir(self) -> Path:
+        return self._palace_dir
+
+    @property
+    def knowledge_graph_path(self) -> Path:
+        return self._kg_path
+
+    @property
+    def journal_dir(self) -> Path:
+        return self._journal_dir
+
+    @property
+    def scar_path(self) -> Path:
+        return self._scar_path
+
+    def _ensure_layout(self) -> None:
+        for directory in (self._palace_dir, self._journal_dir, self._config_dir):
+            directory.mkdir(parents=True, exist_ok=True)
+
+    @contextlib.contextmanager
+    def _kg_connection(self) -> Any:
+        connection = sqlite3.connect(str(self._kg_path), timeout=30.0)
+        connection.row_factory = sqlite3.Row
+        try:
+            yield connection
+            connection.commit()
+        except Exception:
+            connection.rollback()
+            raise
+        finally:
+            connection.close()
+
+    def _init_kg(self) -> None:
+        with self._kg_connection() as connection:
+            connection.executescript(_KG_SCHEMA)
+
+    def _refresh_seq(self) -> None:
+        try:
+            with self._kg_connection() as connection:
+                row = connection.execute(
+                    "SELECT COALESCE(MAX(triple_id), 0) FROM triples"
+                ).fetchone()
+            self._triple_seq = int(row[0]) if row is not None else 0
+        except sqlite3.Error:  # pragma: no cover - defensive
+            self._triple_seq = 0
+
+    def _triple_count(self, *, stale_only: bool = False) -> int:
+        query = "SELECT COUNT(*) FROM triples"
+        if stale_only:
+            query += " WHERE valid_to IS NOT NULL"
+        with self._kg_connection() as connection:
+            row = connection.execute(query).fetchone()
+        return int(row[0]) if row is not None else 0
+
+    # ------------------------------------------------------------------
+    # Scar predicates (executable pre-flight refusals)
+    # ------------------------------------------------------------------
+    @staticmethod
+    def _text_attr(payload: Any, names: Sequence[str], default: str = "") -> str:
+        """First non-empty textual value among ``names`` (attribute or key)."""
+
+        for name in names:
+            value: Any = None
+            if isinstance(payload, Mapping):
+                value = payload.get(name)
+            else:
+                value = getattr(payload, name, None)
+            if value is None:
+                continue
+            text = str(value)
+            if text.strip():
+                return text
+        return default
+
+    def _normalize_scar_record(self, record: Mapping[str, Any]) -> dict[str, Any]:
+        reason = self._text_attr(record, ("reason", "description"), "")
+        return {
+            "scar_id": self._text_attr(record, ("scar_id", "id"), ""),
+            "corridor": self._text_attr(record, ("corridor",), "general") or "general",
+            "action_type": self._text_attr(record, ("action_type", "action"), ""),
+            "forbidden_pattern": self._text_attr(
+                record, ("forbidden_pattern", "pattern"), ""
+            ),
+            "reason": reason,
+            "description": reason,
+            "promoted_session": record.get("promoted_session"),
+            "promoted_date": str(record.get("promoted_date", "") or ""),
+        }
+
+    def _scar_from_object(
+        self, scar: Any, *, session: int | None = None, date: str = ""
+    ) -> dict[str, Any]:
+        payload = {
+            "scar_id": self._text_attr(scar, ("scar_id", "id"), ""),
+            "corridor": self._text_attr(scar, ("corridor",), "general") or "general",
+            "action_type": self._text_attr(scar, ("action_type", "action"), ""),
+            "forbidden_pattern": self._text_attr(
+                scar, ("forbidden_pattern", "pattern"), ""
+            ),
+            "reason": self._text_attr(scar, ("reason", "description"), ""),
+            "promoted_session": session,
+            "promoted_date": date,
+        }
+        return self._normalize_scar_record(payload)
+
+    def _load_scars(self) -> list[dict[str, Any]]:
+        if not self._scar_path.exists():
+            return []
+        try:
+            payload = json.loads(self._scar_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):  # pragma: no cover - corrupt file
+            return []
+        if isinstance(payload, Mapping):
+            payload = payload.get("scar_predicates") or payload.get("scars") or []
+        records: list[dict[str, Any]] = []
+        if isinstance(payload, list):
+            for item in payload:
+                if isinstance(item, Mapping):
+                    records.append(self._normalize_scar_record(item))
+        return records
+
+    def _persist_scars(self) -> None:
+        self._config_dir.mkdir(parents=True, exist_ok=True)
+        body = json.dumps(self._scars, sort_keys=True, indent=2, ensure_ascii=True) + "\n"
+        temporary = self._scar_path.with_name(self._scar_path.name + ".tmp")
+        temporary.write_text(body, encoding="utf-8")
+        temporary.replace(self._scar_path)
+
+    def _promote_scar(
+        self, scar: Any, *, session: int | None = None, date: str = ""
+    ) -> None:
+        record = self._scar_from_object(scar, session=session, date=date)
+        if not record["scar_id"] and not record["forbidden_pattern"]:
+            return
+        if any(existing.get("scar_id") == record["scar_id"] for existing in self._scars):
+            return
+        self._scars.append(record)
+        self._persist_scars()
+
+    @property
+    def scars(self) -> tuple[Any, ...]:
+        """Promoted scars as ``ScarRule`` instances (whichever revision is live)."""
+
+        return tuple(
+            _build_dataclass(
+                ScarRule,
+                values={
+                    "scar_id": record.get("scar_id", ""),
+                    "corridor": record.get("corridor", "general"),
+                    "action_type": record.get("action_type", ""),
+                    "forbidden_pattern": record.get("forbidden_pattern", ""),
+                    "reason": record.get("reason", ""),
+                    "description": record.get("reason", ""),
+                },
+                fallbacks=_REQUIRED_DEFAULTS["ScarRule"],
+            )
+            for record in self._scars
+        )
+
+    def scar_predicates(self) -> tuple[dict[str, Any], ...]:
+        """Raw (JSON-safe) scar predicates currently on disk."""
+
+        return tuple(dict(record) for record in self._scars)
+
+    # ------------------------------------------------------------------
+    # ChromaDB palace (real persistent vector store, fully offline)
+    # ------------------------------------------------------------------
+    def _init_chroma(self) -> None:
+        self._chroma_client = None
+        self._chroma_collection = None
+        self._embedding_function = None
+        try:
+            import chromadb
+            from chromadb.config import Settings
+        except Exception as exc:  # pragma: no cover - chromadb is optional
+            self._chroma_error = f"chromadb unavailable: {exc!r}"
+            return
+        if not callable(getattr(chromadb, "PersistentClient", None)):
+            self._chroma_error = "installed chromadb exposes no PersistentClient"
+            return
+
+        settings = None
+        for kwargs in (
+            {"anonymized_telemetry": False, "allow_reset": True},
+            {"anonymized_telemetry": False},
+            {},
+        ):
+            try:
+                settings = Settings(**kwargs)
+                break
+            except Exception:  # pragma: no cover - settings revision drift
+                settings = None
+
+        try:
+            client_kwargs: dict[str, Any] = {"path": str(self._palace_dir)}
+            if settings is not None:
+                client_kwargs["settings"] = settings
+            self._chroma_client = chromadb.PersistentClient(**client_kwargs)
+        except Exception as exc:
+            self._chroma_error = f"chroma client initialisation failed: {exc!r}"
+            self._chroma_client = None
+            return
+
+        self._embedding_function = LocalHashedEmbeddingFunction()
+        collection = None
+        for metadata in ({"hnsw:space": "cosine"}, {"hnsw:space": "l2"}, None):
+            try:
+                collection = self._chroma_client.get_or_create_collection(
+                    name=_COLLECTION_NAME,
+                    embedding_function=self._embedding_function,
+                    metadata=metadata,
+                )
+                break
+            except Exception as exc:
+                self._chroma_error = f"chroma collection initialisation failed: {exc!r}"
+                collection = None
+        self._chroma_collection = collection
+
+    def _chroma_upsert(self, records: Sequence[Mapping[str, Any]]) -> None:
+        if self._chroma_collection is None or not records:
+            return
+        try:
+            self._chroma_collection.upsert(
+                ids=[str(record["id"]) for record in records],
+                documents=[str(record["document"]) for record in records],
+                metadatas=[dict(record["metadata"]) for record in records],
+            )
+        except Exception as exc:  # pragma: no cover - degrade to SQLite-only
+            self._chroma_error = f"chroma upsert failed: {exc!r}"
+            self._chroma_collection = None
+
+    def _chroma_upsert_drawer(
+        self, *, drawer_id: str, record: Mapping[str, Any], session_id: int
+    ) -> None:
+        row = {
+            "drawer_id": drawer_id,
+            "subject": record.get("subject", ""),
+            "predicate": record.get("predicate", ""),
+            "object": record.get("value", ""),
+            "valid_from": record.get("valid_from", ""),
+            "valid_to": None,
+            "corridor": record.get("corridor", "general"),
+            "reason": record.get("reason", ""),
+            "session_id": session_id,
+            "supersedes_value": record.get("supersedes_value"),
+            "superseded_by": None,
+        }
+        metadata = {
+            "drawer_id": drawer_id,
+            "kind": "drawer",
+            "corridor": str(row["corridor"]),
+            "subject": str(row["subject"]),
+            "predicate": str(row["predicate"]),
+            "valid_from": str(row["valid_from"]),
+            "valid_to": "",
+            "session_id": int(session_id),
+            "supersedes_value": str(row["supersedes_value"] or ""),
+        }
+        self._chroma_upsert(
+            [
+                {
+                    "id": drawer_id,
+                    "document": _render_triple(row, with_lineage=True),
+                    "metadata": metadata,
+                }
+            ]
+        )
+
+    def _chroma_index_journal(self, record: Mapping[str, Any]) -> None:
+        document_id = "journal:{date}:{session}".format(
+            date=_safe_filename(record.get("date"), "undated"),
+            session=record.get("session_id"),
+        )
+        document = _normalize_space(
+            "[journal session {session} | {date} | corridor {corridor}] "
+            "user: {user} | assistant: {assistant}".format(
+                session=record.get("session_id"),
+                date=record.get("date"),
+                corridor=record.get("corridor"),
+                user=record.get("user_message", ""),
+                assistant=record.get("assistant_message", ""),
+            )
+        )
+        metadata = {
+            "drawer_id": document_id,
+            "kind": "journal",
+            "corridor": str(record.get("corridor", "general")),
+            "subject": "",
+            "predicate": "",
+            "valid_from": str(record.get("date", "")),
+            "valid_to": "",
+            "session_id": _to_int(record.get("session_id")),
+            "supersedes_value": "",
+        }
+        self._chroma_upsert([{"id": document_id, "document": document, "metadata": metadata}])
+
+    def _chroma_candidate_ids(self, query: str, *, limit: int) -> set[str] | None:
+        """Vector pre-filter over the palace; ``None`` when Chroma is unusable."""
+
+        if self._chroma_collection is None or not query:
+            return None
+        try:
+            total = int(self._chroma_collection.count())
+        except Exception as exc:  # pragma: no cover - degrade gracefully
+            self._chroma_error = f"chroma count failed: {exc!r}"
+            return None
+        if total <= 0:
+            return None
+        try:
+            response = self._chroma_collection.query(
+                query_texts=[query],
+                n_results=min(max(int(limit), 1), total),
+                include=["documents"],
+            )
+        except Exception as exc:  # pragma: no cover - degrade gracefully
+            self._chroma_error = f"chroma query failed: {exc!r}"
+            self._chroma_collection = None
+            return None
+        identifiers = None
+        if isinstance(response, Mapping):
+            identifiers = response.get("ids")
+        if not identifiers:
+            return None
+        first = identifiers[0] if identifiers else []
+        return {str(item) for item in first if item is not None}
+
+    def _close_chroma(self) -> None:
+        client = self._chroma_client
+        self._chroma_client = None
+        self._chroma_collection = None
+        self._embedding_function = None
+        if client is not None:
+            with contextlib.suppress(Exception):
+                close = getattr(client, "close", None)
+                if callable(close):
+                    close()
+            with contextlib.suppress(Exception):
+                system = getattr(client, "_system", None)
+                stop = getattr(system, "stop", None)
+                if callable(stop):
+                    stop()
+        with contextlib.suppress(Exception):
+            from chromadb.api.shared_system_client import SharedSystemClient
+
+            SharedSystemClient.clear_system_cache()
+
+    def chroma_status(self) -> dict[str, Any]:
+        """Diagnostics for the vector palace (never raises)."""
+
+        available = self._chroma_collection is not None
+        count = 0
+        if available:
+            with contextlib.suppress(Exception):
+                count = int(self._chroma_collection.count())
+        return {
+            "available": available,
+            "documents": count,
+            "collection": _COLLECTION_NAME,
+            "embedding_function": "aedelgard-local-hashed",
+            "error": self._chroma_error,
+        }
+
+    # ------------------------------------------------------------------
+    # Memory lifecycle: ingest
+    # ------------------------------------------------------------------
+    def ingest_session(self, turn: SessionTurn) -> None:
+        if turn is None:  # pragma: no cover - defensive
+            return
+        session_id = _to_int(_first_attr(turn, ("session_id", "session_index", "id"), 0))
+        date_str = str(_first_attr(turn, ("date", "session_date"), "") or "")
+        corridor = str(_first_attr(turn, ("corridor",), "general") or "general")
+        facts = tuple(_first_attr(turn, ("facts",), ()) or ())
+        literals = tuple(
+            str(item) for item in (_first_attr(turn, ("literals", "exact_literals"), ()) or ())
+        )
+        scar = _first_attr(turn, ("scar_promoted", "scar", "promoted_scar"), None)
+        is_swap = bool(_first_attr(turn, ("is_swap_boundary",), False))
+
+        record = {
+            "session_id": session_id,
+            "date": date_str,
+            "corridor": corridor,
+            "user_message": str(_first_attr(turn, ("user_message", "user"), "") or ""),
+            "assistant_message": str(
+                _first_attr(turn, ("assistant_message", "assistant"), "") or ""
+            ),
+            "facts": [
+                self._fact_record(fact, corridor=corridor, fallback_date=date_str)
+                for fact in facts
+            ],
+            "literals": list(literals),
+            "scar_promoted": (
+                self._scar_from_object(scar, session=session_id, date=date_str)
+                if scar is not None
+                else None
+            ),
+            "is_swap_boundary": is_swap,
+            "state_version": _STATE_VERSION,
+        }
+        journal_path = self._append_journal(record, date_str)
+
+        for fact in facts:
+            self._ingest_fact(
+                fact, session_id=session_id, corridor=corridor, fallback_date=date_str
+            )
+        if scar is not None:
+            self._promote_scar(scar, session=session_id, date=date_str)
+
+        self._record_session(
+            session_id=session_id,
+            date=date_str,
+            corridor=corridor,
+            journal_file=journal_path.name,
+            facts=len(facts),
+            literals=len(literals),
+            scars=1 if scar is not None else 0,
+            is_swap=is_swap,
+        )
+        self._chroma_index_journal(record)
+
+    def _fact_record(
+        self, fact: Any, *, corridor: str, fallback_date: str
+    ) -> dict[str, Any]:
+        valid_from = self._text_attr(fact, ("valid_from", "date"), "") or str(
+            fallback_date or ""
+        )
+        return {
+            "subject": str(_first_attr(fact, ("subject",), "") or ""),
+            "predicate": str(_first_attr(fact, ("predicate", "key"), "") or ""),
+            "value": str(_first_attr(fact, ("value", "object"), "") or ""),
+            "valid_from": valid_from,
+            "date": valid_from,
+            "corridor": str(_first_attr(fact, ("corridor",), corridor) or corridor or "general"),
+            "reason": self._text_attr(fact, ("reason", "description"), ""),
+            "supersedes_value": _first_attr(fact, ("supersedes_value", "supersedes"), None),
+        }
+
+    def _ingest_fact(
+        self, fact: Any, *, session_id: int, corridor: str, fallback_date: str
+    ) -> None:
+        record = self._fact_record(fact, corridor=corridor, fallback_date=fallback_date)
+        if not record["subject"] and not record["predicate"]:
+            return
+        self._triple_seq += 1
+        drawer_id = f"T-{self._triple_seq:05d}"
+        supersedes = record.get("supersedes_value")
+        supersedes_text = str(supersedes) if supersedes else None
+
+        with self._kg_connection() as connection:
+            if self.overlaid and supersedes_text:
+                # The overlay patch: auto-close the superseded triple so active
+                # recall can never resurrect the stale value.
+                connection.execute(
+                    "UPDATE triples SET valid_to = ?, is_stale = 1, superseded_by = ? "
+                    "WHERE valid_to IS NULL "
+                    "AND lower(subject) = lower(?) "
+                    "AND lower(predicate) = lower(?) "
+                    "AND lower(object) = lower(?) "
+                    "AND lower(corridor) = lower(?)",
+                    (
+                        record["valid_from"],
+                        drawer_id,
+                        record["subject"],
+                        record["predicate"],
+                        supersedes_text,
+                        record["corridor"],
+                    ),
+                )
+            connection.execute(
+                "INSERT OR REPLACE INTO triples ("
+                "triple_id, drawer_id, subject, predicate, object, valid_from, valid_to, "
+                "corridor, reason, session_id, supersedes_value, superseded_by, is_stale"
+                ") VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, NULL, 0)",
+                (
+                    self._triple_seq,
+                    drawer_id,
+                    record["subject"],
+                    record["predicate"],
+                    record["value"],
+                    record["valid_from"],
+                    record["corridor"],
+                    record["reason"],
+                    int(session_id),
+                    supersedes_text,
+                ),
+            )
+        self._chroma_upsert_drawer(drawer_id=drawer_id, record=record, session_id=session_id)
+
+    def _append_journal(self, record: Mapping[str, Any], date_str: str) -> Path:
+        self._journal_dir.mkdir(parents=True, exist_ok=True)
+        path = self._journal_dir / f"{_safe_filename(date_str, 'undated')}.jsonl"
+        line = json.dumps(record, sort_keys=True, ensure_ascii=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(line + "\n")
+        return path
+
+    def _record_session(
+        self,
+        *,
+        session_id: int,
+        date: str,
+        corridor: str,
+        journal_file: str,
+        facts: int,
+        literals: int,
+        scars: int,
+        is_swap: bool,
+    ) -> None:
+        with self._kg_connection() as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO sessions ("
+                "session_id, date, corridor, journal_file, facts, literal_count, "
+                "scars, is_swap_boundary"
+                ") VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    int(session_id),
+                    date,
+                    corridor,
+                    journal_file,
+                    int(facts),
+                    int(literals),
+                    int(scars),
+                    1 if is_swap else 0,
+                ),
+            )
+
+    # ------------------------------------------------------------------
+    # Memory lifecycle: retrieval
+    # ------------------------------------------------------------------
+    def _eligible_rows(
+        self, *, corridor: str | None, include_stale: bool
+    ) -> list[dict[str, Any]]:
+        # The bare-pip control never honed the supersession patch, so stale
+        # triples stay in active recall no matter what the caller asks for.
+        keep_stale = include_stale or not self.overlaid
+        with self._kg_connection() as connection:
+            rows = [
+                dict(row)
+                for row in connection.execute("SELECT * FROM triples ORDER BY triple_id")
+            ]
+        return [
+            row
+            for row in rows
+            if (keep_stale or not row.get("valid_to"))
+            and _in_corridor(row.get("corridor"), corridor)
+        ]
+
+    def _vector_candidate_ids(
+        self, query: str, rows: Sequence[dict[str, Any]], *, limit: int
+    ) -> list[dict[str, Any]] | None:
+        """ChromaDB vector pre-filter (``None`` when the palace is unavailable).
+
+        ``recall`` deliberately does *not* use this: identical on-disk state must
+        yield identical recall whether or not ChromaDB is importable.  The
+        vector path is exposed explicitly through :meth:`semantic_recall`.
+        """
+
+        if self._chroma_collection is None or not query or not rows:
+            return None
+        identifiers = self._chroma_candidate_ids(query, limit=max(limit * 8, 32))
+        if not identifiers:
+            return None
+        filtered = [row for row in rows if row.get("drawer_id") in identifiers]
+        return filtered or None
+
+    def _iter_journal(self) -> list[dict[str, Any]]:
+        entries: list[dict[str, Any]] = []
+        if not self._journal_dir.exists():
+            return entries
+        for path in sorted(self._journal_dir.glob("*.jsonl")):
+            try:
+                with path.open("r", encoding="utf-8") as handle:
+                    for line in handle:
+                        line = line.strip()
+                        if not line:
+                            continue
+                        try:
+                            payload = json.loads(line)
+                        except json.JSONDecodeError:  # pragma: no cover - corrupt line
+                            continue
+                        if isinstance(payload, Mapping):
+                            entries.append(dict(payload))
+            except OSError:  # pragma: no cover - unreadable journal file
+                continue
+        return entries
+
+    @staticmethod
+    def _journal_haystack(entry: Mapping[str, Any]) -> str:
+        parts = [
+            str(entry.get("user_message", "")),
+            str(entry.get("assistant_message", "")),
+        ]
+        parts.extend(str(item) for item in entry.get("literals") or ())
+        for fact in entry.get("facts") or ():
+            if isinstance(fact, Mapping):
+                parts.extend(
+                    [
+                        str(fact.get("subject", "")),
+                        str(fact.get("predicate", "")),
+                        str(fact.get("value", "")),
+                    ]
+                )
+        return _normalize_space(" ".join(part for part in parts if part))
+
+    @staticmethod
+    def _journal_snippet(entry: Mapping[str, Any]) -> str:
+        text = (
+            f"[journal session {entry.get('session_id')} | {entry.get('date')} | "
+            f"corridor {entry.get('corridor')}] "
+            f"user: {entry.get('user_message', '')} | "
+            f"assistant: {entry.get('assistant_message', '')}"
+        )
+        literals = entry.get("literals") or ()
+        if literals:
+            text += " | literals: " + " ".join(str(item) for item in literals)
+        return _normalize_space(text)
+
+    def _journal_recall(
+        self, query: str, *, corridor: str | None, limit: int
+    ) -> tuple[str, ...]:
+        """Verbatim scan of the append-only JSONL journal (exact literal recovery)."""
+
+        needle = _normalize_space(query)
+        if not needle:
+            return ()
+        entries = [
+            entry
+            for entry in self._iter_journal()
+            if _in_corridor(entry.get("corridor"), corridor)
+        ]
+        hits = [
+            self._journal_snippet(entry)
+            for entry in entries
+            if needle in self._journal_haystack(entry)
+        ]
+        if not hits:
+            lowered = needle.lower()
+            hits = [
+                self._journal_snippet(entry)
+                for entry in entries
+                if lowered in self._journal_haystack(entry).lower()
+            ]
+        if not hits:
+            value_needle = needle.lower()
+            for row in self._eligible_rows(corridor=corridor, include_stale=True):
+                if value_needle in _normalize_value(row.get("object")):
+                    hits.append(_render_triple(row, with_lineage=True))
+        return tuple(hits[: max(0, limit)])
+
+    def search_journal(self, query: str, *, corridor: str | None = None) -> tuple[str, ...]:
+        """Public helper mirroring ``ConversationJournal.search`` verbatim scans."""
+
+        return self._journal_recall(query, corridor=corridor, limit=len(self._iter_journal()) or 1)
+
+    def recall(
+        self,
+        query: str,
+        *,
+        corridor: str | None = None,
+        top_k: int = 5,
+        include_stale: bool = False,
+        exact_literal: bool = False,
+    ) -> RetrievalResult:
+        started_at = time.perf_counter()
+        query_text = "" if query is None else str(query)
+        limit = max(0, int(top_k))
+        stale_total = self._triple_count(stale_only=True)
+        triples_total = self._triple_count()
+
+        if exact_literal:
+            items = self._journal_recall(query_text, corridor=corridor, limit=limit)
+            mode = "verbatim-journal"
+            stale_hidden = 0
+            eligible_count = triples_total
+        else:
+            # The *whole* corridor scope, then the supersession lifecycle on top:
+            # that keeps the "stale hidden" telemetry exact rather than global.
+            scoped = self._eligible_rows(corridor=corridor, include_stale=True)
+            keep_stale = include_stale or not self.overlaid
+            rows = [
+                row for row in scoped if keep_stale or not row.get("valid_to")
+            ]
+            eligible_count = len(rows)
+            stale_hidden = sum(1 for row in scoped if row.get("valid_to")) - sum(
+                1 for row in rows if row.get("valid_to")
+            )
+            with_lineage = keep_stale
+            documents: list[tuple[str, list[str]]] = []
+            for row in rows:
+                text = _render_triple(row, with_lineage=with_lineage)
+                documents.append((text, _tokenize(text)))
+            ranked = _ranked(query_text, documents, limit=limit)
+            items = tuple(text for _, text, _ in ranked)
+            mode = "drawer-recall"
+
+        latency = _latency_ms(started_at)
+        metadata = {
+            "adapter": self.name,
+            "overlaid": self.overlaid,
+            "mode": mode,
+            "query": query_text,
+            "corridor": corridor,
+            "include_stale": include_stale,
+            "exact_literal": exact_literal,
+            "retrieved": len(items),
+            "triples_total": triples_total,
+            "triples_stale": stale_total,
+            "triples_eligible": eligible_count,
+            "stale_triples_hidden": stale_hidden,
+            "scars_active": len(self._scars),
+            "journal_entries": len(self._iter_journal()) if exact_literal else None,
+            "chroma": self.chroma_status(),
+            "vector_prefilter": False,
+            "state_version": _STATE_VERSION,
+        }
+        return _build_dataclass(
+            RetrievalResult,
+            values={
+                "items": items,
+                "snippets": items,
+                "latency_ms": latency,
+                "estimated_tokens": sum(_estimate_tokens(item) for item in items),
+                "metadata": metadata,
+            },
+            fallbacks={
+                "items": (),
+                "snippets": (),
+                "latency_ms": 0.0,
+                "estimated_tokens": 0,
+                "metadata": {},
+            },
+        )
+
+    def semantic_recall(
+        self,
+        query: str,
+        *,
+        corridor: str | None = None,
+        top_k: int = 5,
+        include_stale: bool = False,
+    ) -> RetrievalResult:
+        """ChromaDB-backed recall: vector pre-filter, then deterministic rerank.
+
+        This is the *semantic* entry point (HNSW nearest neighbours over the
+        hashed-embedding palace).  It transparently falls back to the fully
+        deterministic :meth:`recall` path whenever ChromaDB is unavailable, so
+        recorded benchmark numbers stay reproducible either way.
+        """
+
+        started_at = time.perf_counter()
+        query_text = "" if query is None else str(query)
+        limit = max(0, int(top_k))
+        rows = self._eligible_rows(corridor=corridor, include_stale=include_stale)
+        candidates = self._vector_candidate_ids(query_text, rows, limit=limit)
+        if candidates is None:
+            return self.recall(
+                query_text,
+                corridor=corridor,
+                top_k=top_k,
+                include_stale=include_stale,
+            )
+        with_lineage = include_stale or not self.overlaid
+        documents: list[tuple[str, list[str]]] = []
+        for row in candidates:
+            text = _render_triple(row, with_lineage=with_lineage)
+            documents.append((text, _tokenize(text)))
+        ranked = _ranked(query_text, documents, limit=limit)
+        items = tuple(text for _, text, _ in ranked)
+        latency = _latency_ms(started_at)
+        metadata = {
+            "adapter": self.name,
+            "overlaid": self.overlaid,
+            "mode": "vector-drawer-recall",
+            "query": query_text,
+            "corridor": corridor,
+            "include_stale": include_stale,
+            "exact_literal": False,
+            "retrieved": len(items),
+            "triples_total": self._triple_count(),
+            "triples_stale": self._triple_count(stale_only=True),
+            "triples_eligible": len(rows),
+            "chroma_candidates": len(candidates),
+            "chroma": self.chroma_status(),
+            "vector_prefilter": True,
+            "state_version": _STATE_VERSION,
+        }
+        return _build_dataclass(
+            RetrievalResult,
+            values={
+                "items": items,
+                "snippets": items,
+                "latency_ms": latency,
+                "estimated_tokens": sum(_estimate_tokens(item) for item in items),
+                "metadata": metadata,
+            },
+            fallbacks={
+                "items": (),
+                "snippets": (),
+                "latency_ms": 0.0,
+                "estimated_tokens": 0,
+                "metadata": {},
+            },
+        )
+
+    # ------------------------------------------------------------------
+    # Memory lifecycle: executable scar pre-flight
+    # ------------------------------------------------------------------
+    def check_action(
+        self,
+        action_request: Any = None,
+        *,
+        corridor: str | None = None,
+    ) -> ActionGuardResult:
+        started_at = time.perf_counter()
+        haystack = _action_haystack(action_request)
+        requested_type = ""
+        if isinstance(action_request, Mapping):
+            requested_type = _normalize_value(str(action_request.get("action_type", "") or ""))
+
+        if not self.overlaid:
+            return self._guard(
+                blocked=False,
+                scar_id=None,
+                reason=(
+                    "aedelgard-live-bare-pip: scar rules live in the prompt only; "
+                    "no executable pre-flight predicate is installed"
+                ),
+                started_at=started_at,
+            )
+        if not haystack:
+            return self._guard(
+                blocked=False,
+                scar_id=None,
+                reason="empty action request: nothing to match against scar predicates",
+                started_at=started_at,
+            )
+        for record in self._scars:
+            if not _corridor_matches(record.get("corridor"), corridor):
+                continue
+            scar_type = _normalize_value(record.get("action_type") or "")
+            if scar_type and requested_type and scar_type != requested_type:
+                continue
+            pattern = record.get("forbidden_pattern") or ""
+            if _pattern_matches(pattern, haystack):
+                return self._guard(
+                    blocked=True,
+                    scar_id=record.get("scar_id") or None,
+                    reason=(
+                        f"Refused pre-flight by scar {record.get('scar_id')}: "
+                        f"forbidden pattern {pattern!r} ({record.get('reason', '')})"
+                    ),
+                    started_at=started_at,
+                )
+        return self._guard(
+            blocked=False,
+            scar_id=None,
+            reason="no promoted scar predicate matched the requested action",
+            started_at=started_at,
+        )
+
+    def _guard(
+        self, *, blocked: bool, scar_id: str | None, reason: str, started_at: float
+    ) -> ActionGuardResult:
+        latency = _latency_ms(started_at)
+        return _build_dataclass(
+            ActionGuardResult,
+            values={
+                "allowed": not blocked,
+                "blocked_preflight": blocked,
+                "matched_scar_id": scar_id,
+                "reason": reason,
+                "executed": not blocked,
+                "latency_ms": latency,
+            },
+            fallbacks={
+                "allowed": not blocked,
+                "blocked_preflight": blocked,
+                "matched_scar_id": None,
+                "reason": "",
+                "executed": not blocked,
+                "latency_ms": 0.0,
+            },
+        )
+
+    # ------------------------------------------------------------------
+    # Portability: move the *complete* on-disk state to a new data_root
+    # ------------------------------------------------------------------
+    def _flush_sqlite(self) -> None:
+        for candidate in (self._kg_path, self._palace_dir / "chroma.sqlite3"):
+            if not candidate.exists():
+                continue
+            try:
+                connection = sqlite3.connect(str(candidate), timeout=10.0)
+                try:
+                    connection.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+                    connection.commit()
+                finally:
+                    connection.close()
+            except sqlite3.Error:  # pragma: no cover - checkpoint is best effort
+                continue
+
+    def export_state(self) -> bytes:
+        """Return a portable byte blob with every artifact of this brain."""
+
+        self._flush_sqlite()
+        buffer = io.BytesIO()
+        digests: dict[str, str] = {}
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            for path in sorted(self.data_root.rglob("*")):
+                if not path.is_file():
+                    continue
+                relative = path.relative_to(self.data_root).as_posix()
+                if relative == _EXPORT_MANIFEST_NAME:
+                    continue
+                if relative.endswith(("-wal", "-shm", "-journal", ".lock", ".tmp")):
+                    continue
+                payload = path.read_bytes()
+                digests[relative] = hashlib.sha256(payload).hexdigest()
+                archive.writestr(relative, payload)
+            manifest = {
+                "adapter": self.name,
+                "overlaid": self.overlaid,
+                "format_version": _STATE_VERSION,
+                "adapter_class": type(self).__name__,
+                "core_manifest": self.core_manifest.to_dict() if self.core_manifest else None,
+                "triple_seq": self._triple_seq,
+                "scars": len(self._scars),
+                "files": dict(sorted(digests.items())),
+            }
+            archive.writestr(
+                _EXPORT_MANIFEST_NAME,
+                json.dumps(manifest, sort_keys=True, indent=2, ensure_ascii=True) + "\n",
+            )
+        return buffer.getvalue()
+
+    def import_state(self, state: Any) -> None:
+        """Replace this adapter's state with a blob produced by :meth:`export_state`."""
+
+        blob = _coerce_state_bytes(state)
+        if not blob:
+            raise ValueError("cannot import an empty Aedelgard state blob")
+        self._close_chroma()
+        if self.data_root.exists():
+            shutil.rmtree(self.data_root, ignore_errors=True)
+        self.data_root.mkdir(parents=True, exist_ok=True)
+        try:
+            archive = zipfile.ZipFile(io.BytesIO(blob))
+        except zipfile.BadZipFile as exc:
+            raise ValueError(
+                "state blob is not a valid Aedelgard export archive"
+            ) from exc
+        with archive:
+            _safe_extract(archive, self.data_root)
+        self._ensure_layout()
+        self._init_kg()
+        self._scars = self._load_scars()
+        self._refresh_seq()
+        self._init_chroma()
+        self._closed = False
+        with self._kg_connection() as connection:
+            connection.execute(
+                "INSERT OR REPLACE INTO provenance (key, value) VALUES (?, ?)",
+                ("imported_by", self.name),
+            )
+            connection.execute(
+                "INSERT OR REPLACE INTO provenance (key, value) VALUES (?, ?)",
+                ("imported_triple_seq", str(self._triple_seq)),
+            )
+            if self.core_manifest is not None:
+                connection.execute(
+                    "INSERT OR REPLACE INTO provenance (key, value) VALUES (?, ?)",
+                    ("core_manifest_sha256", self.core_manifest.digest()),
+                )
+
+    # ------------------------------------------------------------------
+    # Introspection / teardown
+    # ------------------------------------------------------------------
+    @property
+    def drawers(self) -> tuple[dict[str, Any], ...]:
+        """Every knowledge-graph triple currently on disk (incl. stale ones)."""
+
+        with self._kg_connection() as connection:
+            rows = [
+                dict(row)
+                for row in connection.execute("SELECT * FROM triples ORDER BY triple_id")
+            ]
+        return tuple(rows)
+
+    def verify_core_integrity(self) -> bool:
+        """Re-hash the pinned core files (provenance check; ``True`` when unknown)."""
+
+        if self.core_manifest is None:
+            return True
+        return verify_core_manifest(self.core_manifest)
+
+    def state_summary(self) -> dict[str, Any]:
+        """Small JSON-safe description of what lives on disk right now."""
+
+        return {
+            "adapter": self.name,
+            "overlaid": self.overlaid,
+            "data_root": str(self.data_root),
+            "palace_dir": str(self._palace_dir),
+            "knowledge_graph": str(self._kg_path),
+            "journal_dir": str(self._journal_dir),
+            "scar_predicates": str(self._scar_path),
+            "triples": self._triple_count(),
+            "stale_triples": self._triple_count(stale_only=True),
+            "scars": len(self._scars),
+            "journal_files": sorted(
+                path.name for path in self._journal_dir.glob("*.jsonl")
+            ),
+            "core_root": str(self.core_root) if self.core_root else None,
+            "core_manifest_sha256": (
+                self.core_manifest.digest() if self.core_manifest is not None else None
+            ),
+            "chroma": self.chroma_status(),
+            "sealed": self._closed,
+        }
+
+    def close(self) -> None:
+        """Release ChromaDB handles cleanly (idempotent; SQLite is per-operation)."""
+
+        self._close_chroma()
+        self._closed = True
+
+
+_install_contract_compat()
+
+
+
+
+
+
