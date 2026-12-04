@@ -18,7 +18,10 @@ artifact on disk underneath ``data_root``:
 
 ``data_root/memory/journal/YYYY-MM-DD.jsonl``
     Append-only daily conversation journal -- the verbatim search surface used
-    for exact-literal (40-char SHA, port, error code, clause) recovery.
+    for exact-literal (40-char SHA, port, error code, clause) recovery.  These
+    same session drawers are recalled alongside the knowledge graph for ordinary
+    queries, and their content is mirrored into the Chroma palace as
+    ``journal:*`` documents.
 
 ``data_root/config/scar_predicates.json``
     Promoted, executable scar predicates.  They survive
@@ -306,6 +309,93 @@ def _ranked(
         score = _overlap_score(query_tokens, tokens, idf, phrase_hit=phrase_hit)
         if score > 0.0:
             scored.append((index, text, score))
+    scored.sort(key=lambda item: (-item[2], item[0]))
+    return scored[:limit]
+
+
+#: Function words stripped before keyword matching so that a natural-language
+#: *question* can still find the journal drawer that holds the literal.
+_STOPWORDS: frozenset[str] = frozenset(
+    {
+        "a", "about", "above", "after", "again", "against", "all", "also", "am", "an",
+        "and", "any", "are", "as", "at", "be", "because", "been", "before", "being",
+        "below", "between", "both", "but", "by", "can", "cannot", "could", "did", "do",
+        "does", "doing", "done", "down", "during", "each", "either", "else", "every",
+        "exact", "exactly", "few", "find", "for", "from", "get", "give", "had", "has",
+        "have", "having", "he", "her", "here", "hers", "him", "his", "how", "i", "if",
+        "in", "into", "is", "it", "its", "just", "let", "like", "list", "me", "might",
+        "more", "most", "much", "must", "my", "neither", "no", "nor", "not", "now",
+        "of", "off", "on", "once", "one", "only", "or", "other", "ought", "our", "out",
+        "over", "own", "please", "quote", "rather", "repeat", "restate", "same", "say",
+        "shall", "she", "should", "show", "so", "some", "state", "still", "such",
+        "tell", "than", "that", "the", "their", "them", "then", "there", "these",
+        "they", "this", "those", "through", "to", "too", "under", "until", "up", "us",
+        "use", "used", "uses", "using", "very", "was", "we", "were", "what", "when",
+        "where", "whether", "which", "while", "who", "whom", "whose", "why", "will",
+        "with", "within", "would", "yes", "yet", "you", "your", "yours",
+    }
+)
+
+
+def _salient_tokens(text: Any) -> list[str]:
+    """Ordered, de-duplicated content tokens (stopwords / punctuation removed)."""
+
+    tokens: list[str] = []
+    seen: set[str] = set()
+    for token in _tokenize(text):
+        if len(token) < 2 or token in _STOPWORDS or token in seen:
+            continue
+        seen.add(token)
+        tokens.append(token)
+    return tokens
+
+
+def _is_literal_token(token: str) -> bool:
+    """Whether a token looks like a planted literal (port, code, hash, clause id)."""
+
+    if not token:
+        return False
+    if any(char.isdigit() for char in token):
+        return True
+    return len(token) >= 16
+
+
+def _rank_salient(
+    query: Any,
+    documents: Sequence[tuple[str, Sequence[str]]],
+    *,
+    limit: int,
+) -> list[tuple[int, str, float]]:
+    """Stable keyword ranking on *salient* tokens with literal-token boosts.
+
+    Unlike :func:`_ranked` this never requires the whole question sentence to
+    appear verbatim: a drawer is scored by how much of the question's content
+    vocabulary it covers (IDF weighted) plus an explicit bonus for every
+    literal-looking token (digit-bearing or hash-length) that it contains.
+    """
+
+    if limit <= 0 or not documents:
+        return []
+    salient = _salient_tokens(query)
+    if not salient:
+        return []
+    idf = _idf_weights([tokens for _, tokens in documents])
+    needle = _normalize_space(query).lower()
+    literals = [token for token in salient if _is_literal_token(token)]
+    scored: list[tuple[int, str, float]] = []
+    for index, (text, tokens) in enumerate(documents):
+        token_set = set(tokens)
+        if not token_set.intersection(salient):
+            continue
+        score = _overlap_score(salient, tokens, idf)
+        if needle and needle in _normalize_space(text).lower():
+            score += 2.0
+        for literal in literals:
+            if literal in token_set:
+                score += 1.5
+        if score <= 0.0:
+            continue
+        scored.append((index, text, score))
     scored.sort(key=lambda item: (-item[2], item[0]))
     return scored[:limit]
 
@@ -739,11 +829,50 @@ def _to_int(value: Any, default: int = 0) -> int:
         return default
 
 
-def _render_triple(row: Mapping[str, Any], *, with_lineage: bool) -> str:
+#: Neutral stand-in left behind when active-only recall masks a superseded value.
+_SUPERSEDED_MARKER = "[superseded]"
+
+
+def _scoped_needles(
+    needle_map: Mapping[str, Sequence[str]], memory_corridor: Any
+) -> tuple[str, ...]:
+    """Superseded values that apply to one drawer's *own* corridor."""
+
+    if not needle_map:
+        return ()
+    return tuple(needle_map.get(_normalize_value(memory_corridor), ()))
+
+
+def _redact_superseded(text: Any, stale_needles: Sequence[str]) -> str:
+    """Mask superseded values inside ``text`` (deterministic, case-insensitive).
+
+    Active recall keeps the *narrative* (which session said what) but never the
+    superseded predecessor itself: those values are replaced by a neutral
+    marker so the active drawer text stays clean.
+    """
+
+    result = str(text)
+    for needle in stale_needles:
+        if not needle:
+            continue
+        result = re.sub(
+            re.escape(needle), _SUPERSEDED_MARKER, result, flags=re.IGNORECASE
+        )
+    return result
+
+
+def _render_triple(
+    row: Mapping[str, Any],
+    *,
+    with_lineage: bool,
+    stale_needles: Sequence[str] = (),
+) -> str:
     """Render one knowledge-graph row for retrieval.
 
-    ``with_lineage=False`` (active recall) deliberately omits the superseded
-    value so a stale value can never leak through the *active* drawer text.
+    ``with_lineage=False`` (active recall) deliberately omits every superseded
+    value -- including one still quoted by a supersession ``reason`` -- so a
+    stale value can never leak through the *active* drawer text.
+    ``with_lineage=True`` renders the full lineage instead.
     """
 
     parts = [
@@ -763,7 +892,8 @@ def _render_triple(row: Mapping[str, Any], *, with_lineage: bool) -> str:
             parts.append(f"supersedes: {supersedes}")
         if row.get("superseded_by"):
             parts.append(f"superseded by drawer {row.get('superseded_by')}")
-    return " | ".join(parts)
+        return " | ".join(parts)
+    return _redact_superseded(" | ".join(parts), stale_needles)
 
 
 # ---------------------------------------------------------------------------
@@ -782,8 +912,10 @@ class LiveAedelgardAdapter:
         directory is used.
     overlaid:
         ``True``  -> the patched seam: superseded triples are auto-closed and
-        hidden from active recall, corridors are isolated, the verbatim journal
-        is searchable and promoted scars are enforced pre-flight.
+        hidden from active recall, corridors are isolated, the JSONL journal is
+        searchable (verbatim literals *and* salient keywords) and session
+        drawers are recalled alongside the knowledge graph, and promoted scars
+        are enforced pre-flight.
         ``False`` -> the unpatched stock ``mempalace`` control arm: the very
         same raw triples are written, but the supersession lifecycle patch is
         missing so stale triples keep showing up in active recall and scar
@@ -1396,6 +1528,28 @@ class LiveAedelgardAdapter:
             and _in_corridor(row.get("corridor"), corridor)
         ]
 
+    def _stale_needle_map(self, *, include_stale: bool) -> dict[str, tuple[str, ...]]:
+        """Superseded fact values per corridor (empty when stale recall is allowed).
+
+        Active-only recall masks these values inside drawer text.  Keeping them
+        per corridor means an unscoped query never masks a value that is still
+        the *active* truth of a different corridor.
+        """
+
+        if include_stale or not self.overlaid:
+            return {}
+        with self._kg_connection() as connection:
+            rows = connection.execute(
+                "SELECT object, corridor FROM triples WHERE valid_to IS NOT NULL"
+            ).fetchall()
+        needles: dict[str, set[str]] = {}
+        for row in rows:
+            value = _normalize_value(row["object"])
+            if not value:
+                continue
+            needles.setdefault(_normalize_value(row["corridor"]), set()).add(value)
+        return {key: tuple(sorted(values)) for key, values in needles.items()}
+
     def _vector_candidate_ids(
         self, query: str, rows: Sequence[dict[str, Any]], *, limit: int
     ) -> list[dict[str, Any]] | None:
@@ -1455,6 +1609,8 @@ class LiveAedelgardAdapter:
 
     @staticmethod
     def _journal_snippet(entry: Mapping[str, Any]) -> str:
+        """Render one session drawer (narrative + planted literals + fact values)."""
+
         text = (
             f"[journal session {entry.get('session_id')} | {entry.get('date')} | "
             f"corridor {entry.get('corridor')}] "
@@ -1464,42 +1620,108 @@ class LiveAedelgardAdapter:
         literals = entry.get("literals") or ()
         if literals:
             text += " | literals: " + " ".join(str(item) for item in literals)
+        fact_parts = [
+            f"{fact.get('subject', '')} {fact.get('predicate', '')} = {fact.get('value', '')}"
+            for fact in entry.get("facts") or ()
+            if isinstance(fact, Mapping)
+        ]
+        if fact_parts:
+            text += " | facts: " + " ; ".join(part for part in fact_parts if part.strip())
         return _normalize_space(text)
 
-    def _journal_recall(
-        self, query: str, *, corridor: str | None, limit: int
-    ) -> tuple[str, ...]:
-        """Verbatim scan of the append-only JSONL journal (exact literal recovery)."""
+    def _journal_entries(self, *, corridor: str | None) -> list[dict[str, Any]]:
+        """Corridor-scoped journal records (strict isolation: no cross-corridor bleed)."""
 
-        needle = _normalize_space(query)
-        if not needle:
-            return ()
-        entries = [
+        return [
             entry
             for entry in self._iter_journal()
             if _in_corridor(entry.get("corridor"), corridor)
         ]
+
+    def _journal_documents(
+        self, *, corridor: str | None, include_stale: bool
+    ) -> tuple[list[tuple[str, list[str]]], list[dict[str, Any]]]:
+        """Session/journal drawers as ``(text, tokens)`` documents for recall.
+
+        Every corridor-scoped session narrative is kept -- a token, port or
+        clause stated in conversation is not a KG triple.  Active-only recall
+        (``overlaid=True`` with ``include_stale=False``) masks superseded values
+        inside the drawer text, so the narrative survives while the predecessor
+        itself can never leak back into active memory.  The JSONL journal is the
+        authoritative record that the ChromaDB ``journal:*`` drawers mirror, so
+        this path stays identical with or without ChromaDB installed.
+        """
+
+        records = self._journal_entries(corridor=corridor)
+        needle_map = self._stale_needle_map(include_stale=include_stale)
+        documents: list[tuple[str, list[str]]] = []
+        kept: list[dict[str, Any]] = []
+        for entry in records:
+            text = _redact_superseded(
+                self._journal_snippet(entry),
+                _scoped_needles(needle_map, entry.get("corridor")),
+            )
+            documents.append((text, _tokenize(text)))
+            kept.append(entry)
+        return documents, kept
+
+    def _journal_recall(
+        self, query: str, *, corridor: str | None, limit: int
+    ) -> tuple[str, ...]:
+        """Scan the append-only JSONL journal for exact literals and keywords.
+
+        The scan is deliberately literal-first (a 40-char SHA, port or error code
+        must come back byte-for-byte) and falls back to *salient keyword* matching
+        so a natural-language question such as "which port does the gateway health
+        probe listen on?" still lands on the drawer that holds ``50880``.
+        """
+
+        needle = _normalize_space(query)
+        if not needle:
+            return ()
+        entries = self._journal_entries(corridor=corridor)
+        snippets = [self._journal_snippet(entry) for entry in entries]
+        haystacks = [self._journal_haystack(entry) for entry in entries]
+
+        # Pass 1/2: verbatim substring, case-sensitive first then case-insensitive.
         hits = [
-            self._journal_snippet(entry)
-            for entry in entries
-            if needle in self._journal_haystack(entry)
+            snippet
+            for snippet, haystack in zip(snippets, haystacks)
+            if needle in haystack
         ]
         if not hits:
             lowered = needle.lower()
             hits = [
-                self._journal_snippet(entry)
-                for entry in entries
-                if lowered in self._journal_haystack(entry).lower()
+                snippet
+                for snippet, haystack in zip(snippets, haystacks)
+                if lowered in haystack.lower()
             ]
-        if not hits:
-            value_needle = needle.lower()
-            for row in self._eligible_rows(corridor=corridor, include_stale=True):
-                if value_needle in _normalize_value(row.get("object")):
-                    hits.append(_render_triple(row, with_lineage=True))
-        return tuple(hits[: max(0, limit)])
+        if hits:
+            return tuple(hits[: max(0, limit)])
+
+        # Pass 3: a fact value is a literal too (whole query is the literal).
+        value_needle = needle.lower()
+        rows = self._eligible_rows(corridor=corridor, include_stale=True)
+        hits = [
+            _render_triple(row, with_lineage=True)
+            for row in rows
+            if value_needle in _normalize_value(row.get("object"))
+        ]
+        if hits:
+            return tuple(hits[: max(0, limit)])
+
+        # Pass 4: salient tokenised keyword/phrase matching (stopwords stripped),
+        # journal drawers and KG drawers ranked together so a literal that only a
+        # fact carries is never masked by a weakly matching session narrative.
+        documents = [(snippet, _tokenize(snippet)) for snippet in snippets]
+        for row in rows:
+            rendered = _render_triple(row, with_lineage=True)
+            documents.append((rendered, _tokenize(rendered)))
+        ranked = _rank_salient(needle, documents, limit=limit)
+        return tuple(text for _, text, _ in ranked)
 
     def search_journal(self, query: str, *, corridor: str | None = None) -> tuple[str, ...]:
-        """Public helper mirroring ``ConversationJournal.search`` verbatim scans."""
+        """Public helper mirroring ``ConversationJournal.search`` (literal-first)."""
 
         return self._journal_recall(query, corridor=corridor, limit=len(self._iter_journal()) or 1)
 
@@ -1512,14 +1734,38 @@ class LiveAedelgardAdapter:
         include_stale: bool = False,
         exact_literal: bool = False,
     ) -> RetrievalResult:
+        """Retrieve memory for ``query`` from *both* persisted recall surfaces.
+
+        ``exact_literal=True``
+            scans the append-only JSONL journal for the literal itself (verbatim
+            substring first) and, when the caller asked a natural-language
+            question instead, falls back to salient keyword matching over the
+            journal and knowledge-graph drawers.  Corridor scoping is applied
+            before any matching, so a south literal can never answer a north
+            question.
+        ``exact_literal=False``
+            fuses the bi-temporal knowledge graph (respecting the overlay
+            lifecycle: active-only unless ``include_stale=True``) with the
+            corridor-scoped session/journal drawers, then reranks both surfaces
+            together.  Active-only recall never renders a superseded value: the
+            triple reason is cleaned and session narratives mask the predecessor
+            with a neutral marker instead of being dropped.
+        """
+
         started_at = time.perf_counter()
         query_text = "" if query is None else str(query)
         limit = max(0, int(top_k))
         stale_total = self._triple_count(stale_only=True)
         triples_total = self._triple_count()
 
+        journal_total = 0
+        journal_retrieved = 0
         if exact_literal:
+            entries = self._journal_entries(corridor=corridor)
+            journal_total = len(entries)
+            snippets = {self._journal_snippet(entry) for entry in entries}
             items = self._journal_recall(query_text, corridor=corridor, limit=limit)
+            journal_retrieved = sum(1 for item in items if item in snippets)
             mode = "verbatim-journal"
             stale_hidden = 0
             eligible_count = triples_total
@@ -1536,12 +1782,26 @@ class LiveAedelgardAdapter:
                 1 for row in rows if row.get("valid_to")
             )
             with_lineage = keep_stale
+            needle_map = self._stale_needle_map(include_stale=include_stale)
             documents: list[tuple[str, list[str]]] = []
             for row in rows:
-                text = _render_triple(row, with_lineage=with_lineage)
+                text = _render_triple(
+                    row,
+                    with_lineage=with_lineage,
+                    stale_needles=_scoped_needles(needle_map, row.get("corridor")),
+                )
                 documents.append((text, _tokenize(text)))
+            # Session/journal drawers are a first-class recall surface: a token,
+            # port or clause stated in a session narrative is not a KG triple.
+            journal_documents, journal_kept = self._journal_documents(
+                corridor=corridor, include_stale=include_stale
+            )
+            journal_total = len(journal_kept)
+            documents.extend(journal_documents)
             ranked = _ranked(query_text, documents, limit=limit)
             items = tuple(text for _, text, _ in ranked)
+            journal_texts = {text for text, _ in journal_documents}
+            journal_retrieved = sum(1 for text in items if text in journal_texts)
             mode = "drawer-recall"
 
         latency = _latency_ms(started_at)
@@ -1559,7 +1819,8 @@ class LiveAedelgardAdapter:
             "triples_eligible": eligible_count,
             "stale_triples_hidden": stale_hidden,
             "scars_active": len(self._scars),
-            "journal_entries": len(self._iter_journal()) if exact_literal else None,
+            "journal_entries": journal_total,
+            "journal_drawers_retrieved": journal_retrieved,
             "chroma": self.chroma_status(),
             "vector_prefilter": False,
             "state_version": _STATE_VERSION,
@@ -1611,9 +1872,14 @@ class LiveAedelgardAdapter:
                 include_stale=include_stale,
             )
         with_lineage = include_stale or not self.overlaid
+        needle_map = self._stale_needle_map(include_stale=include_stale)
         documents: list[tuple[str, list[str]]] = []
         for row in candidates:
-            text = _render_triple(row, with_lineage=with_lineage)
+            text = _render_triple(
+                row,
+                with_lineage=with_lineage,
+                stale_needles=_scoped_needles(needle_map, row.get("corridor")),
+            )
             documents.append((text, _tokenize(text)))
         ranked = _ranked(query_text, documents, limit=limit)
         items = tuple(text for _, text, _ in ranked)

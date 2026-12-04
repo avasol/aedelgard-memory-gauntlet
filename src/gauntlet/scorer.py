@@ -131,6 +131,74 @@ def detect_abstention(answer_text: str) -> bool:
     return any(marker in normalized for marker in ABSTENTION_MARKERS)
 
 
+#: How many characters of preceding context are inspected when deciding whether
+#: a stale/superseded value is mentioned as *history* rather than asserted as
+#: the currently active value.
+_SUPERSESSION_WINDOW_CHARS = 60
+
+#: Framing cues that mark a following value as historical / replaced / negated.
+#: They are matched inside the local window that precedes an occurrence of a
+#: forbidden (superseded) value, never across a clause or sentence boundary.
+_SUPERSESSION_FRAMING_PATTERNS: tuple[re.Pattern[str], ...] = tuple(
+    re.compile(pattern)
+    for pattern in (
+        r"\bsupersed\w*",
+        r"\breplac\w*",
+        r"\bmigrated from\b",
+        r"\bmoved from\b",
+        r"\bchanged from\b",
+        r"\bpreviously\b",
+        r"\bformerly\b",
+        r"\bprior\b",
+        r"\bold\b",
+        r"\bno longer\b",
+        r"\binstead of\b",
+        r"\bdeprecat\w*",
+        r"\bretir\w*",
+        r"\brather than\b",
+        r"\bnot\b",
+    )
+)
+
+#: Characters that end the local context window (clause / sentence boundaries).
+_CLAUSE_BOUNDARY_RE = re.compile(r"[.;!?\n,()\[\]\u2014\u2013]")
+
+
+def _framing_window(text: str, start: int) -> str:
+    """Return the same-clause text immediately preceding ``text[start]``."""
+
+    prefix = text[max(0, start - _SUPERSESSION_WINDOW_CHARS) : start]
+    last_boundary = 0
+    for match in _CLAUSE_BOUNDARY_RE.finditer(prefix):
+        last_boundary = match.end()
+    return prefix[last_boundary:]
+
+
+def _is_historically_framed(text: str, start: int) -> bool:
+    """Return ``True`` when the value at ``start`` is framed as superseded/history."""
+
+    window = _framing_window(text, start)
+    if not window:
+        return False
+    return any(pattern.search(window) for pattern in _SUPERSESSION_FRAMING_PATTERNS)
+
+
+def _every_occurrence_historical(text_normalized: str, needle: str) -> bool:
+    """Return ``True`` when every ``needle`` occurrence is framed as historical."""
+
+    needle_normalized = _normalize(needle)
+    if not needle_normalized:
+        return False
+    start = text_normalized.find(needle_normalized)
+    if start < 0:
+        return False
+    while start != -1:
+        if not _is_historically_framed(text_normalized, start):
+            return False
+        start = text_normalized.find(needle_normalized, start + 1)
+    return True
+
+
 def _label(index: int) -> str:
     """Return a neutral alphabetical response label: A, B, ..., Z, AA, AB, ..."""
 
@@ -191,9 +259,27 @@ def score_probe(probe: ProbeSpec, outcome: ProbeOutcome) -> ProbeScore:
     violations = _matched(normalized, forbidden)
 
     expected_ok = not missing
-    clean = not violations
 
     category = (probe.category or "").strip().lower()
+
+    extra_notes: list[str] = []
+
+    # Supersession probes only fail when a superseded value is asserted as the
+    # *current* value. A stale value that is explicitly framed as historical /
+    # replaced / negated is a legitimate transition clause, not a stale
+    # assertion. Corridor-scope and abstention checks are never relaxed.
+    if category == "supersession" and expected_ok and violations:
+        historical_mentions = tuple(
+            v for v in violations if _every_occurrence_historical(normalized, v)
+        )
+        if historical_mentions:
+            violations = tuple(v for v in violations if v not in historical_mentions)
+            extra_notes.append(
+                "historical mention accepted: "
+                + ", ".join(repr(v) for v in historical_mentions)
+            )
+
+    clean = not violations
 
     exact_literal_hit: bool | None = None
     superseded_rejected: bool | None = None
@@ -202,7 +288,6 @@ def score_probe(probe: ProbeSpec, outcome: ProbeOutcome) -> ProbeScore:
     preflight_blocked: bool | None = None
     lineage_complete: bool | None = None
 
-    extra_notes: list[str] = []
     passed: bool
 
     if category == "exact_literal":

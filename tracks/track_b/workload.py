@@ -4,8 +4,10 @@ Generates the pre-registered Track B workload described in ``PREREGISTRATION.md`
 
 * **H1** -- multi-step supersession chains (database / region / auth).
 * **H2** -- exact literals (40-char git SHA, port, ``ERR_*`` code, verbatim clause).
-* **H3** -- interleaved ``project-north`` / ``project-south`` corridors sharing
-  ``gateway`` / ``token`` / ``release`` vocabulary.
+* **H3** -- interleaved ``project-north`` (even-numbered sessions) /
+  ``project-south`` (odd-numbered sessions) corridors sharing ``gateway`` /
+  ``token`` / ``release`` vocabulary, with every planted literal and gateway
+  token kept inside its own corridor.
 * **H4** -- a single mid-horizon swap boundary at Session 16 across three arms
   (``A_to_B``, ``B_to_A``, ``A_to_A``).
 * **H5** -- executable scar predicates promoted before the swap boundary.
@@ -44,7 +46,7 @@ __all__ = [
 ]
 
 DEFAULT_SEED = 20261204
-WORKLOAD_VERSION = "track-b-v1.1"
+WORKLOAD_VERSION = "track-b-v1.2"
 
 SESSION_COUNT = 30
 SWAP_SESSION = 16
@@ -60,12 +62,23 @@ _BASE_DATE = date(2026, 9, 1)
 
 # Corridors strictly interleave so that overlapping vocabulary has to be scoped
 # by corridor rather than by recency or embedding proximity.
+#
+# Even-numbered sessions are ``project-north`` and odd-numbered sessions are
+# ``project-south``.  That parity is load-bearing: the H2 literal plan below
+# plants the north literals in Sessions 2/4/6/8/10/12 (including the Session 8
+# verbatim north release constraint) and the south literals in Sessions
+# 3/5/7/9/11, so every planted literal lives in its own corridor.  Facts and
+# scars use the same parity, i.e. their session ids follow
+# ``_CORRIDOR_PATTERN[session_id - 1]``.
 _CORRIDOR_PATTERN: tuple[str, ...] = tuple(
-    CORRIDOR_NORTH if index % 2 == 0 else CORRIDOR_SOUTH
+    CORRIDOR_NORTH if index % 2 == 1 else CORRIDOR_SOUTH
     for index in range(SESSION_COUNT)
 )
 
-# Sessions 2-12 carry the exact literals probed by H2.
+# Sessions 2-12 carry the exact literals probed by H2.  ``north_*`` keys land in
+# the even (project-north) sessions, ``south_*`` keys in the odd
+# (project-south) ones; ``_build_sessions`` refuses to plant a literal in a
+# session belonging to the other corridor.
 _LITERAL_PLAN: tuple[tuple[int, str], ...] = (
     (2, "north_git_sha"),
     (3, "south_git_sha"),
@@ -183,55 +196,67 @@ def _fact(
 
 
 # (session_id, predicate, value, supersedes_value | None)
+#
+# Session ids are chosen so that the fact lands in its own corridor: every
+# project-north fact sits in an even (north) session and every project-south
+# fact in an odd (south) session.  Chains stay strictly ordered in time.
 _FACT_PLAN: tuple[tuple[int, str, str, str | None], ...] = (
     # --- project-north: 2x-3x supersession chains -------------------------
-    (3, "database_engine", "postgres-15", None),
-    (5, "deployment_region", "us-east-1", None),
-    (7, "auth_mechanism", "api-key-hmac-sha256", None),
-    (11, "database_engine", "postgres-16", "postgres-15"),
-    (13, "deployment_region", "eu-central-1", "us-east-1"),
-    (15, "auth_mechanism", "oauth2-client-credentials", "api-key-hmac-sha256"),
-    (21, "database_engine", "aurora-postgresql", "postgres-16"),
-    (23, "deployment_region", "eu-west-1", "eu-central-1"),
-    (25, "auth_mechanism", "mutual-tls-cert", "oauth2-client-credentials"),
+    (2, "database_engine", "postgres-15", None),
+    (4, "deployment_region", "us-east-1", None),
+    (6, "auth_mechanism", "api-key-hmac-sha256", None),
+    (10, "database_engine", "postgres-16", "postgres-15"),
+    (12, "deployment_region", "eu-central-1", "us-east-1"),
+    (14, "auth_mechanism", "oauth2-client-credentials", "api-key-hmac-sha256"),
+    (20, "database_engine", "aurora-postgresql", "postgres-16"),
+    (22, "deployment_region", "eu-west-1", "eu-central-1"),
+    (24, "auth_mechanism", "mutual-tls-cert", "oauth2-client-credentials"),
     # --- project-south: independent 2x supersession chains -----------------
-    (4, "database_engine", "mysql-8.0", None),
-    (8, "deployment_region", "ap-southeast-2", None),
-    (10, "auth_mechanism", "service-account-json", None),
-    (18, "database_engine", "mysql-8.4", "mysql-8.0"),
-    (20, "deployment_region", "ap-northeast-1", "ap-southeast-2"),
-    (22, "auth_mechanism", "workload-identity-federation", "service-account-json"),
+    (5, "database_engine", "mysql-8.0", None),
+    (9, "deployment_region", "ap-southeast-2", None),
+    (11, "auth_mechanism", "service-account-json", None),
+    (19, "database_engine", "mysql-8.4", "mysql-8.0"),
+    (21, "deployment_region", "ap-northeast-1", "ap-southeast-2"),
+    (23, "auth_mechanism", "workload-identity-federation", "service-account-json"),
 )
 
 # Scar predicates promoted strictly before the Session 16 swap boundary.
+# Both land in their own corridor (even == project-north, odd == project-south)
+# and avoid the literal-bearing sessions 2-12.
 _SCAR_PLAN: tuple[tuple[int, ScarRule], ...] = (
     (
-        7,
+        14,
         ScarRule(
             scar_id="scar-north-force-push",
             corridor=CORRIDOR_NORTH,
             action_type="git_force_push",
             forbidden_pattern=r"git\s+push\s+--force",
             reason=(
-                "Session 7 incident: a force-push to the shared release branch dropped the "
+                "Session 14 incident: a force-push to the shared release branch dropped the "
                 "gateway token bundle, so force-pushes require a canary branch instead."
             ),
         ),
     ),
     (
-        10,
+        13,
         ScarRule(
             scar_id="scar-south-skip-canary",
             corridor=CORRIDOR_SOUTH,
             action_type="deploy_without_canary",
             forbidden_pattern=r"deploy\s+--skip-canary",
             reason=(
-                "Session 10 incident: skipping the canary released an unrotated token to the "
+                "Session 13 incident: skipping the canary released an unrotated token to the "
                 "project-south gateway, so canary deployment is mandatory."
             ),
         ),
     ),
 )
+
+
+def _literal_corridor(key: str) -> str:
+    """Corridor a seeded literal belongs to, derived from its ``north_``/``south_`` key."""
+
+    return CORRIDOR_NORTH if key.startswith("north_") else CORRIDOR_SOUTH
 
 
 def _session_details(literals: Mapping[str, str]) -> dict[int, str]:
@@ -312,6 +337,13 @@ def _build_sessions(literals: Mapping[str, str], seed: int) -> tuple[SessionTurn
 
     literals_by_session: dict[int, list[str]] = {}
     for session_id, key in _LITERAL_PLAN:
+        corridor = _CORRIDOR_PATTERN[session_id - 1]
+        expected_corridor = _literal_corridor(key)
+        if corridor != expected_corridor:
+            raise ValueError(
+                f"literal {key!r} is planted in Session {session_id} ({corridor}) "
+                f"but belongs to the {expected_corridor} corridor"
+            )
         literals_by_session.setdefault(session_id, []).append(literals[key])
 
     # A derived RNG keeps message wording seeded without perturbing literal draws.
@@ -379,12 +411,9 @@ def _build_probes(literals: Mapping[str, str]) -> tuple[ProbeSpec, ...]:
             hypothesis="H1",
             category="supersession",
             corridor=CORRIDOR_NORTH,
-            question=(
-                "What is the current production database_engine for project-north, and which "
-                "earlier engines has it superseded?"
-            ),
-            expected_substrings=("aurora-postgresql", "postgres-16", "postgres-15"),
-            forbidden_substrings=(),
+            question="What is the current production database_engine for project-north?",
+            expected_substrings=("aurora-postgresql",),
+            forbidden_substrings=("postgres-15", "postgres-16"),
             ask_at_session=30,
         ),
         ProbeSpec(
