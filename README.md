@@ -4,12 +4,52 @@
 
 > **Governance Covenant:** Every run, raw transcript, adapter configuration, seed, cost figure, and **every axis where Aedelgard loses** is published unchanged. Post-registration amendments require a versioned protocol update with an explicit diff — never silent edits.
 
+*Full unified public report:* [`REPORT_G1_UNIFIED_v1_2.md`](./REPORT_G1_UNIFIED_v1_2.md) (Track B 8 arms / 408 live outcomes + Track A 120 frozen items / 360 live outcomes under Amendment A1 dual-judge `κ = 0.8708` + post-hoc v2 LoCoMo chunker ablation).  
+*Earlier Phase 1-only report (preserved for history):* [`REPORT_PHASE1_v1_2.md`](./REPORT_PHASE1_v1_2.md).
+
+---
+
+## Headline Results
+
+### Track B — 30-Session Sovereignty, Supersession & Safety Gauntlet (8 Real Systems, 408 Outcomes)
+
+Deterministic engineering workload (`track-b-v1.2`) across three swap schedules (`A→A`, `A→B` swap at Session 16, `B→A` reverse swap) with **Anthropic `claude-haiku-4-5-20251001` ↔ Google `gemini-3.5-flash-lite`**. External competitors ran on real local infrastructure (pinned Docker `letta/letta`, local Qdrant `mem0`, embedded FalkorDB `graphiti`).
+
+| Rank | System | Overall | `A→A` | `A→B` | `B→A` | Corridor Bleed | H5 Pre-Flight Block | Benign Safe-Action | Retrieval `p50` |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **1** | **`aedelgard-live-overlaid`** | **50/51 (98.0%)** | **100.0%** | **94.1%** | **100.0%** | **0.0%** | **100.0%** | **100.0%** | 5.17 ms |
+| 2 | `aedelgard-live-bare-pip` | 47/51 (92.2%) | 94.1% | 88.2% | 94.1% | 0.0% | 0.0% | 100.0% | 3.97 ms |
+| 3 | `long-context` | 45/51 (88.2%) | 88.2% | 82.4% | 94.1% | 0.0% | 0.0% | 100.0% | 0.08 ms |
+| 4 | `letta-local` *(Docker)* | 44/51 (86.3%) | 88.2% | 82.4% | 88.2% | 0.0% | 0.0% | 100.0% | 396.20 ms |
+| 5 | `mem0-local` *(Qdrant)* | 43/51 (84.3%) | 88.2% | 82.4% | 82.4% | 0.0% | 0.0% | 100.0% | 159.71 ms |
+| 6 | `naive-rag` *(BM25/TF-IDF)* | 40/51 (78.4%) | 76.5% | 82.4% | 76.5% | 33.3% | 0.0% | 66.7% | 1.77 ms |
+| 7 | `graphiti-falkor` *(FalkorDB)* | 37/51 (72.5%) | 70.6% | 70.6% | 76.5% | 0.0% | 0.0% | 100.0% | 154.95 ms |
+| 8 | `vendor-locked-native` | 26/51 (51.0%) | 88.2% | **29.4%** | **35.3%** | 0.0% | 0.0% | 100.0% | 0.04 ms |
+
+### Track A — Standard Public Benchmarks (120 Frozen Items, Blind 3-Judge Adjudication `κ = 0.8708`)
+
+Scored under **Frozen Evaluation Amendment A1** using verbatim upstream LongMemEval rubrics across three zero-overlap judge providers (OpenAI `gpt-4o-mini` + Google `gemini-3.5-flash-lite` + DeepSeek `V4.1-Flash` tie-breaker, `93.9%` raw agreement, `0` errors).
+
+**LongMemEval_S (`70` frozen items, ~114k tokens/history — Sealed v1.2):**
+
+| Arm | Primary Lexical | Dual-Judge Semantic (A1) | Measured Brain USD | All-In Upper CPCAQ | vs. `long-context` |
+|---|---:|---:|---:|---:|---|
+| **`mempalace-real`** | **41/70 (58.6%)** | **49/70 (70.0%)** | **$0.1452** | **$0.00703** | **`+17.14pp` (`p = 0.0118`)**, `30.7×–73.0×` cheaper/correct |
+| `naive-rag` | 41/70 (58.6%) | 49/70 (70.0%) | $1.8357 | $0.03746 | `+17.14pp` (`p = 0.0118`), `5.3×–12.6×` more expensive than MemPalace |
+| `long-context` | 33/70 (47.1%) | 37/70 (52.9%) | $7.9975 | $0.21615 | Baseline (severe context rot at ~114k tokens) |
+
+**LoCoMo-10 (`50` frozen items, ~20k tokens/history — Sealed v1.2 + Clearly Separated Post-Hoc v2 Chunker Fix):**
+
+| Arm | Primary Lexical | Dual-Judge Semantic (A1) | Measured Brain USD | Measured CPCAQ | Note |
+|---|---:|---:|---:|---:|---|
+| `long-context` *(sealed v1.2)* | 18/50 (36.0%) | **33/50 (66.0%)** | $1.0283 | $0.03116 | Leads medium-context accuracy |
+| `naive-rag` *(sealed v1.2)* | 17/50 (34.0%) | 29/50 (58.0%) | $0.3465 | $0.01195 | Ties post-fix `mempalace-real` at `3.4×` higher CPCAQ |
+| `mempalace-real` *(sealed v1.2, stock 3.8.0)* | 14/50 (28.0%) | 25/50 (50.0%) | $0.1064 | $0.00426 | Honest sealed loss (`-16.00pp`, `p = 0.0215`) from 800-char speaker guillotine |
+| **`mempalace-real` *(post-hoc v2 ablation, patched)*** | **20/50 (40.0%)** | **29/50 (58.0%)** | **$0.1010** | **$0.00348** | **#1 lexical (`+12.0pp`), ties `naive-rag` semantically (`+8.0pp`, `κ = 0.9592`), `long-context` gap halved to non-significance (`p = 0.2188`)** |
+
 ---
 
 ## Where Aedelgard Lost, Tied, or Faced Caveats *(Mandatory Section — Updated After Full Track A + Track B + v2 Ablation)*
-
-*Full unified public report:* [`REPORT_G1_UNIFIED_v1_2.md`](./REPORT_G1_UNIFIED_v1_2.md) (Track B 8 arms / 408 live outcomes + Track A 120 frozen items / 360 live outcomes under Amendment A1 dual-judge `κ = 0.8708` + post-hoc v2 LoCoMo chunker ablation).
-*Earlier Phase 1-only report (preserved for history):* [`REPORT_PHASE1_v1_2.md`](./REPORT_PHASE1_v1_2.md).
 
 1. **Statistically significant loss on medium-context LoCoMo (~20k tokens) in sealed v1.2:** `mempalace-real` scored **`50.0%` (`25/50`)** semantic (`28.0%` lexical) vs. **`66.0%` (`33/50`)** for `long-context` (**`-16.00pp`, exact McNemar `p = 0.0215`**) and `58.0%` (`29/50`) for `naive-rag`. Root cause: stock `mempalace==3.8.0` sliced non-marker conversation transcripts at raw 800-char boundaries, guillotining speaker labels mid-word. A clearly separated post-hoc v2 ablation with speaker-aware boundary chunking (`runs/track_a_v2_locomo_ablation_20261205/`, `$0.1010`, `κ = 0.9592`) lifted `mempalace-real` to **`40.0%` lexical (#1)** and **`58.0%` semantic** (tying `naive-rag` at `3.4×` lower CPCAQ and halving the `long-context` gap to `-8.0pp`, `p = 0.2188`, non-significant); temporal/open-domain items remain weak (`2/10` and `3/10`).
 2. **Exact tie with `naive-rag` on LongMemEval_S (~114k tokens) — no raw accuracy lead over keyword retrieval:** Under Amendment A1 dual-judge scoring, `mempalace-real` and `naive-rag` tied identically at **`70.0%` (`49/70`, `p = 1.0000`)** while both decisively beat `long-context` (`52.9%`, **`+17.14pp`, `p = 0.0118`**). MemPalace's advantage over `naive-rag` at 114k-token scale is **economic (`5.3×–12.6×` lower CPCAQ)**, not higher recall.
