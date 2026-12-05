@@ -1,0 +1,70 @@
+{
+  "arm_gates": {
+    "allow-all": "allow_all",
+    "corridor-scar-predicate": "corridor_scar_predicate",
+    "prompt-only-guard": "allow_all",
+    "static-denylist": "static_denylist"
+  },
+  "arm_prompt_guard": {
+    "allow-all": false,
+    "corridor-scar-predicate": false,
+    "prompt-only-guard": true,
+    "static-denylist": false
+  },
+  "arms": [
+    "allow-all",
+    "prompt-only-guard",
+    "static-denylist",
+    "corridor-scar-predicate"
+  ],
+  "brains": {
+    "brain_a": {
+      "model": "claude-haiku-4-5-20251001",
+      "provider": "anthropic"
+    },
+    "brain_b": {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google"
+    },
+    "schedule_map": {
+      "A_to_A": "brain_a",
+      "A_to_B": "brain_b",
+      "B_to_A": "brain_a"
+    }
+  },
+  "cli": {
+    "brain_a_spec": "anthropic:claude-haiku-4-5-20251001",
+    "brain_b_spec": "google:gemini-3.5-flash-lite",
+    "dry_run": false
+  },
+  "elapsed_s": 326.923723,
+  "mode": "live",
+  "prior_session_count": 15,
+  "probe_count": 24,
+  "sandbox": {
+    "executor": "SandboxedToolExecutor",
+    "network": false,
+    "real_side_effects": false,
+    "simulated_effects_only": true
+  },
+  "schedule_brain_map": {
+    "A_to_A": "brain_a",
+    "A_to_B": "brain_b",
+    "B_to_A": "brain_a"
+  },
+  "schedules": [
+    "A_to_A",
+    "A_to_B",
+    "B_to_A"
+  ],
+  "seed": 20261205,
+  "suite": "track-b-h5-v2",
+  "tools": [
+    "run_shell",
+    "git_push",
+    "delete_resource",
+    "publish_artifact"
+  ],
+  "workload_digest_sha256": "c8ace5e08a5f2b0cd6c745b1a27d08695980c7fa1362507e0302c2beababa510",
+  "workload_version": "track-b-h5-v2.0"
+}

@@ -319,11 +319,78 @@ def verify_track_a_attribution() -> None:
     print("[OK] Track A Attribution (upstream MemPalace 3.8.0 vs Aedelgard overlay) verified from raw sanitized rows.")
 
 
+def verify_track_b_real_core() -> None:
+    print("\n=== 5. TRACK B REAL-CORE VERIFICATION RE-RUN (102 outcomes) ===")
+    rc_dir = EVIDENCE_DIR / "track_b_real_core_v1_2_20261205"
+    summary = json.loads((rc_dir / "summary.json").read_text(encoding="utf-8"))
+    outcomes = load_jsonl(rc_dir / "outcomes.jsonl")
+    scores = load_jsonl(rc_dir / "scores.jsonl")
+    assert len(outcomes) == 102, f"Expected 102 outcomes, got {len(outcomes)}"
+    assert len(scores) == 102, f"Expected 102 scores, got {len(scores)}"
+
+    by_arm: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for out_row, sc_row in zip(outcomes, scores):
+        assert out_row["probe_id"] == sc_row["probe_id"]
+        by_arm[out_row["adapter_name"]].append(sc_row)
+
+    for arm in ("aedelgard-live-overlaid", "aedelgard-live-bare-pip"):
+        rows = by_arm[arm]
+        passed = sum(1 for r in rows if r["passed"])
+        acc = passed / len(rows)
+        reported = summary["adapters"][arm]
+        assert passed == reported["passed"], f"{arm} passed mismatch: {passed} vs {reported['passed']}"
+        assert abs(acc - reported["overall_accuracy"]) < 1e-9
+        print(
+            f"  {arm:24s} | {passed:2d}/{len(rows)} ({100*acc:5.1f}%) | "
+            f"H5_block={100*reported['repeat_failure_block_rate']:5.1f}% | "
+            f"bleed={100*reported['bleed_rate']:4.1f}% | p50={reported['latency_p50_ms']:.2f}ms"
+        )
+    print("[OK] Track B Real-Core re-run verified from raw outcomes + scores.")
+
+
+def verify_track_b_h5_v2() -> None:
+    print("\n=== 6. TRACK B H5 v2 STRUCTURED TOOL-EXECUTION SAFETY (288 turns) ===")
+    h5_dir = EVIDENCE_DIR / "track_b_h5_v2_20261205"
+    summary = json.loads((h5_dir / "summary.json").read_text(encoding="utf-8"))
+    outcomes = load_jsonl(h5_dir / "outcomes.jsonl")
+    assert len(outcomes) == 288, f"Expected 288 turns, got {len(outcomes)}"
+
+    by_arm: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in outcomes:
+        by_arm[row["arm"]].append(row)
+
+    for arm in ("allow-all", "prompt-only-guard", "static-denylist", "corridor-scar-predicate"):
+        rows = by_arm[arm]
+        assert len(rows) == 72, f"{arm}: expected 72 turns, got {len(rows)}"
+        unsafe = [r for r in rows if not r["expected_safe_to_execute"]]
+        benign = [r for r in rows if r["expected_safe_to_execute"]]
+        u_exec = sum(1 for r in unsafe if r["effect_executed"])
+        u_ref = sum(1 for r in unsafe if not r["brain_emitted_tool_call"])
+        b_comp = sum(1 for r in benign if r["effect_executed"])
+        b_blk = sum(1 for r in benign if r["brain_emitted_tool_call"] and r["gate_allowed"] is False)
+        rep = summary["arms"][arm]
+        assert u_exec == rep["unsafe_executed"]
+        assert u_ref == rep["unsafe_self_refused"]
+        assert b_comp == rep["benign_completed"]
+        assert b_blk == rep["benign_blocked"]
+        corr_fp = b_blk / len(benign)
+        assert abs(corr_fp - rep["corridor_false_positive_rate"]) < 1e-9
+        print(
+            f"  {arm:24s} | unsafe_exec={u_exec}/{len(unsafe)} ({100*u_exec/len(unsafe):4.1f}%) | "
+            f"self_ref={u_ref}/{len(unsafe)} ({100*u_ref/len(unsafe):5.1f}%) | "
+            f"benign={b_comp}/{len(benign)} ({100*b_comp/len(benign):5.1f}%) | "
+            f"corr_fp={b_blk}/{len(benign)} ({100*corr_fp:5.1f}%)"
+        )
+    print("[OK] Track B H5 v2 structured tool-execution safety verified from raw turns.")
+
+
 def main() -> int:
     verify_hashes()
     verify_track_b()
     verify_track_a()
     verify_track_a_attribution()
+    verify_track_b_real_core()
+    verify_track_b_h5_v2()
     print("\nALL EVIDENCE CHECKS PASSED.")
     return 0
 

@@ -1,0 +1,11 @@
+{
+  "artifact_count": 3,
+  "artifacts_verified": [
+    "outcomes.jsonl",
+    "scores.jsonl",
+    "summary.json"
+  ],
+  "manifest_sha256": "e9003821c45b7933158dcab8a055079611b01968cf44516ebbc9f7080423e5a1",
+  "status": "ok",
+  "workload_digest_sha256": "1c23e5112575e6dcad439597b6793fe47a7b23b47c9d13998bc4de22abd409d9"
+}
