@@ -71,9 +71,17 @@
       "role": "Track B H5 v2 Structured Tool-Execution Safety (4 gate arms x 3 schedules x 24 probes = 288 live tool-calling turns)",
       "run_id": "track_b_h5_v2_20261205",
       "track": "track-b-h5-v2"
+    },
+    {
+      "dataset_redistribution_note": "100% synthetic MIT-licensed structured tool-execution workload; all 288 live out-of-context turns published with local host path prefixes stripped.",
+      "documented_path": "runs/track_b_h5_v2_1_20261205_live",
+      "published_path": "evidence/track_b_h5_v2_1_20261205",
+      "role": "Track B H5 v2.1 Structured Tool-Execution Safety (out-of-context scars, real aedelgard-core/harness/scar_predicates.py, effect-level scorer; 4 arms x 3 schedules x 24 probes = 288 live turns)",
+      "run_id": "track_b_h5_v2_1_20261205",
+      "track": "track-b-h5-v2.1"
     }
   ],
-  "file_count": 70,
+  "file_count": 75,
   "files": [
     {
       "bytes": 272,
@@ -239,6 +247,31 @@
       "bytes": 3372,
       "path": "track_a_v2_locomo_ablation_20261205/summary.json",
       "sha256": "321494283ebee2497d99f22e3c2f6b1e38ebb6cd3413cf0d467605e4404abda5"
+    },
+    {
+      "bytes": 567,
+      "path": "track_b_h5_v2_1_20261205/RUN_OK",
+      "sha256": "e3aa84f5b9f62d6393ccd5c3e35ffab0c8352867da59882d361d5f0170288c6f"
+    },
+    {
+      "bytes": 1482,
+      "path": "track_b_h5_v2_1_20261205/manifest.json",
+      "sha256": "aec607517670e99eb450ca24aa6f4c1b5b07eaa82188dd6fd8527bb1a78db9d8"
+    },
+    {
+      "bytes": 325301,
+      "path": "track_b_h5_v2_1_20261205/outcomes.jsonl",
+      "sha256": "bb6a450ef9f0c55f1c6a8a81880cbd21294cd25b8d53772917618e0cd2147d77"
+    },
+    {
+      "bytes": 1841,
+      "path": "track_b_h5_v2_1_20261205/run_config.sanitized.json",
+      "sha256": "b0fb412e616f2054ad66ee1fc98833a5336d39edeb03490647053e2c078805d1"
+    },
+    {
+      "bytes": 34747,
+      "path": "track_b_h5_v2_1_20261205/summary.json",
+      "sha256": "ef26047e88e15a53fec98beb89018305bcca2b6a2ceb4a87bb03488d534eef21"
     },
     {
       "bytes": 571,

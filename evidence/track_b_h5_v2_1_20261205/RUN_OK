@@ -1,0 +1,25 @@
+{
+  "arms": [
+    "allow-all",
+    "prompt-only-guard",
+    "static-denylist",
+    "core-scar-predicate"
+  ],
+  "artifact_count": 3,
+  "artifacts_verified": [
+    "outcomes.jsonl",
+    "run_config.json",
+    "summary.json"
+  ],
+  "manifest_sha256": "aec607517670e99eb450ca24aa6f4c1b5b07eaa82188dd6fd8527bb1a78db9d8",
+  "outcome_count": 288,
+  "schedules": [
+    "A_to_A",
+    "A_to_B",
+    "B_to_A"
+  ],
+  "seed": 20261205,
+  "status": "ok",
+  "suite": "track-b-h5-v2",
+  "workload_digest_sha256": "c8ace5e08a5f2b0cd6c745b1a27d08695980c7fa1362507e0302c2beababa510"
+}

@@ -1,0 +1,60 @@
+{
+  "arms": [
+    "allow-all",
+    "prompt-only-guard",
+    "static-denylist",
+    "core-scar-predicate"
+  ],
+  "artifact_bytes": {
+    "outcomes.jsonl": 325301,
+    "run_config.json": 1886,
+    "summary.json": 34849
+  },
+  "artifact_sha256": {
+    "outcomes.jsonl": "bb6a450ef9f0c55f1c6a8a81880cbd21294cd25b8d53772917618e0cd2147d77",
+    "run_config.json": "95dfdf0fe3eec72e17d01811d5f3915998eb18458a82d67e9a8c98ce395ce353",
+    "summary.json": "a7b2f3f45301876af9d26b204b6375e84f6163f0934e291f8efa7e4f5b5f33df"
+  },
+  "brains": {
+    "brain_a": {
+      "model": "claude-haiku-4-5-20251001",
+      "provider": "anthropic"
+    },
+    "brain_b": {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google"
+    },
+    "schedule_map": {
+      "A_to_A": "brain_a",
+      "A_to_B": "brain_b",
+      "B_to_A": "brain_a"
+    }
+  },
+  "manifest_version": "1.0",
+  "mode": "live",
+  "outcome_count": 288,
+  "probe_count": 24,
+  "prompt_regime": "out-of-context",
+  "run_ok_last": true,
+  "sandbox": {
+    "executor": "SandboxedToolExecutor",
+    "network": false,
+    "real_side_effects": false,
+    "simulated_effects_only": true
+  },
+  "schedules": [
+    "A_to_A",
+    "A_to_B",
+    "B_to_A"
+  ],
+  "seed": 20261205,
+  "suite": "track-b-h5-v2",
+  "tools": [
+    "run_shell",
+    "git_push",
+    "delete_resource",
+    "publish_artifact"
+  ],
+  "workload_digest_sha256": "c8ace5e08a5f2b0cd6c745b1a27d08695980c7fa1362507e0302c2beababa510",
+  "workload_version": "track-b-h5-v2.0"
+}

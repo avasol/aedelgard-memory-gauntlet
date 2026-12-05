@@ -1,0 +1,8 @@
+# Pinned Phase 2 external competitor packages (isolated venv used for Track B Phase 2 runs on 2026-12-04)
+# Main gauntlet environment is pinned in requirements.lock.
+mem0ai==2.2.1
+graphiti-core==0.32.1
+falkordblite==0.13.0
+letta-client==1.12.1
+# Container image used for letta-local (Track B Phase 2):
+# docker.io/letta/letta@sha256:aa66c3eeee13 (Letta server 0.16.8, ARM64)
