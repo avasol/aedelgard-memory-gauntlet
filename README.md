@@ -5,6 +5,7 @@
 > **Governance Covenant:** Every run, raw transcript, adapter configuration, seed, cost figure, and **every axis where Aedelgard loses** is published unchanged. Post-registration amendments require a versioned protocol update with an explicit diff — never silent edits.
 
 *Full unified public report:* [`REPORT_G1_UNIFIED_v1_2.md`](./REPORT_G1_UNIFIED_v1_2.md) (Track B 8 arms / 408 live outcomes + Track A 120 frozen items / 360 live outcomes under Amendment A1 dual-judge `κ = 0.8708` + post-hoc v2 LoCoMo chunker ablation).  
+*Sanitized public evidence bundle & hash manifest:* [`evidence/`](./evidence/) ([`EVIDENCE_MANIFEST.sha256`](./evidence/EVIDENCE_MANIFEST.sha256), [`EVIDENCE_MANIFEST.json`](./evidence/EVIDENCE_MANIFEST.json), [`evidence/README.md`](./evidence/README.md)) — independently verify hashes and recalculate every headline table from raw rows with `python3 evidence/verify_evidence.py`.  
 *Earlier Phase 1-only report (preserved for history):* [`REPORT_PHASE1_v1_2.md`](./REPORT_PHASE1_v1_2.md).
 
 ---
@@ -85,5 +86,6 @@ aedelgard-memory-gauntlet/
 │   ├── track_a/           # Frozen LongMemEval & LoCoMo slice manifests + loaders
 │   └── track_b/           # Deterministic 30-session Model-Swap & Supersession workload generator + gold assertions
 ├── tests/                 # Red-first acceptance & contract tests for adapters, workload, and scorers
-└── runs/                  # Immutable per-run transcripts, scores, cost tables, and SHA-256 manifests
+├── evidence/              # Sanitized public evidence bundle, SHA-256 manifest, and verify_evidence.py
+├── runs/                  # Local gitignored working directory for new live runs
 ```

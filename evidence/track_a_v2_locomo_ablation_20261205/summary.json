@@ -1,0 +1,157 @@
+{
+  "abstention_accuracy": 1.0,
+  "abstention_items": 10,
+  "adapter_keys": [
+    "mempalace-real"
+  ],
+  "adapter_names": [
+    "mempalace-real"
+  ],
+  "adapters": {
+    "mempalace-real": {
+      "abstention_accuracy": 1.0,
+      "abstention_items": 10,
+      "adapter_key": "mempalace-real",
+      "adapter_name": "mempalace-real",
+      "answerable_items": 40,
+      "by_category": {
+        "adversarial": {
+          "exact_match_rate": 1.0,
+          "items": 10,
+          "mean_f1": 1.0
+        },
+        "multi-hop": {
+          "exact_match_rate": 0.2,
+          "items": 10,
+          "mean_f1": 0.1381810408
+        },
+        "open-domain": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.1017091141
+        },
+        "single-hop": {
+          "exact_match_rate": 0.6,
+          "items": 10,
+          "mean_f1": 0.1032366947
+        },
+        "temporal": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.0310241018
+        }
+      },
+      "by_dataset": {
+        "locomo10": {
+          "exact_match_rate": 0.4,
+          "items": 50,
+          "mean_f1": 0.2748301903
+        }
+      },
+      "categories": [
+        "adversarial",
+        "multi-hop",
+        "open-domain",
+        "single-hop",
+        "temporal"
+      ],
+      "correct_rate": 0.4,
+      "datasets": [
+        "locomo10"
+      ],
+      "exact_match_rate": 0.4,
+      "false_memory_rate": 0.0,
+      "input_tokens_total": 79860,
+      "items": 50,
+      "latency_max_ms": 5756.57,
+      "latency_mean_ms": 1846.2634,
+      "latency_p50_ms": 1502.1513,
+      "latency_p95_ms": 3135.2227,
+      "mean_f1": 0.2748301903,
+      "no_context_rate": 0.0,
+      "outcome_count": 50,
+      "output_tokens_total": 4220,
+      "retrieved_snippets_mean": 8.0,
+      "usd_per_item": 0.0020192,
+      "usd_total": 0.10096
+    }
+  },
+  "brain": {
+    "model": "claude-haiku-4-5-20251001",
+    "provider": "anthropic"
+  },
+  "category_counts": {
+    "adversarial": 10,
+    "multi-hop": 10,
+    "open-domain": 10,
+    "single-hop": 10,
+    "temporal": 10
+  },
+  "dataset_counts": {
+    "locomo10": 50
+  },
+  "deterministic": true,
+  "exact_match_rate": 0.4,
+  "item_count": 50,
+  "item_ids": [
+    "conv-26:13",
+    "conv-30:25",
+    "conv-41:62",
+    "conv-42:74",
+    "conv-43:59",
+    "conv-44:49",
+    "conv-47:26",
+    "conv-48:39",
+    "conv-49:29",
+    "conv-50:11",
+    "conv-26:26",
+    "conv-30:8",
+    "conv-41:59",
+    "conv-42:24",
+    "conv-43:40",
+    "conv-44:30",
+    "conv-47:57",
+    "conv-48:54",
+    "conv-49:30",
+    "conv-50:50",
+    "conv-26:46",
+    "conv-41:64",
+    "conv-42:84",
+    "conv-43:19",
+    "conv-44:53",
+    "conv-47:44",
+    "conv-48:5",
+    "conv-49:19",
+    "conv-49:31",
+    "conv-50:42",
+    "conv-26:151",
+    "conv-30:60",
+    "conv-41:68",
+    "conv-42:156",
+    "conv-43:138",
+    "conv-44:120",
+    "conv-47:100",
+    "conv-48:182",
+    "conv-49:148",
+    "conv-50:118",
+    "conv-26:154",
+    "conv-30:89",
+    "conv-41:177",
+    "conv-42:255",
+    "conv-43:226",
+    "conv-44:128",
+    "conv-47:169",
+    "conv-48:221",
+    "conv-49:181",
+    "conv-50:176"
+  ],
+  "latency_p50_ms": 1502.1513,
+  "latency_p95_ms": 3135.2227,
+  "mean_f1": 0.2748301903,
+  "outcome_count": 50,
+  "run_ok_last": true,
+  "suite": "track-a",
+  "top_k": 8,
+  "track": "track-a",
+  "usd_total": 0.10096
+}

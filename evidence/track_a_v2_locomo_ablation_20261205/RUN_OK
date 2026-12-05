@@ -1,0 +1,12 @@
+{
+  "artifact_count": 2,
+  "artifacts_verified": [
+    "outcomes.jsonl",
+    "summary.json"
+  ],
+  "item_count": 50,
+  "manifest_sha256": "4b653197eeb1546d828f27b9c9ab78ab737ea6ef7dfa2ec8830d3ea8948d5de7",
+  "outcome_count": 50,
+  "status": "ok",
+  "suite": "track-a"
+}

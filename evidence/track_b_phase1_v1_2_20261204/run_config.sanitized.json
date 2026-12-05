@@ -1,0 +1,25 @@
+{
+  "adapters": [
+    "aedelgard-live-overlaid",
+    "aedelgard-live-bare-pip",
+    "long-context",
+    "naive-rag",
+    "vendor-locked-native"
+  ],
+  "adjudicator_vendor": "nvidia",
+  "brain_a": "anthropic:claude-haiku-4-5-20251001",
+  "brain_b": "google:gemini-3.5-flash-lite",
+  "core_root": "<local-checkout>/aedelgard-core",
+  "judge_vendors": [
+    "zhipu",
+    "moonshot"
+  ],
+  "mode": "live",
+  "schedules": [
+    "A_to_A",
+    "A_to_B",
+    "B_to_A"
+  ],
+  "seed": 20261204,
+  "top_k": null
+}

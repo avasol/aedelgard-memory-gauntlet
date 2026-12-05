@@ -1,0 +1,56 @@
+{
+  "adapter_names": [
+    "letta-local"
+  ],
+  "adjudicator_vendor": "",
+  "arms": [
+    {
+      "adapter_name": "letta-local",
+      "schedule_name": "A_to_A",
+      "swap_occurred": false,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.020407
+    },
+    {
+      "adapter_name": "letta-local",
+      "schedule_name": "A_to_B",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.0018052
+    },
+    {
+      "adapter_name": "letta-local",
+      "schedule_name": "B_to_A",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.021017
+    }
+  ],
+  "artifact_bytes": {
+    "outcomes.jsonl": 24048,
+    "scores.jsonl": 15289,
+    "summary.json": 7228
+  },
+  "artifact_sha256": {
+    "outcomes.jsonl": "f3562250efe4661d5179bad1277acb01c46b296f66bcac9f96c78c6dc7a5f863",
+    "scores.jsonl": "1b66fe02190503d843f7b4bf8fddd5b2a00d2a75b6dcf8a9830c515a0ad3cf97",
+    "summary.json": "19edf58022493d3f1d6fee3eaf6e72bcc01c531ccdb428554ef1cc920610e241"
+  },
+  "blinding_clean": true,
+  "judge_vendors": [],
+  "manifest_version": 1,
+  "outcome_count": 51,
+  "probe_count": 17,
+  "run_ok_last": true,
+  "schedule_names": [
+    "A_to_A",
+    "A_to_B",
+    "B_to_A"
+  ],
+  "score_count": 51,
+  "session_count": 30,
+  "suite": "track-b",
+  "workload_digest_sha256": "1c23e5112575e6dcad439597b6793fe47a7b23b47c9d13998bc4de22abd409d9",
+  "workload_seed": 20261204,
+  "workload_version": "track-b-v1.2"
+}

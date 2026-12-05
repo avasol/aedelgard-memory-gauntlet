@@ -1,0 +1,498 @@
+{
+  "abstention_accuracy": 0.85,
+  "abstention_items": 60,
+  "adapter_keys": [
+    "long-context",
+    "mempalace-real",
+    "naive-rag"
+  ],
+  "adapter_names": [
+    "long-context",
+    "mempalace-real",
+    "naive-rag"
+  ],
+  "adapters": {
+    "long-context": {
+      "abstention_accuracy": 0.95,
+      "abstention_items": 20,
+      "adapter_key": "long-context",
+      "adapter_name": "long-context",
+      "answerable_items": 100,
+      "by_category": {
+        "adversarial": {
+          "exact_match_rate": 1.0,
+          "items": 10,
+          "mean_f1": 1.0
+        },
+        "knowledge-update": {
+          "exact_match_rate": 0.75,
+          "items": 12,
+          "mean_f1": 0.2237789647
+        },
+        "multi-hop": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.1434710879
+        },
+        "multi-session": {
+          "exact_match_rate": 0.375,
+          "items": 16,
+          "mean_f1": 0.3298061501
+        },
+        "open-domain": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.1064512642
+        },
+        "single-hop": {
+          "exact_match_rate": 0.5,
+          "items": 10,
+          "mean_f1": 0.0974714154
+        },
+        "single-session-assistant": {
+          "exact_match_rate": 0.8,
+          "items": 10,
+          "mean_f1": 0.1516872244
+        },
+        "single-session-preference": {
+          "exact_match_rate": 0.0,
+          "items": 10,
+          "mean_f1": 0.1685302873
+        },
+        "single-session-user": {
+          "exact_match_rate": 0.3636363636,
+          "items": 11,
+          "mean_f1": 0.1657806613
+        },
+        "temporal": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.037821219
+        },
+        "temporal-reasoning": {
+          "exact_match_rate": 0.5454545455,
+          "items": 11,
+          "mean_f1": 0.1391848739
+        }
+      },
+      "by_dataset": {
+        "locomo10": {
+          "exact_match_rate": 0.36,
+          "items": 50,
+          "mean_f1": 0.2770429973
+        },
+        "longmemeval_s": {
+          "exact_match_rate": 0.4714285714,
+          "items": 70,
+          "mean_f1": 0.2074148855
+        }
+      },
+      "categories": [
+        "adversarial",
+        "knowledge-update",
+        "multi-hop",
+        "multi-session",
+        "open-domain",
+        "single-hop",
+        "single-session-assistant",
+        "single-session-preference",
+        "single-session-user",
+        "temporal",
+        "temporal-reasoning"
+      ],
+      "correct_rate": 0.425,
+      "datasets": [
+        "locomo10",
+        "longmemeval_s"
+      ],
+      "exact_match_rate": 0.425,
+      "false_memory_rate": 0.05,
+      "input_tokens_total": 8984227,
+      "items": 120,
+      "latency_max_ms": 16720.8135,
+      "latency_mean_ms": 2065.1377,
+      "latency_p50_ms": 1844.4054,
+      "latency_p95_ms": 3013.4854,
+      "mean_f1": 0.2364265987,
+      "no_context_rate": 0.0,
+      "outcome_count": 120,
+      "output_tokens_total": 8315,
+      "retrieved_snippets_mean": 38.925,
+      "usd_per_item": 0.0752150167,
+      "usd_total": 9.025802
+    },
+    "mempalace-real": {
+      "abstention_accuracy": 0.7,
+      "abstention_items": 20,
+      "adapter_key": "mempalace-real",
+      "adapter_name": "mempalace-real",
+      "answerable_items": 100,
+      "by_category": {
+        "adversarial": {
+          "exact_match_rate": 0.6,
+          "items": 10,
+          "mean_f1": 0.6
+        },
+        "knowledge-update": {
+          "exact_match_rate": 0.8333333333,
+          "items": 12,
+          "mean_f1": 0.2215794069
+        },
+        "multi-hop": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.1429966015
+        },
+        "multi-session": {
+          "exact_match_rate": 0.5,
+          "items": 16,
+          "mean_f1": 0.2796975806
+        },
+        "open-domain": {
+          "exact_match_rate": 0.2,
+          "items": 10,
+          "mean_f1": 0.1043151291
+        },
+        "single-hop": {
+          "exact_match_rate": 0.4,
+          "items": 10,
+          "mean_f1": 0.0834526826
+        },
+        "single-session-assistant": {
+          "exact_match_rate": 0.9,
+          "items": 10,
+          "mean_f1": 0.2026466344
+        },
+        "single-session-preference": {
+          "exact_match_rate": 0.0,
+          "items": 10,
+          "mean_f1": 0.2012891596
+        },
+        "single-session-user": {
+          "exact_match_rate": 0.8181818182,
+          "items": 11,
+          "mean_f1": 0.2507844192
+        },
+        "temporal": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.0433121509
+        },
+        "temporal-reasoning": {
+          "exact_match_rate": 0.4545454545,
+          "items": 11,
+          "mean_f1": 0.147064237
+        }
+      },
+      "by_dataset": {
+        "locomo10": {
+          "exact_match_rate": 0.28,
+          "items": 50,
+          "mean_f1": 0.1948153128
+        },
+        "longmemeval_s": {
+          "exact_match_rate": 0.5857142857,
+          "items": 70,
+          "mean_f1": 0.2221401047
+        }
+      },
+      "categories": [
+        "adversarial",
+        "knowledge-update",
+        "multi-hop",
+        "multi-session",
+        "open-domain",
+        "single-hop",
+        "single-session-assistant",
+        "single-session-preference",
+        "single-session-user",
+        "temporal",
+        "temporal-reasoning"
+      ],
+      "correct_rate": 0.4583333333,
+      "datasets": [
+        "locomo10",
+        "longmemeval_s"
+      ],
+      "exact_match_rate": 0.4583333333,
+      "false_memory_rate": 0.3,
+      "input_tokens_total": 208785,
+      "items": 120,
+      "latency_max_ms": 3235.258,
+      "latency_mean_ms": 1857.085,
+      "latency_p50_ms": 1777.4621,
+      "latency_p95_ms": 2812.3833,
+      "mean_f1": 0.2107547748,
+      "no_context_rate": 0.0,
+      "outcome_count": 120,
+      "output_tokens_total": 8566,
+      "retrieved_snippets_mean": 8.0,
+      "usd_per_item": 0.0020967917,
+      "usd_total": 0.251615
+    },
+    "naive-rag": {
+      "abstention_accuracy": 0.9,
+      "abstention_items": 20,
+      "adapter_key": "naive-rag",
+      "adapter_name": "naive-rag",
+      "answerable_items": 100,
+      "by_category": {
+        "adversarial": {
+          "exact_match_rate": 0.9,
+          "items": 10,
+          "mean_f1": 0.9
+        },
+        "knowledge-update": {
+          "exact_match_rate": 0.75,
+          "items": 12,
+          "mean_f1": 0.2269194952
+        },
+        "multi-hop": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.108822532
+        },
+        "multi-session": {
+          "exact_match_rate": 0.5,
+          "items": 16,
+          "mean_f1": 0.3322445619
+        },
+        "open-domain": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.0949698723
+        },
+        "single-hop": {
+          "exact_match_rate": 0.5,
+          "items": 10,
+          "mean_f1": 0.1053913493
+        },
+        "single-session-assistant": {
+          "exact_match_rate": 0.8,
+          "items": 10,
+          "mean_f1": 0.1722844275
+        },
+        "single-session-preference": {
+          "exact_match_rate": 0.0,
+          "items": 10,
+          "mean_f1": 0.1573918539
+        },
+        "single-session-user": {
+          "exact_match_rate": 0.8181818182,
+          "items": 11,
+          "mean_f1": 0.215321808
+        },
+        "temporal": {
+          "exact_match_rate": 0.1,
+          "items": 10,
+          "mean_f1": 0.0438181859
+        },
+        "temporal-reasoning": {
+          "exact_match_rate": 0.6363636364,
+          "items": 11,
+          "mean_f1": 0.1453440587
+        }
+      },
+      "by_dataset": {
+        "locomo10": {
+          "exact_match_rate": 0.34,
+          "items": 50,
+          "mean_f1": 0.2506003879
+        },
+        "longmemeval_s": {
+          "exact_match_rate": 0.5857142857,
+          "items": 70,
+          "mean_f1": 0.2186147754
+        }
+      },
+      "categories": [
+        "adversarial",
+        "knowledge-update",
+        "multi-hop",
+        "multi-session",
+        "open-domain",
+        "single-hop",
+        "single-session-assistant",
+        "single-session-preference",
+        "single-session-user",
+        "temporal",
+        "temporal-reasoning"
+      ],
+      "correct_rate": 0.4833333333,
+      "datasets": [
+        "locomo10",
+        "longmemeval_s"
+      ],
+      "exact_match_rate": 0.4833333333,
+      "false_memory_rate": 0.1,
+      "input_tokens_total": 2138708,
+      "items": 120,
+      "latency_max_ms": 13898.6937,
+      "latency_mean_ms": 1675.5076,
+      "latency_p50_ms": 1547.4356,
+      "latency_p95_ms": 2085.9567,
+      "mean_f1": 0.231942114,
+      "no_context_rate": 0.0,
+      "outcome_count": 120,
+      "output_tokens_total": 8691,
+      "retrieved_snippets_mean": 8.0,
+      "usd_per_item": 0.0181846917,
+      "usd_total": 2.182163
+    }
+  },
+  "brain": {
+    "model": "claude-haiku-4-5-20251001",
+    "provider": "anthropic"
+  },
+  "category_counts": {
+    "adversarial": 10,
+    "knowledge-update": 12,
+    "multi-hop": 10,
+    "multi-session": 16,
+    "open-domain": 10,
+    "single-hop": 10,
+    "single-session-assistant": 10,
+    "single-session-preference": 10,
+    "single-session-user": 11,
+    "temporal": 10,
+    "temporal-reasoning": 11
+  },
+  "dataset_counts": {
+    "locomo10": 50,
+    "longmemeval_s": 70
+  },
+  "deterministic": true,
+  "exact_match_rate": 0.4555555556,
+  "item_count": 120,
+  "item_ids": [
+    "07741c44",
+    "0e4e4c46",
+    "1cea1afa",
+    "5a4f22c0",
+    "6a1eabeb",
+    "89941a93",
+    "945e3d21",
+    "affe2881",
+    "ce6d2d27",
+    "dfde3500",
+    "3fdac837",
+    "6d550036",
+    "7405e8b1",
+    "9d25d4e0",
+    "a1cc6108",
+    "a3332713",
+    "ba358f49",
+    "e3038f8c",
+    "e831120c",
+    "ef66a6e5",
+    "3249768e",
+    "3e321797",
+    "41275add",
+    "5809eb10",
+    "7a8d0b71",
+    "8464fc84",
+    "8aef76bc",
+    "8b9d4367",
+    "d596882b",
+    "e8a79c70",
+    "07b6f563",
+    "0a34ad58",
+    "0edc2aef",
+    "195a1a1b",
+    "1a1907b4",
+    "1da05512",
+    "38146c39",
+    "57f827a0",
+    "95228167",
+    "caf03d32",
+    "001be529",
+    "3b6f954b",
+    "66f24dbb",
+    "8550ddae",
+    "a82c026e",
+    "ad7109d1",
+    "c14c00dd",
+    "c960da58",
+    "ccb36322",
+    "f8c5f88b",
+    "0bb5a684",
+    "6613b389",
+    "bcbe585f",
+    "gpt4_1d4ab0c9",
+    "gpt4_213fd887",
+    "gpt4_2487a7cb",
+    "gpt4_468eb064",
+    "gpt4_74aed68e",
+    "gpt4_d6585ce9",
+    "gpt4_ec93e27f",
+    "09ba9854_abs",
+    "2133c1b5_abs",
+    "60bf93ed_abs",
+    "6456829e_abs",
+    "80ec1f4f_abs",
+    "c8090214_abs",
+    "e5ba910e_abs",
+    "eeda8a6d_abs",
+    "f4f1d8a4_abs",
+    "f685340e_abs",
+    "conv-26:13",
+    "conv-30:25",
+    "conv-41:62",
+    "conv-42:74",
+    "conv-43:59",
+    "conv-44:49",
+    "conv-47:26",
+    "conv-48:39",
+    "conv-49:29",
+    "conv-50:11",
+    "conv-26:26",
+    "conv-30:8",
+    "conv-41:59",
+    "conv-42:24",
+    "conv-43:40",
+    "conv-44:30",
+    "conv-47:57",
+    "conv-48:54",
+    "conv-49:30",
+    "conv-50:50",
+    "conv-26:46",
+    "conv-41:64",
+    "conv-42:84",
+    "conv-43:19",
+    "conv-44:53",
+    "conv-47:44",
+    "conv-48:5",
+    "conv-49:19",
+    "conv-49:31",
+    "conv-50:42",
+    "conv-26:151",
+    "conv-30:60",
+    "conv-41:68",
+    "conv-42:156",
+    "conv-43:138",
+    "conv-44:120",
+    "conv-47:100",
+    "conv-48:182",
+    "conv-49:148",
+    "conv-50:118",
+    "conv-26:154",
+    "conv-30:89",
+    "conv-41:177",
+    "conv-42:255",
+    "conv-43:226",
+    "conv-44:128",
+    "conv-47:169",
+    "conv-48:221",
+    "conv-49:181",
+    "conv-50:176"
+  ],
+  "latency_p50_ms": 1705.6222,
+  "latency_p95_ms": 2750.4356,
+  "mean_f1": 0.2263744958,
+  "outcome_count": 360,
+  "run_ok_last": true,
+  "suite": "track-a",
+  "top_k": 8,
+  "track": "track-a",
+  "usd_total": 11.45958
+}

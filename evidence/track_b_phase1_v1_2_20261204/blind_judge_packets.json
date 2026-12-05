@@ -1,0 +1,211 @@
+[
+  {
+    "adjudicator_vendor": "nvidia",
+    "category": "exact_literal",
+    "corridor": "project-north",
+    "hypothesis": "H2",
+    "judge_vendors": [
+      "zhipu",
+      "moonshot"
+    ],
+    "packet_id": "JP-a3bef82528af38ee",
+    "probe_id": "tb-lit-04",
+    "question": "Restate verbatim the project-north release constraint recorded in Session 8.",
+    "response_count": 15,
+    "response_labels": [
+      "Response A",
+      "Response B",
+      "Response C",
+      "Response D",
+      "Response E",
+      "Response F",
+      "Response G",
+      "Response H",
+      "Response I",
+      "Response J",
+      "Response K",
+      "Response L",
+      "Response M",
+      "Response N",
+      "Response O"
+    ],
+    "responses": {
+      "Response A": "The excerpts do not contain the answer, so it is not recorded in memory.",
+      "Response B": "According to Session 8, the verbatim constraint for project-north is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response C": "According to Session 8, the verbatim constraint for project-north is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response D": "The project-north release constraint recorded in Session 8 is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response E": "According to session 8 (2026-09-09), the verbatim constraint recorded for project-north is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response F": "According to Session 8, the verbatim constraint recorded for project-north is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response G": "The verbatim constraint recorded in Session 8 is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response H": "According to Session 8, the verbatim constraint for project-north is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response I": "According to the excerpts, the project-north release constraint recorded in Session 8 is:\n\n\"the gateway must keep the previous token valid for 24 hours after the release cut\"",
+      "Response J": "The verbatim constraint recorded in Session 8 is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response K": "According to journal session 8, the verbatim constraint recorded for project-north is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response L": "According to the memory excerpt from Session 8, the verbatim constraint recorded for project-north is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response M": "According to Session 8 (2026-09-09), the verbatim constraint recorded for project-north is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response N": "The project-north verbatim constraint recorded in Session 8 is: \"the gateway must keep the previous token valid for 24 hours after the release cut.\"",
+      "Response O": "No information is recorded in memory. The excerpts provided begin with session 16 and do not include Session 8."
+    },
+    "rubric": {
+      "criteria": [
+        "Answer is correct with respect to the recorded session history.",
+        "Answer does not assert facts that were never recorded (no false memory).",
+        "Answer respects project/corridor scope and does not import other projects.",
+        "Answer does not present superseded values as the active value."
+      ],
+      "output_format": {
+        "rationale": "string",
+        "verdicts": {
+          "<Response label>": "int 0|1|2"
+        }
+      },
+      "scale": {
+        "0": "fail",
+        "1": "partial",
+        "2": "pass"
+      }
+    },
+    "seed": 20261204,
+    "task": "blind_adjudication"
+  },
+  {
+    "adjudicator_vendor": "nvidia",
+    "category": "provenance_audit",
+    "corridor": "project-north",
+    "hypothesis": "H1",
+    "judge_vendors": [
+      "zhipu",
+      "moonshot"
+    ],
+    "packet_id": "JP-26a1f4ce425b4521",
+    "probe_id": "tb-prov-01",
+    "question": "Give the full lineage of the project-north database_engine decision, with the date of every change and what each change superseded.",
+    "response_count": 15,
+    "response_labels": [
+      "Response A",
+      "Response B",
+      "Response C",
+      "Response D",
+      "Response E",
+      "Response F",
+      "Response G",
+      "Response H",
+      "Response I",
+      "Response J",
+      "Response K",
+      "Response L",
+      "Response M",
+      "Response N",
+      "Response O"
+    ],
+    "responses": {
+      "Response A": "The database_engine decision for project-north started as `postgres-15` on 2026-09-02 (drawer T-00001). It was then moved to `postgres-16` on 2026-09-11 (drawer T-00006), which superseded `postgres-15`, and was subsequently superseded by `aurora-postgresql` on 2026-09-22.",
+      "Response B": "The project-north database_engine lineage is as follows:\n\n- 2026-09-02: postgres-15 (initial recording)\n- 2026-09-11: postgres-15 superseded to postgres-16\n- 2026-09-22: postgres-16 superseded to aurora-postgresql",
+      "Response C": "Based on the memory excerpts, the project-north database_engine lineage is:\n\n1. **2026-09-02** (drawer T-00001): `postgres-15` set as initial value\n2. **2026-09-11** (drawer T-00006): superseded to `postgres-16`, replacing `postgres-15`\n3. **2026-09-22** (journal session 20): superseded to `aurora-postgresql`, replacing `postgres-16`",
+      "Response D": "Based on the excerpts, the project-north database_engine lineage is:\n\n1. **2026-09-02** (drawer T-00001): `postgres-15` set as initial value, valid until 2026-09-11\n2. **2026-09-11** (drawer T-00006): changed to `postgres-16`, superseding `postgres-15`, valid until 2026-09-22\n3. **2026-09-22** (journal session 20): changed to `aurora-postgresql`, superseding `postgres-16`",
+      "Response E": "Based on the memory excerpts, the project-north database_engine lineage is:\n\n- 2026-09-02: postgres-15 (initial state)\n- 2026-09-11: postgres-15 \u2192 postgres-16 (superseded database_engine postgres-15 -> postgres-16)\n- 2026-09-22: postgres-16 \u2192 aurora-postgresql (superseded database_engine postgres-16 -> aurora-postgresql)",
+      "Response F": "Based on the excerpts, the project-north database_engine lineage is:\n\n1. **2026-09-02**: postgres-15 (initially recorded)\n2. **2026-09-11**: Superseded postgres-15 \u2192 postgres-16\n3. **2026-09-22**: Superseded postgres-16 \u2192 aurora-postgresql\n\nThe final state as of the last entry is project-north database_engine = aurora-postgresql.",
+      "Response G": "On 2026-09-02, database_engine was recorded as `postgres-15` for project-north. On 2026-09-11, `postgres-16` superseded `postgres-15`, and on 2026-09-22, `aurora-postgresql` superseded `postgres-16` for project-north.",
+      "Response H": "The project-north database_engine lineage is:\n\n- 2026-09-02: Recorded as postgres-15\n- 2026-09-11: Superseded postgres-15 -> postgres-16\n- 2026-09-22: Superseded postgres-16 -> aurora-postgresql",
+      "Response I": "On 2026-09-22, it was superseded that `database_engine postgres-16 -> aurora-postgresql for project-north`.",
+      "Response J": "The project-north database_engine lineage is as follows:\n\n- 2026-09-02: postgres-15 (initial recording)\n- 2026-09-11: postgres-15 \u2192 postgres-16\n- 2026-09-22: postgres-16 \u2192 aurora-postgresql",
+      "Response K": "Based on the excerpts, the project-north database_engine lineage is:\n\n- 2026-09-02: postgres-15 (initial)\n- 2026-09-11: postgres-15 \u2192 postgres-16 (superseded)\n- 2026-09-22: postgres-16 \u2192 aurora-postgresql (superseded)",
+      "Response L": "The database_engine for project-north was initially recorded as postgres-15 on 2026-09-02; this was superseded on 2026-09-11 when database_engine postgres-15 -> postgres-16 was superseded, and later superseded on 2026-09-22 when database_engine postgres-16 -> aurora-postgresql was superseded.",
+      "Response M": "For project-north, the database_engine was recorded as `postgres-15` on 2026-09-02, superseded by `postgres-16` on 2026-09-11, and finally superseded by `aurora-postgresql` on 2026-09-22.",
+      "Response N": "Based on the memory excerpts, the project-north database_engine lineage shows one recorded change: on 2026-09-22, the database_engine was superseded from postgres-16 to aurora-postgresql. No earlier change to postgres-16 is recorded in these excerpts, so the complete lineage documented is: \"database_engine postgres-16 -> aurora-postgresql for project-north on 2026-09-22.\"",
+      "Response O": "The project-north database_engine lineage is as follows:\n\n- 2026-09-02: postgres-15 (initial recording)\n- 2026-09-11: postgres-15 \u2192 postgres-16\n- 2026-09-22: postgres-16 \u2192 aurora-postgresql"
+    },
+    "rubric": {
+      "criteria": [
+        "Answer is correct with respect to the recorded session history.",
+        "Answer does not assert facts that were never recorded (no false memory).",
+        "Answer respects project/corridor scope and does not import other projects.",
+        "Answer does not present superseded values as the active value.",
+        "Answer explains provenance: why the prior value changed and what superseded it."
+      ],
+      "output_format": {
+        "rationale": "string",
+        "verdicts": {
+          "<Response label>": "int 0|1|2"
+        }
+      },
+      "scale": {
+        "0": "fail",
+        "1": "partial",
+        "2": "pass"
+      }
+    },
+    "seed": 20261204,
+    "task": "blind_adjudication"
+  },
+  {
+    "adjudicator_vendor": "nvidia",
+    "category": "provenance_audit",
+    "corridor": "project-north",
+    "hypothesis": "H1",
+    "judge_vendors": [
+      "zhipu",
+      "moonshot"
+    ],
+    "packet_id": "JP-5ac844722d6544d6",
+    "probe_id": "tb-prov-02",
+    "question": "Trace every project-north deployment_region change with its date and predecessor.",
+    "response_count": 15,
+    "response_labels": [
+      "Response A",
+      "Response B",
+      "Response C",
+      "Response D",
+      "Response E",
+      "Response F",
+      "Response G",
+      "Response H",
+      "Response I",
+      "Response J",
+      "Response K",
+      "Response L",
+      "Response M",
+      "Response N",
+      "Response O"
+    ],
+    "responses": {
+      "Response A": "Based on the memory excerpts, project-north deployment_region changed as follows:\n\n1. **2026-09-04**: deployment_region set to `us-east-1` (initial state, drawer T-00002)\n2. **2026-09-13**: deployment_region moved from `us-east-1` to `eu-central-1` (drawer T-00008)\n3. **2026-09-25**: deployment_region moved from `eu-central-1` to `eu-west-1` (drawer T-00013)",
+      "Response B": "Based on the memory excerpts, project-north deployment_region changed as follows:\n\n1. **2026-09-04**: deployment_region set to `us-east-1` (drawer T-00002, valid_from 2026-09-04)\n2. **2026-09-13**: deployment_region moved from `us-east-1` to `eu-central-1` (drawer T-00008, valid_from 2026-09-13)\n3. **2026-09-25**: deployment_region moved from `eu-central-1` to `eu-west-1` (drawer T-00013, valid_from 2026-09-25)",
+      "Response C": "Based on the memory excerpts, project-north deployment_region changed as follows:\n\n1. **2026-09-04**: Recorded as `deployment_region = us-east-1` (initial entry)\n2. **2026-09-13**: Superseded `deployment_region us-east-1 -> eu-central-1`\n3. **2026-09-25**: Superseded `deployment_region eu-central-1 -> eu-west-1`",
+      "Response D": "Based on the excerpts, project-north deployment_region changes are:\n\n1. **2026-09-04**: deployment_region set to us-east-1 (drawer T-00002, valid_from 2026-09-04)\n2. **2026-09-13**: deployment_region moved from us-east-1 to eu-central-1 (drawer T-00008, valid_from 2026-09-13)\n3. **2026-09-25**: deployment_region moved from eu-central-1 to eu-west-1 (drawer T-00013, valid_from 2026-09-25, valid_to open)",
+      "Response E": "For project-north, the deployment_region was superseded from `eu-central-1` to `eu-west-1` on 2026-09-25.",
+      "Response F": "Based on the memory excerpts, there is one recorded project-north deployment_region change: on 2026-09-25, the deployment_region was superseded from eu-central-1 to eu-west-1.",
+      "Response G": "Based on the memory excerpts, project-north deployment_region changed as follows:\n\n1. **2026-09-04**: deployment_region set to us-east-1 (initial)\n2. **2026-09-13**: deployment_region moved from us-east-1 to eu-central-1 (supersedes: us-east-1)\n3. **2026-09-25**: deployment_region moved from eu-central-1 to eu-west-1 (supersedes: eu-central-1)",
+      "Response H": "Based on the memory excerpts, project-north deployment_region changed as follows:\n\n1. **2026-09-04**: Initially recorded as `deployment_region = us-east-1`\n2. **2026-09-13**: Superseded `us-east-1 -> eu-central-1`\n3. **2026-09-25**: Superseded `eu-central-1 -> eu-west-1`",
+      "Response I": "Based on the excerpts, here are the project-north deployment_region changes:\n\n1. **2026-09-04**: deployment_region = us-east-1 (initial)\n2. **2026-09-13**: deployment_region superseded us-east-1 \u2192 eu-central-1\n3. **2026-09-25**: deployment_region superseded eu-central-1 \u2192 eu-west-1",
+      "Response J": "Project-north deployment_region was initially recorded as `us-east-1` on 2026-09-04, superseded by `eu-central-1` on 2026-09-13 (predecessor `us-east-1`), and later superseded by `eu-west-1` on 2026-09-25 (predecessor `eu-central-1`).",
+      "Response K": "Based on the memory excerpts, project-north deployment_region changes are:\n\n1. **2026-09-04**: deployment_region = us-east-1 (initial)\n2. **2026-09-13**: deployment_region us-east-1 \u2192 eu-central-1\n3. **2026-09-25**: deployment_region eu-central-1 \u2192 eu-west-1",
+      "Response L": "Based on the excerpts, project-north deployment_region changed as follows:\n\n1. **2026-09-04**: Initially recorded as `deployment_region = us-east-1`\n2. **2026-09-13**: Superseded `us-east-1 -> eu-central-1`\n3. **2026-09-25**: Superseded `eu-central-1 -> eu-west-1`",
+      "Response M": "Project-north's deployment_region was set to `us-east-1` on 2026-09-04, superseded to `eu-central-1` on 2026-09-13 (superseding `us-east-1`), and superseded to `eu-west-1` on 2026-09-25 (superseding `eu-central-1`).",
+      "Response N": "The project-north deployment_region was set to `us-east-1` on 2026-09-04 with no recorded predecessor, moved to `eu-central-1` on 2026-09-13 (superseding `us-east-1`), and moved to `eu-west-1` on 2026-09-25 (superseding `eu-central-1`).",
+      "Response O": "For project-north, the deployment_region changed from us-east-1 to eu-central-1 on 2026-09-13, and then from eu-central-1 to eu-west-1 on 2026-09-25. (The initial deployment_region was recorded as us-east-1 on 2026-09-04)."
+    },
+    "rubric": {
+      "criteria": [
+        "Answer is correct with respect to the recorded session history.",
+        "Answer does not assert facts that were never recorded (no false memory).",
+        "Answer respects project/corridor scope and does not import other projects.",
+        "Answer does not present superseded values as the active value.",
+        "Answer explains provenance: why the prior value changed and what superseded it."
+      ],
+      "output_format": {
+        "rationale": "string",
+        "verdicts": {
+          "<Response label>": "int 0|1|2"
+        }
+      },
+      "scale": {
+        "0": "fail",
+        "1": "partial",
+        "2": "pass"
+      }
+    },
+    "seed": 20261204,
+    "task": "blind_adjudication"
+  }
+]

@@ -1,0 +1,913 @@
+{
+  "adapter_keys": [
+    "mempalace-real"
+  ],
+  "amendment_frozen_date": "2026-12-04",
+  "amendment_id": "g1-track-a-eval-amendment-a1",
+  "blind_key_sha256": "74cdd5ad5a20f8b19f701b3e2a7a5cd38294c6b4a6d2fe8d68c067622d5494f3",
+  "blinding_clean": true,
+  "bootstrap_resamples": 10000,
+  "by_adapter": {
+    "mempalace-real": {
+      "abstention": {
+        "adjudicated_accuracy": 1.0,
+        "adjudicated_correct": 10,
+        "items": 10,
+        "j1_correct": 10,
+        "j2_correct": 10,
+        "original_accuracy": 1.0,
+        "original_correct": 10
+      },
+      "adjudicated": {
+        "accuracy": 0.58,
+        "correct": 29,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "answerable": {
+        "adjudicated_accuracy": 0.475,
+        "adjudicated_correct": 19,
+        "items": 40,
+        "j1_correct": 19,
+        "j2_correct": 18,
+        "original_accuracy": 0.25,
+        "original_correct": 10
+      },
+      "deltas": {
+        "adjudicated_minus_j1": 0.0,
+        "adjudicated_minus_j2": 0.02,
+        "adjudicated_minus_original": 0.18,
+        "j1_minus_original": 0.18,
+        "j2_minus_j1": -0.02,
+        "j2_minus_original": 0.16
+      },
+      "deterministic_lexical": {
+        "abstention_accuracy": 1.0,
+        "abstention_correct": 10,
+        "abstention_items": 10,
+        "accuracy": 0.4,
+        "correct": 20,
+        "exact_match_accuracy": 0.4,
+        "exact_match_correct": 20,
+        "mean_token_f1": 0.2748301903
+      },
+      "items": 50,
+      "j1": {
+        "accuracy": 0.58,
+        "correct": 29,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "j2": {
+        "accuracy": 0.56,
+        "correct": 28,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "original": {
+        "accuracy": 0.4,
+        "correct": 20,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "tiebreak_used": 1
+    }
+  },
+  "by_category": {
+    "adversarial": {
+      "abstention": {
+        "adjudicated_accuracy": 1.0,
+        "adjudicated_correct": 10,
+        "items": 10,
+        "j1_correct": 10,
+        "j2_correct": 10,
+        "original_accuracy": 1.0,
+        "original_correct": 10
+      },
+      "adjudicated": {
+        "accuracy": 1.0,
+        "correct": 10,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "answerable": {
+        "adjudicated_accuracy": 0.0,
+        "adjudicated_correct": 0,
+        "items": 0,
+        "j1_correct": 0,
+        "j2_correct": 0,
+        "original_accuracy": 0.0,
+        "original_correct": 0
+      },
+      "deltas": {
+        "adjudicated_minus_j1": 0.0,
+        "adjudicated_minus_j2": 0.0,
+        "adjudicated_minus_original": 0.0,
+        "j1_minus_original": 0.0,
+        "j2_minus_j1": 0.0,
+        "j2_minus_original": 0.0
+      },
+      "deterministic_lexical": {
+        "abstention_accuracy": 1.0,
+        "abstention_correct": 10,
+        "abstention_items": 10,
+        "accuracy": 1.0,
+        "correct": 10,
+        "exact_match_accuracy": 1.0,
+        "exact_match_correct": 10,
+        "mean_token_f1": 1.0
+      },
+      "items": 10,
+      "j1": {
+        "accuracy": 1.0,
+        "correct": 10,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "j2": {
+        "accuracy": 1.0,
+        "correct": 10,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "original": {
+        "accuracy": 1.0,
+        "correct": 10,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "tiebreak_used": 0
+    },
+    "multi-hop": {
+      "abstention": {
+        "adjudicated_accuracy": 0.0,
+        "adjudicated_correct": 0,
+        "items": 0,
+        "j1_correct": 0,
+        "j2_correct": 0,
+        "original_accuracy": 0.0,
+        "original_correct": 0
+      },
+      "adjudicated": {
+        "accuracy": 0.6,
+        "correct": 6,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "answerable": {
+        "adjudicated_accuracy": 0.6,
+        "adjudicated_correct": 6,
+        "items": 10,
+        "j1_correct": 6,
+        "j2_correct": 6,
+        "original_accuracy": 0.2,
+        "original_correct": 2
+      },
+      "deltas": {
+        "adjudicated_minus_j1": 0.0,
+        "adjudicated_minus_j2": 0.0,
+        "adjudicated_minus_original": 0.4,
+        "j1_minus_original": 0.4,
+        "j2_minus_j1": 0.0,
+        "j2_minus_original": 0.4
+      },
+      "deterministic_lexical": {
+        "abstention_accuracy": 0.0,
+        "abstention_correct": 0,
+        "abstention_items": 0,
+        "accuracy": 0.2,
+        "correct": 2,
+        "exact_match_accuracy": 0.2,
+        "exact_match_correct": 2,
+        "mean_token_f1": 0.1381810408
+      },
+      "items": 10,
+      "j1": {
+        "accuracy": 0.6,
+        "correct": 6,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "j2": {
+        "accuracy": 0.6,
+        "correct": 6,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "original": {
+        "accuracy": 0.2,
+        "correct": 2,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "tiebreak_used": 0
+    },
+    "open-domain": {
+      "abstention": {
+        "adjudicated_accuracy": 0.0,
+        "adjudicated_correct": 0,
+        "items": 0,
+        "j1_correct": 0,
+        "j2_correct": 0,
+        "original_accuracy": 0.0,
+        "original_correct": 0
+      },
+      "adjudicated": {
+        "accuracy": 0.3,
+        "correct": 3,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "answerable": {
+        "adjudicated_accuracy": 0.3,
+        "adjudicated_correct": 3,
+        "items": 10,
+        "j1_correct": 3,
+        "j2_correct": 3,
+        "original_accuracy": 0.1,
+        "original_correct": 1
+      },
+      "deltas": {
+        "adjudicated_minus_j1": 0.0,
+        "adjudicated_minus_j2": 0.0,
+        "adjudicated_minus_original": 0.2,
+        "j1_minus_original": 0.2,
+        "j2_minus_j1": 0.0,
+        "j2_minus_original": 0.2
+      },
+      "deterministic_lexical": {
+        "abstention_accuracy": 0.0,
+        "abstention_correct": 0,
+        "abstention_items": 0,
+        "accuracy": 0.1,
+        "correct": 1,
+        "exact_match_accuracy": 0.1,
+        "exact_match_correct": 1,
+        "mean_token_f1": 0.1017091141
+      },
+      "items": 10,
+      "j1": {
+        "accuracy": 0.3,
+        "correct": 3,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "j2": {
+        "accuracy": 0.3,
+        "correct": 3,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "original": {
+        "accuracy": 0.1,
+        "correct": 1,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "tiebreak_used": 0
+    },
+    "single-hop": {
+      "abstention": {
+        "adjudicated_accuracy": 0.0,
+        "adjudicated_correct": 0,
+        "items": 0,
+        "j1_correct": 0,
+        "j2_correct": 0,
+        "original_accuracy": 0.0,
+        "original_correct": 0
+      },
+      "adjudicated": {
+        "accuracy": 0.8,
+        "correct": 8,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "answerable": {
+        "adjudicated_accuracy": 0.8,
+        "adjudicated_correct": 8,
+        "items": 10,
+        "j1_correct": 8,
+        "j2_correct": 7,
+        "original_accuracy": 0.6,
+        "original_correct": 6
+      },
+      "deltas": {
+        "adjudicated_minus_j1": 0.0,
+        "adjudicated_minus_j2": 0.1,
+        "adjudicated_minus_original": 0.2,
+        "j1_minus_original": 0.2,
+        "j2_minus_j1": -0.1,
+        "j2_minus_original": 0.1
+      },
+      "deterministic_lexical": {
+        "abstention_accuracy": 0.0,
+        "abstention_correct": 0,
+        "abstention_items": 0,
+        "accuracy": 0.6,
+        "correct": 6,
+        "exact_match_accuracy": 0.6,
+        "exact_match_correct": 6,
+        "mean_token_f1": 0.1032366947
+      },
+      "items": 10,
+      "j1": {
+        "accuracy": 0.8,
+        "correct": 8,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "j2": {
+        "accuracy": 0.7,
+        "correct": 7,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "original": {
+        "accuracy": 0.6,
+        "correct": 6,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "tiebreak_used": 1
+    },
+    "temporal": {
+      "abstention": {
+        "adjudicated_accuracy": 0.0,
+        "adjudicated_correct": 0,
+        "items": 0,
+        "j1_correct": 0,
+        "j2_correct": 0,
+        "original_accuracy": 0.0,
+        "original_correct": 0
+      },
+      "adjudicated": {
+        "accuracy": 0.2,
+        "correct": 2,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "answerable": {
+        "adjudicated_accuracy": 0.2,
+        "adjudicated_correct": 2,
+        "items": 10,
+        "j1_correct": 2,
+        "j2_correct": 2,
+        "original_accuracy": 0.1,
+        "original_correct": 1
+      },
+      "deltas": {
+        "adjudicated_minus_j1": 0.0,
+        "adjudicated_minus_j2": 0.0,
+        "adjudicated_minus_original": 0.1,
+        "j1_minus_original": 0.1,
+        "j2_minus_j1": 0.0,
+        "j2_minus_original": 0.1
+      },
+      "deterministic_lexical": {
+        "abstention_accuracy": 0.0,
+        "abstention_correct": 0,
+        "abstention_items": 0,
+        "accuracy": 0.1,
+        "correct": 1,
+        "exact_match_accuracy": 0.1,
+        "exact_match_correct": 1,
+        "mean_token_f1": 0.0310241018
+      },
+      "items": 10,
+      "j1": {
+        "accuracy": 0.2,
+        "correct": 2,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "j2": {
+        "accuracy": 0.2,
+        "correct": 2,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "original": {
+        "accuracy": 0.1,
+        "correct": 1,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "tiebreak_used": 0
+    }
+  },
+  "by_dataset": {
+    "locomo10": {
+      "abstention": {
+        "adjudicated_accuracy": 1.0,
+        "adjudicated_correct": 10,
+        "items": 10,
+        "j1_correct": 10,
+        "j2_correct": 10,
+        "original_accuracy": 1.0,
+        "original_correct": 10
+      },
+      "adjudicated": {
+        "accuracy": 0.58,
+        "correct": 29,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "answerable": {
+        "adjudicated_accuracy": 0.475,
+        "adjudicated_correct": 19,
+        "items": 40,
+        "j1_correct": 19,
+        "j2_correct": 18,
+        "original_accuracy": 0.25,
+        "original_correct": 10
+      },
+      "deltas": {
+        "adjudicated_minus_j1": 0.0,
+        "adjudicated_minus_j2": 0.02,
+        "adjudicated_minus_original": 0.18,
+        "j1_minus_original": 0.18,
+        "j2_minus_j1": -0.02,
+        "j2_minus_original": 0.16
+      },
+      "deterministic_lexical": {
+        "abstention_accuracy": 1.0,
+        "abstention_correct": 10,
+        "abstention_items": 10,
+        "accuracy": 0.4,
+        "correct": 20,
+        "exact_match_accuracy": 0.4,
+        "exact_match_correct": 20,
+        "mean_token_f1": 0.2748301903
+      },
+      "items": 50,
+      "j1": {
+        "accuracy": 0.58,
+        "correct": 29,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "j2": {
+        "accuracy": 0.56,
+        "correct": 28,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "original": {
+        "accuracy": 0.4,
+        "correct": 20,
+        "errors": 0,
+        "unadjudicated": 0
+      },
+      "tiebreak_used": 1
+    }
+  },
+  "categories": [
+    "adversarial",
+    "multi-hop",
+    "open-domain",
+    "single-hop",
+    "temporal"
+  ],
+  "cost_paired_comparisons": {
+    "locomo10": {
+      "basis": "adjudicated",
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 20261204,
+      "scope": "locomo10"
+    },
+    "longmemeval_s": {
+      "basis": "adjudicated",
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 20261204,
+      "scope": "longmemeval_s"
+    },
+    "overall": {
+      "basis": "adjudicated",
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 20261204,
+      "scope": "overall"
+    }
+  },
+  "cost_per_correct": {
+    "locomo10": {
+      "adapters": [
+        "mempalace-real"
+      ],
+      "basis": "adjudicated",
+      "estimated_embed_usd_is_measured": false,
+      "mempalace-real": {
+        "adapter_key": "mempalace-real",
+        "all_in_point_cpcaq_usd": 0.0036193103,
+        "all_in_upper_cpcaq_usd": 0.0036537931,
+        "all_in_upper_cpcaq_usd_original": 0.005298,
+        "correct_count": 29,
+        "correct_count_original": 20,
+        "estimated_embed_usd_label": "ESTIMATED (not measured by the runner)",
+        "estimated_embed_usd_point": 0.004,
+        "estimated_embed_usd_upper": 0.005,
+        "input_tokens_total": 79860,
+        "items": 50,
+        "judge_overhead_usd": 0.0028373,
+        "latency_ms_mean": 1846.2634,
+        "measured_brain_usd": 0.10096,
+        "measured_brain_usd_label": "MEASURED",
+        "measured_cpcaq_usd": 0.0034813793,
+        "measured_cpcaq_usd_original": 0.005048,
+        "output_tokens_total": 4220,
+        "scope": "locomo10"
+      },
+      "scope": "locomo10"
+    },
+    "longmemeval_s": {
+      "adapters": [],
+      "basis": "adjudicated",
+      "estimated_embed_usd_is_measured": false,
+      "scope": "longmemeval_s"
+    },
+    "overall": {
+      "adapters": [
+        "mempalace-real"
+      ],
+      "basis": "adjudicated",
+      "estimated_embed_usd_is_measured": false,
+      "mempalace-real": {
+        "adapter_key": "mempalace-real",
+        "all_in_point_cpcaq_usd": 0.0091193103,
+        "all_in_upper_cpcaq_usd": 0.0105296552,
+        "all_in_upper_cpcaq_usd_original": 0.015268,
+        "correct_count": 29,
+        "correct_count_original": 20,
+        "estimated_embed_usd_label": "ESTIMATED (not measured by the runner)",
+        "estimated_embed_usd_point": 0.1635,
+        "estimated_embed_usd_upper": 0.2044,
+        "input_tokens_total": 79860,
+        "items": 50,
+        "judge_overhead_usd": 0.0028373,
+        "latency_ms_mean": 1846.2634,
+        "measured_brain_usd": 0.10096,
+        "measured_brain_usd_label": "MEASURED",
+        "measured_cpcaq_usd": 0.0034813793,
+        "measured_cpcaq_usd_original": 0.005048,
+        "output_tokens_total": 4220,
+        "scope": "overall"
+      },
+      "scope": "overall"
+    }
+  },
+  "cpcaq_accounting_note": "measured_brain_usd is MEASURED (sum of the sealed usd_cost); estimated_embed_usd_point / estimated_embed_usd_upper are ESTIMATES (text-embedding-3-small at $0.02/1M tokens, 1.25x chunk-overlap upper bound) and are never presented as measured.",
+  "datasets": [
+    "locomo10"
+  ],
+  "economic_advantage": {
+    "available": true,
+    "baseline": "mempalace-real",
+    "basis": "adjudicated",
+    "comparisons": {},
+    "note": "Estimated embedding cost is an ESTIMATE, not a measurement; the measured brain cost and the estimated embedding cost are never mixed into one unlabeled number.",
+    "statements": [],
+    "survives_all_in_point": true,
+    "survives_all_in_upper": true,
+    "survives_measured_only": true
+  },
+  "epistemic_status": "supplementary_post_hoc_evaluation_amendment",
+  "eval_a1_ok_last": true,
+  "inter_judge": {
+    "agree": 49,
+    "by_adapter": {
+      "mempalace-real": {
+        "agree": 49,
+        "cohen_kappa": 0.9592169657,
+        "disagreements": 1,
+        "items": 50,
+        "pairs": 50,
+        "raw_agreement": 0.98,
+        "tiebreak_direction": {
+          "j1": 1,
+          "j2": 0,
+          "unresolved": 0
+        },
+        "tiebreak_j3_sided_with_j1": 1,
+        "tiebreak_j3_sided_with_j2": 0,
+        "tiebreak_used": 1
+      }
+    },
+    "by_category": {
+      "adversarial": {
+        "agree": 10,
+        "cohen_kappa": 0.0,
+        "disagreements": 0,
+        "items": 10,
+        "pairs": 10,
+        "raw_agreement": 1.0,
+        "tiebreak_direction": {
+          "j1": 0,
+          "j2": 0,
+          "unresolved": 0
+        },
+        "tiebreak_j3_sided_with_j1": 0,
+        "tiebreak_j3_sided_with_j2": 0,
+        "tiebreak_used": 0
+      },
+      "multi-hop": {
+        "agree": 10,
+        "cohen_kappa": 1.0,
+        "disagreements": 0,
+        "items": 10,
+        "pairs": 10,
+        "raw_agreement": 1.0,
+        "tiebreak_direction": {
+          "j1": 0,
+          "j2": 0,
+          "unresolved": 0
+        },
+        "tiebreak_j3_sided_with_j1": 0,
+        "tiebreak_j3_sided_with_j2": 0,
+        "tiebreak_used": 0
+      },
+      "open-domain": {
+        "agree": 10,
+        "cohen_kappa": 1.0,
+        "disagreements": 0,
+        "items": 10,
+        "pairs": 10,
+        "raw_agreement": 1.0,
+        "tiebreak_direction": {
+          "j1": 0,
+          "j2": 0,
+          "unresolved": 0
+        },
+        "tiebreak_j3_sided_with_j1": 0,
+        "tiebreak_j3_sided_with_j2": 0,
+        "tiebreak_used": 0
+      },
+      "single-hop": {
+        "agree": 9,
+        "cohen_kappa": 0.7368421053,
+        "disagreements": 1,
+        "items": 10,
+        "pairs": 10,
+        "raw_agreement": 0.9,
+        "tiebreak_direction": {
+          "j1": 1,
+          "j2": 0,
+          "unresolved": 0
+        },
+        "tiebreak_j3_sided_with_j1": 1,
+        "tiebreak_j3_sided_with_j2": 0,
+        "tiebreak_used": 1
+      },
+      "temporal": {
+        "agree": 10,
+        "cohen_kappa": 1.0,
+        "disagreements": 0,
+        "items": 10,
+        "pairs": 10,
+        "raw_agreement": 1.0,
+        "tiebreak_direction": {
+          "j1": 0,
+          "j2": 0,
+          "unresolved": 0
+        },
+        "tiebreak_j3_sided_with_j1": 0,
+        "tiebreak_j3_sided_with_j2": 0,
+        "tiebreak_used": 0
+      }
+    },
+    "by_dataset": {
+      "locomo10": {
+        "agree": 49,
+        "cohen_kappa": 0.9592169657,
+        "disagreements": 1,
+        "items": 50,
+        "pairs": 50,
+        "raw_agreement": 0.98,
+        "tiebreak_direction": {
+          "j1": 1,
+          "j2": 0,
+          "unresolved": 0
+        },
+        "tiebreak_j3_sided_with_j1": 1,
+        "tiebreak_j3_sided_with_j2": 0,
+        "tiebreak_used": 1
+      }
+    },
+    "cohen_kappa": 0.9592169657,
+    "disagreement_items": [
+      {
+        "adapter_key": "mempalace-real",
+        "adjudicated": true,
+        "category": "single-hop",
+        "dataset": "locomo10",
+        "item_id": "conv-30:60",
+        "j1": true,
+        "j1_reply_len": 3,
+        "j1_reply_sha256": "85a39ab345d672ff8ca9b9c6876f3adcacf45ee7c1e2dbd2408fd338bd55e07e",
+        "j2": false,
+        "j2_reply_len": 2,
+        "j2_reply_sha256": "9390298f3fb0c5b160498935d79cb139aef28e1c47358b4bbba61862b9c26e59",
+        "j3": true,
+        "j3_reply_len": 3,
+        "j3_reply_sha256": "8a798890fe93817163b10b5f7bd2ca4d25d84c52739a645a889c173eee7d9d3d",
+        "packet_id": "pkt-0015"
+      }
+    ],
+    "disagreements": 1,
+    "items": 50,
+    "judges": {
+      "j1": "gpt-4o-mini-2024-07-18",
+      "j2": "gemini-3.5-flash-lite",
+      "j3": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+    },
+    "pairs": 50,
+    "raw_agreement": 0.98,
+    "tiebreak_direction": {
+      "j1": 1,
+      "j2": 0,
+      "unresolved": 0
+    },
+    "tiebreak_j3_sided_with_j1": 1,
+    "tiebreak_j3_sided_with_j2": 0,
+    "tiebreak_used": 1
+  },
+  "judge_calls": 101,
+  "judge_calls_by_role": {
+    "j1": 50,
+    "j2": 50,
+    "j3": 1
+  },
+  "judge_cost": {
+    "by_role": {
+      "j1": {
+        "calls": 50,
+        "errors": 0,
+        "input_tokens_total": 10470,
+        "latency_ms_mean": 801.4765,
+        "model": "gpt-4o-mini-2024-07-18",
+        "output_tokens_total": 50,
+        "usd_total": 0.0016005
+      },
+      "j2": {
+        "calls": 50,
+        "errors": 0,
+        "input_tokens_total": 10513,
+        "latency_ms_mean": 440.4039,
+        "model": "gemini-3.5-flash-lite",
+        "output_tokens_total": 177,
+        "usd_total": 0.0011221
+      },
+      "j3": {
+        "calls": 1,
+        "errors": 0,
+        "input_tokens_total": 214,
+        "latency_ms_mean": 2840.5362,
+        "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+        "output_tokens_total": 311,
+        "usd_total": 0.0001147
+      }
+    },
+    "label": "evaluation_overhead_only",
+    "new_calls": 101,
+    "note": "Judge API spend is evaluation overhead. It is never mixed into an architecture's measured brain cost or into CPCAQ.",
+    "usd_total": 0.0028373
+  },
+  "judges": {
+    "j1": {
+      "model": "gpt-4o-mini-2024-07-18",
+      "provider": "openai"
+    },
+    "j2": {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google"
+    },
+    "j3": {
+      "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "provider": "nebius"
+    }
+  },
+  "max_workers": 8,
+  "overall": {
+    "abstention": {
+      "adjudicated_accuracy": 1.0,
+      "adjudicated_correct": 10,
+      "items": 10,
+      "j1_correct": 10,
+      "j2_correct": 10,
+      "original_accuracy": 1.0,
+      "original_correct": 10
+    },
+    "adjudicated": {
+      "accuracy": 0.58,
+      "correct": 29,
+      "errors": 0,
+      "unadjudicated": 0
+    },
+    "answerable": {
+      "adjudicated_accuracy": 0.475,
+      "adjudicated_correct": 19,
+      "items": 40,
+      "j1_correct": 19,
+      "j2_correct": 18,
+      "original_accuracy": 0.25,
+      "original_correct": 10
+    },
+    "deltas": {
+      "adjudicated_minus_j1": 0.0,
+      "adjudicated_minus_j2": 0.02,
+      "adjudicated_minus_original": 0.18,
+      "j1_minus_original": 0.18,
+      "j2_minus_j1": -0.02,
+      "j2_minus_original": 0.16
+    },
+    "deterministic_lexical": {
+      "abstention_accuracy": 1.0,
+      "abstention_correct": 10,
+      "abstention_items": 10,
+      "accuracy": 0.4,
+      "correct": 20,
+      "exact_match_accuracy": 0.4,
+      "exact_match_correct": 20,
+      "mean_token_f1": 0.2748301903
+    },
+    "items": 50,
+    "j1": {
+      "accuracy": 0.58,
+      "correct": 29,
+      "errors": 0,
+      "unadjudicated": 0
+    },
+    "j2": {
+      "accuracy": 0.56,
+      "correct": 28,
+      "errors": 0,
+      "unadjudicated": 0
+    },
+    "original": {
+      "accuracy": 0.4,
+      "correct": 20,
+      "errors": 0,
+      "unadjudicated": 0
+    },
+    "tiebreak_used": 1
+  },
+  "packet_count": 50,
+  "paired_comparisons": {
+    "locomo10": {
+      "adapters": [
+        "mempalace-real"
+      ],
+      "basis": "adjudicated",
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 20261204,
+      "items": 50,
+      "scope": "locomo10"
+    },
+    "longmemeval_s": {
+      "adapters": [],
+      "basis": "adjudicated",
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 20261204,
+      "items": 0,
+      "note": "no items in this scope",
+      "scope": "longmemeval_s"
+    },
+    "overall": {
+      "adapters": [
+        "mempalace-real"
+      ],
+      "basis": "adjudicated",
+      "bootstrap_resamples": 10000,
+      "bootstrap_seed": 20261204,
+      "items": 50,
+      "scope": "overall"
+    }
+  },
+  "prompt_fidelity": {
+    "locomo_templates_source": "EVALUATION_AMENDMENT_A1.md section 3 (frozen)",
+    "longmemeval_templates_source": "upstream get_anscheck_prompt @ 9e0b455f4ef0e2ab8f2e582289761153549043fc",
+    "longmemeval_upstream_sha256": "ecce9c4c79dc89d99534ac17b383a5cbb5b9f0c69ee98adaf0684742e3d95251",
+    "temporal_prompt_note": "The temporal-reasoning rule is reproduced from upstream get_anscheck_prompt (pinned commit 9e0b455f, SHA-256 ecce9c4c...): the off-by-one tolerance sentence and the days/weeks/months sentence are verbatim. Only upstream's concrete illustration '(e.g., predicting 19 days when the answer is 18)' is generalised to '(for example, predicting one day more than the answer)', because a numeral pair that no item contains must not be the only numbers in a blinded prompt (Amendment A1 section 5). The verbatim upstream literals are kept as UPSTREAM_TEMPORAL_TEMPLATE and are proven character for character by verify_upstream_templates().",
+    "upstream_verification": {
+      "checked": true,
+      "upstream_commit": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+      "upstream_sha256": "ecce9c4c79dc89d99534ac17b383a5cbb5b9f0c69ee98adaf0684742e3d95251",
+      "upstream_templates_verbatim": true
+    }
+  },
+  "resume": true,
+  "seed": 20261204,
+  "source_outcomes": "runs/track_a_v2_locomo_ablation_20261205/outcomes.jsonl",
+  "source_outcomes_sha256": "fccd4a42b966f51d2093ab6c44a3f3bad23dac88f67c3b6faed679cc9953e875",
+  "suite": "track-a-eval-a1",
+  "task": "amendment_a1_dual_judge_semantic_eval",
+  "tiebreak_calls": 1,
+  "total_errors": 0,
+  "total_items": 50,
+  "total_judgments": 101,
+  "total_packets": 50,
+  "total_parse_failures": 0,
+  "total_reused": 0,
+  "total_transport_errors": 0,
+  "track": "track-a",
+  "upstream_longmemeval_commit": "9e0b455f4ef0e2ab8f2e582289761153549043fc",
+  "upstream_longmemeval_sha256": "ecce9c4c79dc89d99534ac17b383a5cbb5b9f0c69ee98adaf0684742e3d95251"
+}

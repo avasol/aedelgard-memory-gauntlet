@@ -1,0 +1,163 @@
+{
+  "adapter_names": [
+    "aedelgard-live-bare-pip",
+    "aedelgard-live-overlaid",
+    "long-context",
+    "naive-rag",
+    "vendor-locked-native"
+  ],
+  "adjudicator_vendor": "nvidia",
+  "arms": [
+    {
+      "adapter_name": "aedelgard-live-overlaid",
+      "schedule_name": "A_to_A",
+      "swap_occurred": false,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.023039
+    },
+    {
+      "adapter_name": "aedelgard-live-overlaid",
+      "schedule_name": "A_to_B",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.0020531
+    },
+    {
+      "adapter_name": "aedelgard-live-overlaid",
+      "schedule_name": "B_to_A",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.023244
+    },
+    {
+      "adapter_name": "aedelgard-live-bare-pip",
+      "schedule_name": "A_to_A",
+      "swap_occurred": false,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.025869
+    },
+    {
+      "adapter_name": "aedelgard-live-bare-pip",
+      "schedule_name": "A_to_B",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.002347
+    },
+    {
+      "adapter_name": "aedelgard-live-bare-pip",
+      "schedule_name": "B_to_A",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.025784
+    },
+    {
+      "adapter_name": "long-context",
+      "schedule_name": "A_to_A",
+      "swap_occurred": false,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.062411
+    },
+    {
+      "adapter_name": "long-context",
+      "schedule_name": "A_to_B",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.0062007
+    },
+    {
+      "adapter_name": "long-context",
+      "schedule_name": "B_to_A",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.062511
+    },
+    {
+      "adapter_name": "naive-rag",
+      "schedule_name": "A_to_A",
+      "swap_occurred": false,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.025706
+    },
+    {
+      "adapter_name": "naive-rag",
+      "schedule_name": "A_to_B",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.0023286
+    },
+    {
+      "adapter_name": "naive-rag",
+      "schedule_name": "B_to_A",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.025796
+    },
+    {
+      "adapter_name": "vendor-locked-native",
+      "schedule_name": "A_to_A",
+      "swap_occurred": false,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.062246
+    },
+    {
+      "adapter_name": "vendor-locked-native",
+      "schedule_name": "A_to_B",
+      "swap_occurred": true,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.0026931
+    },
+    {
+      "adapter_name": "vendor-locked-native",
+      "schedule_name": "B_to_A",
+      "swap_occurred": true,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.029886
+    }
+  ],
+  "artifact_bytes": {
+    "PRIVATE_blinding_key.json": 2057,
+    "blind_judge_packets.json": 15869,
+    "outcomes.jsonl": 121814,
+    "scores.jsonl": 76378,
+    "summary.json": 21626
+  },
+  "artifact_sha256": {
+    "PRIVATE_blinding_key.json": "2e66dc5e54a531d44b1ca5971a9106be93c3718ee4790f03ea78afda209a5f29",
+    "blind_judge_packets.json": "955b54dad32c5faf2439ff1c3476a53473c00cd9248dfe20a600c3263c359fe1",
+    "outcomes.jsonl": "071289d03c84e3ed71c3f20c4b40b65b85f0a1beff4422145849bbc3033322c6",
+    "scores.jsonl": "c39964fb5d1fb1be5756d2263a0731f151c9de7f976e9e252e7d38bf12ab2cd5",
+    "summary.json": "e435f1639d31ade4e9d4590f2b5eafb58714bea7dddcaf5ea16ec990cae17a5d"
+  },
+  "blinding_clean": true,
+  "judge_vendors": [
+    "zhipu",
+    "moonshot"
+  ],
+  "manifest_version": 1,
+  "outcome_count": 255,
+  "probe_count": 17,
+  "run_ok_last": true,
+  "schedule_names": [
+    "A_to_A",
+    "A_to_B",
+    "B_to_A",
+    "A_to_A",
+    "A_to_B",
+    "B_to_A",
+    "A_to_A",
+    "A_to_B",
+    "B_to_A",
+    "A_to_A",
+    "A_to_B",
+    "B_to_A",
+    "A_to_A",
+    "A_to_B",
+    "B_to_A"
+  ],
+  "score_count": 255,
+  "session_count": 30,
+  "suite": "track-b",
+  "workload_digest_sha256": "1c23e5112575e6dcad439597b6793fe47a7b23b47c9d13998bc4de22abd409d9",
+  "workload_seed": 20261204,
+  "workload_version": "track-b-v1.2"
+}

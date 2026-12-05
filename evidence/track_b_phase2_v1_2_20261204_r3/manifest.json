@@ -1,0 +1,81 @@
+{
+  "adapter_names": [
+    "graphiti-falkor",
+    "mem0-local"
+  ],
+  "adjudicator_vendor": "",
+  "arms": [
+    {
+      "adapter_name": "mem0-local",
+      "schedule_name": "A_to_A",
+      "swap_occurred": false,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.019703
+    },
+    {
+      "adapter_name": "mem0-local",
+      "schedule_name": "A_to_B",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.0018728
+    },
+    {
+      "adapter_name": "mem0-local",
+      "schedule_name": "B_to_A",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.019015
+    },
+    {
+      "adapter_name": "graphiti-falkor",
+      "schedule_name": "A_to_A",
+      "swap_occurred": false,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.014955
+    },
+    {
+      "adapter_name": "graphiti-falkor",
+      "schedule_name": "A_to_B",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.0013101
+    },
+    {
+      "adapter_name": "graphiti-falkor",
+      "schedule_name": "B_to_A",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.015042
+    }
+  ],
+  "artifact_bytes": {
+    "outcomes.jsonl": 48624,
+    "scores.jsonl": 31378,
+    "summary.json": 10809
+  },
+  "artifact_sha256": {
+    "outcomes.jsonl": "d595d76478ac35105975a03d1d9d75d185e9cc487f92f7b1f1ccd3178ae64133",
+    "scores.jsonl": "a53b63020260df41dfc5ffb87c128bba8aaafc04c285d1c95c1b64cb16114723",
+    "summary.json": "db872e72e837c1175b06d4e12191874c943a2925decdf9cab67bc3bc361ad78e"
+  },
+  "blinding_clean": true,
+  "judge_vendors": [],
+  "manifest_version": 1,
+  "outcome_count": 102,
+  "probe_count": 17,
+  "run_ok_last": true,
+  "schedule_names": [
+    "A_to_A",
+    "A_to_B",
+    "B_to_A",
+    "A_to_A",
+    "A_to_B",
+    "B_to_A"
+  ],
+  "score_count": 102,
+  "session_count": 30,
+  "suite": "track-b",
+  "workload_digest_sha256": "1c23e5112575e6dcad439597b6793fe47a7b23b47c9d13998bc4de22abd409d9",
+  "workload_seed": 20261204,
+  "workload_version": "track-b-v1.2"
+}

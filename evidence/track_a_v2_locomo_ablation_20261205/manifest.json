@@ -1,0 +1,36 @@
+{
+  "adapter_keys": [
+    "mempalace-real"
+  ],
+  "adapter_names": [
+    "mempalace-real"
+  ],
+  "artifact_bytes": {
+    "outcomes.jsonl": 52842,
+    "summary.json": 3372
+  },
+  "artifact_sha256": {
+    "outcomes.jsonl": "fccd4a42b966f51d2093ab6c44a3f3bad23dac88f67c3b6faed679cc9953e875",
+    "summary.json": "321494283ebee2497d99f22e3c2f6b1e38ebb6cd3413cf0d467605e4404abda5"
+  },
+  "brain": {
+    "model": "claude-haiku-4-5-20251001",
+    "provider": "anthropic"
+  },
+  "category_counts": {
+    "adversarial": 10,
+    "multi-hop": 10,
+    "open-domain": 10,
+    "single-hop": 10,
+    "temporal": 10
+  },
+  "dataset_counts": {
+    "locomo10": 50
+  },
+  "item_count": 50,
+  "manifest_version": "1.0",
+  "outcome_count": 50,
+  "run_ok_last": true,
+  "suite": "track-a",
+  "top_k": 8
+}

@@ -1,0 +1,27 @@
+{
+  "adapters": [
+    "mempalace-real"
+  ],
+  "brain": "anthropic:claude-haiku-4-5-20251001",
+  "brain_spec": "anthropic:claude-haiku-4-5-20251001",
+  "dataset_counts": {
+    "locomo10": 50
+  },
+  "datasets": [
+    "locomo"
+  ],
+  "item_count": 50,
+  "limit_per_dataset": null,
+  "loader_options": [
+    "resume_existing",
+    "reuse_identical_haystacks"
+  ],
+  "locomo_path": "runs/_datasets/locomo10.json",
+  "longmemeval_path": "runs/_datasets/longmemeval_s_cleaned.json",
+  "manifest_path": "tracks/track_a/frozen_slice_manifest.json",
+  "mode": "live",
+  "resume_existing": true,
+  "reuse_identical_haystacks": true,
+  "suite": "track-a",
+  "top_k": 8
+}

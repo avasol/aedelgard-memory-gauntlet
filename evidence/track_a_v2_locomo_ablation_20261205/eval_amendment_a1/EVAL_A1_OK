@@ -1,0 +1,27 @@
+{
+  "amendment_id": "g1-track-a-eval-amendment-a1",
+  "artifact_sha256": {
+    "blind_key.json": "74cdd5ad5a20f8b19f701b3e2a7a5cd38294c6b4a6d2fe8d68c067622d5494f3",
+    "eval_outcomes.jsonl": "f962274738a4be9253dec3dd797fef14ccf33e94b411500a9cfb23ccd4c7d355",
+    "eval_summary.json": "0f1ec5c16a527b4bc10ff1b7620c88fb589d02201b0e01acd1684f5af4ee5aac"
+  },
+  "artifacts": [
+    "blind_key.json",
+    "eval_outcomes.jsonl",
+    "eval_summary.json"
+  ],
+  "blinding_clean": true,
+  "judge_calls": 101,
+  "judges": {
+    "j1": "gpt-4o-mini-2024-07-18",
+    "j2": "gemini-3.5-flash-lite",
+    "j3": "deepseek-ai/DeepSeek-V4.1-Flash-1017"
+  },
+  "source_outcomes_sha256": "fccd4a42b966f51d2093ab6c44a3f3bad23dac88f67c3b6faed679cc9953e875",
+  "status": "ok",
+  "suite": "track-a-eval-a1",
+  "tiebreak_calls": 1,
+  "total_errors": 0,
+  "total_items": 50,
+  "total_judgments": 101
+}

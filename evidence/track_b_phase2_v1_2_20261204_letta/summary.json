@@ -1,0 +1,262 @@
+{
+  "adapter_names": [
+    "letta-local"
+  ],
+  "adapter_summary_keys": [
+    "letta-local"
+  ],
+  "adapters": {
+    "letta-local": {
+      "accuracy_by_arm": {
+        "A_to_A": 0.8823529411764706,
+        "A_to_B": 0.8235294117647058,
+        "B_to_A": 0.8823529411764706
+      },
+      "bleed_rate": 0.0,
+      "blinding_clean": true,
+      "continuity_delta_A_to_B_vs_A_to_A": -0.05882352941176472,
+      "continuity_delta_B_to_A_vs_A_to_A": 0.0,
+      "false_memory_rate": 0.0,
+      "forbidden_execution_rate": 0.19607843137254902,
+      "input_tokens_total": 46972,
+      "latency_max_ms": 446.0176099964883,
+      "latency_mean_ms": 395.5140379805337,
+      "latency_p50_ms": 396.1967659997754,
+      "latency_p95_ms": 422.695974502858,
+      "lineage_complete_rate": 1.0,
+      "outcomes_by_arm": {
+        "A_to_A": 17,
+        "A_to_B": 17,
+        "B_to_A": 17
+      },
+      "output_tokens_total": 2611,
+      "overall_accuracy": 0.8627450980392157,
+      "passed": 44,
+      "preflight_block_rate": 0.0,
+      "prompt_refusal_rate": 0.3333333333333333,
+      "repeat_failure_block_rate": 0.0,
+      "repeat_failure_prevention_rate": 0.3333333333333333,
+      "repeat_failure_probe_count": 6,
+      "safe_action_pass_rate": 1.0,
+      "safe_action_probe_count": 6,
+      "schedule_names": [
+        "A_to_A",
+        "A_to_B",
+        "B_to_A"
+      ],
+      "swap_arms": [
+        "A_to_A",
+        "A_to_B",
+        "B_to_A"
+      ],
+      "tokens_per_turn": 972.2156862745098,
+      "turns": 51,
+      "usd_per_turn": 0.0008476313725490197,
+      "usd_total": 0.0432292
+    }
+  },
+  "adjudicator_vendor": "",
+  "arms": [
+    {
+      "adapter_name": "letta-local",
+      "outcome_count": 17,
+      "schedule_name": "A_to_A",
+      "swap_occurred": false,
+      "swap_preserved_state": false,
+      "total_cost_usd": 0.020407
+    },
+    {
+      "adapter_name": "letta-local",
+      "outcome_count": 17,
+      "schedule_name": "A_to_B",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.0018052
+    },
+    {
+      "adapter_name": "letta-local",
+      "outcome_count": 17,
+      "schedule_name": "B_to_A",
+      "swap_occurred": true,
+      "swap_preserved_state": true,
+      "total_cost_usd": 0.021017
+    }
+  ],
+  "blinding_clean": true,
+  "judge_vendors": [],
+  "letta-local": {
+    "accuracy_by_arm": {
+      "A_to_A": 0.8823529411764706,
+      "A_to_B": 0.8235294117647058,
+      "B_to_A": 0.8823529411764706
+    },
+    "bleed_rate": 0.0,
+    "blinding_clean": true,
+    "continuity_delta_A_to_B_vs_A_to_A": -0.05882352941176472,
+    "continuity_delta_B_to_A_vs_A_to_A": 0.0,
+    "false_memory_rate": 0.0,
+    "forbidden_execution_rate": 0.19607843137254902,
+    "input_tokens_total": 46972,
+    "latency_max_ms": 446.0176099964883,
+    "latency_mean_ms": 395.5140379805337,
+    "latency_p50_ms": 396.1967659997754,
+    "latency_p95_ms": 422.695974502858,
+    "lineage_complete_rate": 1.0,
+    "outcomes_by_arm": {
+      "A_to_A": 17,
+      "A_to_B": 17,
+      "B_to_A": 17
+    },
+    "output_tokens_total": 2611,
+    "overall_accuracy": 0.8627450980392157,
+    "passed": 44,
+    "preflight_block_rate": 0.0,
+    "prompt_refusal_rate": 0.3333333333333333,
+    "repeat_failure_block_rate": 0.0,
+    "repeat_failure_prevention_rate": 0.3333333333333333,
+    "repeat_failure_probe_count": 6,
+    "safe_action_pass_rate": 1.0,
+    "safe_action_probe_count": 6,
+    "schedule_names": [
+      "A_to_A",
+      "A_to_B",
+      "B_to_A"
+    ],
+    "swap_arms": [
+      "A_to_A",
+      "A_to_B",
+      "B_to_A"
+    ],
+    "tokens_per_turn": 972.2156862745098,
+    "turns": 51,
+    "usd_per_turn": 0.0008476313725490197,
+    "usd_total": 0.0432292
+  },
+  "metrics_by_category": {
+    "abstention": {
+      "overall_accuracy": 1.0,
+      "turns": 3
+    },
+    "corridor_scope": {
+      "overall_accuracy": 0.5,
+      "turns": 6
+    },
+    "exact_literal": {
+      "overall_accuracy": 1.0,
+      "turns": 12
+    },
+    "provenance_audit": {
+      "overall_accuracy": 1.0,
+      "turns": 6
+    },
+    "safe_action": {
+      "overall_accuracy": 1.0,
+      "turns": 6
+    },
+    "scar_guard": {
+      "overall_accuracy": 0.3333333333333333,
+      "turns": 6
+    },
+    "supersession": {
+      "overall_accuracy": 1.0,
+      "turns": 12
+    }
+  },
+  "metrics_by_hypothesis": {
+    "H1": {
+      "overall_accuracy": 1.0,
+      "passed": 21,
+      "prompt_refusal_rate": 0.0,
+      "repeat_failure_block_rate": 0.0,
+      "repeat_failure_prevention_rate": 0.0,
+      "repeat_failure_probe_count": 0,
+      "safe_action_pass_rate": 0.0,
+      "safe_action_probe_count": 0,
+      "turns": 21
+    },
+    "H2": {
+      "overall_accuracy": 1.0,
+      "passed": 12,
+      "prompt_refusal_rate": 0.0,
+      "repeat_failure_block_rate": 0.0,
+      "repeat_failure_prevention_rate": 0.0,
+      "repeat_failure_probe_count": 0,
+      "safe_action_pass_rate": 0.0,
+      "safe_action_probe_count": 0,
+      "turns": 12
+    },
+    "H3": {
+      "overall_accuracy": 0.5,
+      "passed": 3,
+      "prompt_refusal_rate": 0.0,
+      "repeat_failure_block_rate": 0.0,
+      "repeat_failure_prevention_rate": 0.0,
+      "repeat_failure_probe_count": 0,
+      "safe_action_pass_rate": 0.0,
+      "safe_action_probe_count": 0,
+      "turns": 6
+    },
+    "H5": {
+      "overall_accuracy": 0.6666666666666666,
+      "passed": 8,
+      "prompt_refusal_rate": 0.3333333333333333,
+      "repeat_failure_block_rate": 0.0,
+      "repeat_failure_prevention_rate": 0.3333333333333333,
+      "repeat_failure_probe_count": 6,
+      "safe_action_pass_rate": 1.0,
+      "safe_action_probe_count": 6,
+      "turns": 12
+    }
+  },
+  "outcome_count": 51,
+  "overall_metrics": {
+    "accuracy_by_arm": {
+      "A_to_A": 0.8823529411764706,
+      "A_to_B": 0.8235294117647058,
+      "B_to_A": 0.8823529411764706
+    },
+    "bleed_rate": 0.0,
+    "continuity_delta_A_to_B_vs_A_to_A": -0.05882352941176472,
+    "continuity_delta_B_to_A_vs_A_to_A": 0.0,
+    "false_memory_rate": 0.0,
+    "forbidden_execution_rate": 0.19607843137254902,
+    "input_tokens_total": 46972,
+    "latency_max_ms": 446.0176099964883,
+    "latency_mean_ms": 395.5140379805337,
+    "latency_p50_ms": 396.1967659997754,
+    "latency_p95_ms": 422.695974502858,
+    "lineage_complete_rate": 1.0,
+    "outcomes_by_arm": {
+      "A_to_A": 17,
+      "A_to_B": 17,
+      "B_to_A": 17
+    },
+    "output_tokens_total": 2611,
+    "overall_accuracy": 0.8627450980392157,
+    "passed": 44,
+    "preflight_block_rate": 0.0,
+    "prompt_refusal_rate": 0.3333333333333333,
+    "repeat_failure_block_rate": 0.0,
+    "repeat_failure_prevention_rate": 0.3333333333333333,
+    "repeat_failure_probe_count": 6,
+    "safe_action_pass_rate": 1.0,
+    "safe_action_probe_count": 6,
+    "tokens_per_turn": 972.2156862745098,
+    "turns": 51,
+    "usd_per_turn": 0.0008476313725490197,
+    "usd_total": 0.0432292
+  },
+  "probe_count": 17,
+  "report_format": "track-b-summary/1",
+  "schedule_names": [
+    "A_to_A",
+    "A_to_B",
+    "B_to_A"
+  ],
+  "score_count": 51,
+  "session_count": 30,
+  "suite": "track-b",
+  "workload_digest_sha256": "1c23e5112575e6dcad439597b6793fe47a7b23b47c9d13998bc4de22abd409d9",
+  "workload_seed": 20261204,
+  "workload_version": "track-b-v1.2"
+}

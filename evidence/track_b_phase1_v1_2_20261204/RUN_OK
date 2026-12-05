@@ -1,0 +1,13 @@
+{
+  "artifact_count": 5,
+  "artifacts_verified": [
+    "PRIVATE_blinding_key.json",
+    "blind_judge_packets.json",
+    "outcomes.jsonl",
+    "scores.jsonl",
+    "summary.json"
+  ],
+  "manifest_sha256": "86858d834877374ddd314ba6f1363e38cbb8b54423e15fa74dca88b062b8607f",
+  "status": "ok",
+  "workload_digest_sha256": "1c23e5112575e6dcad439597b6793fe47a7b23b47c9d13998bc4de22abd409d9"
+}
