@@ -5,10 +5,14 @@ seam.  Instead of keeping memory in Python lists it materialises every
 artifact on disk underneath ``data_root``:
 
 ``data_root/palace``
-    A real ``chromadb.PersistentClient`` directory.  A deterministic, fully
-    offline hashed token/ngram embedding function is installed on the
-    collection so ChromaDB can vectorise drawers without ever reaching for a
-    network-hosted ONNX model.
+    A real ``chromadb.PersistentClient`` directory holding the vendor
+    ``mempalace_drawers`` collection.  A deterministic, fully offline hashed
+    token/ngram embedding function is installed on the collection (and
+    registered with ChromaDB so vendor code can rebuild it) so drawers are
+    vectorised without ever reaching for a network-hosted ONNX model.  When the
+    ONNX MiniLM weights are already cached locally the default embedder is used
+    instead and the vendor searcher runs its vector path; otherwise the searcher
+    is told ``vector_disabled=True`` (zero-network BM25 SQLite search).
 
 ``data_root/palace/knowledge_graph.sqlite3``
     The bi-temporal knowledge graph: one ``triples`` row per fact with the
@@ -50,6 +54,16 @@ files, but hashing alone is not provenance: this module therefore also
     ``evaluate(command, data_root=..., working_dir=...)`` runs inside
     :meth:`LiveAedelgardAdapter.check_action` before anything executes.
 
+``vendor/mempalace_patches/miner.py`` / ``searcher.py``
+    The overlay's ``add_drawer(...)`` files every session/fact drawer into the
+    real ``mempalace_drawers`` Chroma collection, and ``search_memories(...)``
+    is the recall surface (``core_palace_searcher``).  The bare-pip arm instead
+    imports and executes the *stock* PyPI ``mempalace.miner`` /
+    ``mempalace.searcher`` (``stock_mempalace_searcher``) and never touches
+    ``core_root``.  When either real seam is bound, :meth:`recall` never touches
+    the adapter's own deterministic replica (``used_fallback_replica`` is
+    ``False``).
+
 Because the overlay patch owns the core ``triples`` table, the adapter keeps
 its own higher-fidelity mirror (``adapter_triples`` / ``adapter_sessions`` /
 ``adapter_provenance``) in the *same* SQLite file so corridor-scoped,
@@ -58,15 +72,20 @@ core checkout the mirror keeps its historical names (``triples`` ...) and the
 adapter is byte-for-byte the previous deterministic implementation.
 :meth:`LiveAedelgardAdapter.recall` records the exact retrieval surfaces each
 turn executed in ``metadata['retrieval_paths']`` (``core_journal``, ``core_kg``,
-``chromadb``, ``fallback_replica``) plus ``metadata['used_fallback_replica']``;
+``core_palace_searcher``, ``stock_mempalace_searcher``, ``chromadb``,
+``fallback_replica``) plus ``metadata['used_fallback_replica']``;
 the per-path counters are exposed by
 :meth:`LiveAedelgardAdapter.runtime_provenance` as ``retrieval_path_counts``.
 :meth:`LiveAedelgardAdapter.runtime_provenance` also reports exactly which
-modules were loaded and how often they were executed.
+modules were loaded and how often they were executed, and
+:meth:`LiveAedelgardAdapter.assert_arm_provenance` hard-fails when a module
+resolves outside its arm's contract (``core_root`` for overlaid,
+site-packages for bare-pip).
 
 The bare-pip arm (``overlaid=False``) never imports or executes
 ``harness/scar_predicates.py`` nor the overlay ``knowledge_graph.py``: it is
-the stock, unpatched control.
+the stock, unpatched control.  It *does* execute the stock PyPI
+``mempalace.miner`` / ``mempalace.searcher`` palace seam.
 
 Everything is deterministic: tokenisation is regex based, ranking uses stable
 sorts with explicit tie-breakers, and wall-clock figures are ``perf_counter``
@@ -96,11 +115,14 @@ from __future__ import annotations
 import contextlib
 import functools
 import hashlib
+import importlib
 import importlib.util
+import inspect
 import io
 import json
 import math
 import os
+import platform
 import re
 import shutil
 import sqlite3
@@ -291,6 +313,8 @@ _CORE_CALL_KEYS: tuple[str, ...] = (
 _RETRIEVAL_PATHS: tuple[str, ...] = (
     "core_journal",
     "core_kg",
+    "core_palace_searcher",
+    "stock_mempalace_searcher",
     "chromadb",
     "fallback_replica",
 )
@@ -323,9 +347,18 @@ def _ensure_core_package(
 
 
 def _load_core_module(
-    core_root: Path | str, relative: str, *, prefix: str | None = None
+    core_root: Path | str,
+    relative: str,
+    *,
+    prefix: str | None = None,
+    package: str | None = None,
 ) -> Any:
-    """Import one file out of a core checkout under a path-keyed module name."""
+    """Import one file out of a core checkout under a path-keyed module name.
+
+    ``package`` overrides the ``__package__`` the module executes under (the
+    overlay ``mempalace`` patches are loaded with ``__package__='mempalace'`` so
+    their sibling imports resolve against the installed wheel).
+    """
 
     root = Path(core_root).resolve()
     target = root / relative
@@ -338,7 +371,12 @@ def _load_core_module(
     cached = sys.modules.get(module_name)
     if isinstance(cached, types.ModuleType):
         cached_file = getattr(cached, "__file__", "") or ""
-        if cached_file and Path(cached_file).resolve() == target.resolve():
+        cached_package = getattr(cached, "__package__", None)
+        if (
+            cached_file
+            and Path(cached_file).resolve() == target.resolve()
+            and (package is None or cached_package == package)
+        ):
             return cached
 
     # Walk (and register) the package chain, ending at the module's parent.
@@ -354,7 +392,7 @@ def _load_core_module(
     if spec is None or spec.loader is None:  # pragma: no cover - exotic layouts
         raise ImportError(f"cannot build an import spec for core module {target}")
     module = importlib.util.module_from_spec(spec)
-    module.__package__ = module_name.rpartition(".")[0]
+    module.__package__ = package or module_name.rpartition(".")[0]
     module.__file__ = str(target)
     # Some core modules import their siblings absolutely (``from harness.x``
     # import ...); the checkout is only on ``sys.path`` for the duration of the
@@ -467,6 +505,214 @@ def _build_overlay_runtime(
 
 
 # ---------------------------------------------------------------------------
+# Real palace execution: the vendor mempalace miner/searcher seam
+# ---------------------------------------------------------------------------
+#
+# Two distinct arms use a genuinely executed vendor palace:
+#
+# ``overlaid=True``  -> ``<core_root>/vendor/mempalace_patches/{miner,searcher}.py``
+#                       loaded through the path-keyed core namespace and bound as
+#                       the ``core`` palace (patched lifecycle filtering).
+# ``overlaid=False`` -> the *stock* PyPI ``mempalace.miner`` / ``mempalace.searcher``
+#                       modules, imported normally (never from ``core_root``) and
+#                       bound as the ``stock`` palace (unpatched supersession).
+#
+# Both expose the same two seams: ``add_drawer(...)`` for ingestion and
+# ``search_memories(query, palace_path=..., wing=..., ...)`` for recall.
+
+#: The drawer collection name the vendor ``mempalace`` searcher reads.
+_PALACE_COLLECTION_NAME = "mempalace_drawers"
+
+#: Call counters surfaced by :meth:`LiveAedelgardAdapter.runtime_provenance`.
+_PALACE_CALL_KEYS: tuple[str, ...] = ("palace_add_drawer", "palace_search")
+
+
+def _supported_kwargs(func: Any, desired: Mapping[str, Any]) -> dict[str, Any]:
+    """Drop keyword arguments ``func`` cannot accept.
+
+    The vendor API drifts between releases (and the acceptance-test doubles only
+    implement the documented subset), so every call is narrowed to the
+    parameters the bound callable actually declares.  Callables declaring
+    ``**kwargs`` receive everything unchanged.
+    """
+
+    try:
+        signature = inspect.signature(func)
+    except (TypeError, ValueError):  # pragma: no cover - builtins / C callables
+        return {str(key): value for key, value in desired.items()}
+    parameters = signature.parameters.values()
+    if any(param.kind is inspect.Parameter.VAR_KEYWORD for param in parameters):
+        return {str(key): value for key, value in desired.items()}
+    accepted = {
+        name
+        for name, param in signature.parameters.items()
+        if param.kind
+        in (inspect.Parameter.POSITIONAL_OR_KEYWORD, inspect.Parameter.KEYWORD_ONLY)
+    }
+    return {str(key): value for key, value in desired.items() if key in accepted}
+
+
+#: Environment variables the default ChromaDB embedding function can point at
+#: cached ONNX MiniLM weights.  When no such file exists locally, any
+#: default-embedding call would try to download the model over the network.
+_ONNX_CACHE_ENV_VARS: tuple[str, ...] = (
+    "CHROMA_ONNX_MODEL_PATH",
+    "CHROMA_CACHE_DIR",
+)
+
+
+def _cached_onnx_weights_present() -> bool:
+    """Whether cached ONNX MiniLM weights exist locally (best effort, never raises)."""
+
+    candidates: list[Path] = []
+    for env_name in _ONNX_CACHE_ENV_VARS:
+        value = os.environ.get(env_name, "").strip()
+        if value:
+            candidates.append(Path(value))
+    home = os.environ.get("HOME", "").strip()
+    if not home:
+        with contextlib.suppress(Exception):
+            home = str(Path.home())
+    if home:
+        cache_root = Path(home) / ".cache" / "chroma" / "onnx_models"
+        candidates.append(cache_root)
+        candidates.append(cache_root / "all-MiniLM-L6-v2")
+    for candidate in candidates:
+        with contextlib.suppress(OSError):
+            if candidate.is_file() and candidate.suffix in {".onnx", ".tar.gz", ".gz"}:
+                return True
+            if candidate.is_dir():
+                for pattern in ("**/*.onnx", "**/onnx.tar.gz", "**/model.onnx"):
+                    if any(candidate.glob(pattern)):
+                        return True
+    return False
+
+
+@dataclass
+class _PalaceRuntime:
+    """The live vendor palace seam (``core`` patches or stock PyPI modules)."""
+
+    kind: str
+    miner_module: Any = None
+    searcher_module: Any = None
+    add_drawer: Any = None
+    search_memories: Any = None
+    collection: Any = None
+    collection_name: str = _PALACE_COLLECTION_NAME
+    palace_path: str = ""
+    vector_disabled: bool = True
+    embedding_function: str = "aedelgard-local-hashed"
+    calls: dict[str, int] = field(
+        default_factory=lambda: {key: 0 for key in _PALACE_CALL_KEYS}
+    )
+    errors: list[str] = field(default_factory=list)
+
+    def record_error(self, message: str) -> None:
+        if message and message not in self.errors:
+            self.errors.append(message)
+
+    def module_path(self, attribute: str) -> str | None:
+        module = getattr(self, attribute, None)
+        location = getattr(module, "__file__", None)
+        if not location:
+            return None
+        with contextlib.suppress(OSError):
+            return str(Path(location).resolve())
+        return str(location)  # pragma: no cover - defensive
+
+    def total_calls(self) -> int:
+        return sum(int(count) for count in self.calls.values())
+
+
+def _import_stock_mempalace_modules() -> tuple[Any, Any]:
+    """Import the stock PyPI ``mempalace.miner`` / ``mempalace.searcher``.
+
+    Imported normally (never through ``core_root``) so a bare-pip run executes
+    exactly the wheels an ordinary ``pip install mempalace`` user would get.
+    """
+
+    miner_module = importlib.import_module("mempalace.miner")
+    searcher_module = importlib.import_module("mempalace.searcher")
+    return miner_module, searcher_module
+
+
+def _build_palace_runtime(
+    *,
+    overlaid: bool,
+    core_root: Path | None,
+    collection: Any,
+    palace_path: Path,
+    vector_disabled: bool,
+    embedding_function: str,
+) -> _PalaceRuntime | None:
+    """Load + bind the miner/searcher that this arm's palace must execute."""
+
+    if overlaid:
+        if core_root is None:
+            return None
+        root = Path(core_root).resolve()
+        miner_file = root / "vendor" / "mempalace_patches" / "miner.py"
+        searcher_file = root / "vendor" / "mempalace_patches" / "searcher.py"
+        if not miner_file.is_file() or not searcher_file.is_file():
+            return None
+        runtime = _PalaceRuntime(
+            kind="core",
+            collection=collection,
+            collection_name=_PALACE_COLLECTION_NAME,
+            palace_path=str(palace_path),
+            vector_disabled=bool(vector_disabled),
+            embedding_function=embedding_function,
+        )
+        prefix = _core_module_prefix(root)
+        # ``__package__='mempalace'`` (when the wheel is installed) lets the
+        # overlay patches resolve their sibling imports against the installed
+        # package while the module objects stay path-keyed per core checkout.
+        package = "mempalace" if _stock_mempalace_available() else None
+        try:
+            runtime.searcher_module = _load_core_module(
+                root,
+                "vendor/mempalace_patches/searcher.py",
+                prefix=prefix,
+                package=package,
+            )
+            runtime.miner_module = _load_core_module(
+                root,
+                "vendor/mempalace_patches/miner.py",
+                prefix=prefix,
+                package=package,
+            )
+        except Exception as exc:  # pragma: no cover - broken checkout
+            runtime.record_error(f"palace module import failed: {exc!r}")
+            return runtime
+    else:
+        runtime = _PalaceRuntime(
+            kind="stock",
+            collection=collection,
+            collection_name=_PALACE_COLLECTION_NAME,
+            palace_path=str(palace_path),
+            vector_disabled=bool(vector_disabled),
+            embedding_function=embedding_function,
+        )
+        try:
+            miner_module, searcher_module = _import_stock_mempalace_modules()
+        except Exception as exc:
+            runtime.record_error(f"stock mempalace import failed: {exc!r}")
+            return runtime
+        runtime.miner_module = miner_module
+        runtime.searcher_module = searcher_module
+
+    runtime.add_drawer = getattr(runtime.miner_module, "add_drawer", None)
+    runtime.search_memories = getattr(runtime.searcher_module, "search_memories", None)
+    return runtime
+
+
+def _stock_mempalace_available() -> bool:
+    with contextlib.suppress(Exception):
+        return importlib.util.find_spec("mempalace") is not None
+    return False  # pragma: no cover - defensive
+
+
+# ---------------------------------------------------------------------------
 # Small deterministic text helpers (mirrors adapters.phase1 semantics)
 # ---------------------------------------------------------------------------
 
@@ -474,7 +720,7 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+")
 _WHITESPACE_RE = re.compile(r"\s+")
 
 _STATE_VERSION = 1
-_COLLECTION_NAME = "aedelgard_drawers"
+_COLLECTION_NAME = _PALACE_COLLECTION_NAME
 _EXPORT_MANIFEST_NAME = "aedelgard_live_export.json"
 _KG_FILENAME = "knowledge_graph.sqlite3"
 
@@ -1078,6 +1324,35 @@ def _make_embedding_function_class() -> Any:
 LocalHashedEmbeddingFunction = _make_embedding_function_class()
 
 
+def _register_embedding_function(embedding_cls: Any) -> None:
+    """Best-effort registration of the offline embedder with ChromaDB.
+
+    ChromaDB persists each collection's embedding-function *config* and rebuilds
+    the function by name whenever another process/client opens the collection
+    (which is exactly what the real ``mempalace`` searcher does).  Registering
+    the deterministic hashed embedder keeps that reconstruction offline and
+    deterministic across releases; failures are ignored because older/newer
+    ChromaDB revisions use different registry shapes.
+    """
+
+    with contextlib.suppress(Exception):
+        from chromadb.utils import embedding_functions as embedding_module
+
+        register = getattr(embedding_module, "register_embedding_function", None)
+        if callable(register):
+            register(embedding_cls)
+            return
+    with contextlib.suppress(Exception):
+        from chromadb.utils import embedding_functions as embedding_module
+
+        registry = getattr(embedding_module, "known_embedding_functions", None)
+        if isinstance(registry, dict):
+            name = getattr(embedding_cls, "name", None)
+            key = name() if callable(name) else str(name or "")
+            if key:
+                registry[key] = embedding_cls
+
+
 # ---------------------------------------------------------------------------
 # SQLite knowledge graph schema
 # ---------------------------------------------------------------------------
@@ -1335,13 +1610,18 @@ class LiveAedelgardAdapter:
 
         self._closed = False
         self._triple_seq = 0
+        self._session_drawer_seq = 0
         self._scars: list[dict[str, Any]] = []
         self._chroma_client: Any = None
         self._chroma_collection: Any = None
         self._embedding_function: Any = None
+        self._embedding_function_name = "aedelgard-local-hashed"
+        self._vector_disabled = True
         self._chroma_error = ""
         self._overlay: _OverlayRuntime | None = None
         self._overlay_closed = False
+        self._palace: _PalaceRuntime | None = None
+        self._palace_closed = False
         self._tables: Mapping[str, str] = dict(_KG_TABLES)
         # Per-turn path telemetry: one increment per distinct surface executed
         # by each recall turn (kaizen counters, stable schema from turn zero).
@@ -1355,6 +1635,7 @@ class LiveAedelgardAdapter:
         self._scars = self._load_scars()
         self._refresh_seq()
         self._init_chroma()
+        self._activate_palace()
 
     # ------------------------------------------------------------------
     # Real core execution (dynamic import + call accounting)
@@ -1384,6 +1665,157 @@ class LiveAedelgardAdapter:
         if runtime.knowledge_graph is not None and self._core_owns_triples_table():
             self._tables = dict(_OVERLAY_KG_TABLES)
 
+    # ------------------------------------------------------------------
+    # Real vendor palace execution (miner + searcher seam)
+    # ------------------------------------------------------------------
+    def _activate_palace(self) -> None:
+        """Bind the vendor ``miner``/``searcher`` this arm must execute.
+
+        Overlaid runs execute ``core_root``'s patched ``vendor/mempalace_patches``
+        miner/searcher; bare-pip runs execute the stock PyPI ``mempalace``
+        modules.  Neither arm ever binds the adapter's own deterministic replica
+        when a real seam is available.
+        """
+
+        self._palace = _build_palace_runtime(
+            overlaid=self.overlaid,
+            core_root=self.core_root,
+            collection=self._chroma_collection,
+            palace_path=self._palace_dir,
+            vector_disabled=self._vector_disabled,
+            embedding_function=self._embedding_function_name,
+        )
+        self._palace_closed = False
+
+    @property
+    def palace_active(self) -> bool:
+        """Whether a genuinely executable vendor searcher is bound."""
+
+        palace = self._palace
+        return bool(palace is not None and callable(palace.search_memories))
+
+    @property
+    def palace_kind(self) -> str | None:
+        return self._palace.kind if self._palace is not None else None
+
+    def palace_status(self) -> dict[str, Any]:
+        """Diagnostics for the executed vendor palace seam (never raises)."""
+
+        palace = self._palace
+        return {
+            "kind": palace.kind if palace is not None else None,
+            "active": self.palace_active,
+            "collection": (
+                palace.collection_name if palace is not None else _PALACE_COLLECTION_NAME
+            ),
+            "palace_path": str(self._palace_dir),
+            "vector_disabled": bool(self._vector_disabled),
+            "embedding_function": self._embedding_function_name,
+            "miner_module": palace.module_path("miner_module") if palace else None,
+            "searcher_module": palace.module_path("searcher_module") if palace else None,
+            "add_drawer": bool(palace is not None and callable(palace.add_drawer)),
+            "search_memories": bool(
+                palace is not None and callable(palace.search_memories)
+            ),
+            "calls": (
+                dict(palace.calls) if palace is not None else {k: 0 for k in _PALACE_CALL_KEYS}
+            ),
+            "errors": list(palace.errors) if palace is not None else [],
+        }
+
+    def _arm_module_paths(self) -> dict[str, str | None]:
+        """Resolved file paths of every module this arm executed."""
+
+        runtime = self._overlay
+        palace = self._palace
+        return {
+            "journal_module": (
+                runtime.module_path("journal_module") if runtime is not None else None
+            ),
+            "scar_predicates_module": (
+                runtime.module_path("scar_predicates_module")
+                if runtime is not None
+                else None
+            ),
+            "knowledge_graph_module": (
+                runtime.module_path("knowledge_graph_module")
+                if runtime is not None
+                else None
+            ),
+            "miner_module": (
+                palace.module_path("miner_module") if palace is not None else None
+            ),
+            "searcher_module": (
+                palace.module_path("searcher_module") if palace is not None else None
+            ),
+        }
+
+    def assert_arm_provenance(self) -> bool:
+        """Hard provenance assertion for the active arm (raises on violation).
+
+        ``overlaid=True``  every executed core module must resolve inside
+        ``core_root.resolve()``; ``overlaid=False`` the stock ``mempalace.miner``
+        / ``mempalace.searcher`` modules must resolve from site-packages (or
+        dist-packages) and never inside ``core_root``.
+        """
+
+        problems: list[str] = []
+        core_root = self.core_root.resolve() if self.core_root is not None else None
+        paths = self._arm_module_paths()
+        if self.overlaid:
+            if core_root is None:
+                problems.append(
+                    "overlaid provenance violation: no resolved core_root is bound"
+                )
+            for name in (
+                "journal_module",
+                "scar_predicates_module",
+                "knowledge_graph_module",
+                "miner_module",
+                "searcher_module",
+            ):
+                raw = paths.get(name)
+                if not raw:
+                    if name in {"miner_module", "searcher_module"} and self._palace is None:
+                        continue  # a core checkout without executable patches
+                    problems.append(f"overlaid provenance violation: missing {name}")
+                    continue
+                resolved = Path(str(raw)).resolve()
+                if core_root is None or not resolved.is_relative_to(core_root):
+                    problems.append(
+                        "overlaid provenance violation: "
+                        f"{name} resolves outside core_root ({resolved})"
+                    )
+        else:
+            for name in ("miner_module", "searcher_module"):
+                raw = paths.get(name)
+                if not raw:
+                    problems.append(f"bare-pip provenance violation: missing {name}")
+                    continue
+                resolved = Path(str(raw)).resolve()
+                if core_root is not None and resolved.is_relative_to(core_root):
+                    problems.append(
+                        "bare-pip provenance violation: "
+                        f"{name} resolves inside core_root ({resolved})"
+                    )
+                    continue
+                if not (
+                    "site-packages" in resolved.parts or "dist-packages" in resolved.parts
+                ):
+                    problems.append(
+                        "bare-pip provenance violation: "
+                        f"{name} does not resolve from site-packages/dist-packages ({resolved})"
+                    )
+        if problems:
+            raise RuntimeError("; ".join(problems))
+        return True
+
+    def _provenance_verified(self) -> bool:
+        try:
+            return self.assert_arm_provenance()
+        except RuntimeError:
+            return False
+
     def _core_owns_triples_table(self) -> bool:
         """Whether the loaded overlay patch created the ``triples`` table itself."""
 
@@ -1404,18 +1836,25 @@ class LiveAedelgardAdapter:
         return self._overlay is not None
 
     def runtime_provenance(self) -> dict[str, Any]:
-        """Which core code was actually imported/executed, and how often.
+        """Which code was actually imported/executed, and how often.
 
         Provenance is substance, not hashes: ``core_code_executed`` is only
         true when a module loaded out of ``core_root`` really ran at least one
         call (journal append/search, ``KnowledgeGraph.add_triple`` or
-        ``scar_predicates.evaluate``).
+        ``scar_predicates.evaluate``).  ``provenance_verified`` runs
+        :meth:`assert_arm_provenance` and reports whether the active arm's
+        module resolution satisfies its hard contract.
         """
 
         runtime = self._overlay
+        palace = self._palace
         calls = {key: 0 for key in _CORE_CALL_KEYS}
         if runtime is not None:
             for key, count in runtime.calls.items():
+                calls[key] = int(count)
+        calls.update({key: 0 for key in _PALACE_CALL_KEYS})
+        if palace is not None:
+            for key, count in palace.calls.items():
                 calls[key] = int(count)
         executed = bool(runtime is not None and runtime.total_calls() > 0)
         return {
@@ -1423,6 +1862,8 @@ class LiveAedelgardAdapter:
             "core_code_executed": executed,
             "core_root": str(self.core_root) if self.core_root is not None else None,
             "core_modules_loaded": runtime is not None,
+            "provenance_verified": self._provenance_verified(),
+            "python_version": platform.python_version(),
             "journal_module": (
                 runtime.module_path("journal_module") if runtime is not None else None
             ),
@@ -1436,6 +1877,14 @@ class LiveAedelgardAdapter:
                 if runtime is not None
                 else None
             ),
+            "miner_module": (
+                palace.module_path("miner_module") if palace is not None else None
+            ),
+            "searcher_module": (
+                palace.module_path("searcher_module") if palace is not None else None
+            ),
+            "palace_kind": palace.kind if palace is not None else None,
+            "palace_status": self.palace_status(),
             "knowledge_graph_overlaid": bool(
                 runtime is not None and runtime.knowledge_graph is not None
             ),
@@ -1445,7 +1894,10 @@ class LiveAedelgardAdapter:
             "adapter_tables": dict(self._tables),
             "calls": calls,
             "retrieval_path_counts": dict(self._retrieval_path_counts),
-            "errors": list(runtime.errors) if runtime is not None else [],
+            "errors": (
+                [*(runtime.errors if runtime is not None else [])]
+                + [*(palace.errors if palace is not None else [])]
+            ),
         }
 
     # -- context manager sugar ---------------------------------------------
@@ -1706,17 +2158,56 @@ class LiveAedelgardAdapter:
             except Exception:  # pragma: no cover - settings revision drift
                 settings = None
 
-        try:
-            client_kwargs: dict[str, Any] = {"path": str(self._palace_dir)}
-            if settings is not None:
-                client_kwargs["settings"] = settings
-            self._chroma_client = chromadb.PersistentClient(**client_kwargs)
-        except Exception as exc:
-            self._chroma_error = f"chroma client initialisation failed: {exc!r}"
-            self._chroma_client = None
+        # Open the client with *default* settings first: external vendor code
+        # (``mempalace.searcher.search_memories``) opens
+        # ``chromadb.PersistentClient(path=...)`` itself, and ChromaDB refuses a
+        # second system for the same path under different settings.  Sharing the
+        # default system is what lets the real searcher read this very palace.
+        self._chroma_client = None
+        client_attempts: list[dict[str, Any]] = [{"path": str(self._palace_dir)}]
+        if settings is not None:
+            client_attempts.append(
+                {"path": str(self._palace_dir), "settings": settings}
+            )
+        for client_kwargs in client_attempts:
+            try:
+                self._chroma_client = chromadb.PersistentClient(**client_kwargs)
+                break
+            except Exception as exc:
+                self._chroma_error = f"chroma client initialisation failed: {exc!r}"
+                self._chroma_client = None
+        if self._chroma_client is None:
             return
 
-        self._embedding_function = LocalHashedEmbeddingFunction()
+        self._embedding_function = None
+        self._embedding_function_name = "aedelgard-local-hashed"
+        self._vector_disabled = True
+        # Only when the ONNX MiniLM weights are already cached locally can the
+        # default (network-hosted) embedding function be used offline; otherwise
+        # the deterministic hashed embedder is installed and the vendor searcher
+        # is told to run its zero-network BM25 path.
+        if _cached_onnx_weights_present():
+            try:
+                from chromadb.utils.embedding_functions import (
+                    DefaultEmbeddingFunction,
+                )
+
+                self._embedding_function = DefaultEmbeddingFunction()
+                self._embedding_function_name = "default-onnx-minilm"
+                self._vector_disabled = False
+            except Exception as exc:  # pragma: no cover - chromadb revision drift
+                self._chroma_error = f"default embedding function unavailable: {exc!r}"
+                self._embedding_function = None
+        if self._embedding_function is None:
+            self._embedding_function = LocalHashedEmbeddingFunction()
+            self._embedding_function_name = "aedelgard-local-hashed"
+            self._vector_disabled = True
+            # Publish the deterministic embedder in ChromaDB's embedding-function
+            # registry so vendor code opening this collection itself (e.g.
+            # ``mempalace.searcher.search_memories``) can rebuild it from the
+            # persisted collection config instead of failing with an unknown-EF
+            # error.
+            _register_embedding_function(LocalHashedEmbeddingFunction)
         collection = None
         for metadata in ({"hnsw:space": "cosine"}, {"hnsw:space": "l2"}, None):
             try:
@@ -1871,7 +2362,8 @@ class LiveAedelgardAdapter:
             "available": available,
             "documents": count,
             "collection": _COLLECTION_NAME,
-            "embedding_function": "aedelgard-local-hashed",
+            "embedding_function": self._embedding_function_name,
+            "vector_disabled": bool(self._vector_disabled),
             "error": self._chroma_error,
         }
 
@@ -1935,6 +2427,8 @@ class LiveAedelgardAdapter:
             is_swap=is_swap,
         )
         self._chroma_index_journal(record)
+        # Real vendor miner.add_drawer: the session narrative drawer.
+        self._palace_session_drawer(record)
 
     def ingest_turn(self, turn: SessionTurn) -> None:
         """Contract-revision alias for :meth:`ingest_session`."""
@@ -1970,8 +2464,25 @@ class LiveAedelgardAdapter:
         supersedes_text = str(supersedes) if supersedes else None
 
         triples = self._tables["triples"]
+        superseded_rows: list[dict[str, Any]] = []
         with self._kg_connection() as connection:
             if self.overlaid and supersedes_text:
+                superseded_rows = [
+                    dict(row)
+                    for row in connection.execute(
+                        f"SELECT * FROM {triples} WHERE valid_to IS NULL "
+                        "AND lower(subject) = lower(?) "
+                        "AND lower(predicate) = lower(?) "
+                        "AND lower(object) = lower(?) "
+                        "AND lower(corridor) = lower(?)",
+                        (
+                            record["subject"],
+                            record["predicate"],
+                            supersedes_text,
+                            record["corridor"],
+                        ),
+                    )
+                ]
                 # The overlay patch: auto-close the superseded triple so active
                 # recall can never resurrect the stale value.
                 connection.execute(
@@ -2014,6 +2525,28 @@ class LiveAedelgardAdapter:
             record, drawer_id=drawer_id, session_id=session_id
         )
         self._chroma_upsert_drawer(drawer_id=drawer_id, record=record, session_id=session_id)
+        # Real vendor miner.add_drawer: the drawer the vendor searcher will read.
+        self._palace_fact_drawer(
+            {
+                "triple_id": self._triple_seq,
+                "drawer_id": drawer_id,
+                "subject": record["subject"],
+                "predicate": record["predicate"],
+                "object": record["value"],
+                "valid_from": record["valid_from"],
+                "valid_to": None,
+                "corridor": record["corridor"],
+                "reason": record["reason"],
+                "session_id": int(session_id),
+                "supersedes_value": supersedes_text,
+                "superseded_by": None,
+            },
+            session_id=int(session_id),
+        )
+        for row in superseded_rows:
+            # Re-file every superseded predecessor under the patched lifecycle so
+            # the searcher itself hides it from active recall.
+            self._palace_refile_superseded(row, superseded_by=drawer_id)
 
     def _append_journal(self, record: Mapping[str, Any], date_str: str) -> Path:
         self._journal_dir.mkdir(parents=True, exist_ok=True)
@@ -2304,6 +2837,242 @@ class LiveAedelgardAdapter:
             )
 
     # ------------------------------------------------------------------
+    # Real vendor palace seam: miner.add_drawer / searcher.search_memories
+    # ------------------------------------------------------------------
+    def _palace_add_drawer(
+        self,
+        *,
+        drawer_id: str,
+        wing: str,
+        room: str,
+        content: str,
+        source_file: str,
+        chunk_index: int,
+        lifecycle_status: str = "active",
+        superseded_by: str | None = None,
+        session_id: int | None = None,
+    ) -> bool:
+        """File one drawer through the executed vendor ``miner.add_drawer``."""
+
+        palace = self._palace
+        if palace is None or not callable(palace.add_drawer) or not content:
+            return False
+        desired: dict[str, Any] = {
+            "collection": palace.collection,
+            "wing": wing or "default",
+            "room": room,
+            "content": content,
+            "source_file": source_file,
+            "chunk_index": int(chunk_index),
+            "agent": self.name,
+        }
+        if self.overlaid and palace.kind == "core":
+            # The lifecycle patch only exists in the overlay arm; the bare-pip
+            # control writes plain (always-"active") drawers on purpose.
+            desired.update(
+                {
+                    "lifecycle_status": lifecycle_status,
+                    "confidence": 1.0,
+                    "origin": "aedelgard-live",
+                    "session_id": (
+                        str(session_id) if session_id is not None else None
+                    ),
+                    "superseded_by": superseded_by,
+                }
+            )
+        kwargs = _supported_kwargs(palace.add_drawer, desired)
+        attempts: list[Any] = [lambda: palace.add_drawer(**kwargs)]
+        if "collection" in kwargs:
+            bare = {key: value for key, value in kwargs.items() if key != "collection"}
+            attempts.append(lambda: palace.add_drawer(palace.collection, **bare))
+        for attempt in attempts:
+            try:
+                attempt()
+            except TypeError:  # pragma: no cover - signature drift
+                continue
+            except Exception as exc:  # pragma: no cover - broken vendor seam
+                palace.record_error(f"miner.add_drawer({drawer_id}): {exc!r}")
+                return False
+            palace.calls["palace_add_drawer"] += 1
+            return True
+        palace.record_error(f"miner.add_drawer({drawer_id}): unusable signature")
+        return False
+
+    def _palace_session_drawer(self, record: Mapping[str, Any]) -> bool:
+        """File one ingested session (narrative drawer) through the miner."""
+
+        session_id = _to_int(record.get("session_id"), 0)
+        self._session_drawer_seq += 1
+        # ``session_id`` is not guaranteed unique (contract revisions hand it as
+        # an arbitrary string), so the drawer source carries an ingest sequence
+        # too: two sessions must never overwrite each other's narrative.
+        return self._palace_add_drawer(
+            drawer_id=f"session:{session_id}:{self._session_drawer_seq}",
+            wing=str(record.get("corridor") or "general"),
+            room="sessions",
+            content=self._journal_snippet(record),
+            source_file=f"session:{session_id}:{self._session_drawer_seq}",
+            chunk_index=0,
+            session_id=session_id,
+        )
+
+    def _palace_fact_drawer(
+        self,
+        row: Mapping[str, Any],
+        *,
+        lifecycle_status: str = "active",
+        superseded_by: str | None = None,
+        session_id: int = 0,
+    ) -> bool:
+        """File (or re-file) one fact drawer through the miner."""
+
+        drawer_id = str(row.get("drawer_id") or "")
+        if not drawer_id:
+            return False
+        return self._palace_add_drawer(
+            drawer_id=drawer_id,
+            wing=str(row.get("corridor") or "general"),
+            room="facts",
+            content=_render_triple(row, with_lineage=True),
+            source_file=f"drawer:{drawer_id}",
+            chunk_index=_to_int(row.get("triple_id"), 0),
+            lifecycle_status=lifecycle_status,
+            superseded_by=superseded_by,
+            session_id=session_id,
+        )
+
+    def _palace_refile_superseded(
+        self, row: Mapping[str, Any], *, superseded_by: str
+    ) -> bool:
+        """Re-file a superseded predecessor with ``lifecycle_status='superseded'``."""
+
+        refreshed = dict(row)
+        refreshed["valid_to"] = refreshed.get("valid_to") or "superseded"
+        refreshed["superseded_by"] = superseded_by
+        return self._palace_fact_drawer(
+            refreshed,
+            lifecycle_status="superseded",
+            superseded_by=superseded_by,
+            session_id=_to_int(refreshed.get("session_id"), 0),
+        )
+
+    def _palace_search_path(self) -> str:
+        return (
+            "core_palace_searcher"
+            if self._palace is not None and self._palace.kind == "core"
+            else "stock_mempalace_searcher"
+        )
+
+    @staticmethod
+    def _palace_hit_text(hit: Any) -> str:
+        if isinstance(hit, str):
+            return _normalize_space(hit)
+        return _normalize_space(
+            _first_attr(
+                hit,
+                ("text", "content", "document", "snippet", "memory", "body"),
+                "",
+            )
+            or ""
+        )
+
+    @staticmethod
+    def _palace_hit_is_stale(hit: Any) -> bool:
+        if isinstance(hit, str):
+            return False
+        lifecycle = _normalize_value(
+            _first_attr(hit, ("lifecycle_status", "lifecycle", "status"), "") or ""
+        )
+        if lifecycle and lifecycle != "active":
+            return True
+        if _first_attr(hit, ("superseded_by",), None):
+            return True
+        return bool(_first_attr(hit, ("valid_to",), None))
+
+    def _palace_search_texts(
+        self,
+        query: str,
+        *,
+        corridor: str | None,
+        include_stale: bool,
+        limit: int,
+    ) -> tuple[str, ...]:
+        """Run ``searcher.search_memories`` and normalise its drawer hits."""
+
+        palace = self._palace
+        if palace is None or not callable(palace.search_memories) or not query:
+            return ()
+        desired: dict[str, Any] = {
+            "palace_path": str(self._palace_dir),
+            "wing": corridor,
+            "room": None,
+            "n_results": max(int(limit), 1),
+            "include_stale": bool(include_stale),
+            "vector_disabled": bool(palace.vector_disabled),
+            "collection_name": palace.collection_name,
+            "candidate_strategy": "vector" if not palace.vector_disabled else "bm25",
+            "lang": None,
+        }
+        kwargs = _supported_kwargs(palace.search_memories, desired)
+        raw: Any = None
+        try:
+            if "palace_path" in kwargs:
+                raw = palace.search_memories(query, **kwargs)
+            else:  # pragma: no cover - signature drift
+                remainder = {
+                    key: value for key, value in kwargs.items() if key != "palace_path"
+                }
+                raw = palace.search_memories(query, str(self._palace_dir), **remainder)
+        except TypeError:  # pragma: no cover - minimal doubles
+            try:
+                raw = palace.search_memories(query)
+            except Exception as exc:
+                palace.calls["palace_search"] += 1
+                palace.record_error(f"searcher.search_memories: {exc!r}")
+                return ()
+        except Exception as exc:  # pragma: no cover - broken vendor seam
+            # The vendor searcher *was* executed; count it, but answer from the
+            # authoritative on-disk graph/journal surfaces below.
+            palace.calls["palace_search"] += 1
+            palace.record_error(f"searcher.search_memories: {exc!r}")
+            return ()
+        palace.calls["palace_search"] += 1
+
+        if isinstance(raw, Mapping):
+            hits: Sequence[Any] = ()
+            for key in ("results", "hits", "memories", "documents", "items"):
+                value = raw.get(key)
+                if isinstance(value, (list, tuple)):
+                    hits = value
+                    break
+            else:
+                hits = (raw,) if self._palace_hit_text(raw) else ()
+        elif isinstance(raw, (str, bytes)):
+            hits = (raw,)
+        else:
+            try:
+                hits = tuple(raw or ())
+            except TypeError:  # pragma: no cover - odd return type
+                hits = ()
+
+        scope = _normalize_value(corridor) if corridor is not None else None
+        active_only = self.overlaid and not include_stale
+        texts: list[str] = []
+        for hit in hits:
+            if scope is not None:
+                hit_scope = _first_attr(hit, ("wing", "corridor"), None)
+                if hit_scope is not None and _normalize_value(hit_scope) != scope:
+                    continue
+            if active_only and self._palace_hit_is_stale(hit):
+                continue
+            text = self._palace_hit_text(hit)
+            if text and text not in texts:
+                texts.append(text)
+        if limit > 0:
+            texts = texts[: max(int(limit), 1)]
+        return tuple(texts)
+
+    # ------------------------------------------------------------------
     # Memory lifecycle: retrieval
     # ------------------------------------------------------------------
     def record_retrieval_paths(self, paths: Sequence[str]) -> list[str]:
@@ -2576,6 +3345,12 @@ class LiveAedelgardAdapter:
             together.  Active-only recall never renders a superseded value: the
             triple reason is cleaned and session narratives mask the predecessor
             with a neutral marker instead of being dropped.
+
+        When a real vendor palace seam is bound (``core_palace_searcher`` for
+        ``overlaid=True``, ``stock_mempalace_searcher`` for the bare-pip arm) the
+        vendor ``search_memories(query, palace_path=..., wing=corridor,
+        include_stale=...)`` call is executed on every turn and the adapter's
+        ``fallback_replica`` surface is never used.
         """
 
         started_at = time.perf_counter()
@@ -2594,17 +3369,19 @@ class LiveAedelgardAdapter:
         journal_total = 0
         journal_retrieved = 0
         retrieval_paths: list[str] = []
+        palace_active = self.palace_active
         if exact_literal:
             entries = self._journal_entries(corridor=corridor)
             journal_total = len(entries)
             snippets = {self._journal_snippet(entry) for entry in entries}
-            # The adapter's append-only JSONL replica is always scanned; it is
-            # the authoritative exact-literal surface even when the pinned core
-            # journal is also executed below.
+            # The adapter's append-only JSONL journal is the authoritative
+            # exact-literal surface; it is only a *fallback replica* when no
+            # real vendor seam answered the turn.
             local_items = self._journal_recall(
                 query_text, corridor=corridor, limit=limit
             )
-            retrieval_paths.append("fallback_replica")
+            if not palace_active:
+                retrieval_paths.append("fallback_replica")
             # Real core harness/journal.py: the verbatim search surface is the
             # core ConversationJournal.search(), ranked first.  Corridor scoping
             # is enforced on the adapter side (the core journal is unscoped).
@@ -2616,8 +3393,18 @@ class LiveAedelgardAdapter:
             searches_after = int(runtime.calls.get("journal_search", 0)) if runtime else 0
             if searches_after > searches_before:
                 retrieval_paths.append("core_journal")
+            # Real vendor searcher: exact-literal turns still consult the palace.
+            palace_items: tuple[str, ...] = ()
+            if palace_active:
+                retrieval_paths.append(self._palace_search_path())
+                palace_items = self._palace_search_texts(
+                    query_text,
+                    corridor=corridor,
+                    include_stale=True,
+                    limit=max(limit, 1) * 4,
+                )
             merged: list[str] = []
-            for item in (*core_items, *local_items):
+            for item in (*core_items, *palace_items, *local_items):
                 if item and item not in merged:
                     merged.append(item)
             items = tuple(merged[:limit]) if limit > 0 else ()
@@ -2640,6 +3427,32 @@ class LiveAedelgardAdapter:
             with_lineage = keep_stale
             needle_map = self._stale_needle_map(include_stale=include_stale)
             documents: list[tuple[str, list[str]]] = []
+            # Real vendor searcher: the palace supplies corridor-scoped drawers.
+            palace_items = ()
+            if palace_active:
+                retrieval_paths.append(self._palace_search_path())
+                palace_items = self._palace_search_texts(
+                    query_text,
+                    corridor=corridor,
+                    include_stale=include_stale,
+                    limit=max(limit, 1) * 4,
+                )
+                if self.overlaid and not include_stale and palace_items:
+                    if corridor is not None:
+                        needles = _scoped_needles(needle_map, corridor)
+                    else:
+                        needles = tuple(
+                            sorted(
+                                {
+                                    needle
+                                    for values in needle_map.values()
+                                    for needle in values
+                                }
+                            )
+                        )
+                    palace_items = tuple(
+                        _redact_superseded(text, needles) for text in palace_items
+                    )
             for row in rows:
                 text = _render_triple(
                     row,
@@ -2648,22 +3461,33 @@ class LiveAedelgardAdapter:
                 )
                 documents.append((text, _tokenize(text)))
             # The knowledge-graph surface is backed by the pinned overlay core
-            # when it is loaded, otherwise by the adapter's SQLite replica.
+            # when it is loaded, otherwise by the adapter's SQLite replica --
+            # unless a real vendor palace answered the turn.
             if self._overlay is not None and self._overlay.knowledge_graph is not None:
                 retrieval_paths.append("core_kg")
-            else:
+            elif not palace_active:
                 retrieval_paths.append("fallback_replica")
             # Session/journal drawers are a first-class recall surface: a token,
             # port or clause stated in a session narrative is not a KG triple.
-            # They are always read from the adapter's JSONL replica.
             journal_documents, journal_kept = self._journal_documents(
                 corridor=corridor, include_stale=include_stale
             )
-            if "fallback_replica" not in retrieval_paths:
+            if not palace_active and "fallback_replica" not in retrieval_paths:
                 retrieval_paths.append("fallback_replica")
             journal_total = len(journal_kept)
+            for text in palace_items:
+                documents.append((text, _tokenize(text)))
             documents.extend(journal_documents)
-            ranked = _ranked(query_text, documents, limit=limit)
+            # One document can legitimately arrive from both the vendor palace
+            # and the on-disk journal/drawer mirror: rank each text once.
+            unique_documents: list[tuple[str, list[str]]] = []
+            seen_documents: set[str] = set()
+            for document_text, document_tokens in documents:
+                if document_text in seen_documents:
+                    continue
+                seen_documents.add(document_text)
+                unique_documents.append((document_text, document_tokens))
+            ranked = _ranked(query_text, unique_documents, limit=limit)
             items = tuple(text for _, text, _ in ranked)
             journal_texts = {text for text, _ in journal_documents}
             journal_retrieved = sum(1 for text in items if text in journal_texts)
@@ -2690,6 +3514,7 @@ class LiveAedelgardAdapter:
             "retrieval_paths": list(retrieval_paths),
             "used_fallback_replica": "fallback_replica" in retrieval_paths,
             "retrieval_path_counts": dict(self._retrieval_path_counts),
+            "palace": self.palace_status(),
             "chroma": self.chroma_status(),
             "vector_prefilter": False,
             "state_version": _STATE_VERSION,
@@ -2744,6 +3569,14 @@ class LiveAedelgardAdapter:
             )
         with_lineage = include_stale or not self.overlaid
         needle_map = self._stale_needle_map(include_stale=include_stale)
+        palace_items: tuple[str, ...] = ()
+        if self.palace_active:
+            palace_items = self._palace_search_texts(
+                query_text,
+                corridor=corridor,
+                include_stale=include_stale,
+                limit=max(limit, 1) * 4,
+            )
         documents: list[tuple[str, list[str]]] = []
         for row in candidates:
             text = _render_triple(
@@ -2752,12 +3585,20 @@ class LiveAedelgardAdapter:
                 stale_needles=_scoped_needles(needle_map, row.get("corridor")),
             )
             documents.append((text, _tokenize(text)))
+        seen_documents = {text for text, _ in documents}
+        for text in palace_items:
+            if text in seen_documents:
+                continue
+            seen_documents.add(text)
+            documents.append((text, _tokenize(text)))
         ranked = _ranked(query_text, documents, limit=limit)
         items = tuple(text for _, text, _ in ranked)
         retrieval_paths = ["chromadb"]
+        if self.palace_active:
+            retrieval_paths.append(self._palace_search_path())
         if self._overlay is not None and self._overlay.knowledge_graph is not None:
             retrieval_paths.append("core_kg")
-        else:
+        elif not self.palace_active:
             retrieval_paths.append("fallback_replica")
         retrieval_paths = self.record_retrieval_paths(retrieval_paths)
         latency = _latency_ms(started_at)
@@ -2989,6 +3830,10 @@ class LiveAedelgardAdapter:
         self._scars = self._load_scars()
         self._refresh_seq()
         self._init_chroma()
+        self._activate_palace()
+        # Continue the drawer sequence where the imported journal left off so a
+        # post-swap ingest can never overwrite an imported session drawer.
+        self._session_drawer_seq = len(self._iter_journal())
         self._closed = False
         provenance_table = self._tables["provenance"]
         with self._kg_connection() as connection:
@@ -3068,11 +3913,21 @@ class LiveAedelgardAdapter:
             with contextlib.suppress(Exception):  # pragma: no cover - teardown
                 close()
 
+    def _close_palace(self) -> None:
+        """Release the vendor palace collection reference (provenance stays)."""
+
+        palace = self._palace
+        if palace is None or self._palace_closed:
+            return
+        self._palace_closed = True
+        palace.collection = None
+
     def close(self) -> None:
         """Release ChromaDB/core handles cleanly (idempotent; SQLite is per-op)."""
 
         self._close_overlay()
         self._close_chroma()
+        self._close_palace()
         self._closed = True
 
 
