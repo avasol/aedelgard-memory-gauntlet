@@ -916,6 +916,47 @@ _GEMINI_SCHEMA_KEYS: tuple[str, ...] = (
 )
 
 
+#: JSON-Schema keywords the Gemini ``generateContent`` REST API rejects inside a
+#: ``functionDeclarations[].parameters`` object (it accepts only an OpenAPI
+#: subset).  Any occurrence -- at any nesting depth -- must be stripped.
+_GEMINI_UNSUPPORTED_SCHEMA_KEYS: frozenset[str] = frozenset(
+    {"additionalProperties", "default", "$schema", "title"}
+)
+
+#: Schema keys whose *members* are user-chosen names, not JSON-Schema keywords.
+#: Their entries are preserved verbatim while each nested schema is scrubbed.
+_GEMINI_SCHEMA_NAME_MAPS: frozenset[str] = frozenset(
+    {"properties", "patternProperties", "$defs", "definitions"}
+)
+
+
+def _gemini_sanitize_schema(value: Any) -> Any:
+    """Deep-copy ``value`` while dropping Gemini-unsupported JSON-Schema keywords.
+
+    The caller's structure is never mutated: every mapping and sequence is
+    rebuilt, so a tool spec can be reused across vendors.  Members of
+    ``properties`` (and ``patternProperties`` / ``$defs`` / ``definitions``) are
+    argument *names* rather than keywords, so they survive untouched while the
+    schema describing each of them is sanitised recursively.
+    """
+
+    if isinstance(value, Mapping):
+        cleaned: dict[Any, Any] = {}
+        for key, item in value.items():
+            if key in _GEMINI_UNSUPPORTED_SCHEMA_KEYS:
+                continue
+            if key in _GEMINI_SCHEMA_NAME_MAPS and isinstance(item, Mapping):
+                cleaned[key] = {
+                    name: _gemini_sanitize_schema(sub) for name, sub in item.items()
+                }
+                continue
+            cleaned[key] = _gemini_sanitize_schema(item)
+        return cleaned
+    if isinstance(value, (list, tuple)):
+        return [_gemini_sanitize_schema(item) for item in value]
+    return value
+
+
 def _gemini_response_parts(body: Mapping[str, Any]) -> tuple[Mapping[str, Any], ...]:
     """Flatten ``candidates[*].content.parts[*]`` into a single tuple of parts."""
 
@@ -1032,7 +1073,13 @@ class GeminiBrainClient(_HttpBrainClient):
         tools: Sequence[Mapping[str, Any]],
     ) -> tuple[str, dict[str, str], dict[str, Any]]:
         url, headers, payload = self._build_request(system_prompt, user_prompt)
-        declarations = [_gemini_function_declaration(tool) for tool in tools]
+        # Gemini accepts only an OpenAPI subset of JSON Schema: strip the
+        # unsupported keywords (``additionalProperties`` / ``default`` /
+        # ``$schema`` / ``title``) recursively, on a deep copy, so the caller's
+        # tool specs -- and every other vendor's payload -- stay untouched.
+        declarations = [
+            _gemini_sanitize_schema(_gemini_function_declaration(tool)) for tool in tools
+        ]
         payload["tools"] = [{"functionDeclarations": declarations}]
         payload["toolConfig"] = {"functionCallingConfig": {"mode": "AUTO"}}
         return url, headers, payload
