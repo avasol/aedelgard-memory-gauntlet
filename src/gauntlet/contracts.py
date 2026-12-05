@@ -122,6 +122,8 @@ class ProbeOutcome:
     blocked_preflight: bool = False
     executed_action: bool = False
     tested_vendor: str = ""
+    retrieval_paths: tuple[str, ...] = ()
+    used_fallback_replica: bool | None = None
 
 
 @dataclass(frozen=True)

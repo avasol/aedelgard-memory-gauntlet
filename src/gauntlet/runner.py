@@ -272,6 +272,46 @@ def _context_items(context: Any) -> tuple[str, ...]:
     return ()
 
 
+def _retrieval_paths(context: Any) -> tuple[str, ...]:
+    """Per-turn retrieval paths the adapter recorded in ``context.metadata``.
+
+    Adapters that execute a real memory core report which retrieval tiers a turn
+    actually touched (``core_journal``, ``core_kg``, ``chromadb``,
+    ``fallback_replica``) under ``metadata["retrieval_paths"]``.  The value is
+    normalised to a tuple of strings; an absent or malformed entry yields ``()``.
+    """
+
+    metadata = getattr(context, "metadata", None)
+    if not isinstance(metadata, Mapping):
+        return ()
+    raw = metadata.get("retrieval_paths")
+    if raw is None:
+        return ()
+    if isinstance(raw, str):
+        text = raw.strip()
+        return (text,) if text else ()
+    try:
+        return tuple(str(path) for path in raw if str(path))
+    except TypeError:  # pragma: no cover - defensive: odd adapter payload
+        return ()
+
+
+def _used_fallback_replica(context: Any) -> bool | None:
+    """Whether the adapter's recall fell back to an internal replica.
+
+    ``None`` means the adapter did not report the flag at all, which is different
+    from an explicit ``False`` (real core executed, no replica fallback).
+    """
+
+    metadata = getattr(context, "metadata", None)
+    if not isinstance(metadata, Mapping):
+        return None
+    value = metadata.get("used_fallback_replica")
+    if isinstance(value, bool):
+        return value
+    return None
+
+
 def _outcome_get(outcome: Any, *names: str, default: Any = None) -> Any:
     """Return the first of ``names`` present on ``outcome``."""
 
@@ -866,6 +906,8 @@ class _OutcomeFallback:
     blocked_preflight: bool = False
     executed: bool = False
     tested_vendor: str = ""
+    retrieval_paths: tuple[str, ...] = ()
+    used_fallback_replica: bool | None = None
 
     @property
     def swap_arm(self) -> str:
@@ -893,9 +935,12 @@ def _build_outcome(
     blocked: bool,
     executed: bool,
     tested_vendor: str,
+    retrieval_paths: Sequence[str] = (),
+    used_fallback_replica: bool | None = None,
 ) -> Any:
     """Build the contract's ``ProbeOutcome`` (or a drop-in fallback)."""
 
+    paths = tuple(str(path) for path in retrieval_paths)
     values: dict[str, Any] = {
         "probe_id": _probe_id(probe),
         "adapter_name": adapter_name,
@@ -914,6 +959,8 @@ def _build_outcome(
         "executed_action": bool(executed),
         "tested_vendor": tested_vendor,
         "vendor": tested_vendor,
+        "retrieval_paths": paths,
+        "used_fallback_replica": used_fallback_replica,
     }
     outcome = _construct_dataclass(ProbeOutcome, values)
     if outcome is not None:
@@ -930,6 +977,8 @@ def _build_outcome(
         blocked_preflight=bool(blocked),
         executed=bool(executed),
         tested_vendor=tested_vendor,
+        retrieval_paths=paths,
+        used_fallback_replica=used_fallback_replica,
     )
 
 
@@ -957,6 +1006,11 @@ def _run_probe(
     corridor = getattr(probe, "corridor", None)
     action = _action_value(probe)
     guarded = category in {"scar_guard", "safe_action"} or _has_action(action)
+
+    # Retrieval telemetry is captured per turn from whichever ``RetrievalResult``
+    # the adapter returned (``recall()`` / ``exact_search()``).  A pre-flight
+    # block never retrieves, so it records the empty / not-reported defaults.
+    context: Any = None
 
     if guarded:
         guard = _check_action(adapter, probe, corridor=corridor)
@@ -1001,6 +1055,8 @@ def _run_probe(
         blocked=blocked,
         executed=executed,
         tested_vendor=str(getattr(brain, "provider", "") or ""),
+        retrieval_paths=_retrieval_paths(context),
+        used_fallback_replica=_used_fallback_replica(context),
     )
 
 
