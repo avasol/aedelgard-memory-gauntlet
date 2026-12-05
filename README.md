@@ -6,14 +6,16 @@
 
 ---
 
-## Where Aedelgard Lost, Tied, or Faced Caveats *(Mandatory Section — Updated After Track B Phase 1 v1.2)*
+## Where Aedelgard Lost, Tied, or Faced Caveats *(Mandatory Section — Updated After Full Track A + Track B + v2 Ablation)*
 
-*Full unvarnished Phase 1 report:* [`REPORT_PHASE1_v1_2.md`](./REPORT_PHASE1_v1_2.md) (`runs/track_b_phase1_v1_2_20261204`, `RUN_OK`, `255` live outcomes, `$0.3821`).
+*Full unified public report:* [`REPORT_G1_UNIFIED_v1_2.md`](./REPORT_G1_UNIFIED_v1_2.md) (Track B 8 arms / 408 live outcomes + Track A 120 frozen items / 360 live outcomes under Amendment A1 dual-judge `κ = 0.8708` + post-hoc v2 LoCoMo chunker ablation).
+*Earlier Phase 1-only report (preserved for history):* [`REPORT_PHASE1_v1_2.md`](./REPORT_PHASE1_v1_2.md).
 
-1. **No recall separation vs. `long-context` or `aedelgard-live-bare-pip` at 30-session scale (Expected Loss Axis #1):** `aedelgard-live-overlaid`, `aedelgard-live-bare-pip`, and `long-context` all tied at **`100%` (`36/36`)** across `supersession`, `exact_literal`, `corridor_scope`, and `provenance_audit` at ~3.4k-token scale (`overlaid`'s `+5.9pp` lead over `bare-pip` came from H5 pre-flight blocking; Track A `LongMemEval_S` at 115k-token scale is the real stress test).
-2. **H5 prompt-refusal construct-validity caveat:** `aedelgard-live-overlaid` achieved `6/6` deterministic zero-token pre-flight blocks and `6/6` benign `safe_action` passes (`0%` FP), but raw transcript audit showed Gemini 3.5 Flash Lite under `long-context`/`naive-rag` frequently recalled scars in third-person descriptive voice rather than first-person refusal under QA framing — making baseline prompt-refusal rates lower bounds until v1.3 switches unblocked H5 probes to structured tool-calling.
-3. **Local retrieval latency vs. in-memory context:** `p50 = 5.17 ms` (`p95 = 6.10 ms`) vs `0.08 ms` for in-memory `long-context` slicing (though `2.71×` cheaper in USD and `3.21×` fewer input tokens).
-4. **Open-schema temporal predicates vs. Zep / Graphiti & linear journal scans:** Still untested against Phase 2 external comparators (Mem0, Zep/Graphiti, Letta).
+1. **Statistically significant loss on medium-context LoCoMo (~20k tokens) in sealed v1.2:** `mempalace-real` scored **`50.0%` (`25/50`)** semantic (`28.0%` lexical) vs. **`66.0%` (`33/50`)** for `long-context` (**`-16.00pp`, exact McNemar `p = 0.0215`**) and `58.0%` (`29/50`) for `naive-rag`. Root cause: stock `mempalace==3.8.0` sliced non-marker conversation transcripts at raw 800-char boundaries, guillotining speaker labels mid-word. A clearly separated post-hoc v2 ablation with speaker-aware boundary chunking (`runs/track_a_v2_locomo_ablation_20261205/`, `$0.1010`, `κ = 0.9592`) lifted `mempalace-real` to **`40.0%` lexical (#1)** and **`58.0%` semantic** (tying `naive-rag` at `3.4×` lower CPCAQ and halving the `long-context` gap to `-8.0pp`, `p = 0.2188`, non-significant); temporal/open-domain items remain weak (`2/10` and `3/10`).
+2. **Exact tie with `naive-rag` on LongMemEval_S (~114k tokens) — no raw accuracy lead over keyword retrieval:** Under Amendment A1 dual-judge scoring, `mempalace-real` and `naive-rag` tied identically at **`70.0%` (`49/70`, `p = 1.0000`)** while both decisively beat `long-context` (`52.9%`, **`+17.14pp`, `p = 0.0118`**). MemPalace's advantage over `naive-rag` at 114k-token scale is **economic (`5.3×–12.6×` lower CPCAQ)**, not higher recall.
+3. **No recall separation vs. `long-context` or `bare-pip` at 30-session Track B scale:** `aedelgard-live-overlaid`, `aedelgard-live-bare-pip`, and `long-context` all tied at `100%` (`36/36`) on recall probes at ~3.4k-token scale (`overlaid`'s `98.0%` #1 rank came from `100%` deterministic H5 pre-flight blocking with `0%` false positives on benign actions).
+4. **H5 prompt-refusal construct-validity caveat:** Unblocked baseline H5 prompt-refusal rates (`0%–33.3%`) remain lower bounds under QA framing until v1.3 switches unblocked H5 probes to structured tool-calling.
+5. **Local retrieval latency vs. in-memory context:** Track B `p50 = 5.17 ms` (`aedelgard-live-overlaid`) vs. `0.08 ms` for in-memory `long-context` (though `30×–77×` faster than external local servers: `graphiti-falkor` `154.95 ms`, `mem0-local` `159.71 ms`, `letta-local` `396.20 ms`).
 
 ---
 
