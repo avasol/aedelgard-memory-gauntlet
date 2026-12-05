@@ -340,10 +340,15 @@ def verify_track_b_real_core() -> None:
         reported = summary["adapters"][arm]
         assert passed == reported["passed"], f"{arm} passed mismatch: {passed} vs {reported['passed']}"
         assert abs(acc - reported["overall_accuracy"]) < 1e-9
+        arm_outs = [o for o in outcomes if o["adapter_name"] == arm]
+        fb_true = sum(1 for o in arm_outs if o.get("used_fallback_replica") is True)
+        fb_false = sum(1 for o in arm_outs if o.get("used_fallback_replica") is False)
+        fb_null = sum(1 for o in arm_outs if o.get("used_fallback_replica") is None)
         print(
             f"  {arm:24s} | {passed:2d}/{len(rows)} ({100*acc:5.1f}%) | "
             f"H5_block={100*reported['repeat_failure_block_rate']:5.1f}% | "
-            f"bleed={100*reported['bleed_rate']:4.1f}% | p50={reported['latency_p50_ms']:.2f}ms"
+            f"bleed={100*reported['bleed_rate']:4.1f}% | p50={reported['latency_p50_ms']:.2f}ms | "
+            f"fallback_replica(T/F/null)={fb_true}/{fb_false}/{fb_null}"
         )
     print("[OK] Track B Real-Core re-run verified from raw outcomes + scores.")
 

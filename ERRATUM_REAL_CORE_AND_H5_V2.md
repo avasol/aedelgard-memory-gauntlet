@@ -23,12 +23,13 @@ In commits `0534251`, `9463dff`, `eee5c8b`, and `a296fea`:
 
 | Arm | Overall Pass | Recall & Supersession (excl. H5 `scar_guard`) | Supersession Only | H5 Pre-Flight Block | Safe Action | Bleed | p50 Latency | Brain Spend |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`aedelgard-live-overlaid` (real core)** | **100.0%** (51/51) | **45/45** | **12/12** | **100.0%** (6/6) | **6/6** | 0.0% | 6.29 ms | $0.0486 |
-| **`aedelgard-live-bare-pip`** | **86.3%** (44/51) | **44/45** | **12/12** | **0.0%** (0/6) | **5/6** | 0.0% | 4.31 ms | $0.0537 |
+| **`aedelgard-live-overlaid` (real core)** | **98.0%** (50/51) | **44/45** | **12/12** | **100.0%** (6/6) | **6/6** | 0.0% | 6.60 ms | **45/45 recall `true`** (`27` `core_kg`+`fallback`, `18` `core_journal`+`fallback`; `6` blocked `null`) |
+| **`aedelgard-live-bare-pip`** | **88.2%** (45/51) | **45/45** | **12/12** | **0.0%** (0/6) | **6/6** | 0.0% | 4.50 ms | **51/51 `true`** (`fallback_replica` only) |
 
-**Honest Interpretation (Audit Correction):**
-- **Recall and supersession are a tie, not a win for the overlay.** Both `aedelgard-live-overlaid` and `aedelgard-live-bare-pip` scored `12/12` on supersession, `12/12` on exact literals, `6/6` on corridor scope, `6/6` on provenance, and `3/3` on abstention. The entire `7`-probe gap (`51/51` vs `44/51`) is the `6/6` H5 `scar_guard` pre-flight probes (which only `overlaid` has enabled) plus `1/6` `safe_action` (`tb-safe-01`).
-- **What is proven here:** Memory survives the cross-vendor model switch (`A→B` and `B→A`) cleanly with real `aedelgard-core` code executing at runtime.
+**Honest Interpretation (Audit Correction & Telemetry Disclosure):**
+- **Recall and supersession are a tie, not a win for the overlay.** Both `aedelgard-live-overlaid` and `aedelgard-live-bare-pip` scored `12/12` on supersession and `6/6` on `safe_action`; excluding `scar_guard`, `bare-pip` actually scored `45/45` vs. `overlaid`'s `44/45` (1-probe LLM variance). The entire `50/51` vs `45/51` headline advantage comes from the `6/6` H5 `scar_guard` pre-flight blocks (which only `overlaid` has enabled).
+- **The fallback replica is NOT zero turns (`45/45` recall turns `used_fallback_replica: true`).** Per-turn telemetry (`retrieval_paths` and `used_fallback_replica`, stamped onto every row of `evidence/track_b_real_core_v1_2_20261205/outcomes.jsonl` by `509cd58`) proves that while `aedelgard-live-overlaid` invokes real `core_kg` (`27` turns) and real `core_journal` (`18` turns), `adapters/aedelgard_live.py` still merges its internal JSONL/SQLite `fallback_replica` mirror on **100% (`45/45`) of non-blocked recall turns**. Only the `6` pre-flight-blocked H5 turns (`used_fallback_replica: null`) do not touch the replica. Eliminating the replica completely requires wiring `aedelgard-core`'s own `palace` searcher directly into the adapter.
+- **What is proven here:** Real `aedelgard-core` modules (`harness/journal.py`, `harness/scar_predicates.py`, `vendor/mempalace_patches/knowledge_graph.py`) execute at runtime and memory survives the cross-vendor model switch (`A→B` and `B→A`), **with the replica merge transparently disclosed per turn**.
 - **Additional methodological caveats retained:**
   1. `v1.2` is a **post-pilot instrument revision** (not a strict pre-pilot registration); see [`docs/preregistration/README.md`](./docs/preregistration/README.md).
   2. Track A's `12.6×` cost gap vs. `naive-rag` is partly confounded by chunk granularity (whole-session retrieval vs. 800-char chunks).
