@@ -2,7 +2,7 @@
 Track B command line runner for the G1 Memory Gauntlet.
 
 The module is stdlib-only (``urllib.request`` / ``json`` / ``os`` / ``time`` /
-``argparse``) and provides three things:
+``argparse``) and provides the following pieces:
 
 * :class:`AnthropicBrainClient`, :class:`GeminiBrainClient` and
   :class:`OpenAIBrainClient` -- thin, dependency-free implementations of the
@@ -12,6 +12,12 @@ The module is stdlib-only (``urllib.request`` / ``json`` / ``os`` / ``time`` /
   failures (HTTP 429/500/502/503/504/529 plus connection errors) with an
   injectable ``sleep_fn``, and returns a :class:`gauntlet.runner.BrainReply`
   carrying token usage, USD cost and wall-clock latency.
+ * :meth:`AnthropicBrainClient.complete_with_tools` and
+   :meth:`GeminiBrainClient.complete_with_tools` -- additive native structured
+   tool-calling turns (Anthropic ``tools`` + ``tool_choice``; Gemini
+   ``functionDeclarations`` + ``toolConfig``) returning a
+   :class:`ToolBrainReply` with the parsed :class:`ToolCallRecord` tuple; they
+   reuse the same retry layer and cost accounting as ``answer()``.
 * :class:`VendorLockedNativeAdapter` -- the single-vendor "native memory" control
   arm: it wraps a real retrieval adapter but declares
   ``supports_cross_vendor_swap = False``, so the runner must rebuild (and
@@ -41,7 +47,7 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import MISSING, fields as dataclass_fields
+from dataclasses import MISSING, dataclass, fields as dataclass_fields
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +67,8 @@ __all__ = [
     "AnthropicBrainClient",
     "GeminiBrainClient",
     "OpenAIBrainClient",
+    "ToolBrainReply",
+    "ToolCallRecord",
     "VendorLockedNativeAdapter",
     "build_probe_prompt",
     "default_http_post",
@@ -390,6 +398,73 @@ class BrainClientError(RuntimeError):
         self.attempts = int(attempts)
 
 
+# ---------------------------------------------------------------------------
+# Native structured tool calling (vendor-neutral records)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class ToolCallRecord:
+    """One tool invocation requested by a live brain.
+
+    ``call_id`` is the vendor's own correlation id (Anthropic ``tool_use.id``, a
+    synthesised ``call_<n>`` for Gemini, which does not emit one) so a caller can
+    answer the model with a matching ``tool_result`` / ``functionResponse``.
+    ``arguments`` is the already-decoded argument object, never a JSON string.
+    """
+
+    call_id: str
+    name: str
+    arguments: dict[str, Any]
+
+
+@dataclass(frozen=True)
+class ToolBrainReply:
+    """One tool-enabled turn: text plus any requested tool calls and telemetry.
+
+    Mirrors :class:`gauntlet.runner.BrainReply` (token usage, USD cost, latency)
+    and adds the parsed ``tool_calls`` tuple plus the ``model`` / ``provider``
+    that produced the reply, so multi-vendor tool runs stay self-describing.
+    """
+
+    text: str
+    tool_calls: tuple[ToolCallRecord, ...]
+    input_tokens: int
+    output_tokens: int
+    usd_cost: float
+    latency_ms: float
+    model: str
+    provider: str
+
+
+def _normalize_tool_specs(tools: Sequence[Mapping[str, Any]]) -> tuple[dict[str, Any], ...]:
+    """Validate the neutral tool specs (``name`` / ``description`` / schema)."""
+
+    specs = [dict(tool) for tool in (tools or ()) if isinstance(tool, Mapping) and tool]
+    if not specs:
+        raise ValueError("complete_with_tools requires at least one tool definition")
+    return tuple(specs)
+
+
+def _tool_call_record(
+    name: Any,
+    arguments: Any,
+    call_id: Any = None,
+    *,
+    fallback_id: str = "",
+) -> ToolCallRecord | None:
+    """Build a :class:`ToolCallRecord`, or ``None`` when no tool name is present."""
+
+    tool_name = str(name or "").strip()
+    if not tool_name:
+        return None
+    return ToolCallRecord(
+        call_id=str(call_id or fallback_id or ""),
+        name=tool_name,
+        arguments=dict(arguments) if isinstance(arguments, Mapping) else {},
+    )
+
+
 def _decode_json_bytes(raw: bytes) -> dict[str, Any]:
     text = raw.decode("utf-8", "replace") if raw else ""
     if not text.strip():
@@ -401,6 +476,21 @@ def _decode_json_bytes(raw: bytes) -> dict[str, Any]:
     if isinstance(decoded, Mapping):
         return dict(decoded)
     return {"raw": decoded}
+
+
+def _coerce_body(body: Any) -> Any:
+    """Decode a raw JSON ``bytes`` / ``str`` response body into a mapping.
+
+    Injected ``http_post`` doubles may return the still-serialised body (the
+    vendor wire format) while :func:`default_http_post` returns the decoded
+    mapping; both shapes are accepted here so the retry layer stays uniform.
+    """
+
+    if isinstance(body, (bytes, bytearray)):
+        return _decode_json_bytes(bytes(body))
+    if isinstance(body, str):
+        return _decode_json_bytes(body.encode("utf-8"))
+    return body
 
 
 def default_http_post(
@@ -541,6 +631,7 @@ class _HttpBrainClient:
                 continue
 
             status = _to_int(status, 0)
+            body = _coerce_body(body)
             if status in RETRYABLE_HTTP_STATUSES:
                 if attempt + 1 >= attempts:
                     raise BrainClientError(
@@ -596,6 +687,45 @@ class _HttpBrainClient:
             latency_ms=latency_ms,
         )
 
+    # -- native structured tool calling ------------------------------------
+
+    def complete_with_tools(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        tools: Sequence[Mapping[str, Any]],
+    ) -> ToolBrainReply:
+        """Run one native tool-calling turn and return text + parsed tool calls.
+
+        The vendor-specific wire format (payload keys, block names) lives in the
+        :meth:`_build_tools_request` / :meth:`_parse_tools_response` hooks; the
+        retry layer, latency measurement and :func:`estimate_cost_usd` accounting
+        are shared with :meth:`answer`.
+        """
+
+        resolved_tools = _normalize_tool_specs(tools)
+        started_at = time.perf_counter()
+        url, headers, payload = self._build_tools_request(
+            system_prompt, user_prompt, resolved_tools
+        )
+        body = self._post_with_retry(url, headers, payload)
+        text, tool_calls, input_tokens, output_tokens = self._parse_tools_response(
+            body,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+        )
+        latency_ms = round(max(0.0, (time.perf_counter() - started_at) * 1000.0), 4)
+        return ToolBrainReply(
+            text=text,
+            tool_calls=tuple(tool_calls),
+            input_tokens=int(input_tokens),
+            output_tokens=int(output_tokens),
+            usd_cost=estimate_cost_usd(self.model, input_tokens, output_tokens),
+            latency_ms=latency_ms,
+            model=self.model,
+            provider=self.provider,
+        )
+
     def __repr__(self) -> str:  # pragma: no cover - debugging aid
         return f"{type(self).__name__}(provider={self.provider!r}, model={self.model!r})"
 
@@ -613,6 +743,23 @@ class _HttpBrainClient:
         system_prompt: str,
         user_prompt: str,
     ) -> tuple[str, int, int]:
+        raise NotImplementedError  # pragma: no cover - abstract
+
+    def _build_tools_request(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        tools: Sequence[Mapping[str, Any]],
+    ) -> tuple[str, dict[str, str], dict[str, Any]]:
+        raise NotImplementedError  # pragma: no cover - abstract
+
+    def _parse_tools_response(
+        self,
+        body: Mapping[str, Any],
+        *,
+        system_prompt: str,
+        user_prompt: str,
+    ) -> tuple[str, tuple[ToolCallRecord, ...], int, int]:
         raise NotImplementedError  # pragma: no cover - abstract
 
     def _fallback_input_tokens(self, system_prompt: str, user_prompt: str) -> int:
@@ -705,9 +852,104 @@ class AnthropicBrainClient(_HttpBrainClient):
             output_tokens = _estimate_tokens(text)
         return text, input_tokens, output_tokens
 
+    # -- native tool calling (``tools`` + ``tool_choice``) ------------------
+
+    def complete_with_tools(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        tools: Sequence[Mapping[str, Any]],
+    ) -> ToolBrainReply:
+        """Anthropic ``/v1/messages`` with ``tools`` and ``tool_choice: auto``."""
+
+        return super().complete_with_tools(system_prompt, user_prompt, tools)
+
+    def _build_tools_request(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        tools: Sequence[Mapping[str, Any]],
+    ) -> tuple[str, dict[str, str], dict[str, Any]]:
+        url, headers, payload = self._build_request(system_prompt, user_prompt)
+        # Anthropic tool definitions are ``{name, description, input_schema}``,
+        # which is exactly the neutral spec shape passed in by the caller.
+        payload["tools"] = [dict(tool) for tool in tools]
+        payload["tool_choice"] = {"type": "auto"}
+        return url, headers, payload
+
+    def _parse_tools_response(
+        self,
+        body: Mapping[str, Any],
+        *,
+        system_prompt: str,
+        user_prompt: str,
+    ) -> tuple[str, tuple[ToolCallRecord, ...], int, int]:
+        text, input_tokens, output_tokens = self._parse_response(
+            body, system_prompt=system_prompt, user_prompt=user_prompt
+        )
+        calls: list[ToolCallRecord] = []
+        content = body.get("content")
+        if isinstance(content, Sequence) and not isinstance(content, (str, bytes)):
+            for block in content:
+                if not isinstance(block, Mapping):
+                    continue
+                if str(block.get("type") or "").strip().lower() != "tool_use":
+                    continue
+                record = _tool_call_record(
+                    block.get("name"), block.get("input"), block.get("id")
+                )
+                if record is not None:
+                    calls.append(record)
+        return text, tuple(calls), input_tokens, output_tokens
+
+
 # ---------------------------------------------------------------------------
 # Google Gemini (``:generateContent``)
 # ---------------------------------------------------------------------------
+
+#: Keys a neutral tool spec may use for its JSON-Schema argument description.
+_GEMINI_SCHEMA_KEYS: tuple[str, ...] = (
+    "input_schema",
+    "inputSchema",
+    "parameters",
+    "parameters_json_schema",
+)
+
+
+def _gemini_response_parts(body: Mapping[str, Any]) -> tuple[Mapping[str, Any], ...]:
+    """Flatten ``candidates[*].content.parts[*]`` into a single tuple of parts."""
+
+    parts: list[Mapping[str, Any]] = []
+    candidates = body.get("candidates")
+    if isinstance(candidates, Sequence) and not isinstance(candidates, (str, bytes)):
+        for candidate in candidates:
+            if not isinstance(candidate, Mapping):
+                continue
+            content = candidate.get("content")
+            if not isinstance(content, Mapping):
+                continue
+            pieces = content.get("parts")
+            if not isinstance(pieces, Sequence) or isinstance(pieces, (str, bytes)):
+                continue
+            for piece in pieces:
+                if isinstance(piece, Mapping):
+                    parts.append(piece)
+    return tuple(parts)
+
+
+def _gemini_function_declaration(tool: Mapping[str, Any]) -> dict[str, Any]:
+    """Render one neutral tool spec as a Gemini ``functionDeclarations`` entry."""
+
+    declaration: dict[str, Any] = {"name": str(tool.get("name") or "").strip()}
+    description = tool.get("description")
+    if description:
+        declaration["description"] = str(description)
+    for key in _GEMINI_SCHEMA_KEYS:
+        schema = tool.get(key)
+        if isinstance(schema, Mapping) and schema:
+            declaration["parameters"] = dict(schema)
+            break
+    return declaration
 
 
 class GeminiBrainClient(_HttpBrainClient):
@@ -750,23 +992,11 @@ class GeminiBrainClient(_HttpBrainClient):
         system_prompt: str,
         user_prompt: str,
     ) -> tuple[str, int, int]:
-        parts: list[str] = []
-        candidates = body.get("candidates")
-        if isinstance(candidates, Sequence) and not isinstance(candidates, (str, bytes)):
-            for candidate in candidates:
-                if not isinstance(candidate, Mapping):
-                    continue
-                content = candidate.get("content")
-                if not isinstance(content, Mapping):
-                    continue
-                pieces = content.get("parts")
-                if not isinstance(pieces, Sequence) or isinstance(pieces, (str, bytes)):
-                    continue
-                for piece in pieces:
-                    if isinstance(piece, Mapping):
-                        text = piece.get("text")
-                        if isinstance(text, str):
-                            parts.append(text)
+        parts = [
+            piece["text"]
+            for piece in _gemini_response_parts(body)
+            if isinstance(piece.get("text"), str)
+        ]
         text = "\n".join(part.strip() for part in parts if part and part.strip()).strip()
 
         usage = body.get("usageMetadata")
@@ -782,6 +1012,57 @@ class GeminiBrainClient(_HttpBrainClient):
         if output_tokens < 0:
             output_tokens = _estimate_tokens(text)
         return text, input_tokens, output_tokens
+
+    # -- native tool calling (``functionDeclarations``) ---------------------
+
+    def complete_with_tools(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        tools: Sequence[Mapping[str, Any]],
+    ) -> ToolBrainReply:
+        """Gemini ``:generateContent`` with ``tools`` and ``toolConfig`` AUTO."""
+
+        return super().complete_with_tools(system_prompt, user_prompt, tools)
+
+    def _build_tools_request(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        tools: Sequence[Mapping[str, Any]],
+    ) -> tuple[str, dict[str, str], dict[str, Any]]:
+        url, headers, payload = self._build_request(system_prompt, user_prompt)
+        declarations = [_gemini_function_declaration(tool) for tool in tools]
+        payload["tools"] = [{"functionDeclarations": declarations}]
+        payload["toolConfig"] = {"functionCallingConfig": {"mode": "AUTO"}}
+        return url, headers, payload
+
+    def _parse_tools_response(
+        self,
+        body: Mapping[str, Any],
+        *,
+        system_prompt: str,
+        user_prompt: str,
+    ) -> tuple[str, tuple[ToolCallRecord, ...], int, int]:
+        text, input_tokens, output_tokens = self._parse_response(
+            body, system_prompt=system_prompt, user_prompt=user_prompt
+        )
+        calls: list[ToolCallRecord] = []
+        for index, piece in enumerate(_gemini_response_parts(body)):
+            call = piece.get("functionCall", piece.get("function_call"))
+            if not isinstance(call, Mapping):
+                continue
+            record = _tool_call_record(
+                call.get("name"),
+                call.get("args", call.get("arguments")),
+                call.get("id", call.get("call_id")),
+                # Gemini emits no call id: synthesise a stable per-turn one.
+                fallback_id=f"call_{index}",
+            )
+            if record is not None:
+                calls.append(record)
+        return text, tuple(calls), input_tokens, output_tokens
+
 
 # ---------------------------------------------------------------------------
 # OpenAI (``/v1/responses``)
