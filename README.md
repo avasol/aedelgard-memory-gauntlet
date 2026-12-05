@@ -5,6 +5,7 @@
 > **Governance Covenant:** Every run, raw transcript, adapter configuration, seed, cost figure, and **every axis where Aedelgard loses** is published unchanged. Post-registration amendments require a versioned protocol update with an explicit diff — never silent edits.
 
 *Full unified public report:* [`REPORT_G1_UNIFIED_v1_2.md`](./REPORT_G1_UNIFIED_v1_2.md) (Track B 8 arms / 408 live outcomes + Track A 120 frozen items / 360 live outcomes under Amendment A1 dual-judge `κ = 0.8708` + post-hoc v2 LoCoMo chunker ablation).  
+*Post-hoc Track A attribution addendum:* [`ADDENDUM_TRACK_A_ATTRIBUTION.md`](./ADDENDUM_TRACK_A_ATTRIBUTION.md) (pure PyPI upstream `mempalace 3.8.0` vs. Aedelgard `vendor/mempalace_patches/` @ `0303d25` across all 120 frozen Track A items, Amendment A1 dual-judge `κ = 0.8913` — attributes Track A's 30.6×–47.7× CPCAQ advantage to upstream MemPalace 3.8.0 and isolates Aedelgard's delta).  
 *Sanitized public evidence bundle & hash manifest:* [`evidence/`](./evidence/) ([`EVIDENCE_MANIFEST.sha256`](./evidence/EVIDENCE_MANIFEST.sha256), [`EVIDENCE_MANIFEST.json`](./evidence/EVIDENCE_MANIFEST.json), [`evidence/README.md`](./evidence/README.md)) — independently verify hashes and recalculate every headline table from raw rows with `python3 evidence/verify_evidence.py`.  
 *Earlier Phase 1-only report (preserved for history):* [`REPORT_PHASE1_v1_2.md`](./REPORT_PHASE1_v1_2.md).
 

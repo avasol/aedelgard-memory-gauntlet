@@ -1,0 +1,29 @@
+{
+  "arm": "mempalace-aedelgard-overlay",
+  "convo_miner_probe_chunk1_prefix": "James: asking her out!\nJohn: Nice!",
+  "convo_miner_probe_chunks": 2,
+  "expect_overlay": true,
+  "expected_prefix": "/tmp/mp-aedelgard-overlay",
+  "modules": {
+    "convo_miner": {
+      "file": "/tmp/mp-aedelgard-overlay/mempalace/convo_miner.py",
+      "living_memory_marker": true,
+      "sha256": "f5f9d571d249b5fed3bfb6bcc9e5df4f9ca7ab52d089ba88027c4b384e86cb76"
+    },
+    "knowledge_graph": {
+      "file": "/tmp/mp-aedelgard-overlay/mempalace/knowledge_graph.py",
+      "living_memory_marker": true,
+      "sha256": "e3298529a3a51ab7cb035a246ce2cf93f97913512f1419d2ecf884a94cd01332"
+    },
+    "miner": {
+      "file": "/tmp/mp-aedelgard-overlay/mempalace/miner.py",
+      "living_memory_marker": true,
+      "sha256": "34e66b913e5017b9e7f6d10740b0a87806f4b56ebb5f74c3975485700125f589"
+    },
+    "searcher": {
+      "file": "/tmp/mp-aedelgard-overlay/mempalace/searcher.py",
+      "living_memory_marker": true,
+      "sha256": "109837ffd07e5b0f5fb9fcc50f1a3ec40d505e549abe507625b69cf4bf995c93"
+    }
+  }
+}

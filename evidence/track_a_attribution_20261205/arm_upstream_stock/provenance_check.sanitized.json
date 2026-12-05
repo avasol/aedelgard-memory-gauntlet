@@ -1,0 +1,29 @@
+{
+  "arm": "mempalace-upstream-stock",
+  "convo_miner_probe_chunk1_prefix": "king her out!\nJohn: Nice!",
+  "convo_miner_probe_chunks": 2,
+  "expect_overlay": false,
+  "expected_prefix": "/tmp/mp-stock-380",
+  "modules": {
+    "convo_miner": {
+      "file": "/tmp/mp-stock-380/mempalace/convo_miner.py",
+      "living_memory_marker": false,
+      "sha256": "eee8db9e2b61fbf583f6de1ccb9edfd5ba3e637d5187d1fdb176b30b2abe3986"
+    },
+    "knowledge_graph": {
+      "file": "/tmp/mp-stock-380/mempalace/knowledge_graph.py",
+      "living_memory_marker": false,
+      "sha256": "d63865e0e16f7a44d044f8dbee9c7e6869c3cf6b85c9dd17e768eaa8908dd2ff"
+    },
+    "miner": {
+      "file": "/tmp/mp-stock-380/mempalace/miner.py",
+      "living_memory_marker": false,
+      "sha256": "b674afd8410c613855db4ef79b92e9368ba54205fdb0b85d4d9b59aa9c7183d2"
+    },
+    "searcher": {
+      "file": "/tmp/mp-stock-380/mempalace/searcher.py",
+      "living_memory_marker": false,
+      "sha256": "f7d8c293276fe1d4dd2b9b4ed53f49375e55112508203d397241692bf6a8fd1d"
+    }
+  }
+}

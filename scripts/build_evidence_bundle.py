@@ -102,6 +102,14 @@ TRACK_A_RUNS = [
     },
 ]
 
+TRACK_A_ATTRIBUTION_RUNS = [
+    {
+        "run_id": "track_a_attribution_20261205",
+        "role": "Track A Post-Hoc Attribution Experiment (pure PyPI upstream mempalace 3.8.0 vs Aedelgard vendor/mempalace_patches/ @ 0303d25, 2 arms x 120 frozen items = 240 paired outcomes + Amendment A1 dual-judge)",
+        "arms": ("arm_upstream_stock", "arm_aedelgard_overlay"),
+    },
+]
+
 TRACK_A_REDACTED_FIELDS = (
     "question",
     "reference_answer",
@@ -335,6 +343,108 @@ def build() -> None:
                     "are redistributed. Text fields are replaced with UTF-8 SHA-256 digests and lengths; "
                     "all item IDs, deterministic scores, judge verdicts, token counts, latencies, and USD costs "
                     "are preserved verbatim for full independent statistical recalculation."
+                ),
+            }
+        )
+
+    # 3. Track A Attribution runs (two isolated sub-arms + merged paired outcomes + Amendment A1)
+    for spec in TRACK_A_ATTRIBUTION_RUNS:
+        run_id = spec["run_id"]
+        src_dir = RUNS_DIR / run_id
+        dst_dir = EVIDENCE_DIR / run_id
+        dst_dir.mkdir(parents=True, exist_ok=True)
+
+        for arm_sub in spec["arms"]:
+            arm_src = src_dir / arm_sub
+            arm_dst = dst_dir / arm_sub
+            arm_dst.mkdir(parents=True, exist_ok=True)
+            for fn in ("RUN_OK", "manifest.json", "summary.json"):
+                src = arm_src / fn
+                dst = arm_dst / fn
+                shutil.copy2(src, dst)
+                record_file(dst, src, mode="verbatim")
+            for fn, out_fn in (
+                ("run_config.json", "run_config.sanitized.json"),
+                ("provenance_check.json", "provenance_check.sanitized.json"),
+            ):
+                src = arm_src / fn
+                dst = arm_dst / out_fn
+                obj = strip_local_paths(json.loads(src.read_text(encoding="utf-8")))
+                write_json(dst, obj)
+                record_file(
+                    dst,
+                    src,
+                    mode="sanitized",
+                    redaction_rule="strip-local-filesystem-prefixes",
+                )
+
+        out_src = src_dir / "paired_outcomes.jsonl"
+        out_dst = dst_dir / "paired_outcomes.sanitized.jsonl"
+        sanitize_track_a_outcomes(out_src, out_dst)
+        record_file(
+            out_dst,
+            out_src,
+            mode="sanitized",
+            redaction_rule="hash-and-redact(question,reference_answer,adversarial_answer,answer_text);preserve-all-metrics-and-ids",
+        )
+
+        a1_src = src_dir / "eval_amendment_a1"
+        a1_dst = dst_dir / "eval_amendment_a1"
+        a1_dst.mkdir(parents=True, exist_ok=True)
+
+        ok_src = a1_src / "EVAL_A1_OK"
+        ok_dst = a1_dst / "EVAL_A1_OK"
+        shutil.copy2(ok_src, ok_dst)
+        record_file(ok_dst, ok_src, mode="verbatim")
+
+        for fn, out_fn in (
+            ("blind_key.json", "blind_key.sanitized.json"),
+            ("eval_summary.json", "eval_summary.sanitized.json"),
+        ):
+            src = a1_src / fn
+            dst = a1_dst / out_fn
+            obj = strip_local_paths(json.loads(src.read_text(encoding="utf-8")))
+            rule = "strip-local-filesystem-prefixes"
+            if fn == "eval_summary.json":
+                dis = obj.get("inter_judge", {}).get("disagreement_items", [])
+                for item in dis:
+                    for rk in ("j1_reply", "j2_reply", "j3_reply"):
+                        if rk in item:
+                            txt = "" if item[rk] is None else str(item.pop(rk))
+                            item[f"{rk}_sha256"] = sha256_text(txt)
+                            item[f"{rk}_len"] = len(txt)
+                rule = "strip-local-filesystem-prefixes;hash-and-redact(inter_judge.disagreement_items.*_reply)"
+            write_json(dst, obj)
+            record_file(
+                dst,
+                src,
+                mode="sanitized",
+                redaction_rule=rule,
+            )
+
+        eo_src = a1_src / "eval_outcomes.jsonl"
+        eo_dst = a1_dst / "eval_outcomes.sanitized.jsonl"
+        sanitize_eval_outcomes(eo_src, eo_dst)
+        record_file(
+            eo_dst,
+            eo_src,
+            mode="sanitized",
+            redaction_rule="hash-and-redact(reply_text);preserve-all-verdicts-prompts-sha256-tokens-costs",
+        )
+
+        bundles_meta.append(
+            {
+                "run_id": run_id,
+                "track": "track-a-attribution",
+                "documented_path": f"runs/{run_id}",
+                "published_path": f"evidence/{run_id}",
+                "role": spec["role"],
+                "dataset_redistribution_note": (
+                    "Respects LongMemEval_S and LoCoMo (CC-BY-NC-4.0) redistribution terms: "
+                    "zero raw dataset questions, gold answers, dialogue turns, or model/judge quotes "
+                    "are redistributed. Text fields are replaced with UTF-8 SHA-256 digests and lengths; "
+                    "all item IDs, deterministic scores, judge verdicts, token counts, latencies, USD costs, "
+                    "and module provenance SHA-256 checks are preserved for full independent recalculation."
                 ),
             }
         )

@@ -2,6 +2,7 @@
 
 This directory contains the sanitized, hash-manifested experimental evidence for all
 runs cited in [`REPORT_G1_UNIFIED_v1_2.md`](../REPORT_G1_UNIFIED_v1_2.md),
+[`ADDENDUM_TRACK_A_ATTRIBUTION.md`](../ADDENDUM_TRACK_A_ATTRIBUTION.md),
 [`REPORT_PHASE1_v1_2.md`](../REPORT_PHASE1_v1_2.md), and [`README.md`](../README.md),
 enabling any external reviewer to independently recalculate every reported statistic
 without redistributing third-party benchmark text or leaking local machine paths/secrets.
@@ -16,7 +17,7 @@ From the repository root (zero external dependencies — Python 3 standard libra
 
 # 2. Independently recalculate all Track B (8 arms, 408 outcomes),
 #    Track A Sealed v1.2 (120 items x 3 arms = 360 outcomes, Amendment A1),
-#    and Post-Hoc v2 LoCoMo Ablation (50 items) tables from raw rows
+#    Post-Hoc v2 LoCoMo Ablation (50 items), and Track A Attribution (240 paired outcomes)
 python3 evidence/verify_evidence.py
 ```
 
@@ -33,6 +34,7 @@ reports is published here under `evidence/<run_id>/`:
 | `runs/track_b_phase2_v1_2_20261204_letta/` | `evidence/track_b_phase2_v1_2_20261204_letta/` | Track B Phase 2 Sealed (`letta-local`, 51 outcomes) | Verbatim (MIT synthetic workload); `run_config.sanitized.json` strips local path prefixes |
 | `runs/track_a_v1_2_20261204/` | `evidence/track_a_v1_2_20261204/` | Track A Sealed v1.2 (120 items x 3 arms = 360 outcomes + Amendment A1) | Dataset text hashed/redacted; all IDs, scores, verdicts, tokens, latencies, and costs verbatim |
 | `runs/track_a_v2_locomo_ablation_20261205/` | `evidence/track_a_v2_locomo_ablation_20261205/` | Track A Post-Hoc v2 LoCoMo Chunker Ablation (50 items + Amendment A1) | Dataset text hashed/redacted; all IDs, scores, verdicts, tokens, latencies, and costs verbatim |
+| `runs/track_a_attribution_20261205/` | `evidence/track_a_attribution_20261205/` | Track A Attribution: Pure PyPI Upstream `mempalace 3.8.0` vs. Aedelgard Overlay (`0303d25`, 120 × 2 = 240 paired outcomes + Amendment A1) | Dataset text hashed/redacted; module provenance SHA-256 checks + all IDs, scores, verdicts, tokens, latencies, and costs preserved |
 
 ## Sanitization & Dataset Redistribution Policy
 

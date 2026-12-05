@@ -264,10 +264,66 @@ def verify_track_a() -> None:
     print("[OK] Track A Sealed v1.2 and Post-Hoc v2 LoCoMo Ablation verified from raw sanitized rows.")
 
 
+def verify_track_a_attribution() -> None:
+    print("\n=== 4. TRACK A ATTRIBUTION (PURE UPSTREAM MEMPALACE 3.8.0 VS AEDELGARD OVERLAY) ===")
+    attr_dir = EVIDENCE_DIR / "track_a_attribution_20261205"
+
+    # Verify module provenance checks
+    prov_stock = json.loads((attr_dir / "arm_upstream_stock/provenance_check.sanitized.json").read_text(encoding="utf-8"))
+    prov_over = json.loads((attr_dir / "arm_aedelgard_overlay/provenance_check.sanitized.json").read_text(encoding="utf-8"))
+    for mod in ("convo_miner", "searcher", "miner", "knowledge_graph"):
+        assert prov_stock["modules"][mod]["living_memory_marker"] is False, f"stock {mod} contaminated"
+        assert prov_over["modules"][mod]["living_memory_marker"] is True, f"overlay {mod} missing marker"
+        assert prov_stock["modules"][mod]["sha256"] != prov_over["modules"][mod]["sha256"], f"{mod} sha256 identical"
+
+    outcomes = load_jsonl(attr_dir / "paired_outcomes.sanitized.jsonl")
+    assert len(outcomes) == 240
+    res, raw_agree, kappa, tb = _resolve_a1_verdicts(attr_dir / "eval_amendment_a1")
+    assert len(res) == 240
+
+    out_map = {(r["dataset"], r["adapter_key"], r["item_id"]): r for r in outcomes}
+    sem_map = {(rec["dataset"], rec["adapter_key"], rec["item_id"]): rec["semantic_correct"] for rec in res.values()}
+    stock_k = "mempalace-upstream-stock"
+    over_k = "mempalace-aedelgard-overlay"
+
+    print(
+        f"Attribution Amendment A1 dual-judge: n=240, raw_agreement={100*raw_agree:.1f}%, "
+        f"Cohen's kappa={kappa:.4f}, tiebreaks={tb}/240"
+    )
+    for scope_label, ds_list in (
+        ("all (n=120)", ("longmemeval_s", "locomo10")),
+        ("longmemeval_s (n=70)", ("longmemeval_s",)),
+        ("locomo10 (n=50)", ("locomo10",)),
+    ):
+        items = sorted({(d, iid) for (d, a, iid) in out_map if d in ds_list and a == stock_k})
+        for arm in (stock_k, over_k):
+            lex = sum(1 for (d, iid) in items if out_map[(d, arm, iid)]["correct"])
+            sem = sum(1 for (d, iid) in items if sem_map[(d, arm, iid)])
+            toks = sum(int(out_map[(d, arm, iid)]["input_tokens"]) for (d, iid) in items)
+            usd = sum(float(out_map[(d, arm, iid)]["usd_cost"]) for (d, iid) in items)
+            cpcaq = usd / sem
+            print(
+                f"  {scope_label:20s} | {arm:27s} | lex={lex:2d}/{len(items)} ({100*lex/len(items):5.1f}%) | "
+                f"sem={sem:2d}/{len(items)} ({100*sem/len(items):5.1f}%) | in_tok={toks:7d} | "
+                f"usd=${usd:.4f} | CPCAQ=${cpcaq:.5f}"
+            )
+        b_sem = sum(1 for (d, iid) in items if sem_map[(d, over_k, iid)] and not sem_map[(d, stock_k, iid)])
+        c_sem = sum(1 for (d, iid) in items if not sem_map[(d, over_k, iid)] and sem_map[(d, stock_k, iid)])
+        b_lex = sum(1 for (d, iid) in items if out_map[(d, over_k, iid)]["correct"] and not out_map[(d, stock_k, iid)]["correct"])
+        c_lex = sum(1 for (d, iid) in items if not out_map[(d, over_k, iid)]["correct"] and out_map[(d, stock_k, iid)]["correct"])
+        print(
+            f"  {scope_label:20s} | Paired (overlay - stock): "
+            f"sem +{b_sem}/-{c_sem} (p={exact_mcnemar_p(b_sem, c_sem):.4f}), "
+            f"lex +{b_lex}/-{c_lex} (p={exact_mcnemar_p(b_lex, c_lex):.4f})"
+        )
+    print("[OK] Track A Attribution (upstream MemPalace 3.8.0 vs Aedelgard overlay) verified from raw sanitized rows.")
+
+
 def main() -> int:
     verify_hashes()
     verify_track_b()
     verify_track_a()
+    verify_track_a_attribution()
     print("\nALL EVIDENCE CHECKS PASSED.")
     return 0
 
