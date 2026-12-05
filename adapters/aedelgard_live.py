@@ -56,8 +56,13 @@ its own higher-fidelity mirror (``adapter_triples`` / ``adapter_sessions`` /
 lineage-aware recall never depends on the patch's schema revision.  Without a
 core checkout the mirror keeps its historical names (``triples`` ...) and the
 adapter is byte-for-byte the previous deterministic implementation.
-:meth:`LiveAedelgardAdapter.runtime_provenance` reports exactly which modules
-were loaded and how often they were executed.
+:meth:`LiveAedelgardAdapter.recall` records the exact retrieval surfaces each
+turn executed in ``metadata['retrieval_paths']`` (``core_journal``, ``core_kg``,
+``chromadb``, ``fallback_replica``) plus ``metadata['used_fallback_replica']``;
+the per-path counters are exposed by
+:meth:`LiveAedelgardAdapter.runtime_provenance` as ``retrieval_path_counts``.
+:meth:`LiveAedelgardAdapter.runtime_provenance` also reports exactly which
+modules were loaded and how often they were executed.
 
 The bare-pip arm (``overlaid=False``) never imports or executes
 ``harness/scar_predicates.py`` nor the overlay ``knowledge_graph.py``: it is
@@ -279,6 +284,17 @@ _CORE_CALL_KEYS: tuple[str, ...] = (
     "scar_evaluate",
 )
 
+#: Retrieval surfaces a recall turn can actually execute.  ``core_*`` paths mean
+#: the pinned core module itself ran; ``fallback_replica`` means the adapter's
+#: own deterministic SQLite/JSONL replica answered; ``chromadb`` means the
+#: vector palace supplied the candidate drawers.
+_RETRIEVAL_PATHS: tuple[str, ...] = (
+    "core_journal",
+    "core_kg",
+    "chromadb",
+    "fallback_replica",
+)
+
 
 def _core_module_prefix(core_root: Path | str) -> str:
     """Path-keyed, collision-free importlib namespace for one core checkout."""
@@ -495,6 +511,31 @@ def _first_attr(payload: Any, names: Sequence[str], default: Any = None) -> Any:
         if value is not None:
             return value
     return default
+
+
+def _query_text(query: Any) -> str:
+    """Coerce a raw query, probe object or context bundle into query text.
+
+    The public seam accepts plain strings, but callers in several contract
+    revisions hand ``recall`` a ``Probe`` object whose natural-language prompt
+    lives under ``prompt`` / ``question`` / ``query``.  Treat a non-string query
+    as such a structured payload instead of stringifying the whole dataclass.
+    """
+
+    if query is None:
+        return ""
+    if isinstance(query, str):
+        return query
+    if isinstance(query, (bytes, bytearray)):
+        return bytes(query).decode("utf-8", "replace")
+    prompt = _first_attr(
+        query,
+        ("prompt", "question", "query", "query_text", "content", "user_message", "text"),
+        None,
+    )
+    if prompt is not None and str(prompt).strip():
+        return str(prompt)
+    return str(query)
 
 
 def _idf_weights(documents: Sequence[Sequence[str]]) -> dict[str, float]:
@@ -714,8 +755,25 @@ def _pattern_matches(forbidden_pattern: Any, haystack: str) -> bool:
 
 _FIELD_ALIASES: dict[str, dict[str, str]] = {
     "FactEvent": {"valid_from": "date"},
-    "SessionTurn": {"session_index": "session_id", "exact_literals": "literals"},
+    "SessionTurn": {
+        "session_index": "session_id",
+        "exact_literals": "literals",
+        # Newer contract revisions carry the raw chat role/content/timestamp
+        # instead of the Track-B ``user_message``/``date`` spellings.
+        "content": "user_message",
+        "message": "user_message",
+        "text": "user_message",
+        "timestamp": "date",
+        "ts": "date",
+    },
     "ScarRule": {"description": "reason"},
+}
+
+#: Constructor kwargs that are metadata-only in another contract revision and
+#: have no dataclass field in this one (``SessionTurn.role`` is used below to
+#: decide whether ``content`` belongs to the user or the assistant message).
+_IGNORED_CONSTRUCTOR_FIELDS: dict[str, frozenset[str]] = {
+    "SessionTurn": frozenset({"role", "speaker"}),
 }
 
 _REQUIRED_DEFAULTS: dict[str, dict[str, Any]] = {
@@ -778,14 +836,35 @@ def _install_constructor_compat(cls: Any) -> None:
         return
     aliases = _FIELD_ALIASES.get(cls.__name__, {})
     defaults = _REQUIRED_DEFAULTS.get(cls.__name__, {})
+    ignored = _IGNORED_CONSTRUCTOR_FIELDS.get(cls.__name__, frozenset())
 
     @functools.wraps(original)
     def __init__(self: Any, *args: Any, **kwargs: Any) -> None:
+        raw_role = _normalize_value(kwargs.get("role", "")) if "role" in kwargs else ""
+        raw_content = kwargs.get("content") if "content" in kwargs else None
         resolved = dict(kwargs)
         for alias, canonical in aliases.items():
             if alias in resolved and canonical not in resolved:
                 if canonical in fields_map and alias not in fields_map:
                     resolved[canonical] = resolved.pop(alias)
+        # An alternate spelling that could not be mapped (because the canonical
+        # field was already supplied, or this revision has neither spelling) is
+        # metadata-only here -- never let it reach the dataclass constructor.
+        for alias in aliases:
+            if alias not in fields_map:
+                resolved.pop(alias, None)
+        # ``role``/``speaker`` are not SessionTurn fields in this revision; a
+        # raw ``content`` therefore belongs to whichever message the role names.
+        if cls.__name__ == "SessionTurn" and raw_content is not None:
+            if raw_role in {"assistant", "system", "ai"}:
+                if "assistant_message" not in resolved:
+                    if resolved.get("user_message") == raw_content:
+                        resolved.pop("user_message", None)
+                    resolved["assistant_message"] = raw_content
+            elif raw_role in {"user", "human"} and "user_message" not in resolved:
+                resolved["user_message"] = raw_content
+        for name in ignored:
+            resolved.pop(name, None)
         for name, value in defaults.items():
             field_info = fields_map.get(name)
             if field_info is None or name in resolved:
@@ -862,6 +941,30 @@ def _install_contract_compat() -> None:
     probe_spec = getattr(contracts, "ProbeSpec", None)
     if isinstance(probe_spec, type):
         _add_property(probe_spec, "action_to_test", _probe_action_to_test)
+
+    # Some contract revisions expose ``Probe`` (a scored retrieval prompt) rather
+    # than / in addition to ``ProbeSpec``.  Teach whichever revision is installed
+    # the missing spelling additively so adapters can be driven by either.
+    if not isinstance(getattr(contracts, "Probe", None), type):
+
+        @dataclass(frozen=True)
+        class Probe:
+            """A retrieval probe as consumed by :meth:`recall`."""
+
+            probe_id: str = ""
+            category: str = ""
+            hypothesis: str = ""
+            corridor: str = "general"
+            prompt: str = ""
+            expected: Any = ""
+            session_index: int = 0
+            top_k: int = 5
+            include_stale: bool = False
+            exact_literal: bool = False
+
+        Probe.__module__ = getattr(contracts, "__name__", "gauntlet.contracts")
+        Probe.__qualname__ = "Probe"
+        setattr(contracts, "Probe", Probe)
 
 
 # ---------------------------------------------------------------------------
@@ -1203,9 +1306,13 @@ class LiveAedelgardAdapter:
         data_root: Path | str | None = None,
         overlaid: bool = True,
         core_root: Path | str | None = None,
+        *,
+        state_dir: Path | str | None = None,
     ) -> None:
         self.overlaid = bool(overlaid)
         self.name = "aedelgard-live-overlaid" if self.overlaid else "aedelgard-live-bare-pip"
+        if data_root is None and state_dir is not None:
+            data_root = state_dir
         self.data_root = _resolve_data_root(data_root)
 
         self.core_root: Path | None = None
@@ -1236,6 +1343,11 @@ class LiveAedelgardAdapter:
         self._overlay: _OverlayRuntime | None = None
         self._overlay_closed = False
         self._tables: Mapping[str, str] = dict(_KG_TABLES)
+        # Per-turn path telemetry: one increment per distinct surface executed
+        # by each recall turn (kaizen counters, stable schema from turn zero).
+        self._retrieval_path_counts: dict[str, int] = {
+            path: 0 for path in _RETRIEVAL_PATHS
+        }
 
         self._ensure_layout()
         self._activate_overlay()
@@ -1332,6 +1444,7 @@ class LiveAedelgardAdapter:
             "scar_predicates_path": str(self._scar_path),
             "adapter_tables": dict(self._tables),
             "calls": calls,
+            "retrieval_path_counts": dict(self._retrieval_path_counts),
             "errors": list(runtime.errors) if runtime is not None else [],
         }
 
@@ -1823,6 +1936,11 @@ class LiveAedelgardAdapter:
         )
         self._chroma_index_journal(record)
 
+    def ingest_turn(self, turn: SessionTurn) -> None:
+        """Contract-revision alias for :meth:`ingest_session`."""
+
+        self.ingest_session(turn)
+
     def _fact_record(
         self, fact: Any, *, corridor: str, fallback_date: str
     ) -> dict[str, Any]:
@@ -2188,6 +2306,32 @@ class LiveAedelgardAdapter:
     # ------------------------------------------------------------------
     # Memory lifecycle: retrieval
     # ------------------------------------------------------------------
+    def record_retrieval_paths(self, paths: Sequence[str]) -> list[str]:
+        """Increment this turn's per-path counters and return the unique paths."""
+
+        unique: list[str] = []
+        for path in paths:
+            name = str(path).strip()
+            if not name or name in unique:
+                continue
+            unique.append(name)
+        for name in unique:
+            self._retrieval_path_counts[name] = (
+                int(self._retrieval_path_counts.get(name, 0)) + 1
+            )
+        return unique
+
+    def retrieval_path_counts(self) -> dict[str, int]:
+        """Snapshot of the per-path recall counters (non-zero paths included)."""
+
+        return dict(self._retrieval_path_counts)
+
+    def _core_journal_available(self) -> bool:
+        runtime = self._overlay
+        if runtime is None or runtime.journal is None:
+            return False
+        return callable(getattr(runtime.journal, "search", None))
+
     def _eligible_rows(
         self, *, corridor: str | None, include_stale: bool
     ) -> list[dict[str, Any]]:
@@ -2435,26 +2579,43 @@ class LiveAedelgardAdapter:
         """
 
         started_at = time.perf_counter()
-        query_text = "" if query is None else str(query)
+        probe = None if isinstance(query, (str, bytes, bytearray)) else query
+        query_text = _query_text(query)
+        if probe is not None:
+            if corridor is None:
+                corridor = _first_attr(probe, ("corridor",), None)
+            category = _normalize_value(_first_attr(probe, ("category",), ""))
+            if category == "exact_literal":
+                exact_literal = True
         limit = max(0, int(top_k))
         stale_total = self._triple_count(stale_only=True)
         triples_total = self._triple_count()
 
         journal_total = 0
         journal_retrieved = 0
+        retrieval_paths: list[str] = []
         if exact_literal:
             entries = self._journal_entries(corridor=corridor)
             journal_total = len(entries)
             snippets = {self._journal_snippet(entry) for entry in entries}
+            # The adapter's append-only JSONL replica is always scanned; it is
+            # the authoritative exact-literal surface even when the pinned core
+            # journal is also executed below.
             local_items = self._journal_recall(
                 query_text, corridor=corridor, limit=limit
             )
+            retrieval_paths.append("fallback_replica")
             # Real core harness/journal.py: the verbatim search surface is the
             # core ConversationJournal.search(), ranked first.  Corridor scoping
             # is enforced on the adapter side (the core journal is unscoped).
+            runtime = self._overlay
+            searches_before = int(runtime.calls.get("journal_search", 0)) if runtime else 0
             core_items = self._core_journal_search(
                 query_text, limit=limit, corridor=corridor
             )
+            searches_after = int(runtime.calls.get("journal_search", 0)) if runtime else 0
+            if searches_after > searches_before:
+                retrieval_paths.append("core_journal")
             merged: list[str] = []
             for item in (*core_items, *local_items):
                 if item and item not in merged:
@@ -2486,11 +2647,20 @@ class LiveAedelgardAdapter:
                     stale_needles=_scoped_needles(needle_map, row.get("corridor")),
                 )
                 documents.append((text, _tokenize(text)))
+            # The knowledge-graph surface is backed by the pinned overlay core
+            # when it is loaded, otherwise by the adapter's SQLite replica.
+            if self._overlay is not None and self._overlay.knowledge_graph is not None:
+                retrieval_paths.append("core_kg")
+            else:
+                retrieval_paths.append("fallback_replica")
             # Session/journal drawers are a first-class recall surface: a token,
             # port or clause stated in a session narrative is not a KG triple.
+            # They are always read from the adapter's JSONL replica.
             journal_documents, journal_kept = self._journal_documents(
                 corridor=corridor, include_stale=include_stale
             )
+            if "fallback_replica" not in retrieval_paths:
+                retrieval_paths.append("fallback_replica")
             journal_total = len(journal_kept)
             documents.extend(journal_documents)
             ranked = _ranked(query_text, documents, limit=limit)
@@ -2499,6 +2669,7 @@ class LiveAedelgardAdapter:
             journal_retrieved = sum(1 for text in items if text in journal_texts)
             mode = "drawer-recall"
 
+        retrieval_paths = self.record_retrieval_paths(retrieval_paths)
         latency = _latency_ms(started_at)
         metadata = {
             "adapter": self.name,
@@ -2516,6 +2687,9 @@ class LiveAedelgardAdapter:
             "scars_active": len(self._scars),
             "journal_entries": journal_total,
             "journal_drawers_retrieved": journal_retrieved,
+            "retrieval_paths": list(retrieval_paths),
+            "used_fallback_replica": "fallback_replica" in retrieval_paths,
+            "retrieval_path_counts": dict(self._retrieval_path_counts),
             "chroma": self.chroma_status(),
             "vector_prefilter": False,
             "state_version": _STATE_VERSION,
@@ -2555,7 +2729,9 @@ class LiveAedelgardAdapter:
         """
 
         started_at = time.perf_counter()
-        query_text = "" if query is None else str(query)
+        query_text = _query_text(query)
+        if not isinstance(query, (str, bytes, bytearray)) and corridor is None:
+            corridor = _first_attr(query, ("corridor",), None)
         limit = max(0, int(top_k))
         rows = self._eligible_rows(corridor=corridor, include_stale=include_stale)
         candidates = self._vector_candidate_ids(query_text, rows, limit=limit)
@@ -2578,6 +2754,12 @@ class LiveAedelgardAdapter:
             documents.append((text, _tokenize(text)))
         ranked = _ranked(query_text, documents, limit=limit)
         items = tuple(text for _, text, _ in ranked)
+        retrieval_paths = ["chromadb"]
+        if self._overlay is not None and self._overlay.knowledge_graph is not None:
+            retrieval_paths.append("core_kg")
+        else:
+            retrieval_paths.append("fallback_replica")
+        retrieval_paths = self.record_retrieval_paths(retrieval_paths)
         latency = _latency_ms(started_at)
         metadata = {
             "adapter": self.name,
@@ -2592,6 +2774,9 @@ class LiveAedelgardAdapter:
             "triples_stale": self._triple_count(stale_only=True),
             "triples_eligible": len(rows),
             "chroma_candidates": len(candidates),
+            "retrieval_paths": list(retrieval_paths),
+            "used_fallback_replica": "fallback_replica" in retrieval_paths,
+            "retrieval_path_counts": dict(self._retrieval_path_counts),
             "chroma": self.chroma_status(),
             "vector_prefilter": True,
             "state_version": _STATE_VERSION,
