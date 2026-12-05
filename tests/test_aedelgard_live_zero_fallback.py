@@ -486,3 +486,91 @@ def test_bare_pip_executes_stock_mempalace_searcher_and_zero_fallback(
     finally:
         for adapter in created:
             adapter.close()
+
+
+def test_arm_module_provenance_hard_assertions(tmp_path: Path) -> None:
+    """Hard runtime provenance assertions for both overlaid and bare-pip arms.
+
+    Runs in any sandbox with PyPI mempalace installed (no AEDELGARD_CORE_ROOT needed):
+    - Overlaid arm must resolve all 5 core modules inside core_root.resolve()
+      and report provenance_verified=True + non-empty python_version.
+    - Bare-pip arm must resolve mempalace.miner and mempalace.searcher inside
+      site-packages (or dist-packages) and NEVER inside core_root.
+    - Calling assert_arm_provenance() raises RuntimeError if a module path
+      violates its arm contract.
+    """
+    spy_core = _write_full_spy_core_root(tmp_path / "spy_core").resolve()
+
+    overlaid = LiveAedelgardAdapter(
+        data_root=tmp_path / "prov_overlaid",
+        core_root=spy_core,
+        overlaid=True,
+    )
+    try:
+        overlaid.assert_arm_provenance()
+        prov = overlaid.runtime_provenance()
+        assert prov.get("provenance_verified") is True
+        assert isinstance(prov.get("python_version"), str) and prov["python_version"]
+        for key in (
+            "journal_module",
+            "scar_predicates_module",
+            "knowledge_graph_module",
+            "miner_module",
+            "searcher_module",
+        ):
+            mod_path = prov.get(key)
+            assert mod_path, f"overlaid provenance missing {key}"
+            assert Path(str(mod_path)).resolve().is_relative_to(spy_core), (
+                f"overlaid {key} resolved outside core_root: {mod_path}"
+            )
+
+        # Tamper check: pointing a core module outside core_root must fail hard.
+        fake_mod = type("FakeMod", (), {"__file__": str(tmp_path / "outside.py")})()
+        orig_searcher = overlaid._palace.searcher_module
+        try:
+            overlaid._palace.searcher_module = fake_mod
+            with pytest.raises(RuntimeError, match="provenance|core_root|outside"):
+                overlaid.assert_arm_provenance()
+        finally:
+            overlaid._palace.searcher_module = orig_searcher
+    finally:
+        overlaid.close()
+
+    bare = LiveAedelgardAdapter(
+        data_root=tmp_path / "prov_bare",
+        core_root=spy_core,
+        overlaid=False,
+    )
+    try:
+        bare.assert_arm_provenance()
+        prov = bare.runtime_provenance()
+        assert prov.get("provenance_verified") is True
+        assert prov.get("core_code_executed") is False
+        assert isinstance(prov.get("python_version"), str) and prov["python_version"]
+        for key in ("miner_module", "searcher_module"):
+            mod_path = str(prov.get(key, ""))
+            assert mod_path, f"bare-pip provenance missing {key}"
+            resolved = Path(mod_path).resolve()
+            assert not resolved.is_relative_to(spy_core), (
+                f"bare-pip {key} must not resolve inside core_root: {resolved}"
+            )
+            assert (
+                "site-packages" in resolved.parts or "dist-packages" in resolved.parts
+            ), f"bare-pip {key} must resolve from site-packages/dist-packages: {resolved}"
+
+        # Tamper check: pointing bare-pip searcher into core_root must fail hard.
+        fake_core_mod = type(
+            "FakeCoreMod",
+            (),
+            {"__file__": str(spy_core / "vendor" / "mempalace_patches" / "searcher.py")},
+        )()
+        orig_bare_searcher = bare._palace.searcher_module
+        try:
+            bare._palace.searcher_module = fake_core_mod
+            with pytest.raises(RuntimeError, match="provenance|bare-pip|site-packages|core_root"):
+                bare.assert_arm_provenance()
+        finally:
+            bare._palace.searcher_module = orig_bare_searcher
+    finally:
+        bare.close()
+
