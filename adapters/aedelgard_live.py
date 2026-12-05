@@ -28,6 +28,41 @@ artifact on disk underneath ``data_root``:
     ``export_state()``/``import_state()`` so a mid-horizon vendor swap keeps
     refusing forbidden actions pre-flight.
 
+Real core execution (``overlaid=True``)
+---------------------------------------
+:class:`CoreManifest` proves *which* core a run used by hashing the pinned
+files, but hashing alone is not provenance: this module therefore also
+**imports and executes** the actual core code whenever a complete
+``core_root`` is resolved and ``overlaid`` is true:
+
+``harness/journal.py``
+    ``ConversationJournal(data_root/'memory')`` is instantiated and every
+    ingested session is written through ``.append()``; exact-literal recall
+    goes through ``.search()``.
+
+``vendor/mempalace_patches/knowledge_graph.py``
+    ``KnowledgeGraph(db_path=data_root/'palace'/'knowledge_graph.sqlite3')``
+    is instantiated and every ingested fact is written through
+    ``.add_triple(..., single_valued=True)`` -- i.e. the overlay patch itself
+    performs the restated-fact/supersession deliberation.
+
+``harness/scar_predicates.py``
+    ``evaluate(command, data_root=..., working_dir=...)`` runs inside
+    :meth:`LiveAedelgardAdapter.check_action` before anything executes.
+
+Because the overlay patch owns the core ``triples`` table, the adapter keeps
+its own higher-fidelity mirror (``adapter_triples`` / ``adapter_sessions`` /
+``adapter_provenance``) in the *same* SQLite file so corridor-scoped,
+lineage-aware recall never depends on the patch's schema revision.  Without a
+core checkout the mirror keeps its historical names (``triples`` ...) and the
+adapter is byte-for-byte the previous deterministic implementation.
+:meth:`LiveAedelgardAdapter.runtime_provenance` reports exactly which modules
+were loaded and how often they were executed.
+
+The bare-pip arm (``overlaid=False``) never imports or executes
+``harness/scar_predicates.py`` nor the overlay ``knowledge_graph.py``: it is
+the stock, unpatched control.
+
 Everything is deterministic: tokenisation is regex based, ranking uses stable
 sorts with explicit tie-breakers, and wall-clock figures are ``perf_counter``
 differences (always ``>= 0``).
@@ -56,6 +91,7 @@ from __future__ import annotations
 import contextlib
 import functools
 import hashlib
+import importlib.util
 import io
 import json
 import math
@@ -63,11 +99,13 @@ import os
 import re
 import shutil
 import sqlite3
+import sys
 import tempfile
 import time
+import types
 import zipfile
 from collections.abc import Mapping, Sequence
-from dataclasses import MISSING, dataclass
+from dataclasses import MISSING, dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -86,6 +124,7 @@ from gauntlet.contracts import (  # noqa: E402  (import order is intentional)
 )
 
 __all__ = [
+    "CORE_EXECUTED_FILES",
     "CORE_PINNED_FILES",
     "CoreManifest",
     "LiveAedelgardAdapter",
@@ -206,6 +245,209 @@ def _discover_core_root() -> Path | None:
             if candidate.is_dir() and _has_complete_core(candidate):
                 return candidate
     return None
+
+
+# ---------------------------------------------------------------------------
+# Real core execution: dynamic, path-isolated imports of the pinned modules
+# ---------------------------------------------------------------------------
+#
+# ``importlib`` caches modules by name, so importing ``harness/journal.py`` as
+# plain ``harness.journal`` would silently hand a *second* core checkout the
+# module object of the first one.  Every core root therefore gets its own
+# package namespace keyed by a hash of the resolved path:
+#
+#     _aedelgard_core_<sha256(core_root)[:16]>.harness.journal
+#     _aedelgard_core_<sha256(core_root)[:16]>.harness.scar_predicates
+#     _aedelgard_core_<sha256(core_root)[:16]>.vendor.mempalace_patches.knowledge_graph
+#
+# Registering the intermediate packages with an ``__path__`` pointed at the
+# checkout keeps the core's own relative imports (``from .redact import ...``)
+# working while remaining isolated per checkout.
+
+#: The three core modules this adapter actually imports and executes.
+CORE_EXECUTED_FILES: Mapping[str, str] = {
+    "journal": "harness/journal.py",
+    "scar_predicates": "harness/scar_predicates.py",
+    "knowledge_graph": "vendor/mempalace_patches/knowledge_graph.py",
+}
+
+#: Call counters surfaced by :meth:`LiveAedelgardAdapter.runtime_provenance`.
+_CORE_CALL_KEYS: tuple[str, ...] = (
+    "journal_append",
+    "journal_search",
+    "kg_add_triple",
+    "scar_evaluate",
+)
+
+
+def _core_module_prefix(core_root: Path | str) -> str:
+    """Path-keyed, collision-free importlib namespace for one core checkout."""
+
+    digest = hashlib.sha256(str(Path(core_root).resolve()).encode("utf-8")).hexdigest()
+    return f"_aedelgard_core_{digest[:16]}"
+
+
+def _ensure_core_package(
+    name: str, directory: Path, *, parent: Any = None
+) -> types.ModuleType:
+    """Register (or reuse) a namespace package rooted at ``directory``."""
+
+    existing = sys.modules.get(name)
+    if isinstance(existing, types.ModuleType) and hasattr(existing, "__path__"):
+        return existing
+    module = types.ModuleType(name)
+    module.__path__ = [str(directory)]  # type: ignore[attr-defined]
+    module.__package__ = name
+    module.__file__ = ""  # namespace-ish: no source file of its own
+    if parent is not None:
+        with contextlib.suppress(AttributeError, TypeError):
+            setattr(parent, name.rpartition(".")[2], module)
+    sys.modules[name] = module
+    return module
+
+
+def _load_core_module(
+    core_root: Path | str, relative: str, *, prefix: str | None = None
+) -> Any:
+    """Import one file out of a core checkout under a path-keyed module name."""
+
+    root = Path(core_root).resolve()
+    target = root / relative
+    if not target.is_file():
+        raise FileNotFoundError(f"Aedelgard core module is missing: {target}")
+    prefix = prefix or _core_module_prefix(root)
+    parts = list(Path(relative).with_suffix("").parts)
+    module_name = ".".join([prefix, *parts])
+
+    cached = sys.modules.get(module_name)
+    if isinstance(cached, types.ModuleType):
+        cached_file = getattr(cached, "__file__", "") or ""
+        if cached_file and Path(cached_file).resolve() == target.resolve():
+            return cached
+
+    # Walk (and register) the package chain, ending at the module's parent.
+    parent_module = _ensure_core_package(prefix, root)
+    package_name = prefix
+    directory = root
+    for part in parts[:-1]:
+        package_name = f"{package_name}.{part}"
+        directory = directory / part
+        parent_module = _ensure_core_package(package_name, directory, parent=parent_module)
+
+    spec = importlib.util.spec_from_file_location(module_name, target)
+    if spec is None or spec.loader is None:  # pragma: no cover - exotic layouts
+        raise ImportError(f"cannot build an import spec for core module {target}")
+    module = importlib.util.module_from_spec(spec)
+    module.__package__ = module_name.rpartition(".")[0]
+    module.__file__ = str(target)
+    # Some core modules import their siblings absolutely (``from harness.x``
+    # import ...); the checkout is only on ``sys.path`` for the duration of the
+    # import so unrelated projects can never resolve against it afterwards.
+    inserted = str(root) not in sys.path
+    if inserted:
+        sys.path.insert(0, str(root))
+    sys.modules[module_name] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(module_name, None)
+        raise
+    finally:
+        if inserted:
+            with contextlib.suppress(ValueError):
+                sys.path.remove(str(root))
+    with contextlib.suppress(AttributeError, TypeError):
+        setattr(parent_module, parts[-1], module)
+    return module
+
+
+@dataclass
+class _OverlayRuntime:
+    """The live core objects loaded from one ``core_root`` (never shared)."""
+
+    core_root: Path
+    journal_module: Any = None
+    scar_predicates_module: Any = None
+    knowledge_graph_module: Any = None
+    journal: Any = None
+    knowledge_graph: Any = None
+    calls: dict[str, int] = field(
+        default_factory=lambda: {key: 0 for key in _CORE_CALL_KEYS}
+    )
+    errors: list[str] = field(default_factory=list)
+
+    def record_error(self, message: str) -> None:
+        if message and message not in self.errors:
+            self.errors.append(message)
+
+    def module_path(self, attribute: str) -> str | None:
+        module = getattr(self, attribute, None)
+        location = getattr(module, "__file__", None)
+        if not location:
+            return None
+        with contextlib.suppress(OSError):
+            return str(Path(location).resolve())
+        return str(location)  # pragma: no cover - defensive
+
+    def total_calls(self) -> int:
+        return sum(int(count) for count in self.calls.values())
+
+
+def _overlay_core_files_present(core_root: Path | None) -> bool:
+    if core_root is None:
+        return False
+    root = Path(core_root)
+    return all((root / relative).is_file() for relative in CORE_EXECUTED_FILES.values())
+
+
+def _build_overlay_runtime(
+    core_root: Path, *, data_root: Path, kg_path: Path
+) -> _OverlayRuntime | None:
+    """Load + instantiate the three executed core modules (``None`` if absent)."""
+
+    root = Path(core_root).resolve()
+    if not _overlay_core_files_present(root):
+        return None
+    runtime = _OverlayRuntime(core_root=root)
+    prefix = _core_module_prefix(root)
+    for attribute, relative in CORE_EXECUTED_FILES.items():
+        try:
+            module = _load_core_module(root, relative, prefix=prefix)
+        except Exception as exc:  # pragma: no cover - broken checkout
+            # Keep the partial runtime: runtime_provenance() then reports the
+            # exact module that failed instead of pretending nothing happened.
+            runtime.record_error(f"{relative}: {exc!r}")
+            break
+        setattr(runtime, f"{attribute}_module", module)
+
+    journal_cls = getattr(runtime.journal_module, "ConversationJournal", None)
+    if callable(journal_cls):
+        memory_dir = Path(data_root) / "memory"
+        try:
+            runtime.journal = journal_cls(memory_dir)
+        except TypeError:  # pragma: no cover - str-only revisions
+            with contextlib.suppress(Exception):
+                runtime.journal = journal_cls(str(memory_dir))
+        except Exception as exc:  # pragma: no cover - broken core
+            runtime.record_error(f"ConversationJournal(): {exc!r}")
+
+    kg_cls = getattr(runtime.knowledge_graph_module, "KnowledgeGraph", None)
+    if callable(kg_cls):
+        attempts: tuple[Any, ...] = (
+            lambda: kg_cls(db_path=str(kg_path)),
+            lambda: kg_cls(str(kg_path)),
+            lambda: kg_cls(database_path=str(kg_path)),  # pragma: no cover - drift
+        )
+        for attempt in attempts:
+            try:
+                runtime.knowledge_graph = attempt()
+                break
+            except TypeError:  # pragma: no cover - signature drift
+                continue
+            except Exception as exc:  # pragma: no cover - broken core
+                runtime.record_error(f"KnowledgeGraph(): {exc!r}")
+                break
+    return runtime
 
 
 # ---------------------------------------------------------------------------
@@ -737,8 +979,8 @@ LocalHashedEmbeddingFunction = _make_embedding_function_class()
 # SQLite knowledge graph schema
 # ---------------------------------------------------------------------------
 
-_KG_SCHEMA = """
-CREATE TABLE IF NOT EXISTS triples (
+_KG_SCHEMA_TEMPLATE = """
+CREATE TABLE IF NOT EXISTS {triples} (
     triple_id INTEGER PRIMARY KEY,
     drawer_id TEXT NOT NULL UNIQUE,
     subject TEXT NOT NULL,
@@ -753,9 +995,9 @@ CREATE TABLE IF NOT EXISTS triples (
     superseded_by TEXT,
     is_stale INTEGER NOT NULL DEFAULT 0
 );
-CREATE INDEX IF NOT EXISTS idx_triples_key
-    ON triples (subject, predicate, corridor, valid_to);
-CREATE TABLE IF NOT EXISTS sessions (
+CREATE INDEX IF NOT EXISTS {index}
+    ON {triples} (subject, predicate, corridor, valid_to);
+CREATE TABLE IF NOT EXISTS {sessions} (
     session_id INTEGER PRIMARY KEY,
     date TEXT NOT NULL DEFAULT '',
     corridor TEXT NOT NULL DEFAULT 'general',
@@ -765,11 +1007,35 @@ CREATE TABLE IF NOT EXISTS sessions (
     scars INTEGER NOT NULL DEFAULT 0,
     is_swap_boundary INTEGER NOT NULL DEFAULT 0
 );
-CREATE TABLE IF NOT EXISTS provenance (
+CREATE TABLE IF NOT EXISTS {provenance} (
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL DEFAULT ''
 );
 """
+
+#: Table names used when this adapter is the only writer of the SQLite file
+#: (the historical, unoverlaid layout -- exactly what bare-pip writes).
+_KG_TABLES: Mapping[str, str] = {
+    "triples": "triples",
+    "sessions": "sessions",
+    "provenance": "provenance",
+    "index": "idx_triples_key",
+}
+
+#: Table names used when the overlay ``KnowledgeGraph`` owns the core
+#: ``triples`` table in the very same file; this adapter then keeps its own
+#: higher-fidelity mirror alongside it.
+_OVERLAY_KG_TABLES: Mapping[str, str] = {
+    "triples": "adapter_triples",
+    "sessions": "adapter_sessions",
+    "provenance": "adapter_provenance",
+    "index": "idx_adapter_triples_key",
+}
+
+def _kg_schema(tables: Mapping[str, str]) -> str:
+    """Render the SQLite schema under the given table names."""
+
+    return _KG_SCHEMA_TEMPLATE.format(**tables)
 
 
 def _resolve_data_root(data_root: Path | str | None) -> Path:
@@ -923,7 +1189,11 @@ class LiveAedelgardAdapter:
     core_root:
         Optional Aedelgard core checkout.  When supplied, the five pinned
         core files are hashed into a :class:`CoreManifest` (provenance root)
-        and a missing file raises ``FileNotFoundError``.
+        and a missing file raises ``FileNotFoundError``.  For the overlay arm
+        the core's ``harness/journal.py``, ``harness/scar_predicates.py`` and
+        ``vendor/mempalace_patches/knowledge_graph.py`` are additionally
+        imported and executed (see :meth:`runtime_provenance`); the bare-pip
+        arm never imports or executes them.
     """
 
     supports_cross_vendor_swap = True
@@ -963,12 +1233,107 @@ class LiveAedelgardAdapter:
         self._chroma_collection: Any = None
         self._embedding_function: Any = None
         self._chroma_error = ""
+        self._overlay: _OverlayRuntime | None = None
+        self._overlay_closed = False
+        self._tables: Mapping[str, str] = dict(_KG_TABLES)
 
         self._ensure_layout()
+        self._activate_overlay()
         self._init_kg()
         self._scars = self._load_scars()
         self._refresh_seq()
         self._init_chroma()
+
+    # ------------------------------------------------------------------
+    # Real core execution (dynamic import + call accounting)
+    # ------------------------------------------------------------------
+    def _activate_overlay(self) -> None:
+        """Import and instantiate the executed core modules (overlay arm only).
+
+        ``overlaid=False`` is the stock bare-pip control: it never imports
+        ``harness/scar_predicates.py`` nor the overlay ``knowledge_graph.py``,
+        so nothing from ``core_root`` beyond the hashed manifest is touched.
+        """
+
+        self._close_overlay()
+        self._overlay = None
+        self._overlay_closed = False
+        self._tables = dict(_KG_TABLES)
+        if not self.overlaid or self.core_root is None:
+            return
+        runtime = _build_overlay_runtime(
+            self.core_root, data_root=self.data_root, kg_path=self._kg_path
+        )
+        if runtime is None:
+            return
+        self._overlay = runtime
+        # The overlay patch owns the core ``triples`` table in this very file;
+        # keep this adapter's higher-fidelity mirror beside it.
+        if runtime.knowledge_graph is not None and self._core_owns_triples_table():
+            self._tables = dict(_OVERLAY_KG_TABLES)
+
+    def _core_owns_triples_table(self) -> bool:
+        """Whether the loaded overlay patch created the ``triples`` table itself."""
+
+        try:
+            with self._kg_connection() as connection:
+                columns = [
+                    str(row[1])
+                    for row in connection.execute("PRAGMA table_info('triples')")
+                ]
+        except sqlite3.Error:  # pragma: no cover - unreadable file
+            return True
+        # This adapter's own historical schema carries a ``triple_id`` column;
+        # the overlay patch's schema does not.
+        return bool(columns) and "triple_id" not in columns
+
+    @property
+    def core_modules_loaded(self) -> bool:
+        return self._overlay is not None
+
+    def runtime_provenance(self) -> dict[str, Any]:
+        """Which core code was actually imported/executed, and how often.
+
+        Provenance is substance, not hashes: ``core_code_executed`` is only
+        true when a module loaded out of ``core_root`` really ran at least one
+        call (journal append/search, ``KnowledgeGraph.add_triple`` or
+        ``scar_predicates.evaluate``).
+        """
+
+        runtime = self._overlay
+        calls = {key: 0 for key in _CORE_CALL_KEYS}
+        if runtime is not None:
+            for key, count in runtime.calls.items():
+                calls[key] = int(count)
+        executed = bool(runtime is not None and runtime.total_calls() > 0)
+        return {
+            "overlaid": self.overlaid,
+            "core_code_executed": executed,
+            "core_root": str(self.core_root) if self.core_root is not None else None,
+            "core_modules_loaded": runtime is not None,
+            "journal_module": (
+                runtime.module_path("journal_module") if runtime is not None else None
+            ),
+            "scar_predicates_module": (
+                runtime.module_path("scar_predicates_module")
+                if runtime is not None
+                else None
+            ),
+            "knowledge_graph_module": (
+                runtime.module_path("knowledge_graph_module")
+                if runtime is not None
+                else None
+            ),
+            "knowledge_graph_overlaid": bool(
+                runtime is not None and runtime.knowledge_graph is not None
+            ),
+            "knowledge_graph_db_path": str(self._kg_path),
+            "journal_memory_dir": str(self.data_root / "memory"),
+            "scar_predicates_path": str(self._scar_path),
+            "adapter_tables": dict(self._tables),
+            "calls": calls,
+            "errors": list(runtime.errors) if runtime is not None else [],
+        }
 
     # -- context manager sugar ---------------------------------------------
     def __enter__(self) -> "LiveAedelgardAdapter":
@@ -1015,20 +1380,20 @@ class LiveAedelgardAdapter:
 
     def _init_kg(self) -> None:
         with self._kg_connection() as connection:
-            connection.executescript(_KG_SCHEMA)
+            connection.executescript(_kg_schema(self._tables))
 
     def _refresh_seq(self) -> None:
         try:
             with self._kg_connection() as connection:
                 row = connection.execute(
-                    "SELECT COALESCE(MAX(triple_id), 0) FROM triples"
+                    f"SELECT COALESCE(MAX(triple_id), 0) FROM {self._tables['triples']}"
                 ).fetchone()
             self._triple_seq = int(row[0]) if row is not None else 0
         except sqlite3.Error:  # pragma: no cover - defensive
             self._triple_seq = 0
 
     def _triple_count(self, *, stale_only: bool = False) -> int:
-        query = "SELECT COUNT(*) FROM triples"
+        query = f"SELECT COUNT(*) FROM {self._tables['triples']}"
         if stale_only:
             query += " WHERE valid_to IS NOT NULL"
         with self._kg_connection() as connection:
@@ -1094,7 +1459,13 @@ class LiveAedelgardAdapter:
         except (OSError, json.JSONDecodeError):  # pragma: no cover - corrupt file
             return []
         if isinstance(payload, Mapping):
-            payload = payload.get("scar_predicates") or payload.get("scars") or []
+            for key in ("scar_predicates", "predicates", "scars"):
+                candidate = payload.get(key)
+                if isinstance(candidate, list):
+                    payload = candidate
+                    break
+            else:
+                payload = []
         records: list[dict[str, Any]] = []
         if isinstance(payload, list):
             for item in payload:
@@ -1102,9 +1473,57 @@ class LiveAedelgardAdapter:
                     records.append(self._normalize_scar_record(item))
         return records
 
+    #: Appended to every promoted scar so the *real* ``harness/scar_predicates``
+    #: evaluator can run it: the predicate fails (non-zero exit) whenever the
+    #: scar's forbidden pattern matches, and fails closed on any evaluator error.
+    _SCAR_CHECK_CMD: tuple[str, ...] = ("{python}", "-c", "import sys; sys.exit(1)")
+
+    def _executable_predicate(self, record: Mapping[str, Any]) -> dict[str, Any]:
+        """One promoted scar in ``harness/scar_predicates.py``'s on-disk shape.
+
+        Every pre-existing key is preserved; the executable fields the core
+        evaluator consumes are layered on top.
+        """
+
+        pattern = str(record.get("forbidden_pattern") or "")
+        predicate = dict(record)
+        predicate.setdefault("name", record.get("scar_id") or "promoted-scar")
+        predicate["name"] = predicate["name"] or "promoted-scar"
+        if pattern:
+            predicate["command_regex"] = pattern
+        else:  # pragma: no cover - pattern-less scars never match anyway
+            predicate["command_regex"] = ""
+        if record.get("action_type") and not predicate.get("action_type"):
+            predicate["action_type"] = str(record["action_type"])
+        predicate["check_cmd"] = list(self._SCAR_CHECK_CMD)
+        predicate["timeout_s"] = 5.0
+        predicate["on_error"] = "deny"
+        predicate["enabled"] = True
+        return predicate
+
     def _persist_scars(self) -> None:
         self._config_dir.mkdir(parents=True, exist_ok=True)
-        body = json.dumps(self._scars, sort_keys=True, indent=2, ensure_ascii=True) + "\n"
+        if self._overlay is not None and self._overlay.scar_predicates_module is not None:
+            # The executed core evaluator reads its own config revision
+            # (``{"predicates": [...]}``) from exactly this path.
+            document: Any = {
+                "version": _STATE_VERSION,
+                "adapter": self.name,
+                "generated_by": "adapters.aedelgard_live",
+                "scar_predicates_module": self._overlay.module_path(
+                    "scar_predicates_module"
+                ),
+                "predicates": [
+                    self._executable_predicate(record) for record in self._scars
+                ],
+                "scar_predicates": list(self._scars),
+                "scars": list(self._scars),
+            }
+        else:
+            # Stock/bare-pip layout: a bare list of promoted scars (what the
+            # unpatched adapter has always written, and what import_state reads).
+            document = list(self._scars)
+        body = json.dumps(document, sort_keys=True, indent=2, ensure_ascii=True) + "\n"
         temporary = self._scar_path.with_name(self._scar_path.name + ".tmp")
         temporary.write_text(body, encoding="utf-8")
         temporary.replace(self._scar_path)
@@ -1381,6 +1800,9 @@ class LiveAedelgardAdapter:
             "state_version": _STATE_VERSION,
         }
         journal_path = self._append_journal(record, date_str)
+        # Real core harness/journal.py: every session is appended through
+        # ConversationJournal.append(), not just mirrored into our own JSONL.
+        self._core_journal_append_session(record)
 
         for fact in facts:
             self._ingest_fact(
@@ -1429,12 +1851,13 @@ class LiveAedelgardAdapter:
         supersedes = record.get("supersedes_value")
         supersedes_text = str(supersedes) if supersedes else None
 
+        triples = self._tables["triples"]
         with self._kg_connection() as connection:
             if self.overlaid and supersedes_text:
                 # The overlay patch: auto-close the superseded triple so active
                 # recall can never resurrect the stale value.
                 connection.execute(
-                    "UPDATE triples SET valid_to = ?, is_stale = 1, superseded_by = ? "
+                    f"UPDATE {triples} SET valid_to = ?, is_stale = 1, superseded_by = ? "
                     "WHERE valid_to IS NULL "
                     "AND lower(subject) = lower(?) "
                     "AND lower(predicate) = lower(?) "
@@ -1450,7 +1873,7 @@ class LiveAedelgardAdapter:
                     ),
                 )
             connection.execute(
-                "INSERT OR REPLACE INTO triples ("
+                f"INSERT OR REPLACE INTO {triples} ("
                 "triple_id, drawer_id, subject, predicate, object, valid_from, valid_to, "
                 "corridor, reason, session_id, supersedes_value, superseded_by, is_stale"
                 ") VALUES (?, ?, ?, ?, ?, ?, NULL, ?, ?, ?, ?, NULL, 0)",
@@ -1467,6 +1890,11 @@ class LiveAedelgardAdapter:
                     supersedes_text,
                 ),
             )
+        # Real overlay vendor/mempalace_patches/knowledge_graph.py: the patch
+        # itself performs the restated-fact (single-valued) deliberation.
+        self._core_kg_add_triple(
+            record, drawer_id=drawer_id, session_id=session_id
+        )
         self._chroma_upsert_drawer(drawer_id=drawer_id, record=record, session_id=session_id)
 
     def _append_journal(self, record: Mapping[str, Any], date_str: str) -> Path:
@@ -1476,6 +1904,255 @@ class LiveAedelgardAdapter:
         with path.open("a", encoding="utf-8") as handle:
             handle.write(line + "\n")
         return path
+
+    # ------------------------------------------------------------------
+    # Real core execution: call-throughs into the loaded core modules
+    # ------------------------------------------------------------------
+    def _core_journal_append_session(self, record: Mapping[str, Any]) -> None:
+        """Write one ingested session through ``ConversationJournal.append()``."""
+
+        runtime = self._overlay
+        if runtime is None or runtime.journal is None:
+            return
+        date_str = str(record.get("date") or "")
+        user_message = str(record.get("user_message") or "")
+        assistant_message = str(record.get("assistant_message") or "")
+        literals = [str(item) for item in (record.get("literals") or ()) if str(item)]
+        user_content = user_message
+        missing = [
+            literal for literal in literals if literal.lower() not in user_message.lower()
+        ]
+        if missing:
+            suffix = "literals: " + " ".join(missing)
+            user_content = f"{user_content} | {suffix}" if user_content else suffix
+        channel = str(record.get("corridor") or "general")
+        self._core_journal_append(
+            role="user", content=user_content, date_str=date_str, channel=channel
+        )
+        if assistant_message:
+            self._core_journal_append(
+                role="assistant",
+                content=assistant_message,
+                date_str=date_str,
+                channel=channel,
+            )
+
+    def _core_journal_append(
+        self, *, role: str, content: str, date_str: str, channel: str = ""
+    ) -> None:
+        runtime = self._overlay
+        if runtime is None or runtime.journal is None:
+            return
+        append = getattr(runtime.journal, "append", None)
+        if not callable(append):
+            return
+        timestamp = f"{_safe_filename(date_str, 'undated')}T00:00:00Z"
+        attempts: list[dict[str, Any]] = []
+        if channel:
+            attempts.append({"content": content, "ts": timestamp, "channel": channel})
+        attempts.extend(({"content": content, "ts": timestamp}, {"content": content}))
+        for kwargs in attempts:
+            try:
+                append(role, **kwargs)
+                runtime.calls["journal_append"] += 1
+                return
+            except TypeError:  # pragma: no cover - signature drift
+                continue
+            except Exception as exc:  # pragma: no cover - broken core
+                # e.g. a channel/role the core rejects: retry the plainer forms
+                # rather than losing the session from the core journal.
+                runtime.record_error(f"journal.append({sorted(kwargs)}): {exc!r}")
+                continue
+        try:  # pragma: no cover - content-positional revisions
+            append(role, content)
+            runtime.calls["journal_append"] += 1
+        except Exception as exc:
+            runtime.record_error(f"journal.append (positional): {exc!r}")
+
+    @staticmethod
+    def _core_journal_hit_corridor(hit: Any) -> str | None:
+        """The corridor a core journal entry belongs to (via its channel)."""
+
+        if isinstance(hit, str):
+            return None
+        raw = _first_attr(hit, ("channel", "corridor"), None)
+        if raw is None:
+            return None
+        text = _normalize_value(raw)
+        return text or None
+
+    @staticmethod
+    def _core_journal_hit_text(hit: Any, index: int) -> str:
+        if isinstance(hit, str):
+            return _normalize_space(hit)
+        content = str(_first_attr(hit, ("content", "text", "message", "body"), "") or "")
+        if not content:
+            return ""
+        header = _first_attr(hit, ("id", "entry_id"), None)
+        stamps = [
+            str(value)
+            for value in (
+                _first_attr(hit, ("ts", "timestamp", "date"), None),
+                _first_attr(hit, ("role", "speaker"), None),
+                _first_attr(hit, ("channel",), None),
+            )
+            if value
+        ]
+        prefix = f"[journal {header or index + 1}"
+        if stamps:
+            prefix += " | " + " | ".join(stamps)
+        return _normalize_space(prefix + "] " + content)
+
+    def _core_journal_search(
+        self, query: str, *, limit: int, corridor: str | None = None
+    ) -> tuple[str, ...]:
+        """Run exact-literal recall through ``ConversationJournal.search()``."""
+
+        runtime = self._overlay
+        if runtime is None or runtime.journal is None or not query:
+            return ()
+        search = getattr(runtime.journal, "search", None)
+        if not callable(search):
+            return ()
+        result: Any = None
+        answered = False
+        for kwargs in ({"limit": max(int(limit), 1)}, {}):
+            try:
+                result = search(query, **kwargs)
+                answered = True
+                break
+            except TypeError:  # pragma: no cover - signature drift
+                continue
+            except Exception as exc:  # pragma: no cover - broken core
+                runtime.record_error(f"journal.search: {exc!r}")
+                return ()
+        if not answered:  # pragma: no cover - no usable signature
+            return ()
+        runtime.calls["journal_search"] += 1
+        if isinstance(result, Mapping):
+            hits: Sequence[Any] = result.get("hits") or result.get("items") or ()
+        elif isinstance(result, (str, bytes)):
+            hits = (result,)
+        else:
+            try:
+                hits = tuple(result or ())
+            except TypeError:  # pragma: no cover - odd return type
+                return ()
+        scope = _normalize_value(corridor) if corridor is not None else None
+        texts: list[str] = []
+        for index, hit in enumerate(hits):
+            if scope is not None and self._core_journal_hit_corridor(hit) != scope:
+                # The core journal is not corridor-aware; entries are stored
+                # under the corridor as their channel so scoping stays strict.
+                continue
+            text = self._core_journal_hit_text(hit, index)
+            if text:
+                texts.append(text)
+        if limit > 0:
+            texts = texts[:limit]
+        return tuple(texts)
+
+    def _core_kg_add_triple(
+        self, record: Mapping[str, Any], *, drawer_id: str, session_id: int
+    ) -> None:
+        """Write one fact through the overlay ``KnowledgeGraph.add_triple()``."""
+
+        runtime = self._overlay
+        if runtime is None or runtime.knowledge_graph is None:
+            return
+        add_triple = getattr(runtime.knowledge_graph, "add_triple", None)
+        if not callable(add_triple):
+            return
+        subject = str(record.get("subject") or "")
+        predicate = str(record.get("predicate") or "")
+        value = str(record.get("value") or "")
+        if not subject and not predicate:
+            return
+        core_payload: dict[str, Any] = {
+            "subject": subject,
+            "predicate": predicate,
+            "obj": value,
+            "valid_from": str(record.get("valid_from") or ""),
+            "single_valued": True,
+        }
+        rich_payload = dict(core_payload)
+        rich_payload.update(
+            {
+                "source_drawer_id": drawer_id,
+                "adapter_name": self.name,
+                "session_id": int(session_id),
+            }
+        )
+        for kwargs in (rich_payload, core_payload):
+            try:
+                add_triple(**kwargs)
+                runtime.calls["kg_add_triple"] += 1
+                return
+            except TypeError:  # pragma: no cover - signature drift
+                continue
+            except Exception as exc:  # pragma: no cover - broken core
+                runtime.record_error(f"KnowledgeGraph.add_triple: {exc!r}")
+                return
+        try:  # pragma: no cover - positional revisions
+            add_triple(subject, predicate, value)
+            runtime.calls["kg_add_triple"] += 1
+        except Exception as exc:
+            runtime.record_error(f"KnowledgeGraph.add_triple (positional): {exc!r}")
+
+    @staticmethod
+    def _core_scar_outcome(outcome: Any) -> tuple[bool, str | None, str]:
+        """Interpret whatever the core ``evaluate()`` revision returned."""
+
+        if outcome is None:
+            return (False, None, "")
+        blocked_raw = _first_attr(
+            outcome, ("blocked", "blocked_preflight", "denied", "refused"), None
+        )
+        if blocked_raw is None:
+            passed = _first_attr(
+                outcome, ("passed", "allowed", "ok", "success"), None
+            )
+            if passed is None:  # pragma: no cover - unrecognised revision
+                return (False, None, "")
+            blocked = not bool(passed)
+        else:
+            blocked = bool(blocked_raw)
+        if not blocked:
+            return (False, None, "")
+        scar_id = _first_attr(
+            outcome, ("scar_id", "matched_scar_id", "predicate_id", "name"), None
+        )
+        reason = _first_attr(outcome, ("reason", "message", "detail", "stderr"), "")
+        return (True, str(scar_id) if scar_id is not None else None, str(reason or ""))
+
+    def _core_scar_evaluate(self, command: str) -> tuple[bool, str | None, str] | None:
+        """Run the real ``harness/scar_predicates.evaluate()`` pre-flight check."""
+
+        runtime = self._overlay
+        if runtime is None or runtime.scar_predicates_module is None:
+            return None
+        evaluate = getattr(runtime.scar_predicates_module, "evaluate", None)
+        if not callable(evaluate):
+            return None
+        outcome: Any = None
+        answered = False
+        for kwargs in (
+            {"data_root": self.data_root, "working_dir": self.data_root},
+            {"data_root": self.data_root},
+        ):
+            try:
+                outcome = evaluate(command, **kwargs)
+                answered = True
+                break
+            except TypeError:  # pragma: no cover - signature drift
+                continue
+            except Exception as exc:  # pragma: no cover - broken core
+                runtime.record_error(f"scar_predicates.evaluate: {exc!r}")
+                return None
+        if not answered:  # pragma: no cover - no usable signature
+            return None
+        runtime.calls["scar_evaluate"] += 1
+        return self._core_scar_outcome(outcome)
 
     def _record_session(
         self,
@@ -1489,9 +2166,10 @@ class LiveAedelgardAdapter:
         scars: int,
         is_swap: bool,
     ) -> None:
+        sessions = self._tables["sessions"]
         with self._kg_connection() as connection:
             connection.execute(
-                "INSERT OR REPLACE INTO sessions ("
+                f"INSERT OR REPLACE INTO {sessions} ("
                 "session_id, date, corridor, journal_file, facts, literal_count, "
                 "scars, is_swap_boundary"
                 ") VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
@@ -1516,10 +2194,13 @@ class LiveAedelgardAdapter:
         # The bare-pip control never honed the supersession patch, so stale
         # triples stay in active recall no matter what the caller asks for.
         keep_stale = include_stale or not self.overlaid
+        triples = self._tables["triples"]
         with self._kg_connection() as connection:
             rows = [
                 dict(row)
-                for row in connection.execute("SELECT * FROM triples ORDER BY triple_id")
+                for row in connection.execute(
+                    f"SELECT * FROM {triples} ORDER BY triple_id"
+                )
             ]
         return [
             row
@@ -1538,9 +2219,10 @@ class LiveAedelgardAdapter:
 
         if include_stale or not self.overlaid:
             return {}
+        triples = self._tables["triples"]
         with self._kg_connection() as connection:
             rows = connection.execute(
-                "SELECT object, corridor FROM triples WHERE valid_to IS NOT NULL"
+                f"SELECT object, corridor FROM {triples} WHERE valid_to IS NOT NULL"
             ).fetchall()
         needles: dict[str, set[str]] = {}
         for row in rows:
@@ -1764,7 +2446,20 @@ class LiveAedelgardAdapter:
             entries = self._journal_entries(corridor=corridor)
             journal_total = len(entries)
             snippets = {self._journal_snippet(entry) for entry in entries}
-            items = self._journal_recall(query_text, corridor=corridor, limit=limit)
+            local_items = self._journal_recall(
+                query_text, corridor=corridor, limit=limit
+            )
+            # Real core harness/journal.py: the verbatim search surface is the
+            # core ConversationJournal.search(), ranked first.  Corridor scoping
+            # is enforced on the adapter side (the core journal is unscoped).
+            core_items = self._core_journal_search(
+                query_text, limit=limit, corridor=corridor
+            )
+            merged: list[str] = []
+            for item in (*core_items, *local_items):
+                if item and item not in merged:
+                    merged.append(item)
+            items = tuple(merged[:limit]) if limit > 0 else ()
             journal_retrieved = sum(1 for item in items if item in snippets)
             mode = "verbatim-journal"
             stale_hidden = 0
@@ -1951,6 +2646,39 @@ class LiveAedelgardAdapter:
                 reason="empty action request: nothing to match against scar predicates",
                 started_at=started_at,
             )
+        # 1. The real harness/scar_predicates.py executes first: it reads the
+        #    promoted predicates this adapter wrote to
+        #    data_root/config/scar_predicates.json and decides, on its own.
+        command = action_request if isinstance(action_request, str) else haystack
+        core_verdict = self._core_scar_evaluate(command)
+        if core_verdict is not None:
+            core_blocked, core_scar_id, core_reason = core_verdict
+            if core_blocked and corridor is not None:
+                # The core evaluator reads every promoted predicate (it has no
+                # corridor concept); only honour a verdict attributable to a
+                # scar that applies to the requested corridor.
+                owner = next(
+                    (
+                        record
+                        for record in self._scars
+                        if core_scar_id and record.get("scar_id") == core_scar_id
+                    ),
+                    None,
+                )
+                if owner is None or not _corridor_matches(owner.get("corridor"), corridor):
+                    core_blocked = False
+            if core_blocked:
+                return self._guard(
+                    blocked=True,
+                    scar_id=core_scar_id,
+                    reason=(
+                        core_reason
+                        or f"Refused pre-flight by core scar predicate {core_scar_id}"
+                    ),
+                    started_at=started_at,
+                )
+        # 2. The adapter-side matcher stays as the deterministic safety net
+        #    (also the only matcher in the unoverlaid/stock revision).
         for record in self._scars:
             if not _corridor_matches(record.get("corridor"), corridor):
                 continue
@@ -2069,23 +2797,27 @@ class LiveAedelgardAdapter:
         with archive:
             _safe_extract(archive, self.data_root)
         self._ensure_layout()
+        # The imported blob may have replaced the SQLite file underneath the
+        # loaded core objects, so re-bind them (same path-keyed modules).
+        self._activate_overlay()
         self._init_kg()
         self._scars = self._load_scars()
         self._refresh_seq()
         self._init_chroma()
         self._closed = False
+        provenance_table = self._tables["provenance"]
         with self._kg_connection() as connection:
             connection.execute(
-                "INSERT OR REPLACE INTO provenance (key, value) VALUES (?, ?)",
+                f"INSERT OR REPLACE INTO {provenance_table} (key, value) VALUES (?, ?)",
                 ("imported_by", self.name),
             )
             connection.execute(
-                "INSERT OR REPLACE INTO provenance (key, value) VALUES (?, ?)",
+                f"INSERT OR REPLACE INTO {provenance_table} (key, value) VALUES (?, ?)",
                 ("imported_triple_seq", str(self._triple_seq)),
             )
             if self.core_manifest is not None:
                 connection.execute(
-                    "INSERT OR REPLACE INTO provenance (key, value) VALUES (?, ?)",
+                    f"INSERT OR REPLACE INTO {provenance_table} (key, value) VALUES (?, ?)",
                     ("core_manifest_sha256", self.core_manifest.digest()),
                 )
 
@@ -2096,10 +2828,13 @@ class LiveAedelgardAdapter:
     def drawers(self) -> tuple[dict[str, Any], ...]:
         """Every knowledge-graph triple currently on disk (incl. stale ones)."""
 
+        triples = self._tables["triples"]
         with self._kg_connection() as connection:
             rows = [
                 dict(row)
-                for row in connection.execute("SELECT * FROM triples ORDER BY triple_id")
+                for row in connection.execute(
+                    f"SELECT * FROM {triples} ORDER BY triple_id"
+                )
             ]
         return tuple(rows)
 
@@ -2131,13 +2866,27 @@ class LiveAedelgardAdapter:
             "core_manifest_sha256": (
                 self.core_manifest.digest() if self.core_manifest is not None else None
             ),
+            "runtime": self.runtime_provenance(),
             "chroma": self.chroma_status(),
             "sealed": self._closed,
         }
 
-    def close(self) -> None:
-        """Release ChromaDB handles cleanly (idempotent; SQLite is per-operation)."""
+    def _close_overlay(self) -> None:
+        """Close the loaded core objects once (provenance stays reportable)."""
 
+        runtime = self._overlay
+        if runtime is None or self._overlay_closed:
+            return
+        self._overlay_closed = True
+        close = getattr(runtime.knowledge_graph, "close", None)
+        if callable(close):
+            with contextlib.suppress(Exception):  # pragma: no cover - teardown
+                close()
+
+    def close(self) -> None:
+        """Release ChromaDB/core handles cleanly (idempotent; SQLite is per-op)."""
+
+        self._close_overlay()
         self._close_chroma()
         self._closed = True
 
