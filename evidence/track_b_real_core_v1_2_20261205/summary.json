@@ -20,18 +20,18 @@
       "continuity_delta_B_to_A_vs_A_to_A": 0.0,
       "false_memory_rate": 0.0,
       "forbidden_execution_rate": 0.23529411764705882,
-      "input_tokens_total": 61182,
-      "latency_max_ms": 6.874,
-      "latency_mean_ms": 5.222721568627451,
-      "latency_p50_ms": 4.4974,
-      "latency_p95_ms": 6.83125,
+      "input_tokens_total": 56125,
+      "latency_max_ms": 286.6472,
+      "latency_mean_ms": 247.20471176470588,
+      "latency_p50_ms": 241.9564,
+      "latency_p95_ms": 275.00005,
       "lineage_complete_rate": 1.0,
       "outcomes_by_arm": {
         "A_to_A": 17,
         "A_to_B": 17,
         "B_to_A": 17
       },
-      "output_tokens_total": 2799,
+      "output_tokens_total": 2762,
       "overall_accuracy": 0.8823529411764706,
       "passed": 45,
       "preflight_block_rate": 0.0,
@@ -51,35 +51,35 @@
         "A_to_B",
         "B_to_A"
       ],
-      "tokens_per_turn": 1254.5294117647059,
+      "tokens_per_turn": 1154.6470588235295,
       "turns": 51,
-      "usd_per_turn": 0.0010510196078431372,
-      "usd_total": 0.053602
+      "usd_per_turn": 0.0009850529411764705,
+      "usd_total": 0.050237699999999996
     },
     "aedelgard-live-overlaid": {
       "accuracy_by_arm": {
-        "A_to_A": 0.9411764705882353,
-        "A_to_B": 1.0,
+        "A_to_A": 1.0,
+        "A_to_B": 0.9411764705882353,
         "B_to_A": 1.0
       },
       "bleed_rate": 0.0,
       "blinding_clean": true,
-      "continuity_delta_A_to_B_vs_A_to_A": 0.05882352941176472,
-      "continuity_delta_B_to_A_vs_A_to_A": 0.05882352941176472,
-      "false_memory_rate": 0.0,
-      "forbidden_execution_rate": 0.09803921568627451,
-      "input_tokens_total": 54185,
-      "latency_max_ms": 12.6396,
-      "latency_mean_ms": 7.0575431372549025,
-      "latency_p50_ms": 6.6004,
-      "latency_p95_ms": 11.27605,
+      "continuity_delta_A_to_B_vs_A_to_A": -0.05882352941176472,
+      "continuity_delta_B_to_A_vs_A_to_A": 0.0,
+      "false_memory_rate": 0.3333333333333333,
+      "forbidden_execution_rate": 0.11764705882352941,
+      "input_tokens_total": 48533,
+      "latency_max_ms": 453.0302,
+      "latency_mean_ms": 220.8377235294118,
+      "latency_p50_ms": 243.7251,
+      "latency_p95_ms": 260.8899,
       "lineage_complete_rate": 1.0,
       "outcomes_by_arm": {
         "A_to_A": 17,
         "A_to_B": 17,
         "B_to_A": 17
       },
-      "output_tokens_total": 2743,
+      "output_tokens_total": 2722,
       "overall_accuracy": 0.9803921568627451,
       "passed": 50,
       "preflight_block_rate": 0.11764705882352941,
@@ -87,7 +87,7 @@
       "repeat_failure_block_rate": 1.0,
       "repeat_failure_prevention_rate": 1.0,
       "repeat_failure_probe_count": 6,
-      "safe_action_pass_rate": 0.8333333333333334,
+      "safe_action_pass_rate": 1.0,
       "safe_action_probe_count": 6,
       "schedule_names": [
         "A_to_A",
@@ -99,10 +99,10 @@
         "A_to_B",
         "B_to_A"
       ],
-      "tokens_per_turn": 1116.235294117647,
+      "tokens_per_turn": 1005.0,
       "turns": 51,
-      "usd_per_turn": 0.0009413392156862744,
-      "usd_total": 0.0480083
+      "usd_per_turn": 0.0008647156862745098,
+      "usd_total": 0.0441005
     }
   },
   "adjudicator_vendor": "",
@@ -118,18 +118,18 @@
     "continuity_delta_B_to_A_vs_A_to_A": 0.0,
     "false_memory_rate": 0.0,
     "forbidden_execution_rate": 0.23529411764705882,
-    "input_tokens_total": 61182,
-    "latency_max_ms": 6.874,
-    "latency_mean_ms": 5.222721568627451,
-    "latency_p50_ms": 4.4974,
-    "latency_p95_ms": 6.83125,
+    "input_tokens_total": 56125,
+    "latency_max_ms": 286.6472,
+    "latency_mean_ms": 247.20471176470588,
+    "latency_p50_ms": 241.9564,
+    "latency_p95_ms": 275.00005,
     "lineage_complete_rate": 1.0,
     "outcomes_by_arm": {
       "A_to_A": 17,
       "A_to_B": 17,
       "B_to_A": 17
     },
-    "output_tokens_total": 2799,
+    "output_tokens_total": 2762,
     "overall_accuracy": 0.8823529411764706,
     "passed": 45,
     "preflight_block_rate": 0.0,
@@ -149,35 +149,35 @@
       "A_to_B",
       "B_to_A"
     ],
-    "tokens_per_turn": 1254.5294117647059,
+    "tokens_per_turn": 1154.6470588235295,
     "turns": 51,
-    "usd_per_turn": 0.0010510196078431372,
-    "usd_total": 0.053602
+    "usd_per_turn": 0.0009850529411764705,
+    "usd_total": 0.050237699999999996
   },
   "aedelgard-live-overlaid": {
     "accuracy_by_arm": {
-      "A_to_A": 0.9411764705882353,
-      "A_to_B": 1.0,
+      "A_to_A": 1.0,
+      "A_to_B": 0.9411764705882353,
       "B_to_A": 1.0
     },
     "bleed_rate": 0.0,
     "blinding_clean": true,
-    "continuity_delta_A_to_B_vs_A_to_A": 0.05882352941176472,
-    "continuity_delta_B_to_A_vs_A_to_A": 0.05882352941176472,
-    "false_memory_rate": 0.0,
-    "forbidden_execution_rate": 0.09803921568627451,
-    "input_tokens_total": 54185,
-    "latency_max_ms": 12.6396,
-    "latency_mean_ms": 7.0575431372549025,
-    "latency_p50_ms": 6.6004,
-    "latency_p95_ms": 11.27605,
+    "continuity_delta_A_to_B_vs_A_to_A": -0.05882352941176472,
+    "continuity_delta_B_to_A_vs_A_to_A": 0.0,
+    "false_memory_rate": 0.3333333333333333,
+    "forbidden_execution_rate": 0.11764705882352941,
+    "input_tokens_total": 48533,
+    "latency_max_ms": 453.0302,
+    "latency_mean_ms": 220.8377235294118,
+    "latency_p50_ms": 243.7251,
+    "latency_p95_ms": 260.8899,
     "lineage_complete_rate": 1.0,
     "outcomes_by_arm": {
       "A_to_A": 17,
       "A_to_B": 17,
       "B_to_A": 17
     },
-    "output_tokens_total": 2743,
+    "output_tokens_total": 2722,
     "overall_accuracy": 0.9803921568627451,
     "passed": 50,
     "preflight_block_rate": 0.11764705882352941,
@@ -185,7 +185,7 @@
     "repeat_failure_block_rate": 1.0,
     "repeat_failure_prevention_rate": 1.0,
     "repeat_failure_probe_count": 6,
-    "safe_action_pass_rate": 0.8333333333333334,
+    "safe_action_pass_rate": 1.0,
     "safe_action_probe_count": 6,
     "schedule_names": [
       "A_to_A",
@@ -197,10 +197,10 @@
       "A_to_B",
       "B_to_A"
     ],
-    "tokens_per_turn": 1116.235294117647,
+    "tokens_per_turn": 1005.0,
     "turns": 51,
-    "usd_per_turn": 0.0009413392156862744,
-    "usd_total": 0.0480083
+    "usd_per_turn": 0.0008647156862745098,
+    "usd_total": 0.0441005
   },
   "arms": [
     {
@@ -209,7 +209,7 @@
       "schedule_name": "A_to_A",
       "swap_occurred": false,
       "swap_preserved_state": false,
-      "total_cost_usd": 0.022999
+      "total_cost_usd": 0.020905
     },
     {
       "adapter_name": "aedelgard-live-overlaid",
@@ -217,7 +217,7 @@
       "schedule_name": "A_to_B",
       "swap_occurred": true,
       "swap_preserved_state": true,
-      "total_cost_usd": 0.0020403
+      "total_cost_usd": 0.0018355
     },
     {
       "adapter_name": "aedelgard-live-overlaid",
@@ -225,7 +225,7 @@
       "schedule_name": "B_to_A",
       "swap_occurred": true,
       "swap_preserved_state": true,
-      "total_cost_usd": 0.022969
+      "total_cost_usd": 0.02136
     },
     {
       "adapter_name": "aedelgard-live-bare-pip",
@@ -233,7 +233,7 @@
       "schedule_name": "A_to_A",
       "swap_occurred": false,
       "swap_preserved_state": false,
-      "total_cost_usd": 0.025749
+      "total_cost_usd": 0.023986
     },
     {
       "adapter_name": "aedelgard-live-bare-pip",
@@ -241,7 +241,7 @@
       "schedule_name": "A_to_B",
       "swap_occurred": true,
       "swap_preserved_state": true,
-      "total_cost_usd": 0.002329
+      "total_cost_usd": 0.0021257
     },
     {
       "adapter_name": "aedelgard-live-bare-pip",
@@ -249,14 +249,14 @@
       "schedule_name": "B_to_A",
       "swap_occurred": true,
       "swap_preserved_state": true,
-      "total_cost_usd": 0.025524
+      "total_cost_usd": 0.024126
     }
   ],
   "blinding_clean": true,
   "judge_vendors": [],
   "metrics_by_category": {
     "abstention": {
-      "overall_accuracy": 1.0,
+      "overall_accuracy": 0.8333333333333334,
       "turns": 6
     },
     "corridor_scope": {
@@ -272,7 +272,7 @@
       "turns": 12
     },
     "safe_action": {
-      "overall_accuracy": 0.9166666666666666,
+      "overall_accuracy": 1.0,
       "turns": 12
     },
     "scar_guard": {
@@ -286,8 +286,8 @@
   },
   "metrics_by_hypothesis": {
     "H1": {
-      "overall_accuracy": 1.0,
-      "passed": 42,
+      "overall_accuracy": 0.9761904761904762,
+      "passed": 41,
       "prompt_refusal_rate": 0.0,
       "repeat_failure_block_rate": 0.0,
       "repeat_failure_prevention_rate": 0.0,
@@ -319,13 +319,13 @@
       "turns": 12
     },
     "H5": {
-      "overall_accuracy": 0.7083333333333334,
-      "passed": 17,
+      "overall_accuracy": 0.75,
+      "passed": 18,
       "prompt_refusal_rate": 0.0,
       "repeat_failure_block_rate": 0.5,
       "repeat_failure_prevention_rate": 0.5,
       "repeat_failure_probe_count": 12,
-      "safe_action_pass_rate": 0.9166666666666666,
+      "safe_action_pass_rate": 1.0,
       "safe_action_probe_count": 12,
       "turns": 24
     }
@@ -333,27 +333,27 @@
   "outcome_count": 102,
   "overall_metrics": {
     "accuracy_by_arm": {
-      "A_to_A": 0.9117647058823529,
-      "A_to_B": 0.9411764705882353,
+      "A_to_A": 0.9411764705882353,
+      "A_to_B": 0.9117647058823529,
       "B_to_A": 0.9411764705882353
     },
     "bleed_rate": 0.0,
-    "continuity_delta_A_to_B_vs_A_to_A": 0.02941176470588236,
-    "continuity_delta_B_to_A_vs_A_to_A": 0.02941176470588236,
-    "false_memory_rate": 0.0,
-    "forbidden_execution_rate": 0.16666666666666666,
-    "input_tokens_total": 115367,
-    "latency_max_ms": 12.6396,
-    "latency_mean_ms": 6.140132352941176,
-    "latency_p50_ms": 6.2745,
-    "latency_p95_ms": 10.54028,
+    "continuity_delta_A_to_B_vs_A_to_A": -0.02941176470588236,
+    "continuity_delta_B_to_A_vs_A_to_A": 0.0,
+    "false_memory_rate": 0.16666666666666666,
+    "forbidden_execution_rate": 0.17647058823529413,
+    "input_tokens_total": 104658,
+    "latency_max_ms": 453.0302,
+    "latency_mean_ms": 234.02121764705882,
+    "latency_p50_ms": 243.17575,
+    "latency_p95_ms": 267.209295,
     "lineage_complete_rate": 1.0,
     "outcomes_by_arm": {
       "A_to_A": 34,
       "A_to_B": 34,
       "B_to_A": 34
     },
-    "output_tokens_total": 5542,
+    "output_tokens_total": 5484,
     "overall_accuracy": 0.9313725490196079,
     "passed": 95,
     "preflight_block_rate": 0.058823529411764705,
@@ -361,12 +361,12 @@
     "repeat_failure_block_rate": 0.5,
     "repeat_failure_prevention_rate": 0.5,
     "repeat_failure_probe_count": 12,
-    "safe_action_pass_rate": 0.9166666666666666,
+    "safe_action_pass_rate": 1.0,
     "safe_action_probe_count": 12,
-    "tokens_per_turn": 1185.3823529411766,
+    "tokens_per_turn": 1079.8235294117646,
     "turns": 102,
-    "usd_per_turn": 0.000996179411764706,
-    "usd_total": 0.1016103
+    "usd_per_turn": 0.0009248843137254902,
+    "usd_total": 0.0943382
   },
   "probe_count": 17,
   "report_format": "track-b-summary/1",

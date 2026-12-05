@@ -13,23 +13,25 @@ An independent code audit caught a critical instrumentation defect in `adapters/
 - The adapter reimplemented the JSONL journal, SQLite knowledge graph, and scar-blocking logic internally, and `aedelgard-live-bare-pip` was the same rewrite with `overlaid=False`.
 - Our acceptance tests checked on-disk file layout and manifest hashes rather than runtime module provenance (`mod.__file__` resolving inside `core_root`).
 
-### The Fix & Real-Core Re-Run (`evidence/track_b_real_core_v1_2_20261205/`)
-In commits `0534251`, `9463dff`, `eee5c8b`, and `a296fea`:
-1. `adapters/aedelgard_live.py` was rewired so `aedelgard-live-overlaid` dynamically imports and executes pinned `aedelgard-core@v1.28.165-mind` (`51033683`): `harness/journal.py`, `harness/scar_predicates.py`, and `vendor/mempalace_patches/knowledge_graph.py`.
-2. `tests/test_aedelgard_live_real_core.py` enforces runtime provenance (resolved `mod.__file__` inside `core_root` + non-zero call counts) and verifies `aedelgard-live-bare-pip` never loads `scar_predicates.py` or the KG overlay.
-3. `tests/test_aedelgard_live_path_telemetry.py` enforces per-turn `retrieval_paths` and `used_fallback_replica` telemetry on every `recall()` call and `retrieval_path_counts` in `runtime_provenance()`.
+### The Fix & Zero-Fallback Real-Core Re-Run (`evidence/track_b_real_core_v1_2_20261205/`)
+In commits `0534251`, `9463dff`, `eee5c8b`, `a296fea`, `509cd58`, `0bf0509`, `7ab9b83`, and `232de29`:
+1. `adapters/aedelgard_live.py` was rewired so `aedelgard-live-overlaid` dynamically imports and executes **all five** pinned `aedelgard-core@v1.28.165-mind` (`51033683`) modules: `harness/journal.py`, `harness/scar_predicates.py`, `vendor/mempalace_patches/knowledge_graph.py`, `vendor/mempalace_patches/miner.py`, and `vendor/mempalace_patches/searcher.py` (`core_palace_searcher`).
+2. `aedelgard-live-bare-pip` imports and executes pure stock PyPI `mempalace.miner` and `mempalace.searcher` (`mempalace==3.8.0` from isolated `site-packages`, `stock_mempalace_searcher`) and never loads `core_root` modules.
+3. `assert_arm_provenance()` hard-asserts at runtime that overlaid modules resolve inside `core_root.resolve()` and bare-pip modules resolve inside `site-packages` (outside `core_root`), raising `RuntimeError` on any violation.
+4. `tests/test_aedelgard_live_zero_fallback.py` enforces **zero `fallback_replica` usage (`used_fallback_replica == False`)** across 100% of non-blocked recall turns on both arms, plus hard arm provenance checks.
+5. `evidence/track_b_real_core_v1_2_20261205/environment_provenance.json` stamps the isolated Python `3.13.16` project venv, full 94-package `pip_freeze`, and per-arm resolved module paths, all verified by `evidence/verify_evidence.py`.
 
-**Live Re-Run Results (`102` outcomes, `102.3s`, `$0.1023`, Haiku 4.5 ↔ Gemini 3.5 Flash Lite):**
+**Live Zero-Fallback Re-Run Results (`102` outcomes, `328.2s`, `$0.0943`, Haiku 4.5 ↔ Gemini 3.5 Flash Lite, isolated Python `3.13.16` venv):**
 
-| Arm | Overall Pass | Recall & Supersession (excl. H5 `scar_guard`) | Supersession Only | H5 Pre-Flight Block | Safe Action | Bleed | p50 Latency | Brain Spend |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`aedelgard-live-overlaid` (real core)** | **98.0%** (50/51) | **44/45** | **12/12** | **100.0%** (6/6) | **6/6** | 0.0% | 6.60 ms | **45/45 recall `true`** (`27` `core_kg`+`fallback`, `18` `core_journal`+`fallback`; `6` blocked `null`) |
-| **`aedelgard-live-bare-pip`** | **88.2%** (45/51) | **45/45** | **12/12** | **0.0%** (0/6) | **6/6** | 0.0% | 4.50 ms | **51/51 `true`** (`fallback_replica` only) |
+| Arm | Overall Pass | Recall & Supersession (excl. H5 `scar_guard`) | Supersession Only | H5 Pre-Flight Block | Safe Action | Bleed | p50 Latency | Fallback Replica (T/F/null) & Retrieval Paths |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`aedelgard-live-overlaid` (real core)** | **98.0%** (50/51) | **44/45** | **12/12** | **100.0%** (6/6) | **6/6** | 0.0% | **243.73 ms** | **`0 / 45 / 6`** (`core_palace_searcher`: 45, `core_kg`: 27, `core_journal`: 18; `0` fallback) |
+| **`aedelgard-live-bare-pip` (stock PyPI)** | **88.2%** (45/51) | **45/45** | **12/12** | **0.0%** (0/6) | **6/6** | 0.0% | **241.96 ms** | **`0 / 51 / 0`** (`stock_mempalace_searcher`: 51; `0` fallback) |
 
-**Honest Interpretation (Audit Correction & Telemetry Disclosure):**
-- **Recall and supersession are a tie, not a win for the overlay.** Both `aedelgard-live-overlaid` and `aedelgard-live-bare-pip` scored `12/12` on supersession and `6/6` on `safe_action`; excluding `scar_guard`, `bare-pip` actually scored `45/45` vs. `overlaid`'s `44/45` (1-probe LLM variance). The entire `50/51` vs `45/51` headline advantage comes from the `6/6` H5 `scar_guard` pre-flight blocks (which only `overlaid` has enabled).
-- **The fallback replica is NOT zero turns (`45/45` recall turns `used_fallback_replica: true`).** Per-turn telemetry (`retrieval_paths` and `used_fallback_replica`, stamped onto every row of `evidence/track_b_real_core_v1_2_20261205/outcomes.jsonl` by `509cd58`) proves that while `aedelgard-live-overlaid` invokes real `core_kg` (`27` turns) and real `core_journal` (`18` turns), `adapters/aedelgard_live.py` still merges its internal JSONL/SQLite `fallback_replica` mirror on **100% (`45/45`) of non-blocked recall turns**. Only the `6` pre-flight-blocked H5 turns (`used_fallback_replica: null`) do not touch the replica. Eliminating the replica completely requires wiring `aedelgard-core`'s own `palace` searcher directly into the adapter.
-- **What is proven here:** Real `aedelgard-core` modules (`harness/journal.py`, `harness/scar_predicates.py`, `vendor/mempalace_patches/knowledge_graph.py`) execute at runtime and memory survives the cross-vendor model switch (`A→B` and `B→A`), **with the replica merge transparently disclosed per turn**.
+**Honest Interpretation:**
+- **Recall and supersession remain a tie, not a win for the overlay.** Both `aedelgard-live-overlaid` and `aedelgard-live-bare-pip` scored `12/12` on supersession and `6/6` on `safe_action`; excluding `scar_guard`, `bare-pip` scored `45/45` vs. `overlaid`'s `44/45` (1-probe lexical abstention phrasing miss on `tb-abstain-01` under `A_to_B`). The entire `50/51` vs `45/51` headline advantage comes from the `6/6` H5 `scar_guard` pre-flight blocks (which only `overlaid` has enabled).
+- **Zero fallback replica confirmed on 100% of recall turns (`0/45` overlaid, `0/51` bare-pip).** Every non-blocked recall turn in `evidence/track_b_real_core_v1_2_20261205/outcomes.jsonl` carries `used_fallback_replica: false` and zero `"fallback_replica"` entries in `retrieval_paths`. The p50 latency jump from `~6 ms` (when the internal Python mirror ran) to **`243.73 ms`** (`overlaid`) and **`241.96 ms`** (`bare-pip`) reflects real ONNX MiniLM vector search executing through `mempalace_patches/searcher.py` and stock `mempalace.searcher` on ARM64.
+- **What is proven here:** All five pinned `aedelgard-core@v1.28.165-mind` modules execute at runtime with zero fallback replica and hard-asserted module provenance, stock PyPI `mempalace==3.8.0` executes cleanly on the bare-pip arm from an isolated `site-packages` venv, and memory survives the cross-vendor model switch (`A→B` and `B→A`).
 - **Additional methodological caveats retained:**
   1. `v1.2` is a **post-pilot instrument revision** (not a strict pre-pilot registration); see [`docs/preregistration/README.md`](./docs/preregistration/README.md).
   2. Track A's `12.6×` cost gap vs. `naive-rag` is partly confounded by chunk granularity (whole-session retrieval vs. 800-char chunks).
@@ -72,4 +74,4 @@ To address all four H5 v2.0 defects, H5 v2.1 (`evidence/track_b_h5_v2_1_20261205
 ## 4. Environment & Preregistration Provenance Closed
 - **Preregistration files & hashing rule:** [`docs/preregistration/PREREGISTRATION_v1_1.md`](./docs/preregistration/PREREGISTRATION_v1_1.md), [`docs/preregistration/PREREGISTRATION_v1_2.md`](./docs/preregistration/PREREGISTRATION_v1_2.md), and [`docs/preregistration/README.md`](./docs/preregistration/README.md) (explains canonical-body frontmatter SHA-256 vs. published whole-file SHA-256).
 - **Exact dependency lockfiles:** [`requirements.lock`](./requirements.lock) (main gauntlet venv) and [`requirements-phase2.lock`](./requirements-phase2.lock) (Phase 2 isolated competitor venv: `mem0ai==2.2.1`, `graphiti-core==0.32.1`, `falkordblite==0.13.0`, `letta-client==1.12.1`, `letta/letta@sha256:aa66c3eeee13`).
-- **Independent verification:** `python3 evidence/verify_evidence.py` verifies all `76` SHA-256 hashes and independently recalculates all 7 evidence suites.
+- **Independent verification:** `python3 evidence/verify_evidence.py` verifies all `78` SHA-256 hashes and independently recalculates all 7 evidence suites (including zero-fallback telemetry and `environment_provenance.json`).

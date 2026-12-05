@@ -344,13 +344,52 @@ def verify_track_b_real_core() -> None:
         fb_true = sum(1 for o in arm_outs if o.get("used_fallback_replica") is True)
         fb_false = sum(1 for o in arm_outs if o.get("used_fallback_replica") is False)
         fb_null = sum(1 for o in arm_outs if o.get("used_fallback_replica") is None)
+        assert fb_true == 0, f"{arm}: expected zero fallback_replica turns, got {fb_true}"
+        for o in arm_outs:
+            paths = o.get("retrieval_paths") or []
+            assert "fallback_replica" not in paths, (
+                f"{arm} {o['probe_id']}: unexpected fallback_replica in retrieval_paths={paths}"
+            )
         print(
             f"  {arm:24s} | {passed:2d}/{len(rows)} ({100*acc:5.1f}%) | "
             f"H5_block={100*reported['repeat_failure_block_rate']:5.1f}% | "
             f"bleed={100*reported['bleed_rate']:4.1f}% | p50={reported['latency_p50_ms']:.2f}ms | "
             f"fallback_replica(T/F/null)={fb_true}/{fb_false}/{fb_null}"
         )
-    print("[OK] Track B Real-Core re-run verified from raw outcomes + scores.")
+
+    env_path = rc_dir / "environment_provenance.json"
+    assert env_path.is_file(), f"Missing {env_path}"
+    env_doc = json.loads(env_path.read_text(encoding="utf-8"))
+    assert env_doc.get("isolated_venv") is True, "isolated_venv must be True"
+    assert isinstance(env_doc.get("python_version"), str) and env_doc["python_version"]
+    freeze = env_doc.get("pip_freeze")
+    assert isinstance(freeze, list) and len(freeze) >= 10
+    assert "mempalace==3.8.0" in freeze, "mempalace==3.8.0 missing from pip_freeze"
+    assert "chromadb==1.5.8" in freeze, "chromadb==1.5.8 missing from pip_freeze"
+    arms_prov = env_doc.get("arms") or {}
+    ov = arms_prov.get("aedelgard-live-overlaid") or {}
+    bp = arms_prov.get("aedelgard-live-bare-pip") or {}
+    assert ov.get("provenance_verified") is True, "overlaid provenance_verified must be True"
+    assert bp.get("provenance_verified") is True, "bare-pip provenance_verified must be True"
+    for mod_key in (
+        "journal_module",
+        "scar_predicates_module",
+        "knowledge_graph_module",
+        "miner_module",
+        "searcher_module",
+    ):
+        val = str((ov.get("modules") or {}).get(mod_key) or "")
+        assert val.startswith("<core_root>/"), f"overlaid {mod_key} must resolve inside <core_root>/: {val!r}"
+    for mod_key in ("miner_module", "searcher_module"):
+        val = str((bp.get("modules") or {}).get(mod_key) or "")
+        assert "site-packages" in val and "<core_root>" not in val, (
+            f"bare-pip {mod_key} must resolve from site-packages outside <core_root>: {val!r}"
+        )
+    print(
+        f"  [PROVENANCE] python={env_doc['python_version']} | pip_freeze={len(freeze)} pkgs | "
+        f"overlaid=5/5 <core_root> | bare-pip=stock site-packages | zero_fallback=PASS"
+    )
+    print("[OK] Track B Real-Core re-run verified from raw outcomes + scores + environment provenance.")
 
 
 def verify_track_b_h5_v2() -> None:

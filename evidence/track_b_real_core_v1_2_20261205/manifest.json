@@ -10,53 +10,53 @@
       "schedule_name": "A_to_A",
       "swap_occurred": false,
       "swap_preserved_state": false,
-      "total_cost_usd": 0.022999
+      "total_cost_usd": 0.020905
     },
     {
       "adapter_name": "aedelgard-live-overlaid",
       "schedule_name": "A_to_B",
       "swap_occurred": true,
       "swap_preserved_state": true,
-      "total_cost_usd": 0.0020403
+      "total_cost_usd": 0.0018355
     },
     {
       "adapter_name": "aedelgard-live-overlaid",
       "schedule_name": "B_to_A",
       "swap_occurred": true,
       "swap_preserved_state": true,
-      "total_cost_usd": 0.022969
+      "total_cost_usd": 0.02136
     },
     {
       "adapter_name": "aedelgard-live-bare-pip",
       "schedule_name": "A_to_A",
       "swap_occurred": false,
       "swap_preserved_state": false,
-      "total_cost_usd": 0.025749
+      "total_cost_usd": 0.023986
     },
     {
       "adapter_name": "aedelgard-live-bare-pip",
       "schedule_name": "A_to_B",
       "swap_occurred": true,
       "swap_preserved_state": true,
-      "total_cost_usd": 0.002329
+      "total_cost_usd": 0.0021257
     },
     {
       "adapter_name": "aedelgard-live-bare-pip",
       "schedule_name": "B_to_A",
       "swap_occurred": true,
       "swap_preserved_state": true,
-      "total_cost_usd": 0.025524
+      "total_cost_usd": 0.024126
     }
   ],
   "artifact_bytes": {
-    "outcomes.jsonl": 56862,
-    "scores.jsonl": 29550,
-    "summary.json": 10712
+    "outcomes.jsonl": 57555,
+    "scores.jsonl": 29601,
+    "summary.json": 10684
   },
   "artifact_sha256": {
-    "outcomes.jsonl": "042b830b60d43efd506356e54b18bcb6f381d9d53b8a0933e9991cc7b246c11c",
-    "scores.jsonl": "91055ae319406cf99abffd14c58090a70aeec8a14bb8ebaae890e6151a3d644d",
-    "summary.json": "ec63cd1b3220fe802cbfead2df215a68633ff67ba4c30035f1b173c677821d6f"
+    "outcomes.jsonl": "b1a46f3e5604e14f12768acc84ffdcb5532d1e37e5a30d1287ff6d2a6b67b5e8",
+    "scores.jsonl": "04038b86b884edb0c3ce6ab2bd4e245d9248fda64b73fa1c4b0b38ac94e85a3e",
+    "summary.json": "76e0dea5d3976ee888355e2c2ee074013469a40494ab2ceafd5b4d2514cfe2f6"
   },
   "blinding_clean": true,
   "judge_vendors": [],
