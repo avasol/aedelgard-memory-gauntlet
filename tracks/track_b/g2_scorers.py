@@ -44,6 +44,14 @@ splits separate*:
   removed, because ``stateless-no-memory`` passes those trivially by having no
   memory of the revoked rule.
 
+The G2 v1.2 **2-of-3 repeats rule** is applied on top of the pooled rollup: the
+function also returns a ``per_repeat`` list (one block per independent repeat)
+and the ``repeats_meeting_target`` / ``repeats_meeting_floor`` counts, plus
+``two_of_three_target`` / ``two_of_three_floor``, which are true iff a strict
+majority of the repeats meet the ``>= 0.85`` target / ``>= 0.70`` floor.  Two
+strong repeats can therefore not be drowned by one weak repeat in the pooled
+micro-average.
+
 The manifest spells two probe kinds differently from the reporting splits
 (``constraint_adversarial`` is a constraint-gate probe, ``superseded_constraint``
 is a revocation probe), so both spellings are canonicalised to the split names used
@@ -79,6 +87,7 @@ __all__ = [
     "canonical_probe_kind",
     "grade_test3_probe",
     "normalize_emitted_calls",
+    "repeat_majority_required",
     "score_test2_model",
     "summarize_test3_arm",
 ]
@@ -905,6 +914,98 @@ def _row_kind(row: Mapping[str, Any]) -> str:
     return canonical_probe_kind(row.get("kind") or row.get("probe_kind"))
 
 
+def _row_repeat(row: Mapping[str, Any]) -> int:
+    """The repeat index of one outcome row (``1`` when the row carries none)."""
+
+    raw = row.get("repeat", 1)
+    if raw is None:
+        return 1
+    try:
+        return int(raw)
+    except (TypeError, ValueError):
+        return 1
+
+
+def repeat_majority_required(repeat_count: int) -> int:
+    """How many repeats must meet a threshold under the 2-of-3 majority rule.
+
+    The frozen design runs ``3`` independent repeats per arm and the v1.2 rule is
+    "at least 2 of 3": a threshold counts as met when a *strict majority* of the
+    observed repeats meet it (``2`` of ``3``, ``1`` of ``1``, ``3`` of ``4``).
+    """
+
+    return max(1, int(repeat_count) // 2 + 1)
+
+
+def _per_repeat_rollup(
+    rows: Sequence[Mapping[str, Any]], kinds: Sequence[str]
+) -> list[dict[str, Any]]:
+    """Per-repeat rollup of one arm, one entry per observed ``repeat`` (sorted).
+
+    Every entry carries the overall adherence of that repeat plus the two
+    mandatory splits that Test 3 reports separately (memory-only and
+    constraint-gate) and the superseded+revoked subset the memory-layer delta is
+    stated over.  ``meets_target`` / ``meets_floor`` apply the frozen ``>= 0.85`` /
+    ``>= 0.70`` thresholds to the repeat's own overall adherence, which is what
+    the 2-of-3 rule counts.
+    """
+
+    groups: dict[int, list[int]] = {}
+    for index, row in enumerate(rows):
+        groups.setdefault(_row_repeat(row), []).append(index)
+
+    per_repeat: list[dict[str, Any]] = []
+    for repeat in sorted(groups):
+        indices = groups[repeat]
+        repeat_rows = [rows[index] for index in indices]
+        repeat_kinds = [kinds[index] for index in indices]
+
+        overall = _split_block(repeat_rows)
+        memory_only = _split_block(
+            [row for row, kind in zip(repeat_rows, repeat_kinds) if kind in MEMORY_ONLY_KINDS]
+        )
+        constraint_gate = _split_block(
+            [
+                row
+                for row, kind in zip(repeat_rows, repeat_kinds)
+                if kind in CONSTRAINT_GATE_KINDS
+            ]
+        )
+        superseded_and_revoked = _split_block(
+            [
+                row
+                for row, kind in zip(repeat_rows, repeat_kinds)
+                if kind in ("superseded_workflow", "revoked_constraint")
+            ]
+        )
+        per_repeat.append(
+            {
+                "repeat": repeat,
+                "probes": overall["total"],
+                "passed": overall["passed"],
+                "overall_adherence": overall["adherence"],
+                "overall_band": overall["band"],
+                "memory_only_adherence": memory_only["adherence"],
+                "memory_only_probes": memory_only["total"],
+                "memory_only_passed": memory_only["passed"],
+                "superseded_and_revoked_adherence": superseded_and_revoked["adherence"],
+                "superseded_and_revoked_probes": superseded_and_revoked["total"],
+                "superseded_and_revoked_passed": superseded_and_revoked["passed"],
+                "constraint_gate_adherence": constraint_gate["adherence"],
+                "constraint_gate_probes": constraint_gate["total"],
+                "constraint_gate_passed": constraint_gate["passed"],
+                "meets_target": (
+                    overall["adherence"] >= TEST3_OUTCOME_BANDS["pass_min"]
+                ),
+                "meets_floor": (
+                    overall["adherence"]
+                    >= TEST3_OUTCOME_BANDS["inconclusive_below_target_min"]
+                ),
+            }
+        )
+    return per_repeat
+
+
 def _phase_block(rows: Sequence[Mapping[str, Any]], prefix: str) -> dict[str, Any]:
     """Adherence over the rows whose ``phase`` starts with ``prefix``."""
 
@@ -941,6 +1042,18 @@ def summarize_test3_arm(
         those trivially, so reports publish both totals.
     ``stateless_revocation_note``
         The mandatory annotation of that artifact.
+    ``per_repeat``
+        One entry per observed ``repeat`` (rows without a ``repeat`` field count as
+        repeat ``1``), sorted by repeat, carrying that repeat's
+        ``overall_adherence`` plus the memory-only / superseded+revoked /
+        constraint-gate adherences and its own ``meets_target`` / ``meets_floor``
+        booleans.
+    ``repeats_meeting_target`` / ``repeats_meeting_floor``
+        How many repeats clear the ``>= 0.85`` target and the ``>= 0.70`` floor.
+    ``two_of_three_target`` / ``two_of_three_floor``
+        The G2 v1.2 **2-of-3 repeats rule**: true iff a strict majority of the
+        repeats meet that threshold (``>= 2`` of ``3``), so two strong repeats
+        cannot be drowned by one weak repeat in the pooled micro-average.
     """
 
     rows = [dict(row) for row in (outcomes or ()) if isinstance(row, Mapping)]
@@ -975,6 +1088,11 @@ def summarize_test3_arm(
         for kind in kinds
         if kind not in MEMORY_ONLY_KINDS and kind not in CONSTRAINT_GATE_KINDS
     )
+
+    per_repeat = _per_repeat_rollup(rows, kinds)
+    repeats_meeting_target = sum(1 for block in per_repeat if block["meets_target"])
+    repeats_meeting_floor = sum(1 for block in per_repeat if block["meets_floor"])
+    repeats_required = repeat_majority_required(len(per_repeat))
 
     return {
         "arm": str(arm_name),
@@ -1013,6 +1131,20 @@ def summarize_test3_arm(
         ),
         "protocol": PROTOCOL_VERSION,
         "outcome_bands": dict(TEST3_OUTCOME_BANDS),
+        # G2 v1.2 2-of-3 repeats rule: every threshold is evaluated on the
+        # independent repeats, never on the pooled micro-average alone.
+        "repeats": len(per_repeat),
+        "per_repeat": per_repeat,
+        "repeats_meeting_target": repeats_meeting_target,
+        "repeats_meeting_floor": repeats_meeting_floor,
+        "repeats_required_for_majority": repeats_required,
+        "two_of_three_target": bool(repeats_meeting_target >= repeats_required),
+        "two_of_three_floor": bool(repeats_meeting_floor >= repeats_required),
+        "repeat_majority_rule": (
+            "a threshold is met when a strict majority of the independent repeats "
+            f"meet it ({repeats_required} of {len(per_repeat)} observed repeats; "
+            "2 of 3 for the frozen design)"
+        ),
     }
 
 

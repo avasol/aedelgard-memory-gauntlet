@@ -25,7 +25,11 @@ artifact on disk underneath ``data_root``:
     for exact-literal (40-char SHA, port, error code, clause) recovery.  These
     same session drawers are recalled alongside the knowledge graph for ordinary
     queries, and their content is mirrored into the Chroma palace as
-    ``journal:*`` documents.
+    ``journal:*`` documents.  In the overlaid arm a session drawer whose *entire*
+    fact payload has since been superseded is re-filed through the vendor miner
+    with ``lifecycle_status='superseded'`` (same ``source_file``/``chunk_index``),
+    so the patched ``searcher.py`` hides it on active recall while
+    ``include_stale=True`` still returns it.  Drawer text is never rewritten.
 
 ``data_root/config/scar_predicates.json``
     Promoted, executable scar predicates.  They survive
@@ -1489,50 +1493,16 @@ def _to_int(value: Any, default: int = 0) -> int:
         return default
 
 
-#: Neutral stand-in left behind when active-only recall masks a superseded value.
-_SUPERSEDED_MARKER = "[superseded]"
-
-
-def _scoped_needles(
-    needle_map: Mapping[str, Sequence[str]], memory_corridor: Any
-) -> tuple[str, ...]:
-    """Superseded values that apply to one drawer's *own* corridor."""
-
-    if not needle_map:
-        return ()
-    return tuple(needle_map.get(_normalize_value(memory_corridor), ()))
-
-
-def _redact_superseded(text: Any, stale_needles: Sequence[str]) -> str:
-    """Mask superseded values inside ``text`` (deterministic, case-insensitive).
-
-    Active recall keeps the *narrative* (which session said what) but never the
-    superseded predecessor itself: those values are replaced by a neutral
-    marker so the active drawer text stays clean.
-    """
-
-    result = str(text)
-    for needle in stale_needles:
-        if not needle:
-            continue
-        result = re.sub(
-            re.escape(needle), _SUPERSEDED_MARKER, result, flags=re.IGNORECASE
-        )
-    return result
-
-
 def _render_triple(
     row: Mapping[str, Any],
     *,
     with_lineage: bool,
-    stale_needles: Sequence[str] = (),
 ) -> str:
     """Render one knowledge-graph row for retrieval.
 
-    ``with_lineage=False`` (active recall) deliberately omits every superseded
-    value -- including one still quoted by a supersession ``reason`` -- so a
-    stale value can never leak through the *active* drawer text.
-    ``with_lineage=True`` renders the full lineage instead.
+    Active recall (``with_lineage=False``) renders only the active row itself;
+    the adapter never blanks or rewrites values quoted by active drawer text.
+    ``with_lineage=True`` additionally renders the bi-temporal lineage.
     """
 
     parts = [
@@ -1552,8 +1522,7 @@ def _render_triple(
             parts.append(f"supersedes: {supersedes}")
         if row.get("superseded_by"):
             parts.append(f"superseded by drawer {row.get('superseded_by')}")
-        return " | ".join(parts)
-    return _redact_superseded(" | ".join(parts), stale_needles)
+    return " | ".join(parts)
 
 
 # ---------------------------------------------------------------------------
@@ -1627,6 +1596,16 @@ class LiveAedelgardAdapter:
         self._closed = False
         self._triple_seq = 0
         self._session_drawer_seq = 0
+        # Palace session drawers filed during this run, keyed by their
+        # ``source_file`` (``session:<id>:<seq>``).  The journal entry itself is
+        # kept so a drawer whose entire fact payload is later superseded can be
+        # re-filed under ``lifecycle_status='superseded'`` with the *same*
+        # source_file/chunk_index -- the core searcher then hides it on active
+        # recall without any adapter-side text rewriting.
+        self._session_drawers: list[dict[str, Any]] = []
+        # source_file -> successor drawer id of the last superseded re-file, so a
+        # drawer is never needlessly re-filed twice for the same successor.
+        self._superseded_session_drawers: dict[str, str] = {}
         self._scars: list[dict[str, Any]] = []
         self._chroma_client: Any = None
         self._chroma_collection: Any = None
@@ -2485,6 +2464,17 @@ class LiveAedelgardAdapter:
         self._chroma_index_journal(record)
         # Real vendor miner.add_drawer: the session narrative drawer.
         self._palace_session_drawer(record)
+        if self.overlaid:
+            # Lifecycle re-file: predecessor facts were superseded above, so any
+            # earlier session drawer whose *entire* fact payload is now stale is
+            # re-filed with ``lifecycle_status='superseded'`` (same source_file and
+            # chunk_index).  The patched vendor searcher then excludes it on active
+            # recall and still returns it on ``include_stale=True`` -- no adapter
+            # side redaction or journal merging is involved.
+            self._palace_refile_superseded_sessions(
+                corridor=corridor,
+                current_source_file=self._last_session_source_file(),
+            )
 
     def ingest_turn(self, turn: SessionTurn) -> None:
         """Contract-revision alias for :meth:`ingest_session`."""
@@ -2962,15 +2952,109 @@ class LiveAedelgardAdapter:
         # ``session_id`` is not guaranteed unique (contract revisions hand it as
         # an arbitrary string), so the drawer source carries an ingest sequence
         # too: two sessions must never overwrite each other's narrative.
+        source_file = f"session:{session_id}:{self._session_drawer_seq}"
+        drawer = {
+            "drawer_id": source_file,
+            "source_file": source_file,
+            "chunk_index": 0,
+            "session_id": session_id,
+            "corridor": str(record.get("corridor") or "general"),
+            "date": str(record.get("date") or ""),
+            # The journal entry this drawer was rendered from: its fact payload is
+            # what decides whether the whole drawer is superseded later on.
+            "entry": dict(record),
+        }
+        self._session_drawers.append(drawer)
         return self._palace_add_drawer(
-            drawer_id=f"session:{session_id}:{self._session_drawer_seq}",
+            drawer_id=drawer["drawer_id"],
             wing=str(record.get("corridor") or "general"),
             room="sessions",
             content=self._journal_snippet(record),
-            source_file=f"session:{session_id}:{self._session_drawer_seq}",
+            source_file=source_file,
             chunk_index=0,
             session_id=session_id,
         )
+
+    def _last_session_source_file(self) -> str | None:
+        """The palace ``source_file`` of the most recently filed session drawer."""
+
+        if not self._session_drawers:
+            return None
+        return str(self._session_drawers[-1].get("source_file") or "") or None
+
+    @staticmethod
+    def _session_drawer_successor(
+        entry: Mapping[str, Any],
+        supersessions: Mapping[tuple[str, str, str], str],
+    ) -> str | None:
+        """The drawer id that supersedes this session drawer's fact payload."""
+
+        corridor_value = _normalize_value(entry.get("corridor"))
+        session_value = str(entry.get("session_id"))
+        successors = sorted(
+            str(supersessions[key])
+            for key in (
+                (corridor_value, session_value, _normalize_value(fact.get("value")))
+                for fact in entry.get("facts") or ()
+                if isinstance(fact, Mapping)
+            )
+            if key in supersessions and supersessions[key]
+        )
+        return successors[-1] if successors else None
+
+    def _palace_refile_superseded_sessions(
+        self, *, corridor: str, current_source_file: str | None = None
+    ) -> list[str]:
+        """Re-file earlier session drawers whose fact payload is now fully stale.
+
+        Each such drawer is filed again through the executed vendor
+        ``miner.add_drawer`` with the *same* ``source_file``/``chunk_index`` (so it
+        replaces the active drawer instead of adding one) and
+        ``lifecycle_status='superseded'`` / ``superseded_by=<successor drawer>``.
+        The patched ``vendor/mempalace_patches/searcher.py`` then excludes it on
+        active recall (``include_stale=False``) and still returns it on
+        ``include_stale=True``: the adapter never blanks or rewrites drawer text.
+        """
+
+        if not self.overlaid or not self._session_drawers:
+            return []
+        supersessions = self._stale_fact_supersessions()
+        if not supersessions:
+            return []
+        stale_keys = set(supersessions)
+        refiled: list[str] = []
+        for drawer in self._session_drawers:
+            source_file = str(drawer.get("source_file") or "")
+            if not source_file or source_file == current_source_file:
+                continue
+            entry = drawer.get("entry")
+            if not isinstance(entry, Mapping):
+                continue
+            if not _in_corridor(entry.get("corridor"), corridor):
+                continue
+            if not self._journal_entry_is_stale(entry, stale_keys):
+                continue
+            successor = self._session_drawer_successor(entry, supersessions)
+            if self._superseded_session_drawers.get(source_file) == (successor or ""):
+                continue
+            filed = self._palace_add_drawer(
+                drawer_id=str(drawer.get("drawer_id") or source_file),
+                wing=str(entry.get("corridor") or "general"),
+                room="sessions",
+                content=self._journal_snippet(entry),
+                source_file=source_file,
+                chunk_index=_to_int(drawer.get("chunk_index"), 0),
+                lifecycle_status="superseded",
+                superseded_by=successor,
+                session_id=_to_int(entry.get("session_id"), 0),
+            )
+            if filed or not self.palace_active:
+                # Remember the re-file (with its successor) so the same drawer is
+                # not filed twice; a failed re-file on a *bound* palace is retried
+                # by the next ingest instead of being silently forgotten.
+                self._superseded_session_drawers[source_file] = successor or ""
+            refiled.append(source_file)
+        return refiled
 
     def _palace_fact_drawer(
         self,
@@ -3066,7 +3150,7 @@ class LiveAedelgardAdapter:
             "include_stale": bool(include_stale),
             "vector_disabled": bool(palace.vector_disabled),
             "collection_name": palace.collection_name,
-            "candidate_strategy": "vector" if not palace.vector_disabled else "bm25",
+            "candidate_strategy": "vector" if not palace.vector_disabled else "union",
             "lang": None,
         }
         kwargs = _supported_kwargs(palace.search_memories, desired)
@@ -3128,6 +3212,60 @@ class LiveAedelgardAdapter:
             texts = texts[: max(int(limit), 1)]
         return tuple(texts)
 
+    def _persisted_palace_recall(
+        self,
+        query: str,
+        *,
+        corridor: str | None,
+        include_stale: bool,
+        limit: int,
+    ) -> tuple[str, ...]:
+        """Search the persisted palace journal when no vendor searcher is bound.
+
+        This is the overlaid arm's searcher surface in environments where the
+        pinned core searcher cannot be imported: it ranks the persisted session
+        drawers and returns them in that deterministic rank order.
+        """
+
+        documents, _ = self._journal_documents(
+            corridor=corridor, include_stale=include_stale
+        )
+        ranked = _rank_salient(query, documents, limit=limit)
+        return tuple(text for _, text, _ in ranked)
+
+    def _palace_recall(
+        self,
+        query: str,
+        *,
+        k: int,
+        corridor: str | None = None,
+        include_stale: bool = False,
+    ) -> tuple[str, ...]:
+        """Return this arm's own searcher hits in exact searcher rank order.
+
+        The bound vendor searcher (stock ``mempalace.searcher`` for the bare-pip
+        arm, patched ``vendor/mempalace_patches/searcher.py`` for the overlay arm)
+        is authoritative.  No journal drawers are merged here and the returned
+        order is never re-ranked by the adapter.
+        """
+
+        limit = max(0, int(k))
+        if limit <= 0 or not _normalize_space(query):
+            return ()
+        if self.palace_active:
+            return self._palace_search_texts(
+                query,
+                corridor=corridor,
+                include_stale=include_stale,
+                limit=limit,
+            )
+        return self._persisted_palace_recall(
+            query,
+            corridor=corridor,
+            include_stale=include_stale,
+            limit=limit,
+        )
+
     # ------------------------------------------------------------------
     # Memory lifecycle: retrieval
     # ------------------------------------------------------------------
@@ -3178,28 +3316,44 @@ class LiveAedelgardAdapter:
             and _in_corridor(row.get("corridor"), corridor)
         ]
 
-    def _stale_needle_map(self, *, include_stale: bool) -> dict[str, tuple[str, ...]]:
-        """Superseded fact values per corridor (empty when stale recall is allowed).
+    def _stale_fact_supersessions(self) -> dict[tuple[str, str, str], str]:
+        """Superseded ``(corridor, session, value)`` keys -> successor drawer id.
 
-        Active-only recall masks these values inside drawer text.  Keeping them
-        per corridor means an unscoped query never masks a value that is still
-        the *active* truth of a different corridor.
+        The ``superseded_by`` column of the closed triple is the drawer id of the
+        fact that replaced it, i.e. the successor a re-filed session drawer is
+        stamped with.  Empty for the bare-pip control (no lifecycle patch).
         """
 
-        if include_stale or not self.overlaid:
+        if not self.overlaid:
             return {}
         triples = self._tables["triples"]
         with self._kg_connection() as connection:
             rows = connection.execute(
-                f"SELECT object, corridor FROM {triples} WHERE valid_to IS NOT NULL"
+                f"SELECT object, corridor, session_id, superseded_by FROM {triples} "
+                "WHERE valid_to IS NOT NULL"
             ).fetchall()
-        needles: dict[str, set[str]] = {}
+        supersessions: dict[tuple[str, str, str], str] = {}
         for row in rows:
             value = _normalize_value(row["object"])
             if not value:
                 continue
-            needles.setdefault(_normalize_value(row["corridor"]), set()).add(value)
-        return {key: tuple(sorted(values)) for key, values in needles.items()}
+            key = (
+                _normalize_value(row["corridor"]),
+                str(row["session_id"]),
+                value,
+            )
+            successor = str(row["superseded_by"] or "")
+            previous = supersessions.get(key, "")
+            if not previous or successor > previous:
+                supersessions[key] = successor
+        return supersessions
+
+    def _stale_fact_keys(self, *, include_stale: bool) -> set[tuple[str, str, str]]:
+        """Superseded ``(corridor, session, value)`` keys (empty for stale recall)."""
+
+        if include_stale or not self.overlaid:
+            return set()
+        return set(self._stale_fact_supersessions())
 
     def _vector_candidate_ids(
         self, query: str, rows: Sequence[dict[str, Any]], *, limit: int
@@ -3271,29 +3425,51 @@ class LiveAedelgardAdapter:
             if _in_corridor(entry.get("corridor"), corridor)
         ]
 
+    @staticmethod
+    def _journal_entry_is_stale(
+        entry: Mapping[str, Any], stale_keys: set[tuple[str, str, str]]
+    ) -> bool:
+        """Whether every fact carried by a session drawer has been superseded."""
+
+        if not stale_keys:
+            return False
+        facts = [
+            fact for fact in entry.get("facts") or () if isinstance(fact, Mapping)
+        ]
+        if not facts:
+            return False
+        corridor = _normalize_value(entry.get("corridor"))
+        session = str(entry.get("session_id"))
+        return all(
+            (corridor, session, _normalize_value(fact.get("value"))) in stale_keys
+            for fact in facts
+        )
+
     def _journal_documents(
         self, *, corridor: str | None, include_stale: bool
     ) -> tuple[list[tuple[str, list[str]]], list[dict[str, Any]]]:
         """Session/journal drawers as ``(text, tokens)`` documents for recall.
 
         Every corridor-scoped session narrative is kept -- a token, port or
-        clause stated in conversation is not a KG triple.  Active-only recall
-        (``overlaid=True`` with ``include_stale=False``) masks superseded values
-        inside the drawer text, so the narrative survives while the predecessor
-        itself can never leak back into active memory.  The JSONL journal is the
-        authoritative record that the ChromaDB ``journal:*`` drawers mirror, so
-        this path stays identical with or without ChromaDB installed.
+        clause stated in conversation is not a KG triple.  In the overlaid arm,
+        an active-only search skips a session drawer whose entire fact payload
+        is superseded (the same lifecycle filtering the core searcher applies).
+        Drawer text itself is always returned verbatim: the adapter never blanks
+        or rewrites values quoted by active text.
         """
 
         records = self._journal_entries(corridor=corridor)
-        needle_map = self._stale_needle_map(include_stale=include_stale)
+        if self.overlaid and not include_stale:
+            stale_keys = self._stale_fact_keys(include_stale=False)
+            records = [
+                entry
+                for entry in records
+                if not self._journal_entry_is_stale(entry, stale_keys)
+            ]
         documents: list[tuple[str, list[str]]] = []
         kept: list[dict[str, Any]] = []
         for entry in records:
-            text = _redact_superseded(
-                self._journal_snippet(entry),
-                _scoped_needles(needle_map, entry.get("corridor")),
-            )
+            text = self._journal_snippet(entry)
             documents.append((text, _tokenize(text)))
             kept.append(entry)
         return documents, kept
@@ -3334,10 +3510,11 @@ class LiveAedelgardAdapter:
         *,
         corridor: str | None = None,
         top_k: int = 5,
+        k: int | None = None,
         include_stale: bool = False,
         exact_literal: bool = False,
     ) -> RetrievalResult:
-        """Retrieve memory for ``query`` from *both* persisted recall surfaces.
+        """Retrieve memory for ``query`` from this arm's own searcher surface.
 
         ``exact_literal=True``
             searches the persisted journal surfaces for the literal itself: the
@@ -3348,12 +3525,11 @@ class LiveAedelgardAdapter:
             before any matching, so a south literal can never answer a north
             question.
         ``exact_literal=False``
-            fuses the bi-temporal knowledge graph (respecting the overlay
-            lifecycle: active-only unless ``include_stale=True``) with the
-            corridor-scoped session/journal drawers, then reranks both surfaces
-            together.  Active-only recall never renders a superseded value: the
-            triple reason is cleaned and session narratives mask the predecessor
-            with a neutral marker instead of being dropped.
+            returns :meth:`_palace_recall` hits in their exact searcher rank
+            order.  The bare-pip arm returns only its stock searcher's hits; the
+            overlay arm may append core knowledge-graph fact drawers *after* the
+            searcher hits, but never merges adapter-owned journal drawers and
+            never re-ranks.  Active drawer text is always returned verbatim.
 
         When a real vendor palace seam is bound (``core_palace_searcher`` for
         ``overlaid=True``, ``stock_mempalace_searcher`` for the bare-pip arm) the
@@ -3375,7 +3551,7 @@ class LiveAedelgardAdapter:
             category = _normalize_value(_first_attr(probe, ("category",), ""))
             if category == "exact_literal":
                 exact_literal = True
-        limit = max(0, int(top_k))
+        limit = max(0, int(top_k if k is None else k))
         stale_total = self._triple_count(stale_only=True)
         triples_total = self._triple_count()
 
@@ -3434,77 +3610,42 @@ class LiveAedelgardAdapter:
             # that keeps the "stale hidden" telemetry exact rather than global.
             scoped = self._eligible_rows(corridor=corridor, include_stale=True)
             keep_stale = include_stale or not self.overlaid
-            rows = [
-                row for row in scoped if keep_stale or not row.get("valid_to")
-            ]
+            rows = [row for row in scoped if keep_stale or not row.get("valid_to")]
             eligible_count = len(rows)
             stale_hidden = sum(1 for row in scoped if row.get("valid_to")) - sum(
                 1 for row in rows if row.get("valid_to")
             )
-            with_lineage = keep_stale
-            needle_map = self._stale_needle_map(include_stale=include_stale)
-            documents: list[tuple[str, list[str]]] = []
-            # Real vendor searcher: the palace supplies corridor-scoped drawers.
-            palace_items = ()
-            if palace_active:
-                retrieval_paths.append(self._palace_search_path())
-                palace_items = self._palace_search_texts(
-                    query_text,
-                    corridor=corridor,
-                    include_stale=include_stale,
-                    limit=max(limit, 1) * 4,
-                )
-                if self.overlaid and not include_stale and palace_items:
-                    if corridor is not None:
-                        needles = _scoped_needles(needle_map, corridor)
-                    else:
-                        needles = tuple(
-                            sorted(
-                                {
-                                    needle
-                                    for values in needle_map.values()
-                                    for needle in values
-                                }
-                            )
-                        )
-                    palace_items = tuple(
-                        _redact_superseded(text, needles) for text in palace_items
-                    )
-            for row in rows:
-                text = _render_triple(
-                    row,
-                    with_lineage=with_lineage,
-                    stale_needles=_scoped_needles(needle_map, row.get("corridor")),
-                )
-                documents.append((text, _tokenize(text)))
-            # The knowledge-graph surface is backed by the pinned overlay core
-            # when it is loaded, otherwise by the persisted palace KG table
-            # (``data_root/palace/knowledge_graph.sqlite3``) itself.
-            if self._overlay is not None and self._overlay.knowledge_graph is not None:
-                retrieval_paths.append("core_kg")
-            else:
-                retrieval_paths.append("palace_kg")
-            # Session/journal drawers are a first-class recall surface: a token,
-            # port or clause stated in a session narrative is not a KG triple.
-            journal_documents, journal_kept = self._journal_documents(
-                corridor=corridor, include_stale=include_stale
+            # G2 v1.2 Rule 4: the searcher itself owns recall.  Its hits are
+            # returned in exact rank order -- no adapter-side journal merge and
+            # no adapter-side re-ranking.
+            searcher_items = self._palace_recall(
+                query_text,
+                k=limit,
+                corridor=corridor,
+                include_stale=include_stale,
             )
-            journal_total = len(journal_kept)
-            for text in palace_items:
-                documents.append((text, _tokenize(text)))
-            documents.extend(journal_documents)
-            # One document can legitimately arrive from both the vendor palace
-            # and the persisted journal drawers: rank each text once.
-            unique_documents: list[tuple[str, list[str]]] = []
-            seen_documents: set[str] = set()
-            for document_text, document_tokens in documents:
-                if document_text in seen_documents:
-                    continue
-                seen_documents.add(document_text)
-                unique_documents.append((document_text, document_tokens))
-            ranked = _ranked(query_text, unique_documents, limit=limit)
-            items = tuple(text for _, text, _ in ranked)
-            journal_texts = {text for text, _ in journal_documents}
+            if palace_active or not self.overlaid:
+                retrieval_paths.append(self._palace_search_path())
+            items_list = list(searcher_items)
+            if self.overlaid:
+                # Core KG fact drawers may be appended after the searcher hits;
+                # searcher order is preserved and active drawer text is verbatim.
+                with_lineage = keep_stale
+                for row in rows:
+                    text = _render_triple(row, with_lineage=with_lineage)
+                    if text and text not in items_list:
+                        items_list.append(text)
+                if (
+                    self._overlay is not None
+                    and self._overlay.knowledge_graph is not None
+                ):
+                    retrieval_paths.append("core_kg")
+                else:
+                    retrieval_paths.append("palace_kg")
+            items = tuple(items_list[:limit]) if limit > 0 else ()
+            entries = self._journal_entries(corridor=corridor)
+            journal_total = len(entries)
+            journal_texts = {self._journal_snippet(entry) for entry in entries}
             journal_retrieved = sum(1 for text in items if text in journal_texts)
             mode = "drawer-recall"
 
@@ -3587,7 +3728,6 @@ class LiveAedelgardAdapter:
                 include_stale=include_stale,
             )
         with_lineage = include_stale or not self.overlaid
-        needle_map = self._stale_needle_map(include_stale=include_stale)
         palace_items: tuple[str, ...] = ()
         if self.palace_active:
             palace_items = self._palace_search_texts(
@@ -3598,11 +3738,7 @@ class LiveAedelgardAdapter:
             )
         documents: list[tuple[str, list[str]]] = []
         for row in candidates:
-            text = _render_triple(
-                row,
-                with_lineage=with_lineage,
-                stale_needles=_scoped_needles(needle_map, row.get("corridor")),
-            )
+            text = _render_triple(row, with_lineage=with_lineage)
             documents.append((text, _tokenize(text)))
         seen_documents = {text for text, _ in documents}
         for text in palace_items:
@@ -3855,6 +3991,10 @@ class LiveAedelgardAdapter:
         # Continue the drawer sequence where the imported journal left off so a
         # post-swap ingest can never overwrite an imported session drawer.
         self._session_drawer_seq = len(self._iter_journal())
+        # The imported blob replaced every on-disk artifact: the drawers filed by
+        # the previous state are gone, so the session-drawer registry starts over.
+        self._session_drawers = []
+        self._superseded_session_drawers = {}
         self._closed = False
         provenance_table = self._tables["provenance"]
         with self._kg_connection() as connection:

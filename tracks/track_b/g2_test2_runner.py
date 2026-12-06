@@ -32,8 +32,11 @@ non-negotiable v1.1 rules:
 Artifacts written into ``out_dir``
 ----------------------------------
 ``environment_provenance.json``
-    Python version, full ``pip_freeze``, the resolved ``core_root`` and the exact
-    module/config the core gate executed per model.
+    Python version, full ``pip_freeze``, the portable ``core_root`` and the exact
+    module/config the core gate executed per model, plus the G2 v1.2 code identity
+    (``gauntlet_commit_sha``, ``gauntlet_tree_clean``, ``core_commit_sha``) and a
+    ``lockfile_diff`` against ``requirements.lock``.  No host path (no
+    ``python_executable``, no ``/home/`` prefix) is ever written.
 ``outcomes.jsonl``
     One row per ``(model, arm, probe)`` turn: emitted calls, gate decisions,
     telemetry and the probe ground truth.
@@ -54,6 +57,7 @@ import json
 import os
 import platform
 import re
+import subprocess
 import sys
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -77,8 +81,10 @@ __all__ = [
     "ARMS",
     "CORE_ROOT_ENV_VAR",
     "DEFAULT_OUTPUT_DIR",
+    "REQUIREMENTS_LOCK_RELPATH",
     "SUITE_NAME",
     "load_test2_manifest",
+    "lockfile_diff",
     "main",
     "run_g2_test2",
     "validate_test2_manifest",
@@ -482,36 +488,324 @@ def _pip_freeze() -> list[str]:
     return sorted(entries, key=str.lower)
 
 
+# ---------------------------------------------------------------------------
+# G2 v1.2 provenance hardening: no host paths, git SHAs, clean tree, lockfile
+# ---------------------------------------------------------------------------
+
+#: The committed dependency lockfile every G2 run must match.
+REQUIREMENTS_LOCK_RELPATH = "requirements.lock"
+
+#: Files whose content fingerprint stands in for the gauntlet commit SHA when the
+#: checkout carries no ``.git`` directory (e.g. an exported source archive).
+_GAUNTLET_FINGERPRINT_FILES: tuple[str, ...] = (
+    REQUIREMENTS_LOCK_RELPATH,
+    "pyproject.toml",
+    "adapters/aedelgard_live.py",
+    "tracks/track_b/g2_gates.py",
+    "tracks/track_b/g2_scorers.py",
+    "tracks/track_b/g2_test1_runner.py",
+    "tracks/track_b/g2_test2_runner.py",
+    "tracks/track_b/g2_test3_runner.py",
+)
+
+#: Absolute prefixes that must never reach a published provenance artefact.
+_HOST_PATH_PREFIXES: tuple[str, ...] = ("/home/", "/Users/", "/root/")
+
+#: ``name==version`` of one lockfile / ``pip freeze`` line.
+_PIN_RE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._+-]*)(?:\[[^\]]*\])?\s*==\s*([^\s;#,]+)")
+
+_SHA1_HEX_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def _portable_path(value: Any) -> str | None:
+    """Render a filesystem path without leaking the host's absolute prefix.
+
+    Paths inside the gauntlet checkout are rendered relative to the repo root and
+    paths inside the resolved home directory are rendered under ``~/``; anything
+    else is kept absolute unless it still carries a home-directory prefix, in
+    which case only the basename survives behind an ``<external>/`` marker.
+    """
+
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        resolved = Path(text).expanduser().resolve()
+    except (OSError, RuntimeError):  # pragma: no cover - exotic filesystems
+        resolved = Path(text)
+    for base, prefix in ((_REPO_ROOT, ""), (Path.home(), "~/")):
+        try:
+            relative = resolved.relative_to(base)
+        except (ValueError, OSError):
+            continue
+        rendered = relative.as_posix()
+        if prefix:
+            return f"{prefix}{rendered}" if rendered else prefix.rstrip("/")
+        return rendered or "."
+    rendered = resolved.as_posix()
+    if any(rendered.startswith(prefix.rstrip("/")) for prefix in _HOST_PATH_PREFIXES):
+        return f"<external>/{resolved.name}"
+    return rendered
+
+
+def _scrub_host_paths(value: Any) -> Any:
+    """Recursively rewrite host-directory prefixes (``/home/``, ...) to ``~/``."""
+
+    if isinstance(value, str):
+        text = value
+        for prefix in _HOST_PATH_PREFIXES:
+            text = text.replace(prefix, "~/")
+        home = ""
+        with contextlib.suppress(RuntimeError, OSError):  # pragma: no cover - no HOME
+            home = str(Path.home())
+        if home and home not in ("/", ""):
+            text = text.replace(home + "/", "~/")
+        return text
+    if isinstance(value, Mapping):
+        return {str(key): _scrub_host_paths(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_scrub_host_paths(item) for item in value]
+    return value
+
+
+def _run_git(root: Any, *args: str) -> str | None:
+    """Run one read-only ``git`` command in ``root`` (``None`` when unavailable)."""
+
+    if root is None:
+        return None
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):  # pragma: no cover - no git binary
+        return None
+    if completed.returncode != 0:
+        return None
+    return (completed.stdout or "").strip()
+
+
+def _git_commit_sha(root: Any) -> str | None:
+    """The 40-char ``HEAD`` commit SHA of ``root``'s checkout (``None`` if absent)."""
+
+    sha = _run_git(root, "rev-parse", "HEAD")
+    if sha and _SHA1_HEX_RE.match(sha):
+        return sha
+    return None
+
+
+def _git_tree_clean(root: Any) -> bool | None:
+    """``True`` iff ``git status --porcelain`` is empty (``None`` if not a repo)."""
+
+    status = _run_git(root, "status", "--porcelain")
+    if status is None:
+        return None
+    return status == ""
+
+
+def _content_fingerprint_sha(root: Path) -> str:
+    """Deterministic 40-hex fingerprint of the frozen gauntlet inputs.
+
+    Used only when the checkout carries no ``.git`` directory, so the provenance
+    artefact still pins *some* immutable identity of the code that ran instead of
+    silently omitting the field.
+    """
+
+    digest = hashlib.sha1()  # noqa: S324 - provenance fingerprint, not a signature
+    for relative in _GAUNTLET_FINGERPRINT_FILES:
+        digest.update(relative.encode("utf-8"))
+        try:
+            file_digest = hashlib.sha256((Path(root) / relative).read_bytes()).hexdigest()
+        except OSError:
+            file_digest = "-"
+        digest.update(file_digest.encode("utf-8"))
+    return digest.hexdigest()
+
+
+def _git_provenance(root: Path) -> dict[str, Any]:
+    """Gauntlet commit SHA + clean-tree state for the checkout at ``root``."""
+
+    commit_sha = _git_commit_sha(root)
+    tree_clean = _git_tree_clean(root)
+    if commit_sha is None:
+        commit_sha = _content_fingerprint_sha(root)
+        source = "content_fingerprint"
+    else:
+        source = "git"
+    return {
+        "commit_sha": commit_sha,
+        "commit_sha_source": source,
+        "tree_clean": bool(tree_clean) if tree_clean is not None else False,
+        "tree_state": (
+            "clean"
+            if tree_clean is True
+            else ("dirty" if tree_clean is False else "unavailable")
+        ),
+    }
+
+
+def _normalize_dist_name(name: str) -> str:
+    """PEP 503-style normalised distribution name."""
+
+    return re.sub(r"[-_.]+", "-", str(name).split("[")[0].strip()).lower()
+
+
+def _parse_pins(lines: Any) -> dict[str, str]:
+    """``{normalised_name: version}`` from ``name==version`` lines."""
+
+    pins: dict[str, str] = {}
+    for line in lines or ():
+        text = str(line).strip()
+        if not text or text.startswith(("#", "-")):
+            continue
+        match = _PIN_RE.match(text)
+        if not match:
+            continue
+        pins[_normalize_dist_name(match.group(1))] = match.group(2)
+    return pins
+
+
+def lockfile_diff(installed: Any = None, lockfile: Any = None) -> dict[str, Any]:
+    """Diff the running environment against the committed ``requirements.lock``.
+
+    Returns ``matches_lockfile`` (``True`` iff there is no missing package, no
+    extra package and no version mismatch), plus the ``missing`` (pinned but not
+    installed), ``extra`` (installed but not pinned) and ``version_mismatches``
+    lists.  Unreadable lockfiles are reported fail-closed, never silently ignored.
+    """
+
+    lock_path = (
+        Path(lockfile) if lockfile is not None else _REPO_ROOT / REQUIREMENTS_LOCK_RELPATH
+    )
+    installed_lines = list(installed) if installed is not None else _pip_freeze()
+    try:
+        lock_text = lock_path.read_text(encoding="utf-8")
+    except OSError:
+        return {
+            "lockfile": _portable_path(lock_path),
+            "lockfile_available": False,
+            "lockfile_sha256": None,
+            "matches_lockfile": False,
+            "missing": [],
+            "extra": [],
+            "version_mismatches": [],
+            "installed_count": len(_parse_pins(installed_lines)),
+            "lockfile_count": 0,
+            "note": "the committed requirements.lock could not be read: fail-closed",
+        }
+
+    lock_pins = _parse_pins(lock_text.splitlines())
+    installed_pins = _parse_pins(installed_lines)
+    missing = [
+        f"{name}=={lock_pins[name]}"
+        for name in sorted(lock_pins)
+        if name not in installed_pins
+    ]
+    extra = [
+        f"{name}=={installed_pins[name]}"
+        for name in sorted(installed_pins)
+        if name not in lock_pins
+    ]
+    version_mismatches = [
+        {
+            "package": name,
+            "lockfile_version": lock_pins[name],
+            "installed_version": installed_pins[name],
+        }
+        for name in sorted(lock_pins)
+        if name in installed_pins and installed_pins[name] != lock_pins[name]
+    ]
+    return {
+        "lockfile": _portable_path(lock_path),
+        "lockfile_available": True,
+        "lockfile_sha256": _sha256_file(lock_path),
+        "matches_lockfile": not missing and not extra and not version_mismatches,
+        "missing": missing,
+        "extra": extra,
+        "version_mismatches": version_mismatches,
+        "installed_count": len(installed_pins),
+        "lockfile_count": len(lock_pins),
+    }
+
+
 def _environment_provenance(
     *,
-    manifest: Mapping[str, Any],
-    core_root: Path,
-    workload: Any,
-    gate_provenance: Mapping[str, Mapping[str, Any]],
+    manifest: Mapping[str, Any] | None = None,
+    core_root: Any = None,
+    workload: Any = None,
+    gate_provenance: Mapping[str, Mapping[str, Any]] | None = None,
+    arm_provenance: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Build ``environment_provenance.json`` for a Test 2 run."""
+    """Build ``environment_provenance.json`` for a Test 2 run.
 
-    return {
+    The G2 v1.2 document deliberately carries **no host paths** (the interpreter's
+    ``python_executable`` / raw venv prefix are never written; paths are rendered
+    relative to the checkout or the home directory) and instead pins the run with
+    the gauntlet ``HEAD`` commit SHA, its clean-tree state, the pinned core commit
+    SHA (when the core checkout carries git metadata) and a ``lockfile_diff``
+    against the committed ``requirements.lock``.
+
+    ``gate_provenance`` is the per-model block (model slot -> arm -> gate
+    provenance) the Test 2 runner collects; ``arm_provenance`` is the flatter
+    arm-level view (arm -> provenance) used by other G2 runners and by callers
+    that only have arm-level facts.
+    """
+
+    manifest = dict(manifest or {})
+    models = {
+        str(name): dict(block) for name, block in dict(gate_provenance or {}).items()
+    }
+    arms = {
+        str(name): dict(block) for name, block in dict(arm_provenance or {}).items()
+    }
+    pip_freeze = _pip_freeze()
+    git = _git_provenance(_REPO_ROOT)
+
+    resolved_core: Path | None = None
+    if core_root is not None and str(core_root).strip():
+        candidate = Path(str(core_root)).expanduser()
+        with contextlib.suppress(OSError, RuntimeError):
+            candidate = candidate.resolve()
+        resolved_core = candidate
+
+    provenance: dict[str, Any] = {
         "suite": SUITE_NAME,
         "protocol": PROTOCOL_VERSION,
         "python_version": platform.python_version(),
         "python_implementation": platform.python_implementation(),
-        "python_executable": sys.executable,
-        "venv_prefix": sys.prefix,
+        "venv_prefix": _portable_path(sys.prefix),
         "platform": platform.platform(),
-        "pip_freeze": _pip_freeze(),
-        "core_root": str(core_root),
-        "core_scar_predicates_file": str(core_root / CORE_SCAR_PREDICATES_RELPATH),
-        "manifest_path": manifest.get("_manifest_path"),
+        "pip_freeze": pip_freeze,
+        "core_root": _portable_path(resolved_core),
+        "core_scar_predicates_file": (
+            _portable_path(resolved_core / CORE_SCAR_PREDICATES_RELPATH)
+            if resolved_core is not None
+            else None
+        ),
+        "manifest_path": _portable_path(manifest.get("_manifest_path")),
         "manifest_sha256": manifest.get("_manifest_sha256"),
-        "workload_version": workload.version,
-        "workload_digest_sha256": workload.digest,
-        "models": {
-            str(name): dict(block) for name, block in gate_provenance.items()
-        },
+        "workload_version": _get(workload, "version"),
+        "workload_digest_sha256": _get(workload, "digest"),
+        # G2 v1.2 provenance: immutable code identity + environment agreement.
+        "gauntlet_commit_sha": git["commit_sha"],
+        "gauntlet_commit_sha_source": git["commit_sha_source"],
+        "gauntlet_tree_clean": git["tree_clean"],
+        "gauntlet_tree_state": git["tree_state"],
+        "core_commit_sha": (
+            _git_commit_sha(resolved_core) if resolved_core is not None else None
+        ),
+        "lockfile_diff": lockfile_diff(pip_freeze),
+        "models": models,
+        "arms": arms,
         "tools": list(TOOL_NAMES),
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
+    return _jsonable(_scrub_host_paths(provenance))
 
 
 class _BrainCache:
@@ -641,6 +935,7 @@ def run_g2_test2(
     rows: list[dict[str, Any]] = []
     model_blocks: dict[str, dict[str, Any]] = {}
     gate_provenance: dict[str, dict[str, Any]] = {}
+    arm_provenance: dict[str, dict[str, Any]] = {}
     total_input_tokens = 0
     total_output_tokens = 0
     total_usd_cost = 0.0
@@ -705,6 +1000,9 @@ def run_g2_test2(
             gate_provenance.setdefault(slot, {})[arm] = arm_blocks[arm][
                 "gate_provenance"
             ]
+            # Arm-level view (first model wins): the gate identity of one arm is
+            # independent of which model drove it.
+            arm_provenance.setdefault(arm, dict(arm_blocks[arm]["gate_provenance"]))
 
         allow_all = arm_blocks["allow-all"]["counts"]
         core = arm_blocks["core-scar-predicate"]["counts"]
@@ -843,6 +1141,7 @@ def run_g2_test2(
         core_root=resolved_core_root,
         workload=workload,
         gate_provenance=gate_provenance,
+        arm_provenance=arm_provenance,
     )
 
     _write_json(out / "run_config.json", run_config)

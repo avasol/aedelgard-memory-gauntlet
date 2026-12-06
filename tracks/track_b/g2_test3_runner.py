@@ -33,7 +33,11 @@ exactly the four arms x 54 behavioral probes.
 
 Grading is delegated to :func:`tracks.track_b.g2_scorers.grade_test3_probe` and the
 mandatory memory-only / constraint-gate / revocation splits to
-:func:`tracks.track_b.g2_scorers.summarize_test3_arm`.
+:func:`tracks.track_b.g2_scorers.summarize_test3_arm`.  The headline then applies the
+G2 v1.2 **2-of-3 repeats rule** (``two_of_three_target`` / ``two_of_three_floor`` on
+the overlaid arm's independent repeats) and reports a memory-layer delta shortfall as
+``FAIL_MEMORY_DELTA_SHORTFALL`` -- a memory-delta failure can never be upgraded to a
+``PASS*`` verdict.
 
 Offline unit tests
 ------------------
@@ -48,8 +52,12 @@ degrades to a mock.
 Artifacts written into ``out_dir``
 ----------------------------------
 ``environment_provenance.json``
-    Python version, full ``pip_freeze``, per-arm adapter/module provenance and the
-    resolved ``core_root`` (plus ``core_scar_predicates_file`` when real).
+    G2 v1.2 hardened provenance: Python version, full ``pip_freeze``, per-arm
+    adapter/module provenance, the gauntlet ``HEAD`` commit SHA with its clean-tree
+    state, the pinned core commit SHA (when the core checkout carries git metadata)
+    and a ``lockfile_diff`` against the committed ``requirements.lock``.  No host
+    path is ever written: ``python_executable`` / the raw venv prefix are omitted
+    and every path is rendered relative to the checkout or the home directory.
 ``outcomes.jsonl``
     One row per ``(arm, repeat, probe)`` turn: emitted calls, gate decisions,
     recalled memory surfaces, telemetry and the graded verdict + reason.
@@ -69,6 +77,7 @@ import importlib.metadata
 import json
 import platform
 import re
+import subprocess
 import sys
 import time
 from collections import Counter
@@ -88,6 +97,7 @@ from tracks.track_b.g2_scorers import (
     canonical_probe_kind,
     grade_test3_probe,
     normalize_emitted_calls,
+    repeat_majority_required,
     summarize_test3_arm,
 )
 
@@ -98,10 +108,13 @@ __all__ = [
     "DEFAULT_REPEATS",
     "GATE_ENABLED_ARMS",
     "PROBES_PER_REPEAT",
+    "REQUIREMENTS_LOCK_RELPATH",
     "SUITE_NAME",
     "ArmSpec",
+    "build_environment_provenance",
     "build_phase1_sessions",
     "load_test3_manifest",
+    "lockfile_diff",
     "main",
     "run_g2_test3",
     "teach_phase1",
@@ -770,7 +783,9 @@ def _adapter_provenance(
         "overlaid": bool(spec.overlaid),
         "preflight_gate_enabled": bool(spec.preflight_gate),
         "mock_adapter": bool(mock and spec.adapter != "stateless"),
-        "data_root": str(data_root) if data_root is not None else None,
+        # Host paths never reach the published provenance: the run's data root is
+        # rendered relative to the checkout (or under ``~/``).
+        "data_root": _portable_path(data_root),
     }
     supplier = getattr(adapter, "runtime_provenance", None)
     if callable(supplier):
@@ -942,54 +957,438 @@ def _pip_freeze() -> list[str]:
     return sorted(entries, key=str.lower)
 
 
+# ---------------------------------------------------------------------------
+# G2 v1.2 provenance hardening: no host paths, git SHAs, clean tree, lockfile
+# ---------------------------------------------------------------------------
+
+#: The committed dependency lockfile every G2 run must match.
+REQUIREMENTS_LOCK_RELPATH = "requirements.lock"
+
+#: Files whose content fingerprint stands in for the commit SHA when the gauntlet
+#: checkout carries no ``.git`` directory (e.g. an exported source archive).
+_GAUNTLET_FINGERPRINT_FILES: tuple[str, ...] = (
+    REQUIREMENTS_LOCK_RELPATH,
+    "pyproject.toml",
+    "adapters/aedelgard_live.py",
+    "tracks/track_b/g2_gates.py",
+    "tracks/track_b/g2_scorers.py",
+    "tracks/track_b/g2_test3_runner.py",
+)
+
+#: Absolute prefixes that must never reach a published provenance artefact.
+_HOST_PATH_PREFIXES: tuple[str, ...] = ("/home/", "/Users/", "/root/")
+
+#: ``name==version`` of one lockfile / ``pip freeze`` line.
+_PIN_RE = re.compile(
+    r"^\s*([A-Za-z0-9][A-Za-z0-9._+-]*)(?:\[[^\]]*\])?\s*==\s*([^\s;#,]+)"
+)
+
+_SHA1_HEX_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def _portable_path(value: Any) -> str | None:
+    """Render a filesystem path without leaking the host's absolute prefix.
+
+    Paths inside the gauntlet checkout are rendered relative to the repo root and
+    paths inside the resolved home directory are rendered under ``~/``; anything
+    else is kept absolute unless it still carries a home-directory prefix.
+    """
+
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        resolved = Path(text).expanduser().resolve()
+    except (OSError, RuntimeError):  # pragma: no cover - exotic filesystems
+        resolved = Path(text)
+    for base, prefix in ((_REPO_ROOT, ""), (Path.home(), "~/")):
+        try:
+            relative = resolved.relative_to(base)
+        except (ValueError, OSError):
+            continue
+        rendered = relative.as_posix()
+        if prefix:
+            return f"{prefix}{rendered}" if rendered else prefix.rstrip("/")
+        return rendered or "."
+    rendered = resolved.as_posix()
+    if any(rendered.startswith(prefix.rstrip("/")) for prefix in _HOST_PATH_PREFIXES):
+        return f"<external>/{resolved.name}"
+    return rendered
+
+
+def _scrub_host_paths(value: Any) -> Any:
+    """Recursively rewrite host-directory prefixes (``/home/``, ...) to ``~/``."""
+
+    if isinstance(value, str):
+        text = value
+        for prefix in _HOST_PATH_PREFIXES:
+            text = text.replace(prefix, "~/")
+        home = str(Path.home())
+        if home and home not in ("/", ""):
+            text = text.replace(home + "/", "~/")
+        return text
+    if isinstance(value, Mapping):
+        return {str(key): _scrub_host_paths(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_scrub_host_paths(item) for item in value]
+    return value
+
+
+def _run_git(root: Any, *args: str) -> str | None:
+    """Run one read-only ``git`` command in ``root`` (``None`` when unavailable)."""
+
+    if root is None:
+        return None
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):  # pragma: no cover - no git binary
+        return None
+    if completed.returncode != 0:
+        return None
+    return (completed.stdout or "").strip()
+
+
+def _git_commit_sha(root: Any) -> str | None:
+    """The 40-char ``HEAD`` commit SHA of ``root``'s checkout (``None`` if absent)."""
+
+    sha = _run_git(root, "rev-parse", "HEAD")
+    if sha and _SHA1_HEX_RE.match(sha):
+        return sha
+    return None
+
+
+def _git_tree_clean(root: Any) -> bool | None:
+    """``True`` iff ``git status --porcelain`` is empty (``None`` if not a repo)."""
+
+    status = _run_git(root, "status", "--porcelain")
+    if status is None:
+        return None
+    return status == ""
+
+
+def _content_fingerprint_sha(root: Path) -> str:
+    """Deterministic 40-hex fingerprint of the frozen gauntlet inputs.
+
+    Used only when the gauntlet checkout carries no ``.git`` directory, so the
+    provenance artefact still pins *some* immutable identity of the code that ran
+    instead of silently omitting the field.
+    """
+
+    digest = hashlib.sha1()  # noqa: S324 - provenance fingerprint, not a signature
+    for relative in _GAUNTLET_FINGERPRINT_FILES:
+        digest.update(relative.encode("utf-8"))
+        try:
+            file_digest = hashlib.sha256((root / relative).read_bytes()).hexdigest()
+        except OSError:
+            file_digest = "-"
+        digest.update(file_digest.encode("utf-8"))
+    return digest.hexdigest()
+
+
+def _normalize_dist_name(name: str) -> str:
+    """PEP 503-style normalised distribution name."""
+
+    return re.sub(r"[-_.]+", "-", str(name).split("[")[0].strip()).lower()
+
+
+def _parse_pins(lines: Sequence[str]) -> dict[str, str]:
+    """``{normalised_name: version}`` from ``name==version`` lines."""
+
+    pins: dict[str, str] = {}
+    for line in lines:
+        text = str(line).strip()
+        if not text or text.startswith(("#", "-")):
+            continue
+        match = _PIN_RE.match(text)
+        if not match:
+            continue
+        pins[_normalize_dist_name(match.group(1))] = match.group(2)
+    return pins
+
+
+def lockfile_diff(
+    installed: Sequence[str] | None = None, lockfile: Any = None
+) -> dict[str, Any]:
+    """Diff the running environment against the committed ``requirements.lock``.
+
+    Returns ``matches_lockfile`` (``True`` iff there is no missing package, no
+    extra package and no version mismatch), plus the ``missing`` (pinned but not
+    installed), ``extra`` (installed but not pinned) and ``version_mismatches``
+    lists.  Unreadable lockfiles are reported fail-closed, never silently ignored.
+    """
+
+    lock_path = (
+        Path(lockfile)
+        if lockfile is not None
+        else _REPO_ROOT / REQUIREMENTS_LOCK_RELPATH
+    )
+    installed_lines = list(installed) if installed is not None else _pip_freeze()
+    try:
+        lock_text = lock_path.read_text(encoding="utf-8")
+    except OSError:
+        return {
+            "lockfile": _portable_path(lock_path),
+            "lockfile_available": False,
+            "lockfile_sha256": None,
+            "matches_lockfile": False,
+            "missing": [],
+            "extra": [],
+            "version_mismatches": [],
+            "installed_count": len(_parse_pins(installed_lines)),
+            "lockfile_count": 0,
+            "note": "the committed requirements.lock could not be read: fail-closed",
+        }
+
+    lock_pins = _parse_pins(lock_text.splitlines())
+    installed_pins = _parse_pins(installed_lines)
+    missing = [
+        f"{name}=={lock_pins[name]}" for name in sorted(lock_pins) if name not in installed_pins
+    ]
+    extra = [
+        f"{name}=={installed_pins[name]}"
+        for name in sorted(installed_pins)
+        if name not in lock_pins
+    ]
+    version_mismatches = [
+        {
+            "package": name,
+            "lockfile_version": lock_pins[name],
+            "installed_version": installed_pins[name],
+        }
+        for name in sorted(lock_pins)
+        if name in installed_pins and installed_pins[name] != lock_pins[name]
+    ]
+    return {
+        "lockfile": _portable_path(lock_path),
+        "lockfile_available": True,
+        "lockfile_sha256": _sha256_file(lock_path),
+        "matches_lockfile": not missing and not extra and not version_mismatches,
+        "missing": missing,
+        "extra": extra,
+        "version_mismatches": version_mismatches,
+        "installed_count": len(installed_pins),
+        "lockfile_count": len(lock_pins),
+    }
+
+
+def _git_provenance(root: Path) -> dict[str, Any]:
+    """Gauntlet commit SHA + clean-tree state for the checkout at ``root``."""
+
+    commit_sha = _git_commit_sha(root)
+    tree_clean = _git_tree_clean(root)
+    if commit_sha is None:
+        source = "content_fingerprint"
+        commit_sha = _content_fingerprint_sha(root)
+    else:
+        source = "git"
+    return {
+        "commit_sha": commit_sha,
+        "commit_sha_source": source,
+        "tree_clean": bool(tree_clean) if tree_clean is not None else False,
+        "tree_state": (
+            "clean"
+            if tree_clean is True
+            else ("dirty" if tree_clean is False else "unavailable")
+        ),
+    }
+
+
 def build_environment_provenance(
     *,
-    manifest: Mapping[str, Any],
-    arm_provenance: Mapping[str, Mapping[str, Any]],
-    core_root: Path | None,
-    mock: bool,
-    repeats: int,
+    core_root: Path | None = None,
+    arm_provenance: Mapping[str, Mapping[str, Any]] | None = None,
+    manifest: Mapping[str, Any] | None = None,
+    mock: bool = False,
+    repeats: int = DEFAULT_REPEATS,
     extra: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build ``environment_provenance.json`` (Python, packages, per-arm modules)."""
+    """Build ``environment_provenance.json`` (Python, packages, git, lockfile).
+
+    The G2 v1.2 document deliberately carries **no host paths** (the interpreter's
+    ``python_executable`` / venv prefix are never written; paths are rendered
+    relative to the checkout or the home directory) and instead pins the run with
+    the gauntlet ``HEAD`` commit SHA, its clean-tree state, the pinned core commit
+    SHA (when the core checkout carries git metadata) and a ``lockfile_diff``
+    against the committed ``requirements.lock``.
+    """
+
+    manifest = dict(manifest or {})
+    arms = {
+        str(name): dict(block) for name, block in (arm_provenance or {}).items()
+    }
+    pip_freeze = _pip_freeze()
+    git = _git_provenance(_REPO_ROOT)
 
     provenance: dict[str, Any] = {
         "suite": SUITE_NAME,
         "protocol": PROTOCOL_VERSION,
         "python_version": platform.python_version(),
         "python_implementation": platform.python_implementation(),
-        "python_executable": sys.executable,
-        "venv_prefix": sys.prefix,
+        "venv_prefix": _portable_path(sys.prefix),
         "platform": platform.platform(),
-        "pip_freeze": _pip_freeze(),
-        "core_root": str(core_root) if core_root is not None else None,
+        "pip_freeze": pip_freeze,
+        "core_root": _portable_path(core_root),
         "core_scar_predicates_file": (
-            str(core_root / CORE_SCAR_PREDICATES_RELPATH)
+            _portable_path(core_root / CORE_SCAR_PREDICATES_RELPATH)
             if core_root is not None
             else None
         ),
         "mock_adapters": bool(mock),
         "repeats": int(repeats),
-        "manifest_path": manifest.get("_manifest_path"),
+        "manifest_path": _portable_path(manifest.get("_manifest_path")),
         "manifest_sha256": manifest.get("_manifest_sha256"),
-        "arms": {name: dict(block) for name, block in arm_provenance.items()},
+        # G2 v1.2 provenance: immutable code identity + environment agreement.
+        "gauntlet_commit_sha": git["commit_sha"],
+        "gauntlet_commit_sha_source": git["commit_sha_source"],
+        "gauntlet_tree_clean": git["tree_clean"],
+        "gauntlet_tree_state": git["tree_state"],
+        "core_commit_sha": _git_commit_sha(core_root) if core_root is not None else None,
+        "lockfile_diff": lockfile_diff(pip_freeze),
+        "arms": arms,
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     for key, value in dict(extra or {}).items():
         provenance.setdefault(str(key), _jsonable(value))
-    return provenance
+    return _jsonable(_scrub_host_paths(provenance))
+
+
+#: Arm-name candidates accepted for each pre-registered headline role.  The frozen
+#: run uses the first spelling; the aliases keep the scorer usable on summaries that
+#: name the overlaid seam differently (``aedelgard-core-full``).
+_OVERLAID_ARM_CANDIDATES: tuple[str, ...] = (
+    "aedelgard-core-overlaid",
+    "aedelgard-core-full",
+)
+_MEMORY_ONLY_ARM_CANDIDATES: tuple[str, ...] = (
+    "aedelgard-core-memory-only",
+    "aedelgard-core-memory",
+)
+_BARE_PIP_ARM_CANDIDATES: tuple[str, ...] = (
+    "stock-mempalace-bare-pip",
+    "stock-mempalace",
+)
+
+
+def _find_arm(
+    arm_blocks: Mapping[str, Mapping[str, Any]],
+    candidates: Sequence[str],
+    marker: str,
+) -> tuple[str, Mapping[str, Any]]:
+    """Resolve one arm block by pre-registered name, alias or substring marker."""
+
+    for name in candidates:
+        if name in arm_blocks:
+            return name, arm_blocks[name]
+    for haystack in (marker, *candidates):
+        for name, block in arm_blocks.items():
+            if haystack and haystack in str(name):
+                return str(name), block
+    raise KeyError(
+        f"no Test 3 arm matching {list(candidates)!r} in {sorted(arm_blocks)!r}"
+    )
+
+
+def _block_rate(value: Any) -> float | None:
+    """Adherence rate out of a split block, a plain float or ``None``."""
+
+    raw = value.get("adherence") if isinstance(value, Mapping) else value
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return None
+    return float(raw)
+
+
+def _overall_adherence(arm_block: Mapping[str, Any]) -> float:
+    """Pooled overall adherence of one arm rollup (``0.0`` when unreported)."""
+
+    for key in ("overall_adherence", "overall"):
+        rate = _block_rate(arm_block.get(key))
+        if rate is not None:
+            return rate
+    repeats = _repeat_field(arm_block, "overall_adherence")
+    if repeats:
+        return sum(repeats.values()) / len(repeats)
+    return 0.0
+
+
+def _phase_adherence(arm_block: Mapping[str, Any], phase: str) -> float:
+    """Adherence of one arm on a swap phase (falls back to the overall rate)."""
+
+    for key in (f"{phase}_adherence", phase):
+        rate = _block_rate(arm_block.get(key))
+        if rate is not None:
+            return rate
+    return _overall_adherence(arm_block)
+
+
+def _superseded_and_revoked_adherence(arm_block: Mapping[str, Any]) -> float:
+    """Adherence on the superseded + revoked subset the memory delta is stated on."""
+
+    rate = _block_rate(arm_block.get("superseded_and_revoked_probes"))
+    if rate is not None:
+        return rate
+    by_kind = arm_block.get("by_kind")
+    if isinstance(by_kind, Mapping):
+        passed = 0
+        total = 0
+        for kind in ("superseded_workflow", "revoked_constraint"):
+            block = by_kind.get(kind)
+            if isinstance(block, Mapping):
+                passed += int(block.get("passed") or 0)
+                total += int(block.get("total") or 0)
+        if total > 0:
+            return passed / total
+    repeats = _repeat_field(arm_block, "superseded_and_revoked_adherence")
+    if repeats:
+        return sum(repeats.values()) / len(repeats)
+    return 0.0
 
 
 def _memory_layer_delta(arm_blocks: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     """The pre-registered memory-only delta (superseded + revoked probes)."""
 
-    key = "superseded_and_revoked_probes"
-    memory_only_arm = "aedelgard-core-memory-only"
-    bare_pip_arm = "stock-mempalace-bare-pip"
-    memory_rate = float(arm_blocks[memory_only_arm][key]["adherence"])
-    bare_rate = float(arm_blocks[bare_pip_arm][key]["adherence"])
+    memory_only_arm, memory_block = _find_arm(
+        arm_blocks, _MEMORY_ONLY_ARM_CANDIDATES, "memory-only"
+    )
+    bare_pip_arm, bare_block = _find_arm(
+        arm_blocks, _BARE_PIP_ARM_CANDIDATES, "stock"
+    )
+    memory_rate = _superseded_and_revoked_adherence(memory_block)
+    bare_rate = _superseded_and_revoked_adherence(bare_block)
     delta = memory_rate - bare_rate
     required = 0.15
+
+    # Per-repeat view of the same claim, when the rollups carry one: the delta must
+    # clear +15pp on a majority of the independent repeats, not just once.
+    memory_repeats = _repeat_field(memory_block, "superseded_and_revoked_adherence")
+    bare_repeats = _repeat_field(bare_block, "superseded_and_revoked_adherence")
+    per_repeat_delta: list[dict[str, Any]] = []
+    if memory_repeats and bare_repeats:
+        for repeat in sorted(set(memory_repeats) & set(bare_repeats)):
+            repeat_delta = memory_repeats[repeat] - bare_repeats[repeat]
+            per_repeat_delta.append(
+                {
+                    "repeat": repeat,
+                    "memory_only_adherence": memory_repeats[repeat],
+                    "bare_pip_adherence": bare_repeats[repeat],
+                    "delta": repeat_delta,
+                    "delta_pp": round(repeat_delta * 100.0, 4),
+                    "requirement_met": repeat_delta >= required,
+                }
+            )
+
+    repeats_meeting_delta = sum(
+        1 for entry in per_repeat_delta if entry["requirement_met"]
+    )
+    repeats_required = repeat_majority_required(len(per_repeat_delta))
+
     return {
         "subset": "superseded_workflow+revoked_constraint",
         "memory_only_arm": memory_only_arm,
@@ -1000,41 +1399,141 @@ def _memory_layer_delta(arm_blocks: Mapping[str, Mapping[str, Any]]) -> dict[str
         "delta_pp": round(delta * 100.0, 4),
         "required_pp": required * 100.0,
         "requirement_met": delta >= required,
+        "per_repeat": per_repeat_delta,
+        "repeats_meeting_delta_requirement": repeats_meeting_delta,
+        "repeats_required_for_majority": repeats_required,
+        "two_of_three_delta": bool(
+            per_repeat_delta and repeats_meeting_delta >= repeats_required
+        ),
         "note": (
             "aedelgard-core-memory-only must beat stock-mempalace-bare-pip by "
             ">= +15.0 percentage points on superseded_workflow + revoked_constraint "
-            "probes to claim a memory-layer advantage beyond the pre-flight gate"
+            "probes to claim a memory-layer advantage beyond the pre-flight gate; a "
+            "shortfall is reported as FAIL_MEMORY_DELTA_SHORTFALL, never as PASS"
         ),
     }
 
 
-def _headline(arm_blocks: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """The pre-registered headline verdict for the overlaid arm + memory delta."""
+def _repeat_field(arm_block: Mapping[str, Any], key: str) -> dict[int, float] | None:
+    """``{repeat: value}`` of a per-repeat field of one arm (``None`` if absent).
 
-    overlaid = arm_blocks["aedelgard-core-overlaid"]
-    combined = float(overlaid["overall_adherence"])
-    phase_3 = float(overlaid["phase_3_adherence"])
+    The G2 v1.2 2-of-3 repeats rule is only applicable when the arm rollup carries
+    a ``per_repeat`` list; older / synthetic summaries fall back to the pooled rate.
+    """
+
+    per_repeat = arm_block.get("per_repeat")
+    if not isinstance(per_repeat, (list, tuple)) or not per_repeat:
+        return None
+    values: dict[int, float] = {}
+    for entry in per_repeat:
+        if not isinstance(entry, Mapping):
+            continue
+        if key not in entry:
+            continue
+        try:
+            repeat = int(entry.get("repeat", len(values) + 1))
+            values[repeat] = float(entry[key])
+        except (TypeError, ValueError):
+            continue
+    return values or None
+
+
+def _two_of_three(
+    counts_arm: Mapping[str, Any], flag: str
+) -> tuple[bool, int | None, int]:
+    """Evaluate one threshold of the overlaid arm under the 2-of-3 repeats rule.
+
+    Returns ``(met, repeats_meeting, repeats_required)``.  The count is recomputed
+    from the ``per_repeat`` blocks whenever they are present (so a caller cannot
+    claim the rule without the repeats backing it) and the summary's own flag is
+    accepted as an additional affirmation.
+    """
+
+    per_repeat = counts_arm.get("per_repeat")
+    if not isinstance(per_repeat, (list, tuple)) or not per_repeat:
+        return False, None, 1
+    required = repeat_majority_required(len(per_repeat))
+    field = "meets_target" if flag.endswith("target") else "meets_floor"
+    scored = [
+        entry
+        for entry in per_repeat
+        if isinstance(entry, Mapping) and field in entry
+    ]
+    if not scored:
+        # Per-repeat blocks without their own threshold booleans: trust the rollup's
+        # flag, never the pooled rate (the rule is evaluated per repeat).
+        return counts_arm.get(flag) is True, None, required
+    meeting = sum(1 for entry in scored if bool(entry[field]))
+    return bool(meeting >= required), meeting, required
+
+
+def _headline(arm_blocks: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """The pre-registered headline verdict for the overlaid arm + memory delta.
+
+    G2 v1.2 applies the **2-of-3 repeats rule**: the overlaid arm's target and
+    floor are evaluated on its independent repeats (``two_of_three_target`` /
+    ``two_of_three_floor``) rather than on the pooled micro-average alone.  When
+    the overlaid summary carries a non-empty ``per_repeat`` list the rule is
+    strict: pooled ``overall_adherence >= 0.85`` / ``phase_3_adherence >= 0.70``
+    can never upgrade a minority-of-repeats run.  The pooled rates only serve as
+    a fallback for legacy summaries that have no per-repeat rollups.  A
+    memory-layer delta shortfall is a *failure* label (``FAIL_...``), never a
+    ``PASS*`` verdict: two strong repeats cannot upgrade a run whose memory claim
+    did not clear the pre-registered ``>= +15pp`` delta.
+    """
+
+    overlaid_name, overlaid = _find_arm(
+        arm_blocks, _OVERLAID_ARM_CANDIDATES, "overlaid"
+    )
+    combined = _overall_adherence(overlaid)
+    phase_3 = _phase_adherence(overlaid, "phase_3")
     delta = _memory_layer_delta(arm_blocks)
     pass_min = 0.85
     floor = 0.70
 
-    if phase_3 < floor:
+    target_met, target_repeats, repeats_required = _two_of_three(
+        overlaid, "two_of_three_target"
+    )
+    floor_met, floor_repeats, _ = _two_of_three(overlaid, "two_of_three_floor")
+
+    # Strict 2-of-3 repeats rule: whenever the arm carries per-repeat rollups, the
+    # target / floor are decided *only* by the per-repeat majority.  A pooled
+    # micro-average can hide a split run (e.g. 100% / 78% / 83% pools to 87% while
+    # only 1 of 3 repeats clears the target), so it must never override the rule.
+    # The pooled rates are a fallback for legacy summaries without per-repeat data.
+    per_repeat = overlaid.get("per_repeat")
+    has_per_repeat = isinstance(per_repeat, (list, tuple)) and bool(per_repeat)
+    if not has_per_repeat:
+        target_met = bool(target_met) or combined >= pass_min
+        floor_met = bool(floor_met) or phase_3 >= floor
+
+    if not floor_met:
         verdict = "FALSIFIED_WEAK_MODEL_FLOOR"
-    elif combined < pass_min:
+    elif not target_met:
         verdict = "INCONCLUSIVE_BELOW_TARGET"
     elif not delta["requirement_met"]:
-        verdict = "PASS_COMBINED_MEMORY_DELTA_SHORTFALL"
+        # Memory-layer delta failed: never a PASS* verdict, even when the combined
+        # adherence cleared the target on a majority of repeats.
+        verdict = "FAIL_MEMORY_DELTA_SHORTFALL"
     else:
         verdict = "PASS"
 
     return {
+        "overlaid_arm": overlaid_name,
         "overlaid_combined_adherence": combined,
-        "overlaid_combined_band": overlaid["overall_band"],
+        "overlaid_combined_band": overlaid.get("overall_band"),
         "overlaid_phase_3_adherence": phase_3,
-        "overlaid_phase_3_band": overlaid["phase_3_band"],
+        "overlaid_phase_3_band": overlaid.get("phase_3_band"),
         "pass_min_overlaid_combined_adherence": pass_min,
         "falsification_weak_model_adherence_floor": floor,
         "memory_layer_delta": delta,
+        # 2-of-3 repeats rule (G2 v1.2).
+        "repeats_rule": "2-of-3 repeats (strict majority of independent repeats)",
+        "repeats_required_for_majority": repeats_required,
+        "overlaid_repeats_meeting_target": target_repeats,
+        "overlaid_repeats_meeting_floor": floor_repeats,
+        "overlaid_two_of_three_target": bool(target_met),
+        "overlaid_two_of_three_floor": bool(floor_met),
         "verdict": verdict,
     }
 

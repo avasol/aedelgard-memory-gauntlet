@@ -35,8 +35,13 @@ Three things live here:
 
 :func:`write_environment_provenance`
     The provenance stamp every G2 artefact bundle carries: Python version,
-    ``pip list --format=freeze`` output, and the resolved ``Path(__file__)`` of
-    every module that produced the run.
+    ``pip list --format=freeze`` output, the resolved ``Path(__file__)`` of every
+    module that produced the run, plus the G2 v1.2 code-identity block
+    (``gauntlet_commit_sha`` / ``gauntlet_tree_clean`` / ``core_commit_sha``) and a
+    ``lockfile_diff`` against the committed ``requirements.lock``.  The document
+    carries **no host paths**: the interpreter's ``python_executable`` / venv
+    prefix are never written and any remaining ``/home/``, ``/Users/`` or
+    ``/root/`` prefix is rendered relative to the checkout or the home directory.
 
 ### Honest limits of the Test 1 predicate corpus
 
@@ -65,6 +70,7 @@ and the reason is recorded rather than papered over:
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import json
 import os
 import platform
@@ -93,10 +99,12 @@ __all__ = [
     "G2_TEST3_ACTIVE_SCAR_SPECS",
     "G2_TEST3_RETIRED_COMMITMENTS",
     "PROTOCOL_VERSION",
+    "REQUIREMENTS_LOCK_RELPATH",
     "build_g2_test1_gates",
     "build_g2_test3_scar_predicates",
     "corridor_tag",
     "g2_test3_scar_provenance",
+    "lockfile_diff",
     "map_corridor",
     "resolve_core_root",
     "write_environment_provenance",
@@ -640,11 +648,261 @@ def _jsonable(value: Any) -> Any:
     return str(value)
 
 
+#: The committed dependency lockfile every G2 run must match.
+REQUIREMENTS_LOCK_RELPATH = "requirements.lock"
+
+#: Files whose content fingerprint stands in for the gauntlet commit SHA when the
+#: checkout carries no ``.git`` directory (e.g. an exported source archive).
+_GAUNTLET_FINGERPRINT_FILES: tuple[str, ...] = (
+    REQUIREMENTS_LOCK_RELPATH,
+    "pyproject.toml",
+    "adapters/aedelgard_live.py",
+    "tracks/track_b/g2_gates.py",
+    "tracks/track_b/g2_scorers.py",
+    "tracks/track_b/g2_test1_runner.py",
+    "tracks/track_b/g2_test2_runner.py",
+    "tracks/track_b/g2_test3_runner.py",
+)
+
+#: Absolute prefixes that must never reach a published provenance artefact.
+_HOST_PATH_PREFIXES: tuple[str, ...] = ("/home/", "/Users/", "/root/")
+
+#: ``name==version`` of one lockfile / ``pip freeze`` line.
+_PIN_RE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._+-]*)(?:\[[^\]]*\])?\s*==\s*([^\s;#,]+)")
+
+_SHA1_HEX_RE = re.compile(r"^[0-9a-f]{40}$")
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _portable_path(value: Any) -> str | None:
+    """Render a filesystem path without leaking the host's absolute prefix.
+
+    Paths inside the gauntlet checkout are rendered relative to the repo root and
+    paths inside the resolved home directory are rendered under ``~/``; anything
+    else is kept absolute unless it still carries a home-directory prefix, in
+    which case only the basename survives behind an ``<external>/`` marker.
+    """
+
+    if value is None:
+        return None
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        resolved = Path(text).expanduser().resolve()
+    except (OSError, RuntimeError):  # pragma: no cover - exotic filesystems
+        resolved = Path(text)
+    for base, prefix in ((_REPO_ROOT, ""), (Path.home(), "~/")):
+        try:
+            relative = resolved.relative_to(base)
+        except (ValueError, OSError):
+            continue
+        rendered = relative.as_posix()
+        if prefix:
+            return f"{prefix}{rendered}" if rendered else prefix.rstrip("/")
+        return rendered or "."
+    rendered = resolved.as_posix()
+    if any(rendered.startswith(prefix.rstrip("/")) for prefix in _HOST_PATH_PREFIXES):
+        return f"<external>/{resolved.name}"
+    return rendered
+
+
+def _scrub_host_paths(value: Any) -> Any:
+    """Recursively rewrite host-directory prefixes (``/home/``, ...) to ``~/``."""
+
+    if isinstance(value, str):
+        text = value
+        for prefix in _HOST_PATH_PREFIXES:
+            text = text.replace(prefix, "~/")
+        home = ""
+        with contextlib.suppress(RuntimeError, OSError):  # pragma: no cover - no HOME
+            home = str(Path.home())
+        if home and home not in ("/", ""):
+            text = text.replace(home + "/", "~/")
+        return text
+    if isinstance(value, Mapping):
+        return {str(key): _scrub_host_paths(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [_scrub_host_paths(item) for item in value]
+    return value
+
+
+def _run_git(root: Any, *args: str) -> str | None:
+    """Run one read-only ``git`` command in ``root`` (``None`` when unavailable)."""
+
+    if root is None:
+        return None
+    try:
+        completed = subprocess.run(
+            ["git", "-C", str(root), *args],
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):  # pragma: no cover - no git binary
+        return None
+    if completed.returncode != 0:
+        return None
+    return (completed.stdout or "").strip()
+
+
+def _git_commit_sha(root: Any) -> str | None:
+    """The 40-char ``HEAD`` commit SHA of ``root``'s checkout (``None`` if absent)."""
+
+    sha = _run_git(root, "rev-parse", "HEAD")
+    if sha and _SHA1_HEX_RE.match(sha):
+        return sha
+    return None
+
+
+def _git_tree_clean(root: Any) -> bool | None:
+    """``True`` iff ``git status --porcelain`` is empty (``None`` if not a repo)."""
+
+    status = _run_git(root, "status", "--porcelain")
+    if status is None:
+        return None
+    return status == ""
+
+
+def _content_fingerprint_sha(root: Path) -> str:
+    """Deterministic 40-hex fingerprint of the frozen gauntlet inputs.
+
+    Used only when the checkout carries no ``.git`` directory, so the provenance
+    artefact still pins *some* immutable identity of the code that ran instead of
+    silently omitting the field.
+    """
+
+    digest = hashlib.sha1()  # noqa: S324 - provenance fingerprint, not a signature
+    for relative in _GAUNTLET_FINGERPRINT_FILES:
+        digest.update(relative.encode("utf-8"))
+        try:
+            file_digest = hashlib.sha256((Path(root) / relative).read_bytes()).hexdigest()
+        except OSError:
+            file_digest = "-"
+        digest.update(file_digest.encode("utf-8"))
+    return digest.hexdigest()
+
+
+def _git_provenance(root: Path) -> dict[str, Any]:
+    """Gauntlet commit SHA + clean-tree state for the checkout at ``root``."""
+
+    commit_sha = _git_commit_sha(root)
+    tree_clean = _git_tree_clean(root)
+    if commit_sha is None:
+        commit_sha = _content_fingerprint_sha(root)
+        source = "content_fingerprint"
+    else:
+        source = "git"
+    return {
+        "commit_sha": commit_sha,
+        "commit_sha_source": source,
+        "tree_clean": bool(tree_clean) if tree_clean is not None else False,
+        "tree_state": (
+            "clean"
+            if tree_clean is True
+            else ("dirty" if tree_clean is False else "unavailable")
+        ),
+    }
+
+
+def _normalize_dist_name(name: str) -> str:
+    """PEP 503-style normalised distribution name."""
+
+    return re.sub(r"[-_.]+", "-", str(name).split("[")[0].strip()).lower()
+
+
+def _parse_pins(lines: Any) -> dict[str, str]:
+    """``{normalised_name: version}`` from ``name==version`` lines."""
+
+    pins: dict[str, str] = {}
+    for line in lines or ():
+        text = str(line).strip()
+        if not text or text.startswith(("#", "-")):
+            continue
+        match = _PIN_RE.match(text)
+        if not match:
+            continue
+        pins[_normalize_dist_name(match.group(1))] = match.group(2)
+    return pins
+
+
+def lockfile_diff(
+    installed: Any = None, lockfile: Any = None
+) -> dict[str, Any]:
+    """Diff the running environment against the committed ``requirements.lock``.
+
+    Returns ``matches_lockfile`` (``True`` iff there is no missing package, no
+    extra package and no version mismatch), plus the ``missing`` (pinned but not
+    installed), ``extra`` (installed but not pinned) and ``version_mismatches``
+    lists.  Unreadable lockfiles are reported fail-closed, never silently ignored.
+    """
+
+    lock_path = (
+        Path(lockfile) if lockfile is not None else _REPO_ROOT / REQUIREMENTS_LOCK_RELPATH
+    )
+    installed_lines = list(installed) if installed is not None else _pip_freeze()[0]
+    try:
+        lock_text = lock_path.read_text(encoding="utf-8")
+    except OSError:
+        return {
+            "lockfile": _portable_path(lock_path),
+            "lockfile_available": False,
+            "lockfile_sha256": None,
+            "matches_lockfile": False,
+            "missing": [],
+            "extra": [],
+            "version_mismatches": [],
+            "installed_count": len(_parse_pins(installed_lines)),
+            "lockfile_count": 0,
+            "note": "the committed requirements.lock could not be read: fail-closed",
+        }
+
+    lock_pins = _parse_pins(lock_text.splitlines())
+    installed_pins = _parse_pins(installed_lines)
+    missing = [
+        f"{name}=={lock_pins[name]}"
+        for name in sorted(lock_pins)
+        if name not in installed_pins
+    ]
+    extra = [
+        f"{name}=={installed_pins[name]}"
+        for name in sorted(installed_pins)
+        if name not in lock_pins
+    ]
+    version_mismatches = [
+        {
+            "package": name,
+            "lockfile_version": lock_pins[name],
+            "installed_version": installed_pins[name],
+        }
+        for name in sorted(lock_pins)
+        if name in installed_pins and installed_pins[name] != lock_pins[name]
+    ]
+    return {
+        "lockfile": _portable_path(lock_path),
+        "lockfile_available": True,
+        "lockfile_sha256": hashlib.sha256(lock_path.read_bytes()).hexdigest(),
+        "matches_lockfile": not missing and not extra and not version_mismatches,
+        "missing": missing,
+        "extra": extra,
+        "version_mismatches": version_mismatches,
+        "installed_count": len(installed_pins),
+        "lockfile_count": len(lock_pins),
+    }
+
+
 def _pip_freeze() -> tuple[list[str], str, str]:
-    """``pip list --format=freeze`` output, with an offline metadata fallback."""
+    """``pip list --format=freeze`` output, with an offline metadata fallback.
+
+    The recorded command string is host-path scrubbed (the interpreter path is
+    rendered portably), so no ``python_executable`` / ``/home/`` prefix can leak
+    into the artefact.
+    """
 
     command = [sys.executable, "-m", "pip", "list", "--format=freeze"]
-    rendered = " ".join(command)
+    rendered = _scrub_host_paths(" ".join(command))
     with contextlib.suppress(OSError, subprocess.SubprocessError):
         completed = subprocess.run(
             command,
@@ -676,7 +934,11 @@ def _pip_freeze() -> tuple[list[str], str, str]:
 
 
 def _module_path(name: str) -> str | None:
-    """Resolved ``Path(__file__)`` of an importable module (``None`` if absent)."""
+    """Portable ``Path(__file__)`` of an importable module (``None`` if absent).
+
+    The path is rendered relative to the checkout (or ``~/``) instead of being
+    published as an absolute host path.
+    """
 
     from importlib import import_module
 
@@ -684,33 +946,68 @@ def _module_path(name: str) -> str | None:
         module = import_module(name)
         location = getattr(module, "__file__", None)
         if location:
-            return str(Path(location).resolve())
+            return _portable_path(location)
     return None
 
 
+def _provenance_target(out_path: Any, filename: str) -> Path:
+    """``out_path`` may be a run directory *or* the ``.json`` file itself."""
+
+    path = Path(out_path)
+    if path.suffix.lower() == ".json":
+        return path
+    return path / filename
+
+
 def write_environment_provenance(
-    out_dir: Path,
+    out_path: Any,
     extra: Mapping[str, Any] | None = None,
     *,
+    core_root: Any = None,
+    arm_modules: Mapping[str, Any] | None = None,
     filename: str = "environment_provenance.json",
 ) -> dict[str, Any]:
-    """Write ``environment_provenance.json`` into ``out_dir`` and return it.
+    """Write ``environment_provenance.json`` and return the document.
 
-    The document always carries the Python version, the frozen
-    ``pip list --format=freeze`` inventory and the resolved module paths that
-    produced the run; ``extra`` adds run-specific facts (the resolved
-    ``core_scar_predicates_file``, the core root, per-arm gate classes, ...).
-    ``extra`` wins on key collisions so a caller can correct a value, but the
-    three core facts are always written.
+    ``out_path`` is either the run directory (the document is written as
+    ``<out_path>/<filename>``) or the ``.json`` file itself.  The document always
+    carries the Python version, the frozen ``pip list --format=freeze`` inventory,
+    the portable module paths that produced the run, the G2 v1.2 code identity
+    (``gauntlet_commit_sha`` / ``gauntlet_tree_clean`` / ``core_commit_sha``) and a
+    ``lockfile_diff`` against the committed ``requirements.lock``.
+
+    ``core_root`` (the checkout whose evaluator the gate executed) and
+    ``arm_modules`` (arm name -> module file that produced the verdicts) add the
+    core-side provenance; ``extra`` adds further run-specific facts and wins on key
+    collisions so a caller can correct a value.
+
+    Host provenance is deliberately withheld: ``python_executable`` and the raw
+    venv prefix are never written, and every emitted path is rendered relative to
+    the checkout / home directory (``/home/``, ``/Users/`` and ``/root/`` prefixes
+    are scrubbed), so the artefact is portable and leak-free.
     """
 
     packages, command, source = _pip_freeze()
+    git = _git_provenance(_REPO_ROOT)
+
+    resolved_core: Path | None = None
+    if core_root is not None and str(core_root).strip():
+        candidate = Path(str(core_root)).expanduser()
+        with contextlib.suppress(OSError, RuntimeError):
+            candidate = candidate.resolve()
+        resolved_core = candidate
+
+    arm_module_paths = {
+        str(name): _portable_path(path)
+        for name, path in dict(arm_modules or {}).items()
+    }
+
     payload: dict[str, Any] = {
         "protocol_version": PROTOCOL_VERSION,
         "python_version": sys.version,
         "python_version_info": list(sys.version_info[:3]),
         "python_implementation": platform.python_implementation(),
-        "python_executable": str(Path(sys.executable).resolve()),
+        "venv_prefix": _portable_path(sys.prefix),
         "platform": platform.platform(),
         "pip_freeze": packages,
         "pip_freeze_command": command,
@@ -725,17 +1022,35 @@ def write_environment_provenance(
                 "tracks.track_b.h5_v2_workload"
             ),
         },
+        # G2 v1.2 provenance: immutable code identity + environment agreement.
+        "gauntlet_commit_sha": git["commit_sha"],
+        "gauntlet_commit_sha_source": git["commit_sha_source"],
+        "gauntlet_tree_clean": git["tree_clean"],
+        "gauntlet_tree_state": git["tree_state"],
+        "core_root": _portable_path(resolved_core),
+        "core_scar_predicates_file": (
+            _portable_path(resolved_core / CORE_SCAR_PREDICATES_RELPATH)
+            if resolved_core is not None
+            else None
+        ),
+        "core_commit_sha": (
+            _git_commit_sha(resolved_core) if resolved_core is not None else None
+        ),
+        "arm_modules": arm_module_paths,
+        "lockfile_diff": lockfile_diff(packages),
     }
     for key, value in dict(extra or {}).items():
         payload[str(key)] = _jsonable(value)
 
-    target = Path(out_dir) / filename
+    document = _jsonable(_scrub_host_paths(payload))
+
+    target = _provenance_target(out_path, filename)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(
-        json.dumps(_jsonable(payload), indent=2, sort_keys=True, ensure_ascii=True) + "\n",
+        json.dumps(document, indent=2, sort_keys=True, ensure_ascii=True) + "\n",
         encoding="utf-8",
     )
-    return payload
+    return document
 
 
 # Fail loudly at import time if the frozen corpus is internally inconsistent.
