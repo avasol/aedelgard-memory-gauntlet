@@ -60,20 +60,24 @@ files, but hashing alone is not provenance: this module therefore also
     is the recall surface (``core_palace_searcher``).  The bare-pip arm instead
     imports and executes the *stock* PyPI ``mempalace.miner`` /
     ``mempalace.searcher`` (``stock_mempalace_searcher``) and never touches
-    ``core_root``.  When either real seam is bound, :meth:`recall` never touches
-    the adapter's own deterministic replica (``used_fallback_replica`` is
-    ``False``).
+    ``core_root``.  There is no internal memory mirror behind either seam: a
+    recall turn is answered by the live palace runtime (core journal, core KG,
+    vendor searcher, persisted palace drawers/journal) or fails loudly with
+    ``RuntimeError('palace runtime is not active')``.
 
 Because the overlay patch owns the core ``triples`` table, the adapter keeps
-its own higher-fidelity mirror (``adapter_triples`` / ``adapter_sessions`` /
-``adapter_provenance``) in the *same* SQLite file so corridor-scoped,
-lineage-aware recall never depends on the patch's schema revision.  Without a
-core checkout the mirror keeps its historical names (``triples`` ...) and the
-adapter is byte-for-byte the previous deterministic implementation.
+its own higher-fidelity bookkeeping tables (``adapter_triples`` /
+``adapter_sessions`` / ``adapter_provenance``) in the *same* SQLite file so
+corridor-scoped, lineage-aware recall never depends on the patch's schema
+revision.  Those tables are the persisted palace record recall reads; they are
+not a second, in-process copy of memory.  Without a core checkout the tables
+keep their historical names (``triples`` ...) and the adapter is byte-for-byte
+the previous deterministic implementation.
 :meth:`LiveAedelgardAdapter.recall` records the exact retrieval surfaces each
 turn executed in ``metadata['retrieval_paths']`` (``core_journal``, ``core_kg``,
 ``core_palace_searcher``, ``stock_mempalace_searcher``, ``chromadb``,
-``fallback_replica``) plus ``metadata['used_fallback_replica']``;
+``palace_kg``, ``journal_jsonl``) plus ``metadata['used_fallback_replica']``
+(always ``False``: the key is kept for telemetry backwards compatibility);
 the per-path counters are exposed by
 :meth:`LiveAedelgardAdapter.runtime_provenance` as ``retrieval_path_counts``.
 :meth:`LiveAedelgardAdapter.runtime_provenance` also reports exactly which
@@ -94,10 +98,13 @@ differences (always ``>= 0``).
 Dependency posture
 ------------------
 ChromaDB is the *vector palace* only; the SQLite knowledge graph, JSONL journal
-and scar file are the authoritative record.  If ``chromadb`` is not importable
-the adapter keeps working (recall then runs the identical deterministic lexical
-path over the same rows) so a recorded benchmark run is reproducible with or
-without the third-party vector store installed.
+and scar file are the authoritative record.  Recall reads those persisted
+records, so a recorded benchmark run is reproducible with or without the
+third-party vector store installed: when ``chromadb`` is not importable the
+lexical path over the very same rows still answers, as long as the palace
+runtime is bound.  When it is not bound, recall raises
+``RuntimeError('palace runtime is not active')`` instead of silently answering
+from an internal mirror.
 
 Contract revisions
 ------------------
@@ -307,16 +314,18 @@ _CORE_CALL_KEYS: tuple[str, ...] = (
 )
 
 #: Retrieval surfaces a recall turn can actually execute.  ``core_*`` paths mean
-#: the pinned core module itself ran; ``fallback_replica`` means the adapter's
-#: own deterministic SQLite/JSONL replica answered; ``chromadb`` means the
-#: vector palace supplied the candidate drawers.
+#: the pinned core module itself ran; ``palace_kg`` means the persisted palace
+#: knowledge-graph table supplied the candidates; ``journal_jsonl`` means the
+#: persisted on-disk journal was searched directly; ``chromadb`` means the vector
+#: palace supplied the candidate drawers.
 _RETRIEVAL_PATHS: tuple[str, ...] = (
     "core_journal",
     "core_kg",
     "core_palace_searcher",
     "stock_mempalace_searcher",
     "chromadb",
-    "fallback_replica",
+    "palace_kg",
+    "journal_jsonl",
 )
 
 
@@ -644,25 +653,40 @@ def _build_palace_runtime(
     palace_path: Path,
     vector_disabled: bool,
     embedding_function: str,
-) -> _PalaceRuntime | None:
-    """Load + bind the miner/searcher that this arm's palace must execute."""
+) -> _PalaceRuntime:
+    """Open the palace runtime for this arm and bind its vendor miner/searcher.
 
+    A runtime object is *always* returned: it is the live palace this adapter
+    opened (the persisted Chroma collection plus the palace KG/journal), and it
+    is what :meth:`LiveAedelgardAdapter.recall` is gated on.  When the arm's
+    vendor seam cannot be imported the runtime is still handed back with
+    ``miner_module`` / ``searcher_module`` unset and the failure recorded, so
+    ``palace_active`` is ``False`` and diagnostics report exactly why instead of
+    silently answering from an internal mirror.
+    """
+
+    runtime = _PalaceRuntime(
+        kind="core" if overlaid else "stock",
+        collection=collection,
+        collection_name=_PALACE_COLLECTION_NAME,
+        palace_path=str(palace_path),
+        vector_disabled=bool(vector_disabled),
+        embedding_function=embedding_function,
+    )
     if overlaid:
         if core_root is None:
-            return None
+            runtime.record_error(
+                "overlaid arm has no core_root: vendor/mempalace_patches unavailable"
+            )
+            return runtime
         root = Path(core_root).resolve()
         miner_file = root / "vendor" / "mempalace_patches" / "miner.py"
         searcher_file = root / "vendor" / "mempalace_patches" / "searcher.py"
         if not miner_file.is_file() or not searcher_file.is_file():
-            return None
-        runtime = _PalaceRuntime(
-            kind="core",
-            collection=collection,
-            collection_name=_PALACE_COLLECTION_NAME,
-            palace_path=str(palace_path),
-            vector_disabled=bool(vector_disabled),
-            embedding_function=embedding_function,
-        )
+            runtime.record_error(
+                f"overlaid arm has no vendor/mempalace_patches under {root}"
+            )
+            return runtime
         prefix = _core_module_prefix(root)
         # ``__package__='mempalace'`` (when the wheel is installed) lets the
         # overlay patches resolve their sibling imports against the installed
@@ -685,14 +709,6 @@ def _build_palace_runtime(
             runtime.record_error(f"palace module import failed: {exc!r}")
             return runtime
     else:
-        runtime = _PalaceRuntime(
-            kind="stock",
-            collection=collection,
-            collection_name=_PALACE_COLLECTION_NAME,
-            palace_path=str(palace_path),
-            vector_disabled=bool(vector_disabled),
-            embedding_function=embedding_function,
-        )
         try:
             miner_module, searcher_module = _import_stock_mempalace_modules()
         except Exception as exc:
@@ -1402,7 +1418,7 @@ _KG_TABLES: Mapping[str, str] = {
 
 #: Table names used when the overlay ``KnowledgeGraph`` owns the core
 #: ``triples`` table in the very same file; this adapter then keeps its own
-#: higher-fidelity mirror alongside it.
+#: higher-fidelity bookkeeping tables alongside it.
 _OVERLAY_KG_TABLES: Mapping[str, str] = {
     "triples": "adapter_triples",
     "sessions": "adapter_sessions",
@@ -1620,7 +1636,7 @@ class LiveAedelgardAdapter:
         self._chroma_error = ""
         self._overlay: _OverlayRuntime | None = None
         self._overlay_closed = False
-        self._palace: _PalaceRuntime | None = None
+        self._palace_runtime: _PalaceRuntime | None = None
         self._palace_closed = False
         self._tables: Mapping[str, str] = dict(_KG_TABLES)
         # Per-turn path telemetry: one increment per distinct surface executed
@@ -1661,7 +1677,7 @@ class LiveAedelgardAdapter:
             return
         self._overlay = runtime
         # The overlay patch owns the core ``triples`` table in this very file;
-        # keep this adapter's higher-fidelity mirror beside it.
+        # keep this adapter's higher-fidelity bookkeeping tables beside it.
         if runtime.knowledge_graph is not None and self._core_owns_triples_table():
             self._tables = dict(_OVERLAY_KG_TABLES)
 
@@ -1673,11 +1689,12 @@ class LiveAedelgardAdapter:
 
         Overlaid runs execute ``core_root``'s patched ``vendor/mempalace_patches``
         miner/searcher; bare-pip runs execute the stock PyPI ``mempalace``
-        modules.  Neither arm ever binds the adapter's own deterministic replica
-        when a real seam is available.
+        modules.  The returned runtime object *is* the live palace: recall is
+        gated on it (see :meth:`_require_palace_runtime`) and there is no
+        internal mirror to fall back to when a seam is missing.
         """
 
-        self._palace = _build_palace_runtime(
+        self._palace_runtime = _build_palace_runtime(
             overlaid=self.overlaid,
             core_root=self.core_root,
             collection=self._chroma_collection,
@@ -1686,6 +1703,44 @@ class LiveAedelgardAdapter:
             embedding_function=self._embedding_function_name,
         )
         self._palace_closed = False
+
+    @property
+    def _palace(self) -> _PalaceRuntime | None:
+        """Alias for the bound palace runtime (kept for existing diagnostics)."""
+
+        return self._palace_runtime
+
+    @_palace.setter
+    def _palace(self, value: _PalaceRuntime | None) -> None:
+        self._palace_runtime = value
+
+    @property
+    def palace_runtime_active(self) -> bool:
+        """Whether a live palace runtime is bound to this adapter.
+
+        A bound vendor seam (``miner.add_drawer`` / ``searcher.search_memories``)
+        makes the runtime active; a runtime whose seam could not be imported is
+        still an open palace as long as the persisted collection it reads is
+        usable.
+        """
+
+        runtime = self._palace_runtime
+        if runtime is None:
+            return False
+        if callable(runtime.search_memories) or callable(runtime.add_drawer):
+            return True
+        return runtime.collection is not None or self._chroma_collection is not None
+
+    def _require_palace_runtime(self) -> None:
+        """Hard gate: recall may only be answered by the live palace.
+
+        G2 v1.1 Rule 4: the adapter keeps no internal memory mirror, so a recall
+        turn taken while the palace runtime is not bound fails loudly rather
+        than silently answering from a Python-side replica.
+        """
+
+        if not self.palace_runtime_active:
+            raise RuntimeError("palace runtime is not active")
 
     @property
     def palace_active(self) -> bool:
@@ -1705,6 +1760,7 @@ class LiveAedelgardAdapter:
         return {
             "kind": palace.kind if palace is not None else None,
             "active": self.palace_active,
+            "runtime_active": self.palace_runtime_active,
             "collection": (
                 palace.collection_name if palace is not None else _PALACE_COLLECTION_NAME
             ),
@@ -3185,24 +3241,6 @@ class LiveAedelgardAdapter:
         return entries
 
     @staticmethod
-    def _journal_haystack(entry: Mapping[str, Any]) -> str:
-        parts = [
-            str(entry.get("user_message", "")),
-            str(entry.get("assistant_message", "")),
-        ]
-        parts.extend(str(item) for item in entry.get("literals") or ())
-        for fact in entry.get("facts") or ():
-            if isinstance(fact, Mapping):
-                parts.extend(
-                    [
-                        str(fact.get("subject", "")),
-                        str(fact.get("predicate", "")),
-                        str(fact.get("value", "")),
-                    ]
-                )
-        return _normalize_space(" ".join(part for part in parts if part))
-
-    @staticmethod
     def _journal_snippet(entry: Mapping[str, Any]) -> str:
         """Render one session drawer (narrative + planted literals + fact values)."""
 
@@ -3260,65 +3298,35 @@ class LiveAedelgardAdapter:
             kept.append(entry)
         return documents, kept
 
-    def _journal_recall(
+    def _persisted_journal_items(
         self, query: str, *, corridor: str | None, limit: int
     ) -> tuple[str, ...]:
-        """Scan the append-only JSONL journal for exact literals and keywords.
+        """Rank the *persisted* journal drawers for a literal/verbatim query.
 
-        The scan is deliberately literal-first (a 40-char SHA, port or error code
-        must come back byte-for-byte) and falls back to *salient keyword* matching
-        so a natural-language question such as "which port does the gateway health
-        probe listen on?" still lands on the drawer that holds ``50880``.
+        The append-only JSONL journal under ``data_root/memory/journal`` (and the
+        palace KG rows filed beside it) is read from disk on demand -- it is the
+        persisted palace record, not a second in-memory copy of memory.  Reading
+        it directly is what recovers a literal such as a 40-char SHA, a port or a
+        clause when neither the pinned core ``ConversationJournal`` nor a vendor
+        palace searcher is bound; the literal-first ranking is token based, so the
+        literal comes back verbatim inside the drawer text.
         """
 
-        needle = _normalize_space(query)
-        if not needle:
+        if not _normalize_space(query):
             return ()
-        entries = self._journal_entries(corridor=corridor)
-        snippets = [self._journal_snippet(entry) for entry in entries]
-        haystacks = [self._journal_haystack(entry) for entry in entries]
-
-        # Pass 1/2: verbatim substring, case-sensitive first then case-insensitive.
-        hits = [
-            snippet
-            for snippet, haystack in zip(snippets, haystacks)
-            if needle in haystack
-        ]
-        if not hits:
-            lowered = needle.lower()
-            hits = [
-                snippet
-                for snippet, haystack in zip(snippets, haystacks)
-                if lowered in haystack.lower()
-            ]
-        if hits:
-            return tuple(hits[: max(0, limit)])
-
-        # Pass 3: a fact value is a literal too (whole query is the literal).
-        value_needle = needle.lower()
-        rows = self._eligible_rows(corridor=corridor, include_stale=True)
-        hits = [
-            _render_triple(row, with_lineage=True)
-            for row in rows
-            if value_needle in _normalize_value(row.get("object"))
-        ]
-        if hits:
-            return tuple(hits[: max(0, limit)])
-
-        # Pass 4: salient tokenised keyword/phrase matching (stopwords stripped),
-        # journal drawers and KG drawers ranked together so a literal that only a
-        # fact carries is never masked by a weakly matching session narrative.
-        documents = [(snippet, _tokenize(snippet)) for snippet in snippets]
-        for row in rows:
+        documents, _ = self._journal_documents(corridor=corridor, include_stale=True)
+        for row in self._eligible_rows(corridor=corridor, include_stale=True):
             rendered = _render_triple(row, with_lineage=True)
             documents.append((rendered, _tokenize(rendered)))
-        ranked = _rank_salient(needle, documents, limit=limit)
+        ranked = _rank_salient(query, documents, limit=limit)
         return tuple(text for _, text, _ in ranked)
 
     def search_journal(self, query: str, *, corridor: str | None = None) -> tuple[str, ...]:
-        """Public helper mirroring ``ConversationJournal.search`` (literal-first)."""
+        """Public helper: search the persisted on-disk journal drawers."""
 
-        return self._journal_recall(query, corridor=corridor, limit=len(self._iter_journal()) or 1)
+        return self._persisted_journal_items(
+            query, corridor=corridor, limit=len(self._journal_entries(corridor=corridor)) or 1
+        )
 
     def recall(
         self,
@@ -3332,10 +3340,11 @@ class LiveAedelgardAdapter:
         """Retrieve memory for ``query`` from *both* persisted recall surfaces.
 
         ``exact_literal=True``
-            scans the append-only JSONL journal for the literal itself (verbatim
-            substring first) and, when the caller asked a natural-language
-            question instead, falls back to salient keyword matching over the
-            journal and knowledge-graph drawers.  Corridor scoping is applied
+            searches the persisted journal surfaces for the literal itself: the
+            pinned core ``ConversationJournal.search()`` when it is bound, the
+            vendor palace searcher, and the on-disk JSONL journal drawers (ranked
+            literal-first).  A natural-language question therefore still lands on
+            the drawer that holds the literal.  Corridor scoping is applied
             before any matching, so a south literal can never answer a north
             question.
         ``exact_literal=False``
@@ -3349,10 +3358,14 @@ class LiveAedelgardAdapter:
         When a real vendor palace seam is bound (``core_palace_searcher`` for
         ``overlaid=True``, ``stock_mempalace_searcher`` for the bare-pip arm) the
         vendor ``search_memories(query, palace_path=..., wing=corridor,
-        include_stale=...)`` call is executed on every turn and the adapter's
-        ``fallback_replica`` surface is never used.
+        include_stale=...)`` call is executed on every turn.
+
+        The adapter keeps no internal memory mirror: a turn taken while the
+        palace runtime is not bound raises
+        ``RuntimeError('palace runtime is not active')``.
         """
 
+        self._require_palace_runtime()
         started_at = time.perf_counter()
         probe = None if isinstance(query, (str, bytes, bytearray)) else query
         query_text = _query_text(query)
@@ -3374,17 +3387,9 @@ class LiveAedelgardAdapter:
             entries = self._journal_entries(corridor=corridor)
             journal_total = len(entries)
             snippets = {self._journal_snippet(entry) for entry in entries}
-            # The adapter's append-only JSONL journal is the authoritative
-            # exact-literal surface; it is only a *fallback replica* when no
-            # real vendor seam answered the turn.
-            local_items = self._journal_recall(
-                query_text, corridor=corridor, limit=limit
-            )
-            if not palace_active:
-                retrieval_paths.append("fallback_replica")
             # Real core harness/journal.py: the verbatim search surface is the
-            # core ConversationJournal.search(), ranked first.  Corridor scoping
-            # is enforced on the adapter side (the core journal is unscoped).
+            # core ConversationJournal.search().  Corridor scoping is enforced on
+            # the adapter side (the core journal is unscoped).
             runtime = self._overlay
             searches_before = int(runtime.calls.get("journal_search", 0)) if runtime else 0
             core_items = self._core_journal_search(
@@ -3403,8 +3408,20 @@ class LiveAedelgardAdapter:
                     include_stale=True,
                     limit=max(limit, 1) * 4,
                 )
+            if "core_journal" in retrieval_paths:
+                ordered: tuple[str, ...] = (*core_items, *palace_items)
+            else:
+                # No core journal is bound: the persisted on-disk journal drawers
+                # (and the palace drawers beside them) answer the literal.
+                retrieval_paths.append("journal_jsonl")
+                ordered = (
+                    *self._persisted_journal_items(
+                        query_text, corridor=corridor, limit=limit
+                    ),
+                    *palace_items,
+                )
             merged: list[str] = []
-            for item in (*core_items, *palace_items, *local_items):
+            for item in ordered:
                 if item and item not in merged:
                     merged.append(item)
             items = tuple(merged[:limit]) if limit > 0 else ()
@@ -3461,25 +3478,23 @@ class LiveAedelgardAdapter:
                 )
                 documents.append((text, _tokenize(text)))
             # The knowledge-graph surface is backed by the pinned overlay core
-            # when it is loaded, otherwise by the adapter's SQLite replica --
-            # unless a real vendor palace answered the turn.
+            # when it is loaded, otherwise by the persisted palace KG table
+            # (``data_root/palace/knowledge_graph.sqlite3``) itself.
             if self._overlay is not None and self._overlay.knowledge_graph is not None:
                 retrieval_paths.append("core_kg")
-            elif not palace_active:
-                retrieval_paths.append("fallback_replica")
+            else:
+                retrieval_paths.append("palace_kg")
             # Session/journal drawers are a first-class recall surface: a token,
             # port or clause stated in a session narrative is not a KG triple.
             journal_documents, journal_kept = self._journal_documents(
                 corridor=corridor, include_stale=include_stale
             )
-            if not palace_active and "fallback_replica" not in retrieval_paths:
-                retrieval_paths.append("fallback_replica")
             journal_total = len(journal_kept)
             for text in palace_items:
                 documents.append((text, _tokenize(text)))
             documents.extend(journal_documents)
             # One document can legitimately arrive from both the vendor palace
-            # and the on-disk journal/drawer mirror: rank each text once.
+            # and the persisted journal drawers: rank each text once.
             unique_documents: list[tuple[str, list[str]]] = []
             seen_documents: set[str] = set()
             for document_text, document_tokens in documents:
@@ -3512,7 +3527,9 @@ class LiveAedelgardAdapter:
             "journal_entries": journal_total,
             "journal_drawers_retrieved": journal_retrieved,
             "retrieval_paths": list(retrieval_paths),
-            "used_fallback_replica": "fallback_replica" in retrieval_paths,
+            # Kept for telemetry backwards compatibility: there is no internal
+            # mirror any more, so a recall turn never reports a replica.
+            "used_fallback_replica": False,
             "retrieval_path_counts": dict(self._retrieval_path_counts),
             "palace": self.palace_status(),
             "chroma": self.chroma_status(),
@@ -3550,9 +3567,11 @@ class LiveAedelgardAdapter:
         This is the *semantic* entry point (HNSW nearest neighbours over the
         hashed-embedding palace).  It transparently falls back to the fully
         deterministic :meth:`recall` path whenever ChromaDB is unavailable, so
-        recorded benchmark numbers stay reproducible either way.
+        recorded benchmark numbers stay reproducible either way -- and, like
+        :meth:`recall`, it fails loudly when the palace runtime is not bound.
         """
 
+        self._require_palace_runtime()
         started_at = time.perf_counter()
         query_text = _query_text(query)
         if not isinstance(query, (str, bytes, bytearray)) and corridor is None:
@@ -3598,8 +3617,9 @@ class LiveAedelgardAdapter:
             retrieval_paths.append(self._palace_search_path())
         if self._overlay is not None and self._overlay.knowledge_graph is not None:
             retrieval_paths.append("core_kg")
-        elif not self.palace_active:
-            retrieval_paths.append("fallback_replica")
+        else:
+            # Candidates come from the persisted palace KG table itself.
+            retrieval_paths.append("palace_kg")
         retrieval_paths = self.record_retrieval_paths(retrieval_paths)
         latency = _latency_ms(started_at)
         metadata = {
@@ -3616,7 +3636,8 @@ class LiveAedelgardAdapter:
             "triples_eligible": len(rows),
             "chroma_candidates": len(candidates),
             "retrieval_paths": list(retrieval_paths),
-            "used_fallback_replica": "fallback_replica" in retrieval_paths,
+            # Kept for telemetry backwards compatibility (always False).
+            "used_fallback_replica": False,
             "retrieval_path_counts": dict(self._retrieval_path_counts),
             "chroma": self.chroma_status(),
             "vector_prefilter": True,

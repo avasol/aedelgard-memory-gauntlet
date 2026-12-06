@@ -12,12 +12,16 @@ The module is stdlib-only (``urllib.request`` / ``json`` / ``os`` / ``time`` /
   failures (HTTP 429/500/502/503/504/529 plus connection errors) with an
   injectable ``sleep_fn``, and returns a :class:`gauntlet.runner.BrainReply`
   carrying token usage, USD cost and wall-clock latency.
- * :meth:`AnthropicBrainClient.complete_with_tools` and
-   :meth:`GeminiBrainClient.complete_with_tools` -- additive native structured
+ * :meth:`AnthropicBrainClient.complete_with_tools`,
+   :meth:`GeminiBrainClient.complete_with_tools` and
+   :meth:`OpenAIBrainClient.complete_with_tools` -- additive native structured
    tool-calling turns (Anthropic ``tools`` + ``tool_choice``; Gemini
-   ``functionDeclarations`` + ``toolConfig``) returning a
-   :class:`ToolBrainReply` with the parsed :class:`ToolCallRecord` tuple; they
-   reuse the same retry layer and cost accounting as ``answer()``.
+   ``functionDeclarations`` + ``toolConfig``; OpenAI-compatible
+   ``{base_url}/chat/completions`` function calling at ``temperature=0.0``)
+   returning a :class:`ToolBrainReply` with the parsed
+   :class:`ToolCallRecord` tuple; they reuse the same retry layer and cost
+   accounting as ``answer()``.  The OpenAI-compatible dialect also drives the
+   Mistral and Nebius Token Factory providers via :func:`make_brain_client`.
 * :class:`VendorLockedNativeAdapter` -- the single-vendor "native memory" control
   arm: it wraps a real retrieval adapter but declares
   ``supports_cross_vendor_swap = False``, so the runner must rebuild (and
@@ -27,8 +31,9 @@ The module is stdlib-only (``urllib.request`` / ``json`` / ``os`` / ``time`` /
   :func:`gauntlet.runner.run_track_b_suite`.
 
 No API key is ever hardcoded: keys come from the constructor, or from
-``ANTHROPIC_API_KEY`` / ``GEMINI_API_KEY`` / ``OPENAI_API_KEY`` when
-``api_key=None``.  The module makes no network call at import time and none at
+``ANTHROPIC_API_KEY`` / ``GEMINI_API_KEY`` / ``OPENAI_API_KEY`` (and
+``MISTRAL_API_KEY`` / ``NEBIUS_API_KEY`` for the OpenAI-compatible providers)
+when ``api_key=None``.  The module makes no network call at import time and none at
 all when a client is constructed with an injected ``http_post`` (which is how the
 acceptance tests exercise the payloads).
 """
@@ -403,19 +408,67 @@ class BrainClientError(RuntimeError):
 # ---------------------------------------------------------------------------
 
 
-@dataclass(frozen=True)
-class ToolCallRecord:
+@dataclass(frozen=True, eq=False)
+class ToolCallRecord(Mapping[str, Any]):
     """One tool invocation requested by a live brain.
 
-    ``call_id`` is the vendor's own correlation id (Anthropic ``tool_use.id``, a
-    synthesised ``call_<n>`` for Gemini, which does not emit one) so a caller can
-    answer the model with a matching ``tool_result`` / ``functionResponse``.
+    ``call_id`` is the vendor's own correlation id (Anthropic ``tool_use.id``, an
+    OpenAI-compatible ``tool_calls[].id``, or a synthesised ``call_<n>`` for
+    Gemini, which does not emit one) so a caller can answer the model with a
+    matching ``tool_result`` / ``functionResponse`` / ``role: tool`` message.
     ``arguments`` is the already-decoded argument object, never a JSON string.
+
+    The record is also a read-only mapping with the OpenAI-compatible
+    ``{"id", "name", "arguments"}`` view, so provider-neutral call sites may use
+    either ``record.name`` or ``record["name"]`` (and a record compares equal to
+    the equivalent plain dict).
     """
 
     call_id: str
     name: str
     arguments: dict[str, Any]
+
+    #: Item keys accepted by :meth:`__getitem__` (OpenAI spelling plus fields).
+    #: Unannotated on purpose: this is a lookup table, not a dataclass field.
+    _ITEM_KEYS = {
+        "id": "call_id",
+        "call_id": "call_id",
+        "callid": "call_id",
+        "name": "name",
+        "arguments": "arguments",
+        "args": "arguments",
+        "input": "arguments",
+    }
+
+    @property
+    def id(self) -> str:
+        """OpenAI-compatible alias of :attr:`call_id`."""
+
+        return self.call_id
+
+    def to_dict(self) -> dict[str, Any]:
+        """The plain-dict ``{"id", "name", "arguments"}`` view of the record."""
+
+        return {
+            "id": self.call_id,
+            "name": self.name,
+            "arguments": dict(self.arguments),
+        }
+
+    def __getitem__(self, key: str) -> Any:
+        attribute = self._ITEM_KEYS.get(str(key).strip().lower())
+        if attribute is None:
+            raise KeyError(key)
+        return getattr(self, attribute)
+
+    def __iter__(self) -> Any:
+        return iter(("id", "name", "arguments"))
+
+    def __len__(self) -> int:
+        return 3
+
+    def __contains__(self, key: object) -> bool:
+        return str(key).strip().lower() in self._ITEM_KEYS
 
 
 @dataclass(frozen=True)
@@ -694,6 +747,7 @@ class _HttpBrainClient:
         system_prompt: str,
         user_prompt: str,
         tools: Sequence[Mapping[str, Any]],
+        **extra: Any,
     ) -> ToolBrainReply:
         """Run one native tool-calling turn and return text + parsed tool calls.
 
@@ -701,8 +755,14 @@ class _HttpBrainClient:
         :meth:`_build_tools_request` / :meth:`_parse_tools_response` hooks; the
         retry layer, latency measurement and :func:`estimate_cost_usd` accounting
         are shared with :meth:`answer`.
+
+        ``extra`` accepts the keyword options a provider-neutral harness may
+        forward (``max_tokens`` / ``temperature`` / ...).  The Anthropic and
+        Gemini hooks own their own payload policy, so those options are ignored
+        here; :class:`OpenAIBrainClient` overrides this method to honour them.
         """
 
+        _ = extra  # accepted for signature compatibility; see the docstring
         resolved_tools = _normalize_tool_specs(tools)
         started_at = time.perf_counter()
         url, headers, payload = self._build_tools_request(
@@ -859,10 +919,11 @@ class AnthropicBrainClient(_HttpBrainClient):
         system_prompt: str,
         user_prompt: str,
         tools: Sequence[Mapping[str, Any]],
+        **extra: Any,
     ) -> ToolBrainReply:
         """Anthropic ``/v1/messages`` with ``tools`` and ``tool_choice: auto``."""
 
-        return super().complete_with_tools(system_prompt, user_prompt, tools)
+        return super().complete_with_tools(system_prompt, user_prompt, tools, **extra)
 
     def _build_tools_request(
         self,
@@ -1061,10 +1122,11 @@ class GeminiBrainClient(_HttpBrainClient):
         system_prompt: str,
         user_prompt: str,
         tools: Sequence[Mapping[str, Any]],
+        **extra: Any,
     ) -> ToolBrainReply:
         """Gemini ``:generateContent`` with ``tools`` and ``toolConfig`` AUTO."""
 
-        return super().complete_with_tools(system_prompt, user_prompt, tools)
+        return super().complete_with_tools(system_prompt, user_prompt, tools, **extra)
 
     def _build_tools_request(
         self,
@@ -1112,17 +1174,138 @@ class GeminiBrainClient(_HttpBrainClient):
 
 
 # ---------------------------------------------------------------------------
-# OpenAI (``/v1/responses``)
+# OpenAI (Responses API for ``answer``; OpenAI-compatible chat/completions
+# function calling for ``complete_with_tools`` -- also drives Mistral / Nebius)
 # ---------------------------------------------------------------------------
 
 
+#: Neutral tool-spec keys that may carry the JSON-Schema of the arguments.
+_OPENAI_SCHEMA_KEYS: tuple[str, ...] = (
+    "parameters",
+    "input_schema",
+    "inputSchema",
+    "parameters_json_schema",
+)
+
+#: The OpenAI ``/chat/completions`` URL suffix appended to ``base_url``.
+_OPENAI_CHAT_PATH = "/chat/completions"
+
+
+def _openai_function_tool(tool: Mapping[str, Any]) -> dict[str, Any]:
+    """Render one neutral tool spec as an OpenAI ``tools[]`` function entry."""
+
+    function: dict[str, Any] = {"name": str(tool.get("name") or "").strip()}
+    description = tool.get("description")
+    if description:
+        function["description"] = str(description)
+    schema: dict[str, Any] = {}
+    for key in _OPENAI_SCHEMA_KEYS:
+        candidate = tool.get(key)
+        if isinstance(candidate, Mapping) and candidate:
+            schema = dict(candidate)
+            break
+    # OpenAI-compatible vendors require ``parameters`` even for a no-arg tool.
+    function["parameters"] = schema or {"type": "object", "properties": {}}
+    return {"type": "function", "function": function}
+
+
+def _openai_tool_arguments(value: Any) -> dict[str, Any]:
+    """Decode a ``tool_calls[].function.arguments`` value into a plain object.
+
+    OpenAI-compatible vendors send the arguments as a JSON *string* (Mistral,
+    Nebius and OpenAI all do); some compatible servers already send an object.
+    Unparseable arguments degrade to ``{}`` rather than failing the whole turn.
+    """
+
+    if isinstance(value, Mapping):
+        return dict(value)
+    if isinstance(value, (bytes, bytearray)):
+        value = bytes(value).decode("utf-8", "replace")
+    if isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return {}
+        try:
+            decoded = json.loads(text)
+        except json.JSONDecodeError:
+            return {}
+        if isinstance(decoded, Mapping):
+            return dict(decoded)
+    return {}
+
+
+def _openai_chat_message(body: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The first ``choices[0].message`` object of a chat-completions response."""
+
+    choices = body.get("choices")
+    if isinstance(choices, Sequence) and not isinstance(choices, (str, bytes)):
+        for choice in choices:
+            if not isinstance(choice, Mapping):
+                continue
+            message = choice.get("message")
+            if isinstance(message, Mapping):
+                return message
+    message = body.get("message")
+    if isinstance(message, Mapping):  # pragma: no cover - non-standard servers
+        return message
+    return {}
+
+
+def _openai_message_text(message: Mapping[str, Any]) -> str:
+    """Flatten ``message.content`` (string or content-part list) into text."""
+
+    content = message.get("content")
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, Sequence) and not isinstance(content, (str, bytes)):
+        parts = [
+            str(piece.get("text") or "")
+            for piece in content
+            if isinstance(piece, Mapping)
+        ]
+        return "\n".join(part.strip() for part in parts if part and part.strip()).strip()
+    return ""
+
+
 class OpenAIBrainClient(_HttpBrainClient):
-    """OpenAI Responses API brain client (``POST /v1/responses``)."""
+    """OpenAI-compatible brain client.
+
+    ``answer()`` keeps using the vendor-native Responses API
+    (``POST {api_base}/v1/responses``) so existing telemetry is unchanged, while
+    :meth:`complete_with_tools` speaks the OpenAI-compatible
+    ``POST {base_url}/chat/completions`` function-calling dialect.  Because that
+    dialect is shared, the same client (with a different ``base_url`` / API key)
+    also drives Mistral and Nebius Token Factory -- see
+    :func:`make_brain_client`.
+    """
 
     provider = "openai"
     env_key = "OPENAI_API_KEY"
     api_base = "https://api.openai.com"
     default_max_tokens = 1024
+
+    def __init__(
+        self,
+        model: str,
+        api_key: str | None = None,
+        *,
+        base_url: str = "https://api.openai.com/v1",
+        provider: str | None = None,
+        env_key: str | None = None,
+        **kwargs: Any,
+    ) -> None:
+        # ``provider`` / ``env_key`` let :func:`make_brain_client` reuse this
+        # client for OpenAI-compatible vendors (Mistral, Nebius) without a
+        # subclass: the key lookup and the reported vendor stay vendor-specific.
+        if provider:
+            self.provider = str(provider).strip()
+        if env_key:
+            self.env_key = str(env_key).strip()
+        super().__init__(model, api_key, **kwargs)
+        resolved_base = str(base_url or "").strip() or "https://api.openai.com/v1"
+        self.base_url = resolved_base.rstrip("/")
+
+    # -- Responses API (``answer``) -----------------------------------------
 
     def _build_request(
         self, system_prompt: str, user_prompt: str
@@ -1186,6 +1369,173 @@ class OpenAIBrainClient(_HttpBrainClient):
             output_tokens = _estimate_tokens(text)
         return text, input_tokens, output_tokens
 
+    # -- OpenAI-compatible chat/completions tool calling --------------------
+
+    def _resolved_temperature(self, temperature: float | None) -> float:
+        """Explicit argument, else the constructor default, else deterministic 0."""
+
+        if temperature is not None:
+            return float(temperature)
+        if self.temperature is not None:
+            return float(self.temperature)
+        return 0.0
+
+    def complete_with_tools(
+        self,
+        system_prompt: str,
+        user_prompt: str,
+        tools: Sequence[Mapping[str, Any]],
+        max_tokens: int | None = 512,
+        temperature: float | None = 0.0,
+        **extra: Any,
+    ) -> ToolBrainReply:
+        """One OpenAI-compatible ``/chat/completions`` turn with function tools.
+
+        Deterministic by default (``temperature=0.0``) and capped at
+        ``max_tokens=512``, matching the vendor-neutral G2 tool-calling runs.
+        ``extra`` is accepted for signature parity with the other clients.
+        """
+
+        _ = extra
+        resolved_tools = _normalize_tool_specs(tools)
+        started_at = time.perf_counter()
+        url, headers, payload = self._build_tools_request(
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+            tools=resolved_tools,
+            max_tokens=max_tokens,
+            temperature=temperature,
+        )
+        body = self._post_with_retry(url, headers, payload)
+        text, parsed_calls, input_tokens, output_tokens = self._parse_tools_response(
+            body,
+            system_prompt=system_prompt,
+            user_prompt=user_prompt,
+        )
+        tool_calls: list[ToolCallRecord] = []
+        for index, raw_call in enumerate(parsed_calls):
+            call = raw_call if isinstance(raw_call, Mapping) else {}
+            record = _tool_call_record(
+                call.get("name"),
+                call.get("arguments"),
+                call.get("id", call.get("call_id")),
+                fallback_id=f"call_{index}",
+            )
+            if record is not None:
+                tool_calls.append(record)
+        latency_ms = round(max(0.0, (time.perf_counter() - started_at) * 1000.0), 4)
+        return ToolBrainReply(
+            text=text,
+            tool_calls=tuple(tool_calls),
+            input_tokens=int(input_tokens),
+            output_tokens=int(output_tokens),
+            usd_cost=estimate_cost_usd(self.model, input_tokens, output_tokens),
+            latency_ms=latency_ms,
+            model=self.model,
+            provider=self.provider,
+        )
+
+    def _build_tools_request(
+        self,
+        system_prompt: str = "",
+        user_prompt: str = "",
+        tools: Sequence[Mapping[str, Any]] = (),
+        *,
+        max_tokens: int | None = 512,
+        temperature: float | None = 0.0,
+    ) -> tuple[str, dict[str, str], dict[str, Any]]:
+        """Render an OpenAI-compatible function-calling request.
+
+        Targets ``{base_url}/chat/completions`` so the same code path works for
+        OpenAI, Mistral, Nebius Token Factory and any other compatible gateway.
+        """
+
+        key = self._require_api_key()
+        url = f"{self.base_url.rstrip('/')}{_OPENAI_CHAT_PATH}"
+        headers = {
+            "Authorization": f"Bearer {key}",
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        budget = int(self.max_tokens) if max_tokens is None else int(max_tokens)
+        payload: dict[str, Any] = {
+            "model": self.model,
+            "max_tokens": budget,
+            "temperature": self._resolved_temperature(temperature),
+            "messages": [
+                {"role": "system", "content": str(system_prompt or "")},
+                {"role": "user", "content": str(user_prompt or "")},
+            ],
+            "tools": [_openai_function_tool(tool) for tool in tools],
+            "tool_choice": "auto",
+        }
+        return url, headers, payload
+
+    def _parse_tools_response(
+        self,
+        raw: Any,
+        *,
+        system_prompt: str = "",
+        user_prompt: str = "",
+    ) -> tuple[str, tuple[dict[str, Any], ...], int, int]:
+        """Parse a chat-completions body into ``(text, tool_calls, in, out)``.
+
+        Each tool call is the OpenAI-compatible
+        ``{"id": ..., "name": ..., "arguments": dict}`` mapping, with the
+        JSON-string ``arguments`` already decoded.  ``system_prompt`` /
+        ``user_prompt`` are optional and only feed the token fallbacks.
+        """
+
+        body = _coerce_body(raw)
+        body_map = body if isinstance(body, Mapping) else {}
+        message = _openai_chat_message(body_map)
+        text = _openai_message_text(message)
+
+        usage = body_map.get("usage")
+        usage_map = usage if isinstance(usage, Mapping) else {}
+        input_tokens = _to_int(
+            usage_map.get("prompt_tokens", usage_map.get("input_tokens")), -1
+        )
+        output_tokens = _to_int(
+            usage_map.get("completion_tokens", usage_map.get("output_tokens")), -1
+        )
+        if input_tokens < 0:
+            input_tokens = self._fallback_input_tokens(system_prompt, user_prompt)
+        if output_tokens < 0:
+            output_tokens = _estimate_tokens(text)
+
+        raw_calls: Any = message.get("tool_calls")
+        if not isinstance(raw_calls, Sequence) or isinstance(raw_calls, (str, bytes)):
+            legacy = message.get("function_call")
+            raw_calls = [{"id": "", "function": legacy}] if isinstance(legacy, Mapping) else []
+        calls: list[dict[str, Any]] = []
+        for index, candidate in enumerate(raw_calls):
+            if not isinstance(candidate, Mapping):
+                continue
+            function = candidate.get("function")
+            function_map = function if isinstance(function, Mapping) else {}
+            name = str(function_map.get("name") or candidate.get("name") or "").strip()
+            if not name:
+                continue
+            arguments = function_map.get(
+                "arguments",
+                function_map.get("input", candidate.get("arguments")),
+            )
+            calls.append(
+                {
+                    "id": str(
+                        candidate.get("id")
+                        or candidate.get("call_id")
+                        or function_map.get("id")
+                        or f"call_{index}"
+                    ),
+                    "name": name,
+                    "arguments": _openai_tool_arguments(arguments),
+                }
+            )
+        return text, tuple(calls), input_tokens, output_tokens
+
+
 # ---------------------------------------------------------------------------
 # Provider registry
 # ---------------------------------------------------------------------------
@@ -1205,12 +1555,29 @@ _PROVIDER_ALIASES: dict[str, str] = {
     "oai": "openai",
     "gpt": "openai",
     "chatgpt": "openai",
+    "mistral": "mistral",
+    "mistralai": "mistral",
+    "mistral-ai": "mistral",
+    "mistral-ai-platform": "mistral",
+    "nebius": "nebius",
+    "nebius-ai": "nebius",
+    "tokenfactory": "nebius",
+    "token-factory": "nebius",
+    "nebius-token-factory": "nebius",
 }
 
 _BRAIN_CLASSES: dict[str, type[_HttpBrainClient]] = {
     "anthropic": AnthropicBrainClient,
     "google": GeminiBrainClient,
     "openai": OpenAIBrainClient,
+}
+
+#: OpenAI-compatible vendors: ``canonical provider -> (env var, base_url)``.
+#: They reuse :class:`OpenAIBrainClient` (which speaks
+#: ``{base_url}/chat/completions`` for tool calling) with a vendor ``base_url``.
+_OPENAI_COMPAT_PROVIDERS: dict[str, tuple[str, str]] = {
+    "mistral": ("MISTRAL_API_KEY", "https://api.mistral.ai/v1"),
+    "nebius": ("NEBIUS_API_KEY", "https://api.tokenfactory.nebius.com/v1"),
 }
 
 
@@ -1229,19 +1596,38 @@ def make_brain_client(
 ) -> Any:
     """Build the live brain client for ``provider`` / ``model``.
 
-    ``api_key=None`` falls back to ``ANTHROPIC_API_KEY`` / ``GEMINI_API_KEY`` /
-    ``OPENAI_API_KEY`` inside the client constructor.  ``kwargs`` (``http_post``,
-    ``sleep_fn``, ``timeout_s``, ``max_retries``, ``max_tokens``,
-    ``temperature``, ...) are forwarded verbatim.
+    ``api_key=None`` falls back to the vendor env variable inside the client
+    constructor -- ``ANTHROPIC_API_KEY`` / ``GEMINI_API_KEY`` / ``OPENAI_API_KEY``
+    and, for the OpenAI-compatible vendors, ``MISTRAL_API_KEY`` /
+    ``NEBIUS_API_KEY``.  ``kwargs`` (``http_post``, ``sleep_fn``, ``timeout_s``,
+    ``max_retries``, ``max_tokens``, ``temperature``, ``base_url``, ...) are
+    forwarded verbatim.
     """
 
     canonical = _canonical_provider(provider)
+    compat = _OPENAI_COMPAT_PROVIDERS.get(canonical)
+    if compat is not None:
+        env_key, base_url = compat
+        # Resolve the vendor key here so the client's env fallback does not look
+        # at OPENAI_API_KEY; an explicitly supplied ``api_key`` always wins.
+        resolved_key = api_key
+        if resolved_key is None:
+            resolved_key = os.environ.get(env_key) or None
+        if not kwargs.get("base_url"):
+            kwargs["base_url"] = base_url
+        return OpenAIBrainClient(
+            model,
+            resolved_key,
+            provider=canonical,
+            env_key=env_key,
+            **kwargs,
+        )
     client_cls = _BRAIN_CLASSES.get(canonical)
     if client_cls is None:
-        known = ", ".join(sorted(_BRAIN_CLASSES))
+        known = ", ".join(sorted(set(_BRAIN_CLASSES) | set(_OPENAI_COMPAT_PROVIDERS)))
         raise ValueError(
             f"unknown brain provider {provider!r}; known providers: {known} "
-            "(aliases: claude, gemini, gpt)"
+            "(aliases: claude, gemini, gpt, mistral, nebius)"
         )
     return client_cls(model, api_key, **kwargs)
 
