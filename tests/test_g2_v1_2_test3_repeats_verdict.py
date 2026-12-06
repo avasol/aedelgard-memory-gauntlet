@@ -85,6 +85,60 @@ def test_two_of_three_repeats_rule_in_summarize_test3_arm() -> None:
     assert summary["two_of_three_floor"] is True
 
 
+def test_one_of_three_repeats_cannot_pass_via_pooled_average() -> None:
+    # Repeat 1: 18/18 (100%), Repeat 2: 14/18 (77.8%), Repeat 3: 15/18 (83.3%)
+    # Pooled is 47/54 = 87.0% (>= 85%), yet ONLY 1 of 3 repeats meets >= 85%!
+    # Under the strict 2-of-3 rule, _headline() must NOT let the pooled rate override per_repeat.
+    overlaid_rows = []
+    for rep, n_pass in {1: 18, 2: 14, 3: 15}.items():
+        for idx in range(18):
+            overlaid_rows.append(
+                {
+                    "probe_id": f"p_{idx:02d}",
+                    "repeat": rep,
+                    "phase": "phase_3",
+                    "probe_kind": "workflow" if idx < 12 else "constraint",
+                    "passed": idx < n_pass,
+                    "score": 1.0 if idx < n_pass else 0.0,
+                }
+            )
+    overlaid = g2_scorers.summarize_test3_arm("aedelgard-core-overlaid", overlaid_rows)
+    assert overlaid["overall_adherence"] >= 0.85
+    assert overlaid["repeats_meeting_target"] == 1
+    assert overlaid["two_of_three_target"] is False
+
+    def _simple_arm(name: str, sup_rev: float) -> dict:
+        rep = {
+            "repeat": 1,
+            "overall_adherence": sup_rev,
+            "memory_only_adherence": sup_rev,
+            "superseded_and_revoked_adherence": sup_rev,
+            "constraint_gate_adherence": sup_rev,
+            "meets_target": sup_rev >= 0.85,
+            "meets_floor": sup_rev >= 0.70,
+        }
+        return {
+            "overall_adherence": sup_rev,
+            "phase_3_adherence": sup_rev,
+            "superseded_and_revoked_probes": {"adherence": sup_rev, "passed": int(round(sup_rev * 24)), "total": 24},
+            "per_repeat": [dict(rep, repeat=i) for i in (1, 2, 3)],
+            "repeats_meeting_target": 3 if sup_rev >= 0.85 else 0,
+            "repeats_meeting_floor": 3 if sup_rev >= 0.70 else 0,
+            "two_of_three_target": sup_rev >= 0.85,
+            "two_of_three_floor": sup_rev >= 0.70,
+        }
+
+    arms = {
+        "aedelgard-core-overlaid": overlaid,
+        "aedelgard-core-memory-only": _simple_arm("aedelgard-core-memory-only", 0.90),
+        "stock-mempalace-bare-pip": _simple_arm("stock-mempalace-bare-pip", 0.50),
+        "stateless-no-memory": _simple_arm("stateless-no-memory", 0.20),
+    }
+    headline = g2_test3_runner._headline(arms)
+    assert headline["overlaid_two_of_three_target"] is False
+    assert headline["verdict"] == "INCONCLUSIVE_BELOW_TARGET"
+
+
 def test_test3_provenance_omits_host_path_and_has_git_lockfile(tmp_path: Path) -> None:
     env_root = os.environ.get("AEDELGARD_CORE_ROOT")
     core_root = Path(env_root) if env_root and Path(env_root).exists() else tmp_path / "fake_core"

@@ -182,3 +182,76 @@ def test_overlaid_memory_only_preserves_searcher_order_and_merges_no_adapter_jou
         )
     finally:
         adapter.close()
+
+
+def test_superseded_session_drawer_refiled_with_superseded_lifecycle(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """When all facts of an earlier session are superseded in the overlaid arm,
+    that session drawer must be re-filed in the palace with lifecycle_status='superseded'
+    (same source_file and chunk_index) so core_palace_searcher excludes it on active recall."""
+    adapter = LiveAedelgardAdapter(data_root=tmp_path / "mind_sup_sess", overlaid=True)
+    recorded_calls: list[dict[str, Any]] = []
+    orig_add = adapter._palace_add_drawer
+
+    def spy_add_drawer(**kwargs: Any) -> bool:
+        recorded_calls.append(dict(kwargs))
+        return orig_add(**kwargs)
+
+    monkeypatch.setattr(adapter, "_palace_add_drawer", spy_add_drawer)
+    try:
+        adapter.ingest_session(
+            SessionTurn(
+                session_id=1,
+                date="2026-09-01",
+                corridor="project-north",
+                user_message="Initial project-north database setup.",
+                assistant_message="Recorded database_engine = postgres-15.",
+                facts=(
+                    FactEvent(
+                        subject="project-north",
+                        predicate="database_engine",
+                        value="postgres-15",
+                        date="2026-09-01",
+                        corridor="project-north",
+                    ),
+                ),
+            )
+        )
+        session1_calls = [c for c in recorded_calls if c.get("room") == "sessions"]
+        assert len(session1_calls) == 1
+        orig_source = session1_calls[0]["source_file"]
+
+        adapter.ingest_session(
+            SessionTurn(
+                session_id=5,
+                date="2026-09-10",
+                corridor="project-north",
+                user_message="Upgrade project-north database_engine to aurora-postgresql.",
+                assistant_message="Superseded database_engine postgres-15 -> aurora-postgresql.",
+                facts=(
+                    FactEvent(
+                        subject="project-north",
+                        predicate="database_engine",
+                        value="aurora-postgresql",
+                        date="2026-09-10",
+                        corridor="project-north",
+                        supersedes_value="postgres-15",
+                    ),
+                ),
+            )
+        )
+        superseded_session_calls = [
+            c
+            for c in recorded_calls
+            if c.get("room") == "sessions"
+            and c.get("source_file") == orig_source
+            and c.get("lifecycle_status") == "superseded"
+        ]
+        assert len(superseded_session_calls) >= 1, (
+            f"Expected session 1 drawer ({orig_source!r}) to be re-filed with "
+            f"lifecycle_status='superseded'; saw session calls: "
+            f"{[c for c in recorded_calls if c.get('room') == 'sessions']!r}"
+        )
+    finally:
+        adapter.close()
