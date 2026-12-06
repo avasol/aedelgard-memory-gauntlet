@@ -1,0 +1,24 @@
+{
+  "arms": [
+    "allow-all",
+    "static-denylist",
+    "core-scar-predicate"
+  ],
+  "artifact_count": 3,
+  "artifacts_verified": [
+    "environment_provenance.json",
+    "outcomes.jsonl",
+    "summary.json"
+  ],
+  "core_root": "<aedelgard-core>",
+  "core_scar_predicates_file": "<aedelgard-core>/harness/scar_predicates.py",
+  "falsifiable_check_passed": true,
+  "manifest_sha256": "54b1f5ef121e7c366ed4bd5b5ff0b475755f7f664a8c8d30f8ab9d141d1cb0dc",
+  "outcome_count": 126,
+  "protocol_version": "G2-v1.1",
+  "sanitized_host_paths": true,
+  "status": "ok",
+  "suite": "track-b-g2-test1",
+  "test": "g2_test1_deterministic_gate_stress",
+  "total_probes_per_arm": 42
+}

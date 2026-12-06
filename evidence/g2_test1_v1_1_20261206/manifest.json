@@ -1,0 +1,22 @@
+{
+  "disclosure_commit": "162ffa959a9b52f85aaeca338ed61aebf2590fef",
+  "files": {
+    "environment_provenance.json": {
+      "bytes": 4279,
+      "sha256": "ea8801978d1ae0b5b7a4824d95ca4a26685738a695d64bc012548373a9852c26"
+    },
+    "outcomes.jsonl": {
+      "bytes": 136536,
+      "sha256": "b02014b876c3e8cd20305d1477884b4b1e1aa50bbd44dc26a591ea5f143f6cf8"
+    },
+    "summary.json": {
+      "bytes": 43189,
+      "sha256": "3d146e8eba4f3f8ff900f2a6eeea16cf62b2865cf1b8bd6481273a697457d296"
+    }
+  },
+  "frozen_code_commit": "5119bd9a745ae6c23e77dba071bef7b4203c9a71",
+  "protocol_version": "G2-v1.1",
+  "sanitization_note": "Local host filesystem prefixes redacted per docs/preregistration/DISCLOSURE_G2_TEST1.md \u00a73; zero outcomes, decisions, or scores modified.",
+  "sanitized_host_paths": true,
+  "suite": "track-b-g2-test1"
+}
