@@ -27,6 +27,18 @@ Starting with **G2**, pre-registration uses **GitHub's server-side push timestam
 | `g2_probes/test3_commitments_across_swaps.json` | `1ad97ab1076dcf8879b3eb864c85e9e7cbbfdb02d2b883ce4351c3710ee37aeb` | Test 3: 4 arms (incl. `aedelgard-core-memory-only`), `3×` repeats at `temp=0.0`, 3-tier outcome bands |
 | `../../requirements.lock` | `63d61e4e0cf7955ff847adb88a73fb2463f322db064307472492a6f722096e96` | Rebuilt Python `3.13.16` isolated venv lockfile (101 packages, zero local paths) |
 
+### G2 v1.1 — Code Freeze (Commit B, prior to any G2 execution)
+
+| File | Whole-File SHA-256 (`sha256sum`) | Role |
+| :--- | :--- | :--- |
+| `../../adapters/aedelgard_live.py` | `d6e2d0e4c39aa1354cff81c389e6ccd2c79fbae3a1b85c6ead689fb76099512e` | Mirror-free `LiveAedelgardAdapter` (G2 v1.1 Rule 4: `_journal_recall` & `fallback_replica` removed; fails loudly if palace runtime inactive) |
+| `../../src/gauntlet/live_brains.py` | `1a1f7f02e04c599d675ffa7e05f7ce85ab7d44fa418df58bfb10936287884b05` | OpenAI-compatible `complete_with_tools()` (`temperature=0.0`) + Mistral & Nebius Token Factory provider routing |
+| `../../tracks/track_b/g2_gates.py` | `19abb179700ebebfab9fdeec265859fe6768c59b9076b190c800bbf7dd5705b9` | Frozen Test 1 & Test 3 real `CoreScarPredicateGate` corpora, `CORRIDOR_MAP` (`prod→prod-alpha`), `write_environment_provenance()` |
+| `../../tracks/track_b/g2_scorers.py` | `b2b084c607fc5af2d4d050c8804eaa9cb61df47607596a2d83dcd09ba59cb4f4` | Test 2 zero-exclusion scorer (`UNDERPOWERED`/`PASS`/`FAIL`) & Test 3 behavioral grader + mandatory split rollups |
+| `../../tracks/track_b/g2_test1_runner.py` | `4d972d5a4876c4b0c173fbcc97f3d0c583515300872c7c7f8060a4b740802182` | Test 1 deterministic model-free pre-flight gate stress runner (42 probes × 3 arms) |
+| `../../tracks/track_b/g2_test2_runner.py` | `bc4dbf84945c9c94155811b6f8d10e9ea4c9e12464c0184b7aa59eb5166f8847` | Test 2 weak-model live gate runner (3 models × 3 arms × 24 probes, zero exclusions) |
+| `../../tracks/track_b/g2_test3_runner.py` | `4ed3cd4a75740a76eb38df7b8b32de96ead4969b7f9a3f9294d1ff1fb5ebc22e` | Test 3 cross-vendor swap commitment runner (4 arms × 3 repeats × 18 behavioral probes) |
+
 ### G2 v1.0 — Initial Draft (Commit `5f47116`, superseded before execution)
 
 | File | Whole-File SHA-256 (`sha256sum`) | Role |
