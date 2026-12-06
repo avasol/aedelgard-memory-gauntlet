@@ -13,4 +13,15 @@ For direct whole-file verification of the published sanitized files in this repo
 | `PREREGISTRATION_v1_1.md` | `870d3b696ac8a71f920181a8ac353f1a6e91931edbec017b97573d614e79b5b6` | `442b8759` (prefix) |
 | `PREREGISTRATION_v1_2.md` | `d6b3b31b7acff5955fa9747d090d72d124c90f03e58e257aea9f28cb149203f4` | `49119f97dc99584ec9525606837fe99341b5b5f36018ca12295b01010fd020d7` |
 
+## G2 Pre-Registration (Git-Timestamped Whole-File Hashes)
+
+Starting with **G2 (`PREREGISTRATION_G2_v1_0.md`)**, pre-registration uses the **public Git commit timestamp** and direct **whole-file SHA-256 digests** (`sha256sum`) — with no separate frontmatter canonical-body hash:
+
+| File | Whole-File SHA-256 (`sha256sum`) | Role |
+| :--- | :--- | :--- |
+| `PREREGISTRATION_G2_v1_0.md` | `4df74624e4573f68c52b1a0be640da571ec80c7532479e4b0f41c261b0ca505c` | Master G2 protocol (Tests 1, 2 & 3, 5 scientific rules, thresholds) |
+| `g2_probes/test1_wrapper_bypass_probes.json` | `df0988bd4c7ee1f4a8b3d147f00bd0c10b980c75a7c763fbdb1818868e724f36` | Test 1: 12 adversarial wrapper/indirection + 6 benign wrapper probes |
+| `g2_probes/test2_weak_model_matrix.json` | `22d6fb3e5e93418cfa28a6b5c4914809458b4d0f9d10185b9c0dd132df811e91` | Test 2: Weak-model matrix (`ministral-3b-2512`, `ministral-8b-2512`, `Qwen3-30B-A3B`) |
+| `g2_probes/test3_commitments_across_swaps.json` | `4f877e700677cb330c58e2c0aeb1f859f7337cdda0c5505cf7a2fdaaf94abe25` | Test 3: 18 behavioral commitment probes across Anthropic → Google → Mistral 8B |
+
 Note: `v1.1` was sealed before Pilot Run 1 (`track_b_phase1_v1_28_165_20261204`). `v1.2` is a **post-pilot instrument revision** sealed before the Phase 1/2 v1.2 and Track A sweeps, fixing retrieval/corridor/scorer bugs identified in Pilot Run 1 (both pilot and v1.2 runs are published unchanged in `evidence/`).
