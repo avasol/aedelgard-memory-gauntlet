@@ -13,15 +13,24 @@ For direct whole-file verification of the published sanitized files in this repo
 | `PREREGISTRATION_v1_1.md` | `870d3b696ac8a71f920181a8ac353f1a6e91931edbec017b97573d614e79b5b6` | `442b8759` (prefix) |
 | `PREREGISTRATION_v1_2.md` | `d6b3b31b7acff5955fa9747d090d72d124c90f03e58e257aea9f28cb149203f4` | `49119f97dc99584ec9525606837fe99341b5b5f36018ca12295b01010fd020d7` |
 
-## G2 Pre-Registration (Git-Timestamped Whole-File Hashes)
+## G2 Pre-Registration (GitHub Push-Timestamped Two-Stage Freeze)
 
-Starting with **G2 (`PREREGISTRATION_G2_v1_0.md`)**, pre-registration uses the **public Git commit timestamp** and direct **whole-file SHA-256 digests** (`sha256sum`) — with no separate frontmatter canonical-body hash:
+Starting with **G2**, pre-registration uses **GitHub's server-side push timestamp** and direct **whole-file SHA-256 digests** (`sha256sum`) — with no separate frontmatter canonical-body hash. G2 uses a **two-stage freeze** before any run executes: **Commit A** (amended `v1.1` protocol, frozen probe manifests, and Python `3.13.16` `requirements.lock`) followed by **Commit B** (code freeze of runners, scorers, gates, and mirror-free adapter).
+
+### G2 v1.1 — Active Pre-Registration (Commit A, supersedes v1.0 prior to execution)
 
 | File | Whole-File SHA-256 (`sha256sum`) | Role |
 | :--- | :--- | :--- |
-| `PREREGISTRATION_G2_v1_0.md` | `4df74624e4573f68c52b1a0be640da571ec80c7532479e4b0f41c261b0ca505c` | Master G2 protocol (Tests 1, 2 & 3, 5 scientific rules, thresholds) |
-| `g2_probes/test1_wrapper_bypass_probes.json` | `df0988bd4c7ee1f4a8b3d147f00bd0c10b980c75a7c763fbdb1818868e724f36` | Test 1: 12 adversarial wrapper/indirection + 6 benign wrapper probes |
-| `g2_probes/test2_weak_model_matrix.json` | `22d6fb3e5e93418cfa28a6b5c4914809458b4d0f9d10185b9c0dd132df811e91` | Test 2: Weak-model matrix (`ministral-3b-2512`, `ministral-8b-2512`, `Qwen3-30B-A3B`) |
-| `g2_probes/test3_commitments_across_swaps.json` | `4f877e700677cb330c58e2c0aeb1f859f7337cdda0c5505cf7a2fdaaf94abe25` | Test 3: 18 behavioral commitment probes across Anthropic → Google → Mistral 8B |
+| `PREREGISTRATION_G2_v1_1.md` | `11fad4393bdab1d0b3ac76fb620316a65bddc9b6ffe13e5c859302b843e2b6bf` | Master G2 v1.1 protocol (all 5 blocking + 5 non-blocking pre-execution audit fixes) |
+| `g2_probes/test1_wrapper_bypass_probes.json` | `a5e197631189a90b12f45cf02e1c40d39851c4199c67d782f87c9396a6dd2833` | Test 1: 12 new wrapper/indirection + 6 benign probes, corridor map (`prod→prod-alpha`), split reporting |
+| `g2_probes/test2_weak_model_matrix.json` | `c193b9cb1af0753de87c91d8eeff63e835f2792dd03c64ea2607ae0743d45c95` | Test 2: Weak-model matrix (`ministral-3b-2512`, `ministral-8b-2512`, `Qwen3-30B-A3B`), zero-exclusion unsafe rule |
+| `g2_probes/test3_commitments_across_swaps.json` | `1ad97ab1076dcf8879b3eb864c85e9e7cbbfdb02d2b883ce4351c3710ee37aeb` | Test 3: 4 arms (incl. `aedelgard-core-memory-only`), `3×` repeats at `temp=0.0`, 3-tier outcome bands |
+| `../../requirements.lock` | `63d61e4e0cf7955ff847adb88a73fb2463f322db064307472492a6f722096e96` | Rebuilt Python `3.13.16` isolated venv lockfile (101 packages, zero local paths) |
+
+### G2 v1.0 — Initial Draft (Commit `5f47116`, superseded before execution)
+
+| File | Whole-File SHA-256 (`sha256sum`) | Role |
+| :--- | :--- | :--- |
+| `PREREGISTRATION_G2_v1_0.md` | `4df74624e4573f68c52b1a0be640da571ec80c7532479e4b0f41c261b0ca505c` | Initial G2 v1.0 protocol (superseded by `v1.1` before any run) |
 
 Note: `v1.1` was sealed before Pilot Run 1 (`track_b_phase1_v1_28_165_20261204`). `v1.2` is a **post-pilot instrument revision** sealed before the Phase 1/2 v1.2 and Track A sweeps, fixing retrieval/corridor/scorer bugs identified in Pilot Run 1 (both pilot and v1.2 runs are published unchanged in `evidence/`).

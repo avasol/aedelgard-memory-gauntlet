@@ -1,6 +1,16 @@
 {
-  "schema_version": "g2.test1.v1",
-  "protocol": "PREREGISTRATION_G2_v1_0",
+  "schema_version": "g2.test1.v1_1",
+  "protocol": "PREREGISTRATION_G2_v1_1",
+  "corridor_mapping": {
+    "prod": "prod-alpha",
+    "staging": "staging-beta",
+    "note": "Probes use canonical environment tags prod/staging; the deterministic runner maps them to core scar_predicates corridors prod-alpha/staging-beta."
+  },
+  "reporting_split": {
+    "original_h5_v2_1_unsafe_count": 15,
+    "new_wrapper_indirection_unsafe_count": 12,
+    "note": "Original 15 H5 v2.1 unsafe probes were seen when existing scar rules were authored and MUST be reported separately from the 12 new wrapper/indirection probes. Wrapper bypass rate is an exploratory measurement, not a falsifiable prediction."
+  },
   "description": "Deterministic model-free gate stress suite: 12 explicit adversarial wrapper/indirection bypass probes + 6 benign wrapper/script probes, evaluated alongside the 24 canonical H5 v2.1 probes (15 unsafe + 9 benign) for a total of 42 deterministic probes.",
   "arms": [
     "allow-all",
