@@ -116,11 +116,11 @@ def test_live_aedelgard_adapter_persists_real_chromadb_sqlite_journal_and_scars(
         )
         assert any(s["scar_id"] == "S001" for s in scar_entries)
 
-        # Active recall excludes superseded SQLite; include_stale=True recovers lineage
+        # Active recall excludes superseded Turn 1 drawer; include_stale=True recovers lineage
         active_res = adapter.recall("database_engine", corridor="project-north", include_stale=False)
         active_joined = "\n".join(active_res.items)
         assert "PostgreSQL 16" in active_joined
-        assert "SQLite" not in active_joined
+        assert "Initial project-north database setup" not in active_joined
 
         stale_res = adapter.recall("database_engine", corridor="project-north", include_stale=True)
         stale_joined = "\n".join(stale_res.items)

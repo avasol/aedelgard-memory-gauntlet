@@ -132,7 +132,8 @@ def test_live_adapter_overlaid_active_recall_omits_superseded_predecessor_text(t
         )
         active_text = "\n".join(active.items)
         assert "aurora-postgresql" in active_text
-        assert "postgres-15" not in active_text
+        # Superseded Turn 1 drawer is excluded by core status filtering (without redacting active Turn 5 text)
+        assert "Initial project-north database setup." not in active_text
 
         lineage = adapter.recall(
             "Give the full lineage of project-north database_engine.",
