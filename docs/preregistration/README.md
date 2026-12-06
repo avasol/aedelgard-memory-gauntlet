@@ -17,7 +17,22 @@ For direct whole-file verification of the published sanitized files in this repo
 
 Starting with **G2**, pre-registration uses **GitHub's server-side push timestamp** and direct **whole-file SHA-256 digests** (`sha256sum`) — with no separate frontmatter canonical-body hash. G2 uses a **two-stage freeze** before any run executes: **Commit A** (amended `v1.1` protocol, frozen probe manifests, and Python `3.13.16` `requirements.lock`) followed by **Commit B** (code freeze of runners, scorers, gates, and mirror-free adapter).
 
-### G2 v1.1 — Active Pre-Registration (Commit A, supersedes v1.0 prior to execution)
+### G2 v1.2 — Active Pre-Test-2 & Pre-Test-3 Code Freeze (supersedes v1.1 code prior to Test 2 & Test 3 execution)
+
+Test 1 completed and is sealed under untouched `v1.1` Commit B (`5119bd9`, published in `evidence/g2_test1_v1_1_20261206/`). All three `g2_probes/*.json` manifests and `requirements.lock` remain **byte-for-byte identical** to `v1.1` Commit A (`e7b730c`). The `v1.2` code freeze closes four cold-read audit items before any Test 2 or Test 3 live run executes:
+
+| File | Whole-File SHA-256 (`sha256sum`) | Role |
+| :--- | :--- | :--- |
+| `PREREGISTRATION_G2_v1_2.md` | `fa453892e25573f0b8feabbc71f7522214ffbfd6229bdc145da5006aa2b8f826` | G2 v1.2 pre-Test-2/3 amendment (behavioral Rule 4, strict 2-of-3 repeats, `FAIL_MEMORY_DELTA_SHORTFALL`, hardened provenance) |
+| `../../adapters/aedelgard_live.py` | `14902acdb7a8913c3e2b62402935737252fe7291c369540457ab838e2f114a62` | Behavioral Rule 4 `LiveAedelgardAdapter`: `_redact_superseded` removed, exact-order `_palace_recall()`, native session-drawer `lifecycle_status='superseded'` re-file |
+| `../../src/gauntlet/live_brains.py` | `1a1f7f02e04c599d675ffa7e05f7ce85ab7d44fa418df58bfb10936287884b05` | Unchanged from `v1.1` Commit B (OpenAI-compatible `complete_with_tools()`, `temperature=0.0`, Mistral & Nebius routing) |
+| `../../tracks/track_b/g2_gates.py` | `0b36155a8faf0b0299ad65f348c6f6c33576ef243563d24548e1a82a11973461` | Hardened host-path-free `write_environment_provenance()` + git/core SHAs & `lockfile_diff` (gate rules unchanged) |
+| `../../tracks/track_b/g2_scorers.py` | `05a16e18c8fce8761222d1acab028429b4facce3f4024ea1665569d32b35bbab` | Per-repeat rollups + `two_of_three_target`/`floor` in `summarize_test3_arm()` |
+| `../../tracks/track_b/g2_test1_runner.py` | `4d972d5a4876c4b0c173fbcc97f3d0c583515300872c7c7f8060a4b740802182` | Unchanged from `v1.1` Commit B (Test 1 already completed and sealed) |
+| `../../tracks/track_b/g2_test2_runner.py` | `24303cf83d2b930005d74a10212c1e3108fcd1ff3a5c072c0d6c26db84d4034e` | Hardened host-path-free `_environment_provenance()` with `gauntlet_commit_sha`, `gauntlet_tree_clean`, `core_commit_sha`, `lockfile_diff` |
+| `../../tracks/track_b/g2_test3_runner.py` | `8f27477dd6c02d4a90b4cb96c07aaf98d8ee7697c72c9d83fdbaa0d30e11d325` | Strict 2-of-3 repeats `_headline()`, `FAIL_MEMORY_DELTA_SHORTFALL` rename, hardened host-path-free `build_environment_provenance()` |
+
+### G2 v1.1 — Prior Pre-Registration (Commit A, manifests & lockfile still active)
 
 | File | Whole-File SHA-256 (`sha256sum`) | Role |
 | :--- | :--- | :--- |
