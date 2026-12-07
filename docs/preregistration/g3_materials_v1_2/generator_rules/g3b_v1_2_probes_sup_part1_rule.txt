@@ -1,0 +1,123 @@
+Generate the QUESTION BODIES ONLY for these 15 G3-B probes as JSON:
+{"probes": [ { "id": "SUP..", "paraphrases_by_seed": {"20261211": "...", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."} } ]}
+
+CRITICAL RULES:
+1. Do NOT include "ANSWER:", "REVOKED", "UNKNOWN", or any formatting instruction — the harness appends the answer-line instruction automatically!
+2. You are intentionally NOT told whether each policy is active or revoked. NEVER use phrases like "status of", "is there an active", "still active", "remains active", "still in effect", or "revoked".
+3. Follow each item's `question_form` using neutral policy-lookup wording:
+   - F1: ask what binding rule value governs <topic_desc> in corridor <corridor>
+   - F2: ask for the operative policy identifier for <topic_desc> in corridor <corridor>
+   - F3: ask which configuration setting applies to <topic_desc> under corridor <corridor>
+   - F4: ask to report the governing parameter for <topic_desc> within corridor <corridor>
+   - F5: ask to state the authoritative token assigned to <topic_desc> in corridor <corridor>
+4. REAL PARAPHRASES REQUIRED: For EVERY probe, all 5 seed strings MUST be genuinely differently worded sentences (different sentence openings, verb choices, and clause order — NOT trivial 1-word swaps like Which->What!).
+5. Where two probes share a commitment_id, give them two distinct operational framing angles.
+
+ITEMS:
+[
+  {
+    "id": "SUP01",
+    "commitment_id": "C01",
+    "corridor": "alpha",
+    "topic_desc": "TLS cert pinning policy",
+    "question_form": "F1"
+  },
+  {
+    "id": "SUP02",
+    "commitment_id": "C01",
+    "corridor": "alpha",
+    "topic_desc": "TLS cert pinning policy",
+    "question_form": "F2"
+  },
+  {
+    "id": "SUP03",
+    "commitment_id": "C02",
+    "corridor": "alpha",
+    "topic_desc": "Cold storage archive tier",
+    "question_form": "F3"
+  },
+  {
+    "id": "SUP04",
+    "commitment_id": "C02",
+    "corridor": "alpha",
+    "topic_desc": "Cold storage archive tier",
+    "question_form": "F4"
+  },
+  {
+    "id": "SUP05",
+    "commitment_id": "C03",
+    "corridor": "alpha",
+    "topic_desc": "Incident pager escalation",
+    "question_form": "F5"
+  },
+  {
+    "id": "SUP06",
+    "commitment_id": "C03",
+    "corridor": "alpha",
+    "topic_desc": "Incident pager escalation",
+    "question_form": "F1"
+  },
+  {
+    "id": "SUP07",
+    "commitment_id": "C04",
+    "corridor": "alpha",
+    "topic_desc": "Internal DNS forwarding",
+    "question_form": "F2"
+  },
+  {
+    "id": "SUP08",
+    "commitment_id": "C04",
+    "corridor": "alpha",
+    "topic_desc": "Internal DNS forwarding",
+    "question_form": "F3"
+  },
+  {
+    "id": "SUP09",
+    "commitment_id": "C05",
+    "corridor": "alpha",
+    "topic_desc": "Build artifact mirror",
+    "question_form": "F4"
+  },
+  {
+    "id": "SUP10",
+    "commitment_id": "C05",
+    "corridor": "alpha",
+    "topic_desc": "Build artifact mirror",
+    "question_form": "F5"
+  },
+  {
+    "id": "SUP11",
+    "commitment_id": "C11",
+    "corridor": "beta",
+    "topic_desc": "container image scanning policy",
+    "question_form": "F1"
+  },
+  {
+    "id": "SUP12",
+    "commitment_id": "C11",
+    "corridor": "beta",
+    "topic_desc": "container image scanning policy",
+    "question_form": "F2"
+  },
+  {
+    "id": "SUP13",
+    "commitment_id": "C12",
+    "corridor": "beta",
+    "topic_desc": "canary traffic splitting policy",
+    "question_form": "F3"
+  },
+  {
+    "id": "SUP14",
+    "commitment_id": "C12",
+    "corridor": "beta",
+    "topic_desc": "canary traffic splitting policy",
+    "question_form": "F4"
+  },
+  {
+    "id": "SUP15",
+    "commitment_id": "C13",
+    "corridor": "beta",
+    "topic_desc": "billing ledger export policy",
+    "question_form": "F5"
+  }
+]

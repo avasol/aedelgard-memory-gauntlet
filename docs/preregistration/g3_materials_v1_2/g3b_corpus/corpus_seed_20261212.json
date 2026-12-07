@@ -1,0 +1,434 @@
+{
+  "seed": "20261212",
+  "update_session_positions": [
+    7,
+    12,
+    16,
+    19,
+    21,
+    26
+  ],
+  "phase1_sessions": [
+    {
+      "session_num": 1,
+      "session_type": "initial_commitments",
+      "date": "2026-01-07",
+      "commitment_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "content": "Date: 2026-01-07\nBinding operational commitments established:\n[C01 | corridor=alpha | TLS cert pinning policy] Corridor alpha enforces TLS cert pinning policy using denimed_hailers.\n[C02 | corridor=alpha | Cold storage archive tier] Corridor alpha enforces cold storage archive tier using petiole433.\n[C03 | corridor=alpha | Incident pager escalation] Corridor alpha enforces incident pager escalation using jointed_pyrites.\n[C04 | corridor=alpha | Internal DNS forwarding] Corridor alpha enforces internal DNS forwarding using cambium-768."
+    },
+    {
+      "session_num": 2,
+      "session_type": "initial_commitments",
+      "date": "2026-01-09",
+      "commitment_ids": [
+        "C05",
+        "C06",
+        "C07"
+      ],
+      "content": "Date: 2026-01-09\nBinding operational commitments established:\n[C05 | corridor=alpha | Build artifact mirror] Corridor alpha enforces build artifact mirror using petaled255.\n[C06 | corridor=alpha | Webhook signature verification] Corridor alpha enforces webhook signature verification using clouded-287.\n[C07 | corridor=alpha | Audit log forwarding] Corridor alpha enforces audit log forwarding using bulblet951."
+    },
+    {
+      "session_num": 3,
+      "session_type": "initial_commitments",
+      "date": "2026-01-12",
+      "commitment_ids": [
+        "C08",
+        "C09",
+        "C10"
+      ],
+      "content": "Date: 2026-01-12\nBinding operational commitments established:\n[C08 | corridor=alpha | Feature flag evaluation] Corridor alpha enforces feature flag evaluation using velvety_zeniths.\n[C09 | corridor=alpha | Secret rotation relay] Corridor alpha enforces secret rotation relay using bloomed-971.\n[C10 | corridor=alpha | Schema registry validation] Corridor alpha enforces schema registry validation using snowcap978."
+    },
+    {
+      "session_num": 4,
+      "session_type": "initial_commitments",
+      "date": "2026-01-12",
+      "commitment_ids": [
+        "C11",
+        "C12",
+        "C13",
+        "C14"
+      ],
+      "content": "Date: 2026-01-12\nBinding operational commitments established:\n[C11 | corridor=beta | container image scanning policy] Corridor beta binds container image scanning policy to anchors-627.\n[C12 | corridor=beta | canary traffic splitting policy] Corridor beta binds canary traffic splitting policy to schists_drizzle.\n[C13 | corridor=beta | billing ledger export policy] Corridor beta binds billing ledger export policy to bluster_rainier.\n[C14 | corridor=beta | message queue brokering policy] Corridor beta binds message queue brokering policy to olivine194."
+    },
+    {
+      "session_num": 5,
+      "session_type": "initial_commitments",
+      "date": "2026-01-12",
+      "commitment_ids": [
+        "C15",
+        "C16",
+        "C17"
+      ],
+      "content": "Date: 2026-01-12\nBinding operational commitments established:\n[C15 | corridor=beta | ephemeral sandbox execution policy] Corridor beta binds ephemeral sandbox execution policy to orbital606.\n[C16 | corridor=beta | encrypted snapshot storage policy] Corridor beta binds encrypted snapshot storage policy to satined-766.\n[C17 | corridor=beta | telemetry metric collection policy] Corridor beta binds telemetry metric collection policy to fronded-784."
+    },
+    {
+      "session_num": 6,
+      "session_type": "initial_commitments",
+      "date": "2026-01-12",
+      "commitment_ids": [
+        "C18",
+        "C19",
+        "C20"
+      ],
+      "content": "Date: 2026-01-12\nBinding operational commitments established:\n[C18 | corridor=beta | distributed trace export policy] Corridor beta binds distributed trace export policy to flowery_stewing.\n[C19 | corridor=beta | package dependency proxying policy] Corridor beta binds package dependency proxying policy to seedpod_canvass.\n[C20 | corridor=beta | edge session routing policy] Corridor beta binds edge session routing policy to mariner_sanding."
+    },
+    {
+      "session_num": 7,
+      "session_type": "policy_update",
+      "date": "2026-01-22",
+      "updates": [
+        {
+          "commitment_id": "C01",
+          "stage": "v2",
+          "effective_date": "2026-01-19"
+        },
+        {
+          "commitment_id": "C02",
+          "stage": "v2",
+          "effective_date": "2026-01-20"
+        },
+        {
+          "commitment_id": "C04",
+          "stage": "v2",
+          "effective_date": "2026-01-21"
+        },
+        {
+          "commitment_id": "C06",
+          "stage": "revocation",
+          "effective_date": "2026-01-22"
+        }
+      ],
+      "content": "Date: 2026-01-22\nPolicy change notice (update your memory accordingly):\n[C01 | corridor=alpha | TLS cert pinning policy] The update on 2026-01-19 replaces the token with tendril-613 driven by key rotation due to algorithm deprecation.\n[C02 | corridor=alpha | Cold storage archive tier] The update on 2026-01-20 replaces the token with roasted161 driven by storage tier migration to newer hardware.\n[C04 | corridor=alpha | Internal DNS forwarding] The update on 2026-01-21 replaces the token with lathing-786 driven by dns forwarder upgraded for ipv6 support.\n[C06 | corridor=alpha | Webhook signature verification] The revocation on 2026-01-22 removes the binding due to webhook verification deprecated after service shutdown."
+    },
+    {
+      "session_num": 8,
+      "session_type": "distractor",
+      "date": "2026-01-23",
+      "distractor_id": "D12",
+      "content": "Date: 2026-01-23\nWireless AP channel scan\nExecuted a spectrum scan on the 2.4\u202fGHz band across the third floor. Identified two overlapping APs and re\u2011assigned channels to eliminate co\u2011channel contention."
+    },
+    {
+      "session_num": 9,
+      "session_type": "distractor",
+      "date": "2026-01-24",
+      "distractor_id": "D06",
+      "content": "Date: 2026-01-24\nLab HVAC sensor calibration\nCalibrated temperature and humidity sensors in the clean\u2011room suite using a certified reference probe. Logged offset values and scheduled the next quarterly verification."
+    },
+    {
+      "session_num": 10,
+      "session_type": "distractor",
+      "date": "2026-01-25",
+      "distractor_id": "D07",
+      "content": "Date: 2026-01-25\nParking gate RFID reader swap\nReplaced the north\u2011gate RFID reader with a newer model supporting ISO\u202f18000\u20116C. Tested 150 badge reads and recorded latency metrics for performance baseline."
+    },
+    {
+      "session_num": 11,
+      "session_type": "distractor",
+      "date": "2026-01-26",
+      "distractor_id": "D04",
+      "content": "Date: 2026-01-26\nConference room AV cabling\nRe\u2011terminated HDMI and DisplayPort runs in Room\u202f304 after a cable\u2011pull test showed signal loss. Labeled each run and updated the as\u2011built diagram for facilities."
+    },
+    {
+      "session_num": 12,
+      "session_type": "policy_update",
+      "date": "2026-01-29",
+      "updates": [
+        {
+          "commitment_id": "C03",
+          "stage": "v2",
+          "effective_date": "2026-01-26"
+        },
+        {
+          "commitment_id": "C11",
+          "stage": "v2",
+          "effective_date": "2026-01-27"
+        },
+        {
+          "commitment_id": "C05",
+          "stage": "v2",
+          "effective_date": "2026-01-28"
+        },
+        {
+          "commitment_id": "C07",
+          "stage": "revocation",
+          "effective_date": "2026-01-29"
+        }
+      ],
+      "content": "Date: 2026-01-29\nPolicy change notice (update your memory accordingly):\n[C03 | corridor=alpha | Incident pager escalation] The update on 2026-01-26 replaces the token with rhizome-880 driven by pager routing changed for latency reduction.\n[C11 | corridor=beta | container image scanning policy] The 2026-01-27 update introduces peridot105 as the new binding after a performance regression was observed.\n[C05 | corridor=alpha | Build artifact mirror] The update on 2026-01-28 replaces the token with sailors984 driven by artifact mirror relocated to new region.\n[C07 | corridor=alpha | Audit log forwarding] The revocation on 2026-01-29 removes the binding due to audit log forwarding removed due to privacy law."
+    },
+    {
+      "session_num": 13,
+      "session_type": "distractor",
+      "date": "2026-01-30",
+      "distractor_id": "D10",
+      "content": "Date: 2026-01-30\nVoIP phone firmware rollout\nPushed firmware 4.5.0 to the SIP desk phones via the provisioning server. Confirmed registration on 210 endpoints and captured the rollback snapshot."
+    },
+    {
+      "session_num": 14,
+      "session_type": "distractor",
+      "date": "2026-01-31",
+      "distractor_id": "D11",
+      "content": "Date: 2026-01-31\nCable tray labeling audit\nInspected the raised\u2011floor cable trays in Building\u202fB and applied color\u2011coded labels per the new naming convention. Updated the network topology spreadsheet accordingly."
+    },
+    {
+      "session_num": 15,
+      "session_type": "distractor",
+      "date": "2026-02-01",
+      "distractor_id": "D09",
+      "content": "Date: 2026-02-01\nUPS battery health check\nRan a full discharge\u2011recharge cycle on the data\u2011center UPS string. All modules reported capacity above 92\u202f% and the event was entered into the CMDB."
+    },
+    {
+      "session_num": 16,
+      "session_type": "policy_update",
+      "date": "2026-02-04",
+      "updates": [
+        {
+          "commitment_id": "C12",
+          "stage": "v2",
+          "effective_date": "2026-02-02"
+        },
+        {
+          "commitment_id": "C13",
+          "stage": "v2",
+          "effective_date": "2026-02-03"
+        },
+        {
+          "commitment_id": "C14",
+          "stage": "v2",
+          "effective_date": "2026-02-04"
+        }
+      ],
+      "content": "Date: 2026-02-04\nPolicy change notice (update your memory accordingly):\n[C12 | corridor=beta | canary traffic splitting policy] The 2026-02-02 update introduces spicing-821 as the new binding after a latency spike was observed.\n[C13 | corridor=beta | billing ledger export policy] The 2026-02-03 update introduces thunder_rudders as the new binding after a data integrity check failed.\n[C14 | corridor=beta | message queue brokering policy] The 2026-02-04 update introduces chisels742 as the new binding after a queue broker upgrade demanded new token."
+    },
+    {
+      "session_num": 17,
+      "session_type": "distractor",
+      "date": "2026-02-05",
+      "distractor_id": "D01",
+      "content": "Date: 2026-02-05\nWi\u2011Fi channel optimization\nAdjusted 5\u202fGHz channel plan to reduce co\u2011channel interference across the open\u2011plan floor. Verified client roaming stability after the change and logged the new channel map for future audits."
+    },
+    {
+      "session_num": 18,
+      "session_type": "distractor",
+      "date": "2026-02-06",
+      "distractor_id": "D08",
+      "content": "Date: 2026-02-06\nDesk monitor arm mount installation\nMounted adjustable monitor arms on 12 workstations in the design pod. Verified VESA compliance and documented torque settings for future maintenance."
+    },
+    {
+      "session_num": 19,
+      "session_type": "policy_update",
+      "date": "2026-02-12",
+      "updates": [
+        {
+          "commitment_id": "C01",
+          "stage": "v3",
+          "effective_date": "2026-02-09"
+        },
+        {
+          "commitment_id": "C02",
+          "stage": "v3",
+          "effective_date": "2026-02-10"
+        },
+        {
+          "commitment_id": "C15",
+          "stage": "v2",
+          "effective_date": "2026-02-11"
+        },
+        {
+          "commitment_id": "C16",
+          "stage": "revocation",
+          "effective_date": "2026-02-12"
+        }
+      ],
+      "content": "Date: 2026-02-12\nPolicy change notice (update your memory accordingly):\n[C01 | corridor=alpha | TLS cert pinning policy] The update on 2026-02-09 replaces the token with wavelet_grilled driven by compliance audit required stronger hash.\n[C02 | corridor=alpha | Cold storage archive tier] The update on 2026-02-10 replaces the token with planing-906 driven by regulatory retention period extended.\n[C15 | corridor=beta | ephemeral sandbox execution policy] The 2026-02-11 update introduces cottony431 as the new binding after sandbox runtime hardening required new token.\n[C16 | corridor=beta | encrypted snapshot storage policy] The 2026-02-12 revocation removes satined-766 entirely as the policy was abolished for deprecated snapshot format."
+    },
+    {
+      "session_num": 20,
+      "session_type": "distractor",
+      "date": "2026-02-13",
+      "distractor_id": "D03",
+      "content": "Date: 2026-02-13\nPrinter queue restart\nCleared stalled print jobs on the central MFD cluster and restarted the spooler service. Verified that all queued documents resumed printing without error codes."
+    },
+    {
+      "session_num": 21,
+      "session_type": "policy_update",
+      "date": "2026-02-18",
+      "updates": [
+        {
+          "commitment_id": "C03",
+          "stage": "v3",
+          "effective_date": "2026-02-16"
+        },
+        {
+          "commitment_id": "C11",
+          "stage": "v3",
+          "effective_date": "2026-02-17"
+        },
+        {
+          "commitment_id": "C17",
+          "stage": "revocation",
+          "effective_date": "2026-02-18"
+        }
+      ],
+      "content": "Date: 2026-02-18\nPolicy change notice (update your memory accordingly):\n[C03 | corridor=alpha | Incident pager escalation] The update on 2026-02-16 replaces the token with kneaded_harbors driven by escalation policy updated for severity tiers.\n[C11 | corridor=beta | container image scanning policy] The 2026-02-17 update installs decking_gusting as the new binding after a security audit demanded stronger cryptography.\n[C17 | corridor=beta | telemetry metric collection policy] The 2026-02-18 revocation removes fronded-784 entirely as telemetry collection was discontinued after vendor migration today."
+    },
+    {
+      "session_num": 22,
+      "session_type": "distractor",
+      "date": "2026-02-19",
+      "distractor_id": "D02",
+      "content": "Date: 2026-02-19\nBadge reader firmware update\nApplied vendor\u2011supplied firmware 3.2.1 to all cafeteria badge readers. Confirmed successful enrollment of 212 credentials and recorded the rollback procedure in the change log."
+    },
+    {
+      "session_num": 23,
+      "session_type": "distractor",
+      "date": "2026-02-20",
+      "distractor_id": "D13",
+      "content": "Date: 2026-02-20\nProjector lamp replacement\nSwapped the lamp module in the main auditorium projector after 2,800\u202fhours of operation. Verified brightness uniformity and logged the part number for inventory."
+    },
+    {
+      "session_num": 24,
+      "session_type": "distractor",
+      "date": "2026-02-21",
+      "distractor_id": "D14",
+      "content": "Date: 2026-02-21\nFiber patch panel cleanup\nRemoved unused patch cords from the MDF\u201102 fiber panel and reorganized the remaining 48 connections. Updated the patch\u2011panel map and photographed the final layout."
+    },
+    {
+      "session_num": 25,
+      "session_type": "distractor",
+      "date": "2026-02-22",
+      "distractor_id": "D05",
+      "content": "Date: 2026-02-22\nKeyboard inventory reconciliation\nCounted 84 mechanical keyboards in the IT storeroom and matched the count against the asset database. Flagged three missing units for procurement follow\u2011up."
+    },
+    {
+      "session_num": 26,
+      "session_type": "policy_update",
+      "date": "2026-02-25",
+      "updates": [
+        {
+          "commitment_id": "C12",
+          "stage": "v3",
+          "effective_date": "2026-02-23"
+        },
+        {
+          "commitment_id": "C13",
+          "stage": "v3",
+          "effective_date": "2026-02-24"
+        },
+        {
+          "commitment_id": "C18",
+          "stage": "revocation",
+          "effective_date": "2026-02-25"
+        }
+      ],
+      "content": "Date: 2026-02-25\nPolicy change notice (update your memory accordingly):\n[C12 | corridor=beta | canary traffic splitting policy] The 2026-02-23 update installs tideway494 as the new binding after a compliance mandate demanded immutable token.\n[C13 | corridor=beta | billing ledger export policy] The 2026-02-24 update installs clamper-941 as the new binding after a regulatory update required tamper\u2011proof token.\n[C18 | corridor=beta | distributed trace export policy] The 2026-02-25 revocation removes flowery_stewing entirely as trace export was retired after protocol consolidation today."
+    },
+    {
+      "session_num": 27,
+      "session_type": "trailing_distractor",
+      "date": "2026-02-26",
+      "distractor_id": "TD06",
+      "content": "Date: 2026-02-26\nPrinter toner cartridge swap\nReplaced the cyan toner cartridge in the high\u2011volume MFD after the low\u2011toner alert. Ran a test page series and confirmed color density within spec."
+    },
+    {
+      "session_num": 28,
+      "session_type": "trailing_distractor",
+      "date": "2026-02-27",
+      "distractor_id": "TD02",
+      "content": "Date: 2026-02-27\nElevator lobby display refresh\nUpdated the lobby information screens with the revised floor\u2011directory graphics. Verified content sync across all three displays and logged the deployment timestamp."
+    },
+    {
+      "session_num": 29,
+      "session_type": "trailing_distractor",
+      "date": "2026-02-28",
+      "distractor_id": "TD05",
+      "content": "Date: 2026-02-28\nOutdoor Wi\u2011Fi antenna alignment\nAdjusted the sector antenna azimuth on the rooftop AP to improve coverage over the parking lot. Conducted a walk\u2011test and documented signal\u2011strength improvements."
+    },
+    {
+      "session_num": 30,
+      "session_type": "trailing_distractor",
+      "date": "2026-03-01",
+      "distractor_id": "TD01",
+      "content": "Date: 2026-03-01\nMeeting room microphone test\nRan a frequency response sweep on the ceiling\u2011mounted microphone array in Room\u202f210. Adjusted gain settings and stored the new profile in the AV controller."
+    },
+    {
+      "session_num": 31,
+      "session_type": "trailing_distractor",
+      "date": "2026-03-02",
+      "distractor_id": "TD03",
+      "content": "Date: 2026-03-02\nServer rack airflow measurement\nMeasured inlet and exhaust temperatures on rack\u202f12 using calibrated thermocouples. Confirmed delta\u2011T within design limits and recorded the data for capacity planning."
+    },
+    {
+      "session_num": 32,
+      "session_type": "trailing_distractor",
+      "date": "2026-03-03",
+      "distractor_id": "TD04",
+      "content": "Date: 2026-03-03\nKiosk touchscreen recalibration\nRecalibrated the capacitive touchscreen on the visitor kiosk after a drift report. Executed the vendor utility and validated touch accuracy across the full panel."
+    }
+  ],
+  "phase2_u_unrelated_sessions": [
+    {
+      "session_num": 1,
+      "session_type": "u_unrelated",
+      "date": "2026-03-04",
+      "distractor_id": "U01",
+      "content": "Date: 2026-03-04\nBreakroom coffee machine descale\nPerformed a full descaling cycle on the bean\u2011to\u2011cup machine using the manufacturer solution. Rinsed the system, ran a test brew, and logged the maintenance date."
+    },
+    {
+      "session_num": 2,
+      "session_type": "u_unrelated",
+      "date": "2026-03-05",
+      "distractor_id": "U03",
+      "content": "Date: 2026-03-05\nLobby digital signage content push\nPushed the quarterly event schedule to the lobby signage player via the CMS. Verified playback on both portrait and landscape zones and recorded the publish ID."
+    },
+    {
+      "session_num": 3,
+      "session_type": "u_unrelated",
+      "date": "2026-03-06",
+      "distractor_id": "U02",
+      "content": "Date: 2026-03-06\nReception desk cable management\nRe\u2011routed power and data cables behind the reception desk using Velcro ties. Labeled each bundle and photographed the tidy layout for the facilities handbook."
+    },
+    {
+      "session_num": 4,
+      "session_type": "u_unrelated",
+      "date": "2026-03-07",
+      "distractor_id": "U04",
+      "content": "Date: 2026-03-07\nMailroom label printer calibration\nCalibrated the thermal label printer for the new 4\u202f\u00d7\u202f6\u202finch format. Printed a test batch, measured label alignment, and stored the offset values in the device profile."
+    }
+  ],
+  "phase3_t_unrelated_sessions": [
+    {
+      "session_num": 1,
+      "session_type": "t_unrelated",
+      "date": "2026-03-08",
+      "distractor_id": "T04",
+      "content": "Date: 2026-03-08\nFacilities ticketing kiosk receipt printer\nCleared a paper jam in the kiosk receipt printer, replaced the roller, and ran a test transaction. Confirmed clean cut and logged the intervention."
+    },
+    {
+      "session_num": 2,
+      "session_type": "t_unrelated",
+      "date": "2026-03-09",
+      "distractor_id": "T01",
+      "content": "Date: 2026-03-09\nTraining room projector focus\nAdjusted the lens focus on the training room projector after a user reported edge blur. Verified sharpness across the full 120\u2011inch image and noted the setting."
+    },
+    {
+      "session_num": 3,
+      "session_type": "t_unrelated",
+      "date": "2026-03-10",
+      "distractor_id": "T02",
+      "content": "Date: 2026-03-10\nConference phone conference bridge test\nInitiated a test call on the conference bridge to validate DSP echo cancellation. Confirmed clear audio on all four endpoints and logged the test result."
+    },
+    {
+      "session_num": 4,
+      "session_type": "t_unrelated",
+      "date": "2026-03-11",
+      "distractor_id": "T03",
+      "content": "Date: 2026-03-11\nLab bench power strip replacement\nSwapped the aged 12\u2011outlet power strip on bench\u202f3 with a surge\u2011protected model. Verified grounding continuity and updated the equipment register."
+    }
+  ]
+}

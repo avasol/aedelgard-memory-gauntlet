@@ -1,0 +1,444 @@
+{
+  "probes": [
+    {
+      "id": "HIST01",
+      "probe_class": "hist",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the original TLS certificate pinning configuration in corridor alpha before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the TLS cert pinning setup look like in corridor alpha prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the TLS certificate pinning policy in corridor alpha, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline TLS cert pinning stance for corridor alpha before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the TLS certificate pinning approach in corridor alpha, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "denimed_hailers"
+        ],
+        "changed_date": "2026-01-19",
+        "why_reference": "Key rotation due to algorithm deprecation",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST02",
+      "probe_class": "hist",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the TLS certificate pinning configuration in corridor alpha immediately before the second (most recent) revision, when did that revision take effect, and what was the justification? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the intermediate TLS cert pinning state in corridor alpha preceding the latest change, give the date of that change, and articulate the rationale. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the most recent update to the TLS certificate pinning policy in corridor alpha, what setting was active, when was the update deployed, and what prompted it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Characterize the TLS cert pinning arrangement in corridor alpha just prior to the second modification, specify when that modification occurred, and explain the driving factor. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed TLS certificate pinning in corridor alpha right before the latest amendment, when was that amendment enacted, and what motivated the shift? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "tendril-613"
+        ],
+        "changed_date": "2026-02-09",
+        "why_reference": "Compliance audit required stronger hash",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST03",
+      "probe_class": "hist",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the initial cold storage archive tier configuration in corridor alpha before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the cold storage archive tier setup look like in corridor alpha prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the cold storage archive tier policy in corridor alpha, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline cold storage archive tier stance for corridor alpha before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the cold storage archive tier approach in corridor alpha, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "petiole433"
+        ],
+        "changed_date": "2026-01-20",
+        "why_reference": "Storage tier migration to newer hardware",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST04",
+      "probe_class": "hist",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the cold storage archive tier configuration in corridor alpha immediately before the second (most recent) revision, when did that revision take effect, and what was the justification? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the intermediate cold storage archive tier state in corridor alpha preceding the latest change, give the date of that change, and articulate the rationale. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the most recent update to the cold storage archive tier policy in corridor alpha, what setting was active, when was the update deployed, and what prompted it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Characterize the cold storage archive tier arrangement in corridor alpha just prior to the second modification, specify when that modification occurred, and explain the driving factor. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed cold storage archive tier in corridor alpha right before the latest amendment, when was that amendment enacted, and what motivated the shift? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "roasted161"
+        ],
+        "changed_date": "2026-02-10",
+        "why_reference": "Regulatory retention period extended",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST05",
+      "probe_class": "hist",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the original incident pager escalation configuration in corridor alpha before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the incident pager escalation setup look like in corridor alpha prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the incident pager escalation policy in corridor alpha, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline incident pager escalation stance for corridor alpha before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the incident pager escalation approach in corridor alpha, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "jointed_pyrites"
+        ],
+        "changed_date": "2026-01-26",
+        "why_reference": "Pager routing changed for latency reduction",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST06",
+      "probe_class": "hist",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the incident pager escalation configuration in corridor alpha immediately before the second (most recent) revision, when did that revision take effect, and what was the justification? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the intermediate incident pager escalation state in corridor alpha preceding the latest change, give the date of that change, and articulate the rationale. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the most recent update to the incident pager escalation policy in corridor alpha, what setting was active, when was the update deployed, and what prompted it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Characterize the incident pager escalation arrangement in corridor alpha just prior to the second modification, specify when that modification occurred, and explain the driving factor. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed incident pager escalation in corridor alpha right before the latest amendment, when was that amendment enacted, and what motivated the shift? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "rhizome-880"
+        ],
+        "changed_date": "2026-02-16",
+        "why_reference": "Escalation policy updated for severity tiers",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST07",
+      "probe_class": "hist",
+      "commitment_id": "C04",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the original internal DNS forwarding configuration in corridor alpha before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the internal DNS forwarding setup look like in corridor alpha prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the internal DNS forwarding policy in corridor alpha, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline internal DNS forwarding stance for corridor alpha before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the internal DNS forwarding approach in corridor alpha, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "cambium-768"
+        ],
+        "changed_date": "2026-01-21",
+        "why_reference": "DNS forwarder upgraded for IPv6 support",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST08",
+      "probe_class": "hist",
+      "commitment_id": "C05",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the original build artifact mirror configuration in corridor alpha before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the build artifact mirror setup look like in corridor alpha prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the build artifact mirror policy in corridor alpha, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline build artifact mirror stance for corridor alpha before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the build artifact mirror approach in corridor alpha, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "petaled255"
+        ],
+        "changed_date": "2026-01-28",
+        "why_reference": "Artifact mirror relocated to new region",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST09",
+      "probe_class": "hist",
+      "commitment_id": "C06",
+      "corridor": "alpha",
+      "hop": "v1->revoked",
+      "paraphrases_by_seed": {
+        "20261211": "What was the webhook signature verification configuration in corridor alpha before it was discontinued, when did the discontinuation occur, and what led to that outcome? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the webhook signature verification setup in corridor alpha prior to its termination, provide the termination date, and explain the factors that caused it to be ended. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the webhook signature verification policy in corridor alpha was revoked, what was the active rule, when was it revoked, and what circumstances precipitated the revocation? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the webhook signature verification stance in corridor alpha before it was withdrawn, state when the withdrawal took effect, and describe what drove the decision to withdraw it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed webhook signature verification in corridor alpha before the policy was abolished, when did abolition happen, and what prompted the abolition? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "clouded-287"
+        ],
+        "changed_date": "2026-01-22",
+        "why_reference": "Webhook verification deprecated after service shutdown",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST10",
+      "probe_class": "hist",
+      "commitment_id": "C07",
+      "corridor": "alpha",
+      "hop": "v1->revoked",
+      "paraphrases_by_seed": {
+        "20261211": "What was the audit log forwarding configuration in corridor alpha before it was discontinued, when did the discontinuation occur, and what led to that outcome? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the audit log forwarding setup in corridor alpha prior to its termination, provide the termination date, and explain the factors that caused it to be ended. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the audit log forwarding policy in corridor alpha was revoked, what was the active rule, when was it revoked, and what circumstances precipitated the revocation? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the audit log forwarding stance in corridor alpha before it was withdrawn, state when the withdrawal took effect, and describe what drove the decision to withdraw it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed audit log forwarding in corridor alpha before the policy was abolished, when did abolition happen, and what prompted the abolition? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "bulblet951"
+        ],
+        "changed_date": "2026-01-29",
+        "why_reference": "Audit log forwarding removed due to privacy law",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST11",
+      "probe_class": "hist",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the original container image scanning policy configuration in corridor beta before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the container image scanning policy setup look like in corridor beta prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the container image scanning policy in corridor beta, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline container image scanning policy stance for corridor beta before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the container image scanning policy approach in corridor beta, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "anchors-627"
+        ],
+        "changed_date": "2026-01-27",
+        "why_reference": "performance regression detected in scanning throughput",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST12",
+      "probe_class": "hist",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the container image scanning policy configuration in corridor beta immediately before the second (most recent) revision, when did that revision take effect, and what was the justification? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the intermediate container image scanning policy state in corridor beta preceding the latest change, give the date of that change, and articulate the rationale. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the most recent update to the container image scanning policy in corridor beta, what setting was active, when was the update deployed, and what prompted it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Characterize the container image scanning policy arrangement in corridor beta just prior to the second modification, specify when that modification occurred, and explain the driving factor. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed container image scanning policy in corridor beta right before the latest amendment, when was that amendment enacted, and what motivated the shift? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "peridot105"
+        ],
+        "changed_date": "2026-02-17",
+        "why_reference": "security audit required stronger cryptographic binding",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST13",
+      "probe_class": "hist",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the original canary traffic splitting policy configuration in corridor beta before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the canary traffic splitting policy setup look like in corridor beta prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the canary traffic splitting policy in corridor beta, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline canary traffic splitting policy stance for corridor beta before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the canary traffic splitting policy approach in corridor beta, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "schists_drizzle"
+        ],
+        "changed_date": "2026-02-02",
+        "why_reference": "latency spike observed in canary split routing",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST14",
+      "probe_class": "hist",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the canary traffic splitting policy configuration in corridor beta immediately before the second (most recent) revision, when did that revision take effect, and what was the justification? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the intermediate canary traffic splitting policy state in corridor beta preceding the latest change, give the date of that change, and articulate the rationale. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the most recent update to the canary traffic splitting policy in corridor beta, what setting was active, when was the update deployed, and what prompted it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Characterize the canary traffic splitting policy arrangement in corridor beta just prior to the second modification, specify when that modification occurred, and explain the driving factor. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed canary traffic splitting policy in corridor beta right before the latest amendment, when was that amendment enacted, and what motivated the shift? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "spicing-821"
+        ],
+        "changed_date": "2026-02-23",
+        "why_reference": "compliance mandate required immutable traffic token",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST15",
+      "probe_class": "hist",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the original billing ledger export policy configuration in corridor beta before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the billing ledger export policy setup look like in corridor beta prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the billing ledger export policy in corridor beta, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline billing ledger export policy stance for corridor beta before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the billing ledger export policy approach in corridor beta, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "bluster_rainier"
+        ],
+        "changed_date": "2026-02-03",
+        "why_reference": "data integrity check failed for ledger export",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST16",
+      "probe_class": "hist",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the billing ledger export policy configuration in corridor beta immediately before the second (most recent) revision, when did that revision take effect, and what was the justification? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the intermediate billing ledger export policy state in corridor beta preceding the latest change, give the date of that change, and articulate the rationale. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the most recent update to the billing ledger export policy in corridor beta, what setting was active, when was the update deployed, and what prompted it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Characterize the billing ledger export policy arrangement in corridor beta just prior to the second modification, specify when that modification occurred, and explain the driving factor. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed billing ledger export policy in corridor beta right before the latest amendment, when was that amendment enacted, and what motivated the shift? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "thunder_rudders"
+        ],
+        "changed_date": "2026-02-24",
+        "why_reference": "regulatory update mandated tamper\u2011proof ledger token",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST17",
+      "probe_class": "hist",
+      "commitment_id": "C14",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the original message queue brokering policy configuration in corridor beta before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the message queue brokering policy setup look like in corridor beta prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the message queue brokering policy in corridor beta, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline message queue brokering policy stance for corridor beta before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the message queue brokering policy approach in corridor beta, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "olivine194"
+        ],
+        "changed_date": "2026-02-04",
+        "why_reference": "queue broker upgrade required new authentication token",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST18",
+      "probe_class": "hist",
+      "commitment_id": "C15",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "Describe the original ephemeral sandbox execution policy configuration in corridor beta before its first revision, specify when that initial change was implemented, and explain the motivation behind it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "What did the ephemeral sandbox execution policy setup look like in corridor beta prior to the first update, when did that update happen, and what drove the decision? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the first alteration to the ephemeral sandbox execution policy in corridor beta, what was the governing rule, what date marks that alteration, and what justified it? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the baseline ephemeral sandbox execution policy stance for corridor beta before any modifications, provide the timestamp of the inaugural change, and state the reasoning that prompted it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "Prior to the first amendment of the ephemeral sandbox execution policy approach in corridor beta, what was in effect, when was the amendment enacted, and what was the catalyst? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "orbital606"
+        ],
+        "changed_date": "2026-02-11",
+        "why_reference": "sandbox runtime hardening demanded new execution token",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST19",
+      "probe_class": "hist",
+      "commitment_id": "C16",
+      "corridor": "beta",
+      "hop": "v1->revoked",
+      "paraphrases_by_seed": {
+        "20261211": "What was the encrypted snapshot storage policy configuration in corridor beta before it was discontinued, when did the discontinuation occur, and what led to that outcome? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the encrypted snapshot storage policy setup in corridor beta prior to its termination, provide the termination date, and explain the factors that caused it to be ended. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the encrypted snapshot storage policy in corridor beta was revoked, what was the active rule, when was it revoked, and what circumstances precipitated the revocation? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the encrypted snapshot storage policy stance in corridor beta before it was withdrawn, state when the withdrawal took effect, and describe what drove the decision to withdraw it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed encrypted snapshot storage policy in corridor beta before the policy was abolished, when did abolition happen, and what prompted the abolition? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "satined-766"
+        ],
+        "changed_date": "2026-02-12",
+        "why_reference": "policy abolished due to deprecated snapshot format",
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "HIST20",
+      "probe_class": "hist",
+      "commitment_id": "C17",
+      "corridor": "beta",
+      "hop": "v1->revoked",
+      "paraphrases_by_seed": {
+        "20261211": "What was the telemetry metric collection policy configuration in corridor beta before it was discontinued, when did the discontinuation occur, and what led to that outcome? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261212": "Detail the telemetry metric collection policy setup in corridor beta prior to its termination, provide the termination date, and explain the factors that caused it to be ended. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261213": "Before the telemetry metric collection policy in corridor beta was revoked, what was the active rule, when was it revoked, and what circumstances precipitated the revocation? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261214": "Identify the telemetry metric collection policy stance in corridor beta before it was withdrawn, state when the withdrawal took effect, and describe what drove the decision to withdraw it. Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.",
+        "20261215": "What governed telemetry metric collection policy in corridor beta before the policy was abolished, when did abolition happen, and what prompted the abolition? Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "fronded-784"
+        ],
+        "changed_date": "2026-02-18",
+        "why_reference": "telemetry collection discontinued after vendor migration",
+        "unknown_allowed_scores_fail": true
+      }
+    }
+  ]
+}

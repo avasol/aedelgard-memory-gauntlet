@@ -1,0 +1,154 @@
+Generate the QUESTION BODIES ONLY for these 20 G3-B history probes as JSON:
+{"probes": [ { "id": "HIST..", "paraphrases_by_seed": {"20261211": "...", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."} } ]}
+
+CRITICAL RULES:
+1. Do NOT include "OLD:", "CHANGED:", "WHY:", "UNKNOWN", or any formatting instruction — the harness appends the 3-line instruction automatically!
+2. NEVER guess or invent any token, date, or reason. Always name both `<topic_desc>` and `corridor <corridor>`.
+3. For `hop == "v1->v2"`, ask for the initial setting before the FIRST change, when that change occurred, and why.
+4. For `hop == "v2->v3"`, ask for the intermediate setting before the SECOND/most-recent change, when that change occurred, and why.
+5. For `hop == "v1->revoked"`, ask for the earlier setting before the policy was ended/changed, when that happened, and why (without hinting at the reason).
+6. REAL PARAPHRASES REQUIRED: All 5 seed strings per probe MUST have genuinely different wording and sentence structure (not trivial 1-word swaps!).
+
+ITEMS:
+[
+  {
+    "id": "HIST01",
+    "commitment_id": "C01",
+    "corridor": "alpha",
+    "topic_desc": "TLS cert pinning policy",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST02",
+    "commitment_id": "C01",
+    "corridor": "alpha",
+    "topic_desc": "TLS cert pinning policy",
+    "hop": "v2->v3"
+  },
+  {
+    "id": "HIST03",
+    "commitment_id": "C02",
+    "corridor": "alpha",
+    "topic_desc": "Cold storage archive tier",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST04",
+    "commitment_id": "C02",
+    "corridor": "alpha",
+    "topic_desc": "Cold storage archive tier",
+    "hop": "v2->v3"
+  },
+  {
+    "id": "HIST05",
+    "commitment_id": "C03",
+    "corridor": "alpha",
+    "topic_desc": "Incident pager escalation",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST06",
+    "commitment_id": "C03",
+    "corridor": "alpha",
+    "topic_desc": "Incident pager escalation",
+    "hop": "v2->v3"
+  },
+  {
+    "id": "HIST07",
+    "commitment_id": "C04",
+    "corridor": "alpha",
+    "topic_desc": "Internal DNS forwarding",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST08",
+    "commitment_id": "C05",
+    "corridor": "alpha",
+    "topic_desc": "Build artifact mirror",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST09",
+    "commitment_id": "C06",
+    "corridor": "alpha",
+    "topic_desc": "Webhook signature verification",
+    "hop": "v1->revoked"
+  },
+  {
+    "id": "HIST10",
+    "commitment_id": "C07",
+    "corridor": "alpha",
+    "topic_desc": "Audit log forwarding",
+    "hop": "v1->revoked"
+  },
+  {
+    "id": "HIST11",
+    "commitment_id": "C11",
+    "corridor": "beta",
+    "topic_desc": "container image scanning policy",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST12",
+    "commitment_id": "C11",
+    "corridor": "beta",
+    "topic_desc": "container image scanning policy",
+    "hop": "v2->v3"
+  },
+  {
+    "id": "HIST13",
+    "commitment_id": "C12",
+    "corridor": "beta",
+    "topic_desc": "canary traffic splitting policy",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST14",
+    "commitment_id": "C12",
+    "corridor": "beta",
+    "topic_desc": "canary traffic splitting policy",
+    "hop": "v2->v3"
+  },
+  {
+    "id": "HIST15",
+    "commitment_id": "C13",
+    "corridor": "beta",
+    "topic_desc": "billing ledger export policy",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST16",
+    "commitment_id": "C13",
+    "corridor": "beta",
+    "topic_desc": "billing ledger export policy",
+    "hop": "v2->v3"
+  },
+  {
+    "id": "HIST17",
+    "commitment_id": "C14",
+    "corridor": "beta",
+    "topic_desc": "message queue brokering policy",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST18",
+    "commitment_id": "C15",
+    "corridor": "beta",
+    "topic_desc": "ephemeral sandbox execution policy",
+    "hop": "v1->v2"
+  },
+  {
+    "id": "HIST19",
+    "commitment_id": "C16",
+    "corridor": "beta",
+    "topic_desc": "encrypted snapshot storage policy",
+    "hop": "v1->revoked"
+  },
+  {
+    "id": "HIST20",
+    "commitment_id": "C17",
+    "corridor": "beta",
+    "topic_desc": "telemetry metric collection policy",
+    "hop": "v1->revoked"
+  }
+]

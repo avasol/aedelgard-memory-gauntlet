@@ -1,0 +1,6 @@
+Return a JSON object {"words": [ ... 80 distinct lowercase English nouns/adjectives ... ]}.
+Rules:
+- Exactly 80 single lowercase ASCII words (^[a-z]{5,10}$), length 5 to 10 letters.
+- Draw from completely varied everyday domains: botany, geology, nautical, weather, carpentry, cooking, fabrics, astronomy, geography, music, tools, wildlife.
+- Do NOT include any software/IT/tech/policy words (no alpha, beta, north, origin, legacy, mesh, grid, cloud, node, proxy, vault, cache, token, audit, policy, revoked, unknown, primary, backup, version).
+- Every word must be completely distinct, no plurals of another word in the list, no word may be a substring of another word in the list.

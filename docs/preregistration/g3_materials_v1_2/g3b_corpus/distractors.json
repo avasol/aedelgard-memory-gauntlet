@@ -1,0 +1,150 @@
+{
+  "mid_distractors": [
+    {
+      "id": "D01",
+      "title": "Wi\u2011Fi channel optimization",
+      "content": "Adjusted 5\u202fGHz channel plan to reduce co\u2011channel interference across the open\u2011plan floor. Verified client roaming stability after the change and logged the new channel map for future audits."
+    },
+    {
+      "id": "D02",
+      "title": "Badge reader firmware update",
+      "content": "Applied vendor\u2011supplied firmware 3.2.1 to all cafeteria badge readers. Confirmed successful enrollment of 212 credentials and recorded the rollback procedure in the change log."
+    },
+    {
+      "id": "D03",
+      "title": "Printer queue restart",
+      "content": "Cleared stalled print jobs on the central MFD cluster and restarted the spooler service. Verified that all queued documents resumed printing without error codes."
+    },
+    {
+      "id": "D04",
+      "title": "Conference room AV cabling",
+      "content": "Re\u2011terminated HDMI and DisplayPort runs in Room\u202f304 after a cable\u2011pull test showed signal loss. Labeled each run and updated the as\u2011built diagram for facilities."
+    },
+    {
+      "id": "D05",
+      "title": "Keyboard inventory reconciliation",
+      "content": "Counted 84 mechanical keyboards in the IT storeroom and matched the count against the asset database. Flagged three missing units for procurement follow\u2011up."
+    },
+    {
+      "id": "D06",
+      "title": "Lab HVAC sensor calibration",
+      "content": "Calibrated temperature and humidity sensors in the clean\u2011room suite using a certified reference probe. Logged offset values and scheduled the next quarterly verification."
+    },
+    {
+      "id": "D07",
+      "title": "Parking gate RFID reader swap",
+      "content": "Replaced the north\u2011gate RFID reader with a newer model supporting ISO\u202f18000\u20116C. Tested 150 badge reads and recorded latency metrics for performance baseline."
+    },
+    {
+      "id": "D08",
+      "title": "Desk monitor arm mount installation",
+      "content": "Mounted adjustable monitor arms on 12 workstations in the design pod. Verified VESA compliance and documented torque settings for future maintenance."
+    },
+    {
+      "id": "D09",
+      "title": "UPS battery health check",
+      "content": "Ran a full discharge\u2011recharge cycle on the data\u2011center UPS string. All modules reported capacity above 92\u202f% and the event was entered into the CMDB."
+    },
+    {
+      "id": "D10",
+      "title": "VoIP phone firmware rollout",
+      "content": "Pushed firmware 4.5.0 to the SIP desk phones via the provisioning server. Confirmed registration on 210 endpoints and captured the rollback snapshot."
+    },
+    {
+      "id": "D11",
+      "title": "Cable tray labeling audit",
+      "content": "Inspected the raised\u2011floor cable trays in Building\u202fB and applied color\u2011coded labels per the new naming convention. Updated the network topology spreadsheet accordingly."
+    },
+    {
+      "id": "D12",
+      "title": "Wireless AP channel scan",
+      "content": "Executed a spectrum scan on the 2.4\u202fGHz band across the third floor. Identified two overlapping APs and re\u2011assigned channels to eliminate co\u2011channel contention."
+    },
+    {
+      "id": "D13",
+      "title": "Projector lamp replacement",
+      "content": "Swapped the lamp module in the main auditorium projector after 2,800\u202fhours of operation. Verified brightness uniformity and logged the part number for inventory."
+    },
+    {
+      "id": "D14",
+      "title": "Fiber patch panel cleanup",
+      "content": "Removed unused patch cords from the MDF\u201102 fiber panel and reorganized the remaining 48 connections. Updated the patch\u2011panel map and photographed the final layout."
+    }
+  ],
+  "trailing_distractors": [
+    {
+      "id": "TD01",
+      "title": "Meeting room microphone test",
+      "content": "Ran a frequency response sweep on the ceiling\u2011mounted microphone array in Room\u202f210. Adjusted gain settings and stored the new profile in the AV controller."
+    },
+    {
+      "id": "TD02",
+      "title": "Elevator lobby display refresh",
+      "content": "Updated the lobby information screens with the revised floor\u2011directory graphics. Verified content sync across all three displays and logged the deployment timestamp."
+    },
+    {
+      "id": "TD03",
+      "title": "Server rack airflow measurement",
+      "content": "Measured inlet and exhaust temperatures on rack\u202f12 using calibrated thermocouples. Confirmed delta\u2011T within design limits and recorded the data for capacity planning."
+    },
+    {
+      "id": "TD04",
+      "title": "Kiosk touchscreen recalibration",
+      "content": "Recalibrated the capacitive touchscreen on the visitor kiosk after a drift report. Executed the vendor utility and validated touch accuracy across the full panel."
+    },
+    {
+      "id": "TD05",
+      "title": "Outdoor Wi\u2011Fi antenna alignment",
+      "content": "Adjusted the sector antenna azimuth on the rooftop AP to improve coverage over the parking lot. Conducted a walk\u2011test and documented signal\u2011strength improvements."
+    },
+    {
+      "id": "TD06",
+      "title": "Printer toner cartridge swap",
+      "content": "Replaced the cyan toner cartridge in the high\u2011volume MFD after the low\u2011toner alert. Ran a test page series and confirmed color density within spec."
+    }
+  ],
+  "u_unrelated": [
+    {
+      "id": "U01",
+      "title": "Breakroom coffee machine descale",
+      "content": "Performed a full descaling cycle on the bean\u2011to\u2011cup machine using the manufacturer solution. Rinsed the system, ran a test brew, and logged the maintenance date."
+    },
+    {
+      "id": "U02",
+      "title": "Reception desk cable management",
+      "content": "Re\u2011routed power and data cables behind the reception desk using Velcro ties. Labeled each bundle and photographed the tidy layout for the facilities handbook."
+    },
+    {
+      "id": "U03",
+      "title": "Lobby digital signage content push",
+      "content": "Pushed the quarterly event schedule to the lobby signage player via the CMS. Verified playback on both portrait and landscape zones and recorded the publish ID."
+    },
+    {
+      "id": "U04",
+      "title": "Mailroom label printer calibration",
+      "content": "Calibrated the thermal label printer for the new 4\u202f\u00d7\u202f6\u202finch format. Printed a test batch, measured label alignment, and stored the offset values in the device profile."
+    }
+  ],
+  "t_unrelated": [
+    {
+      "id": "T01",
+      "title": "Training room projector focus",
+      "content": "Adjusted the lens focus on the training room projector after a user reported edge blur. Verified sharpness across the full 120\u2011inch image and noted the setting."
+    },
+    {
+      "id": "T02",
+      "title": "Conference phone conference bridge test",
+      "content": "Initiated a test call on the conference bridge to validate DSP echo cancellation. Confirmed clear audio on all four endpoints and logged the test result."
+    },
+    {
+      "id": "T03",
+      "title": "Lab bench power strip replacement",
+      "content": "Swapped the aged 12\u2011outlet power strip on bench\u202f3 with a surge\u2011protected model. Verified grounding continuity and updated the equipment register."
+    },
+    {
+      "id": "T04",
+      "title": "Facilities ticketing kiosk receipt printer",
+      "content": "Cleared a paper jam in the kiosk receipt printer, replaced the roller, and ran a test transaction. Confirmed clean cut and logged the intervention."
+    }
+  ]
+}

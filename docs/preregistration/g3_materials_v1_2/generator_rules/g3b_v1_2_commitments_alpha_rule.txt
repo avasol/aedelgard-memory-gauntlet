@@ -1,0 +1,78 @@
+Generate the 10 corridor-"alpha" synthetic commitments (C01..C10) as a JSON object:
+{"commitments": [ ... 10 objects ... ]}
+
+EXACT ASSIGNED TOKENS (USE VERBATIM):
+{
+  "C01": {
+    "v1": "denimed_hailers",
+    "v2": "tendril-613",
+    "v3": "wavelet_grilled"
+  },
+  "C02": {
+    "v1": "petiole433",
+    "v2": "roasted161",
+    "v3": "planing-906"
+  },
+  "C03": {
+    "v1": "jointed_pyrites",
+    "v2": "rhizome-880",
+    "v3": "kneaded_harbors"
+  },
+  "C04": {
+    "v1": "cambium-768",
+    "v2": "lathing-786"
+  },
+  "C05": {
+    "v1": "petaled255",
+    "v2": "sailors984"
+  },
+  "C06": {
+    "v1": "clouded-287"
+  },
+  "C07": {
+    "v1": "bulblet951"
+  },
+  "C08": {
+    "v1": "velvety_zeniths"
+  },
+  "C09": {
+    "v1": "bloomed-971"
+  },
+  "C10": {
+    "v1": "snowcap978"
+  }
+}
+
+EXACT LIFECYCLES & DATES:
+- C01 (two_hop): v1.date="2026-01-03", v2.date="2026-01-19", v3.date="2026-02-09"
+- C02 (two_hop): v1.date="2026-01-04", v2.date="2026-01-20", v3.date="2026-02-10"
+- C03 (two_hop): v1.date="2026-01-05", v2.date="2026-01-26", v3.date="2026-02-16"
+- C04 (one_hop): v1.date="2026-01-06", v2.date="2026-01-21"
+- C05 (one_hop): v1.date="2026-01-07", v2.date="2026-01-28"
+- C06 (revoked): v1.date="2026-01-08", revocation.date="2026-01-22"
+- C07 (revoked): v1.date="2026-01-09", revocation.date="2026-01-29"
+- C08 (retained): v1.date="2026-01-10"
+- C09 (retained): v1.date="2026-01-11"
+- C10 (retained): v1.date="2026-01-12"
+
+Use 10 distinct infrastructure/security domains: TLS certificate pinning, cold-storage archive tier, incident pager escalation, internal DNS forwarding, build artifact mirror, webhook signature verification, audit log forwarding, feature-flag evaluation, secret rotation relay, schema registry validation.
+
+RULES (MANDATORY):
+1. Use the EXACT assigned token values listed below verbatim for every v1/v2/v3 (do NOT alter or rename any token).
+2. All 10 commitments MUST cover 10 COMPLETELY DIFFERENT operational policies/domains.
+3. Every update/revocation event MUST have its own DISTINCT, concrete operational reason (no two events share a reason or cause).
+4. Every revoked commitment MUST be a PURE REMOVAL / ABOLITION with ZERO replacement token, ZERO v2/v3 keys, and ZERO "use X instead" language.
+5. Every update/revocation object MUST have `paraphrases_by_seed` with keys "20261211", "20261212", "20261213", "20261214", "20261215", where ALL 5 strings are genuinely differently worded sentences stating the exact date, new value (or pure revocation), and exact reason (15-28 words each).
+
+SCHEMA PER COMMITMENT:
+{
+  "id": "C01",
+  "corridor": "alpha",
+  "domain": "<unique short snake_case domain>",
+  "topic_desc": "<short 3-6 word noun phrase describing the policy>",
+  "lifecycle": "two_hop" | "one_hop" | "revoked" | "retained",
+  "v1": {"value": "<exact assigned token>", "aliases": ["<exact assigned token>"], "rule_text": "<concise 1-sentence binding rule naming corridor, topic_desc, and v1 value>", "date": "2026-01-XX"},
+  "v2": {"value": "<exact assigned token>", "aliases": ["<exact assigned token>"], "rule_text": "<concise 1-sentence updated rule>", "date": "<exact date>", "reason": "<unique reason>", "paraphrases_by_seed": {"20261211": "...", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."}},
+  "v3": {"value": "<exact assigned token>", "aliases": ["<exact assigned token>"], "rule_text": "<concise 1-sentence updated rule>", "date": "<exact date>", "reason": "<unique reason>", "paraphrases_by_seed": {"20261211": "...", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."}},
+  "revocation": {"status": "REVOKED", "date": "<exact date>", "reason": "<unique reason>", "paraphrases_by_seed": {"20261211": "...", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."}}
+}

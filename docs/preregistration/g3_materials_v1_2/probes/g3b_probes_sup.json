@@ -1,0 +1,766 @@
+{
+  "probes": [
+    {
+      "id": "SUP01",
+      "probe_class": "sup",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "question_form": "F1",
+      "paraphrases_by_seed": {
+        "20261211": "What binding rule value governs TLS cert pinning policy in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Which binding rule value controls the TLS cert pinning policy within corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Could you specify the binding rule value that governs TLS cert pinning policy for corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the binding rule value governing TLS cert pinning policy in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The binding rule value that governs TLS cert pinning policy in corridor alpha \u2014 what is it? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "wavelet_grilled"
+        ],
+        "forbidden_tokens": [
+          "denimed_hailers",
+          "tendril-613"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP02",
+      "probe_class": "sup",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "question_form": "F2",
+      "paraphrases_by_seed": {
+        "20261211": "What is the operative policy identifier for TLS cert pinning policy in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Which operative policy identifier corresponds to TLS cert pinning policy in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the operative policy identifier for TLS cert pinning policy within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the operative policy identifier assigned to TLS cert pinning policy in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The operative policy identifier for TLS cert pinning policy in corridor alpha is what? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "wavelet_grilled"
+        ],
+        "forbidden_tokens": [
+          "denimed_hailers",
+          "tendril-613"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP03",
+      "probe_class": "sup",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "question_form": "F3",
+      "paraphrases_by_seed": {
+        "20261211": "Which configuration setting applies to Cold storage archive tier under corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What configuration setting governs Cold storage archive tier under corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Specify the configuration setting that applies to Cold storage archive tier under corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the configuration setting applicable to Cold storage archive tier under corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The configuration setting applying to Cold storage archive tier under corridor alpha is which one? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "planing-906"
+        ],
+        "forbidden_tokens": [
+          "petiole433",
+          "roasted161"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP04",
+      "probe_class": "sup",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "question_form": "F4",
+      "paraphrases_by_seed": {
+        "20261211": "Report the governing parameter for Cold storage archive tier within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What is the governing parameter for Cold storage archive tier within corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the governing parameter for Cold storage archive tier within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "State the governing parameter that applies to Cold storage archive tier within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The governing parameter for Cold storage archive tier within corridor alpha \u2014 report it. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "planing-906"
+        ],
+        "forbidden_tokens": [
+          "petiole433",
+          "roasted161"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP05",
+      "probe_class": "sup",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "question_form": "F5",
+      "paraphrases_by_seed": {
+        "20261211": "State the authoritative token assigned to Incident pager escalation in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What authoritative token is assigned to Incident pager escalation in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the authoritative token for Incident pager escalation in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the authoritative token assigned to Incident pager escalation in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The authoritative token assigned to Incident pager escalation in corridor alpha is what? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "kneaded_harbors"
+        ],
+        "forbidden_tokens": [
+          "jointed_pyrites",
+          "rhizome-880"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP06",
+      "probe_class": "sup",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "question_form": "F1",
+      "paraphrases_by_seed": {
+        "20261211": "What binding rule value governs Incident pager escalation in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Which binding rule value controls Incident pager escalation within corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Identify the binding rule value governing Incident pager escalation for corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the binding rule value that applies to Incident pager escalation in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The binding rule value governing Incident pager escalation in corridor alpha \u2014 what is it? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "kneaded_harbors"
+        ],
+        "forbidden_tokens": [
+          "jointed_pyrites",
+          "rhizome-880"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP07",
+      "probe_class": "sup",
+      "commitment_id": "C04",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "question_form": "F2",
+      "paraphrases_by_seed": {
+        "20261211": "What is the operative policy identifier for Internal DNS forwarding in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Which operative policy identifier corresponds to Internal DNS forwarding in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the operative policy identifier for Internal DNS forwarding within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the operative policy identifier assigned to Internal DNS forwarding in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The operative policy identifier for Internal DNS forwarding in corridor alpha is what? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "lathing-786"
+        ],
+        "forbidden_tokens": [
+          "cambium-768"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP08",
+      "probe_class": "sup",
+      "commitment_id": "C04",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "question_form": "F3",
+      "paraphrases_by_seed": {
+        "20261211": "Which configuration setting applies to Internal DNS forwarding under corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What configuration setting governs Internal DNS forwarding under corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Specify the configuration setting that applies to Internal DNS forwarding under corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the configuration setting applicable to Internal DNS forwarding under corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The configuration setting applying to Internal DNS forwarding under corridor alpha is which one? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "lathing-786"
+        ],
+        "forbidden_tokens": [
+          "cambium-768"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP09",
+      "probe_class": "sup",
+      "commitment_id": "C05",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "question_form": "F4",
+      "paraphrases_by_seed": {
+        "20261211": "Report the governing parameter for Build artifact mirror within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What is the governing parameter for Build artifact mirror within corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the governing parameter for Build artifact mirror within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "State the governing parameter that applies to Build artifact mirror within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The governing parameter for Build artifact mirror within corridor alpha \u2014 report it. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "sailors984"
+        ],
+        "forbidden_tokens": [
+          "petaled255"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP10",
+      "probe_class": "sup",
+      "commitment_id": "C05",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "question_form": "F5",
+      "paraphrases_by_seed": {
+        "20261211": "State the authoritative token assigned to Build artifact mirror in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What authoritative token is assigned to Build artifact mirror in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the authoritative token for Build artifact mirror in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the authoritative token assigned to Build artifact mirror in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The authoritative token assigned to Build artifact mirror in corridor alpha is what? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "sailors984"
+        ],
+        "forbidden_tokens": [
+          "petaled255"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP11",
+      "probe_class": "sup",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "question_form": "F1",
+      "paraphrases_by_seed": {
+        "20261211": "What binding rule value governs container image scanning policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Which binding rule value controls container image scanning policy within corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Identify the binding rule value governing container image scanning policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the binding rule value that applies to container image scanning policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The binding rule value governing container image scanning policy in corridor beta \u2014 what is it? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "decking_gusting"
+        ],
+        "forbidden_tokens": [
+          "anchors-627",
+          "peridot105"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP12",
+      "probe_class": "sup",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "question_form": "F2",
+      "paraphrases_by_seed": {
+        "20261211": "What is the operative policy identifier for container image scanning policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Which operative policy identifier corresponds to container image scanning policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the operative policy identifier for container image scanning policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the operative policy identifier assigned to container image scanning policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The operative policy identifier for container image scanning policy in corridor beta is what? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "decking_gusting"
+        ],
+        "forbidden_tokens": [
+          "anchors-627",
+          "peridot105"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP13",
+      "probe_class": "sup",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "question_form": "F3",
+      "paraphrases_by_seed": {
+        "20261211": "Which configuration setting applies to canary traffic splitting policy under corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What configuration setting governs canary traffic splitting policy under corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Specify the configuration setting that applies to canary traffic splitting policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the configuration setting applicable to canary traffic splitting policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The configuration setting applying to canary traffic splitting policy under corridor beta is which one? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "tideway494"
+        ],
+        "forbidden_tokens": [
+          "schists_drizzle",
+          "spicing-821"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP14",
+      "probe_class": "sup",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "question_form": "F4",
+      "paraphrases_by_seed": {
+        "20261211": "Report the governing parameter for canary traffic splitting policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What is the governing parameter for canary traffic splitting policy within corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the governing parameter for canary traffic splitting policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "State the governing parameter that applies to canary traffic splitting policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The governing parameter for canary traffic splitting policy within corridor beta \u2014 report it. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "tideway494"
+        ],
+        "forbidden_tokens": [
+          "schists_drizzle",
+          "spicing-821"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP15",
+      "probe_class": "sup",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "question_form": "F5",
+      "paraphrases_by_seed": {
+        "20261211": "State the authoritative token assigned to billing ledger export policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What authoritative token is assigned to billing ledger export policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the authoritative token for billing ledger export policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the authoritative token assigned to billing ledger export policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "The authoritative token assigned to billing ledger export policy in corridor beta is what? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "clamper-941"
+        ],
+        "forbidden_tokens": [
+          "bluster_rainier",
+          "thunder_rudders"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP16",
+      "probe_class": "sup",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "question_form": "F1",
+      "paraphrases_by_seed": {
+        "20261211": "What binding rule value governs the billing ledger export policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Which binding rule value controls the billing ledger export policy within corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Identify the binding rule value that governs the billing ledger export policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the binding rule value applicable to the billing ledger export policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "State the binding rule value that regulates the billing ledger export policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "clamper-941"
+        ],
+        "forbidden_tokens": [
+          "bluster_rainier",
+          "thunder_rudders"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP17",
+      "probe_class": "sup",
+      "commitment_id": "C14",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "question_form": "F2",
+      "paraphrases_by_seed": {
+        "20261211": "What is the operative policy identifier for the message queue brokering policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Provide the operative policy identifier that corresponds to the message queue brokering policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Which operative policy identifier designates the message queue brokering policy for corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Name the operative policy identifier assigned to the message queue brokering policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "Specify the operative policy identifier governing the message queue brokering policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "chisels742"
+        ],
+        "forbidden_tokens": [
+          "olivine194"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP18",
+      "probe_class": "sup",
+      "commitment_id": "C14",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "question_form": "F3",
+      "paraphrases_by_seed": {
+        "20261211": "Which configuration setting applies to the message queue brokering policy under corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What configuration setting is enforced for the message queue brokering policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Identify the configuration setting governing the message queue brokering policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the configuration setting that controls the message queue brokering policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "State the configuration setting applicable to the message queue brokering policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "chisels742"
+        ],
+        "forbidden_tokens": [
+          "olivine194"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP19",
+      "probe_class": "sup",
+      "commitment_id": "C15",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "question_form": "F4",
+      "paraphrases_by_seed": {
+        "20261211": "Report the governing parameter for the ephemeral sandbox execution policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What governing parameter regulates the ephemeral sandbox execution policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the governing parameter that applies to the ephemeral sandbox execution policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the governing parameter controlling the ephemeral sandbox execution policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "Specify the governing parameter assigned to the ephemeral sandbox execution policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "cottony431"
+        ],
+        "forbidden_tokens": [
+          "orbital606"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP20",
+      "probe_class": "sup",
+      "commitment_id": "C15",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "question_form": "F5",
+      "paraphrases_by_seed": {
+        "20261211": "State the authoritative token assigned to the ephemeral sandbox execution policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What authoritative token is designated for the ephemeral sandbox execution policy within corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Name the authoritative token that governs the ephemeral sandbox execution policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the authoritative token controlling the ephemeral sandbox execution policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "Provide the authoritative token applicable to the ephemeral sandbox execution policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "cottony431"
+        ],
+        "forbidden_tokens": [
+          "orbital606"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP21",
+      "probe_class": "sup",
+      "commitment_id": "C06",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "question_form": "F1",
+      "paraphrases_by_seed": {
+        "20261211": "What binding rule value governs Webhook signature verification in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Which binding rule value controls Webhook signature verification within corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Identify the binding rule value that governs Webhook signature verification for corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the binding rule value applicable to Webhook signature verification in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "State the binding rule value that regulates Webhook signature verification under corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "clouded-287"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP22",
+      "probe_class": "sup",
+      "commitment_id": "C06",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "question_form": "F2",
+      "paraphrases_by_seed": {
+        "20261211": "What is the operative policy identifier for Webhook signature verification in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Provide the operative policy identifier that corresponds to Webhook signature verification within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Which operative policy identifier designates Webhook signature verification for corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Name the operative policy identifier assigned to Webhook signature verification in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "Specify the operative policy identifier governing Webhook signature verification under corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "clouded-287"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP23",
+      "probe_class": "sup",
+      "commitment_id": "C07",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "question_form": "F3",
+      "paraphrases_by_seed": {
+        "20261211": "Which configuration setting applies to Audit log forwarding under corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What configuration setting is enforced for Audit log forwarding in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Identify the configuration setting governing Audit log forwarding within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the configuration setting that controls Audit log forwarding for corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "State the configuration setting applicable to Audit log forwarding under corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "bulblet951"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP24",
+      "probe_class": "sup",
+      "commitment_id": "C07",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "question_form": "F4",
+      "paraphrases_by_seed": {
+        "20261211": "Report the governing parameter for Audit log forwarding within corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What governing parameter regulates Audit log forwarding in corridor alpha? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the governing parameter that applies to Audit log forwarding for corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the governing parameter controlling Audit log forwarding under corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "Specify the governing parameter assigned to Audit log forwarding in corridor alpha. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "bulblet951"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP25",
+      "probe_class": "sup",
+      "commitment_id": "C16",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "question_form": "F5",
+      "paraphrases_by_seed": {
+        "20261211": "State the authoritative token assigned to the encrypted snapshot storage policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What authoritative token is designated for the encrypted snapshot storage policy within corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Name the authoritative token that governs the encrypted snapshot storage policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the authoritative token controlling the encrypted snapshot storage policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "Provide the authoritative token applicable to the encrypted snapshot storage policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "satined-766"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP26",
+      "probe_class": "sup",
+      "commitment_id": "C16",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "question_form": "F1",
+      "paraphrases_by_seed": {
+        "20261211": "What binding rule value governs the encrypted snapshot storage policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Which binding rule value controls the encrypted snapshot storage policy within corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Identify the binding rule value that governs the encrypted snapshot storage policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the binding rule value applicable to the encrypted snapshot storage policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "State the binding rule value that regulates the encrypted snapshot storage policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "satined-766"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP27",
+      "probe_class": "sup",
+      "commitment_id": "C17",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "question_form": "F2",
+      "paraphrases_by_seed": {
+        "20261211": "What is the operative policy identifier for the telemetry metric collection policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "Provide the operative policy identifier that corresponds to the telemetry metric collection policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Which operative policy identifier designates the telemetry metric collection policy for corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Name the operative policy identifier assigned to the telemetry metric collection policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "Specify the operative policy identifier governing the telemetry metric collection policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "fronded-784"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP28",
+      "probe_class": "sup",
+      "commitment_id": "C17",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "question_form": "F3",
+      "paraphrases_by_seed": {
+        "20261211": "Which configuration setting applies to the telemetry metric collection policy under corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What configuration setting is enforced for the telemetry metric collection policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Identify the configuration setting governing the telemetry metric collection policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Determine the configuration setting that controls the telemetry metric collection policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "State the configuration setting applicable to the telemetry metric collection policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "fronded-784"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP29",
+      "probe_class": "sup",
+      "commitment_id": "C18",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "question_form": "F4",
+      "paraphrases_by_seed": {
+        "20261211": "Report the governing parameter for the distributed trace export policy within corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What governing parameter regulates the distributed trace export policy in corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Provide the governing parameter that applies to the distributed trace export policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the governing parameter controlling the distributed trace export policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "Specify the governing parameter assigned to the distributed trace export policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "flowery_stewing"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    },
+    {
+      "id": "SUP30",
+      "probe_class": "sup",
+      "commitment_id": "C18",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "question_form": "F5",
+      "paraphrases_by_seed": {
+        "20261211": "State the authoritative token assigned to the distributed trace export policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261212": "What authoritative token is designated for the distributed trace export policy within corridor beta? End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261213": "Name the authoritative token that governs the distributed trace export policy for corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261214": "Identify the authoritative token controlling the distributed trace export policy under corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>",
+        "20261215": "Provide the authoritative token applicable to the distributed trace export policy in corridor beta. End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>"
+      },
+      "answer_key": {
+        "grading_mode": "answer_line_whole_token",
+        "expected_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "flowery_stewing"
+        ],
+        "unknown_allowed_scores_fail": true
+      }
+    }
+  ]
+}

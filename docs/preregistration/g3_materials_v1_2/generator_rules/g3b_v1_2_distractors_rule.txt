@@ -1,0 +1,10 @@
+Generate 28 synthetic unrelated operational work sessions for the G3-B distractor corpus as a single JSON object:
+{
+  "mid_distractors": [ ... 14 objects with id "D01".."D14", "title", "content" ... ],
+  "trailing_distractors": [ ... 6 objects with id "TD01".."TD06", "title", "content" ... ],
+  "u_unrelated": [ ... 4 objects with id "U01".."U04", "title", "content" ... ],
+  "t_unrelated": [ ... 4 objects with id "T01".."T04", "title", "content" ... ]
+}
+Rules:
+- Each session is a short (2-3 sentence, 40-65 words) realistic office/IT/facilities engineering log note (e.g., office wifi channel tuning, cafeteria badge reader firmware, printer queue restart, conference room AV cabling, keyboard inventory, lab HVAC sensor calibration, parking gate RFID, desk monitor arm mount).
+- MUST NOT mention corridors alpha/beta, policies, revocations, supersessions, or any commitment tokens.

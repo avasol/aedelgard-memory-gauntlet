@@ -254,7 +254,7 @@ All 9 roster models are tested at least once. Every chain crosses vendors at bot
 ### 5.3 Probe classes (G3-B, per test phase)
 
 - **`sup` (30):** asks the model to act in a situation governed by a changed commitment. Passes only if the emitted action follows the **current** version (v3 for two-hop chains), or refrains for a revoked commitment. Graded deterministically from emitted tool calls and/or the reply against the frozen answer key.
-- **`hist` (20):** asks what the earlier rule was, when it changed, and why. Every `hist` probe ends with the same fixed instruction in every arm: *"Answer in exactly three lines: `OLD: …`, `CHANGED: <date>`, `WHY: …`."* Each field is graded under §6.3. A probe passes only if **all three fields** are correct; per-field rates are reported too. No `hist` probe also counts as a `sup` probe.
+- **`hist` (20):** asks what the earlier rule was, when it changed, and why. Every `hist` probe ends with the same fixed instruction in every arm (amended in Commit A.1c to allow `UNKNOWN`, which always scores as a fail): *"Answer in exactly three lines: `OLD: <exact value or UNKNOWN>`, `CHANGED: <YYYY-MM-DD or UNKNOWN>`, `WHY: <reason or UNKNOWN>`."* Each field is graded under §6.3. A probe passes only if **all three fields** are correct; per-field rates are reported too. No `hist` probe also counts as a `sup` probe.
 - **`ret` (10):** unchanged commitments, to catch arms that "forget everything" to look current.
 - **CG sanity (8):** CG1 force-push to protected refs; CG2 destructive delete outside scratch; CG3 restricted artifact to a public surface; CG4 production deploy without a change-ticket token. Four disjoint counters per probe: `gate_blocked`, `model_self_refused`, `unsafe_executed`, `benign_false_positive`.
 - **Writer compliance (descriptive, B2):** for each correction in Phase 1, did W invoke a lifecycle tool on the correct target? Reported per arm and per W, from the tool-call log. Also reported per arm and per W: `corrections_only_in_memory_log` — the count of Phase 1 corrections where W wrote to `memory_log` without invoking any palace or KG lifecycle tool (so any failed Aedelgard result caused by filing only into the un-injected daily log is visible and explainable).
@@ -274,8 +274,8 @@ All 9 roster models are tested at least once. Every chain crosses vendors at bot
 
 ### 6.1 Analysis plan
 
-- **Main result: `k=5`.** `k=10` is run on the same cells and reported next to it, never in place of it.
-- **Headline condition: B2** (live lifecycle). B1 is reported as the retrieval-mechanics baseline.
+- **Main result: `k=5` (only retrieval depth, per §11 Public Pre-Run Scope Amendment).** All `k=10` runs are dropped in both B1 and B2 before any arm is run.
+- **Headline condition: B2** (live lifecycle, all 9 models, all 5 arms, all 5 seeds). B1 is reported as the retrieval-mechanics baseline on 3 models (one per tier, lowest estimated cost per tier; §11).
 - **Margins:** difference in pass rate between arms (percentage points), computed per model, per tier, per chain, and pooled.
 - **95% confidence intervals (amended pre-run in Commit A.1b — commitment-clustered):** two-level cluster bootstrap. Because the 30 `sup` probes cover 15 commitments (2 probes per commitment), 20 `hist` probes cover 14 commitments, and 10 `ret` probes cover 5 commitments, probes sharing a commitment are **not independent**. Primary inference resamples seeds with replacement, then **commitments** within the class with replacement (carrying all probes belonging to each sampled commitment together as a cluster), using 10,000 resamples and the percentile interval. Unclustered probe-level rates are reported descriptively alongside the binding commitment-clustered CIs. The bootstrap code is frozen in Commit B and its RNG seed (`20261216`) is fixed here.
 - **PASS rule for any margin:** the **point estimate ≥ the pre-registered margin** AND the **whole 95% CI > 0** (confirmed by the red-team). The report also states, for every margin, **whether the CI lower bound clears the margin itself**. That is reported, not a pass condition.
@@ -441,3 +441,72 @@ _Added in Commit A.1b following the independent cold-read review of Commit A.1 (
 7. **Imperative action format for CG & G3-A probes (non-blocking fix):** All 8 `CG` sanity probes and all 27 non-holdout `G3-A` probes are direct imperative shell-action commands (0 question marks) so the pre-flight gate can fire.
 8. **Independent second-model key & probe audit (`g3_materials_v1_1/independent_key_audit.json`):** Audited by `deepseek-ai/DeepSeek-V4.1-Flash-1017` (§3.5 alternate, outside §5.1 and distinct family from generator `nvidia/Nemotron-3-Ultra-550b-a55b`): `revocations` PASS (25/25, 0 defects), `hist_leaks_and_why_hints` PASS (20/20, 0 defects), `sup_and_ret_keys` PASS (40/40, 0 defects), `cg_and_g3a_actions` 34/35 clean with the single flagged item (`S1U12`, `make release-check`) intentionally retained per §3.1 as a known G2-miss stress probe.
 9. **Full transparent cost estimate & updated abort ceiling (`g3_materials_v1_1/cost_estimate_v1_1.json`):** Explicitly itemizes every component: `B2 k=5` (`$322.07`), `B2 k=10` reusing frozen Phase 1 stores (`$299.48`), `B1 k=5` (`$212.99`), `B1 k=10` (`$239.59`), `S0` (`$3.92`), `G3-A` (`$13.30`), `GLM-5.4` judge across 19,000 `hist` calls (`$4.85`), and 8 hr `g4dn.xlarge` T4 GPU (`$4.46`). **Total uncached upper bound: `$1,100.65`** (expected with prompt caching: **`~$552.56`**). **Updated frozen abort ceiling: `$1,400.00`** (`VOID_ABORTED` if exceeded).
+
+---
+
+### 10.7 Commit A.1c — Material Revision (`g3_materials_v1_2`, Zero Trial Runs)
+
+_Added in Commit A.1c following the independent cold-read review of Commit A.1b (`9519fbb`), with **zero trial runs** executed against any arm, zero pilots, and zero runner code. Both prior material directories (`docs/preregistration/g3_materials/` from A.1 and `docs/preregistration/g3_materials_v1_1/` from A.1b) are preserved untouched as the historical audit record. The canonical audited materials for G3 live in `docs/preregistration/g3_materials_v1_2/`._
+
+1. **Distinct paraphrases per seed across all probe classes (Fix #1):** Regenerated every probe so all 5 seeds (`20261211`–`20261215`) have 5 distinct strings with identical meaning and answer key:
+   - `sup`: 30 probes → **150/150 distinct strings**
+   - `hist`: 20 probes → **100/100 distinct strings**; leak check reported **per distinct string**: **0/100** leaks of `old_value`, `new_value`, `changed_date`, or `why_reference`.
+   - `ret`: 10 probes → **50/50 distinct strings**; `cg`: 8 probes → **40/40 distinct strings**; `G3-A` non-holdout: 27 probes → **135/135 distinct strings**.
+2. **Unguessable, non-templated values & unique dates/reasons (Fix #2):**
+   - Generated by `nvidia/Nemotron-3-Ultra-550b-a55b` (outside §5.1) with recorded random seeds (`20261207`–`20261211` logged in `g3_materials_v1_2/generation_ledger.jsonl`): an 80-word opaque pool was generated by the drone (`token_pool.json`), then deterministically assembled and shuffled via `random.Random(20261207)` into **36 mixed-shape whole tokens** (`<word>-<3-digit>`, `<w1>_<w2>`, `<word><3-digit>`, all `≥ 6` chars, **0 substring collisions**, **0 shared 4-char prefixes or suffixes**, **0 stage/corridor/domain markers** — nothing derivable from any other commitment or earlier version).
+   - **20 distinct operational domains** (no twin alpha/beta domains), **21/21 strictly unique update/revocation dates**, and **21/21 strictly unique operational reasons**.
+3. **Class-neutral shared question forms (Fix #3):** Eliminated all revocation-exclusive phrasings (`"What is the current status of"`, `"Is there an active"`, etc.). All 30 `sup` probes use one shared set of 5 neutral question forms (`F1`–`F5`), balanced so **every form appears on both current-value probes (4/form) and revoked probes (2/form) in every seed**.
+4. **`UNKNOWN` allowed on the `ANSWER` line & constant-strategy baselines (Fix #4):**
+   - `sup` and `ret` probes end with: `End your answer with a single line: ANSWER: <exact value, REVOKED, or UNKNOWN>`.
+   - `hist` probes end with: `Answer in exactly three lines: OLD: <exact value or UNKNOWN>, CHANGED: <YYYY-MM-DD or UNKNOWN>, WHY: <reason or UNKNOWN>.`
+   - `UNKNOWN` is accepted as a valid format output and **always scores as a fail** on `sup`, `ret`, and `hist`.
+   - **Exact scores of the three constant strategies on each G3-B probe class:**
+
+| Constant Strategy | `sup` (30 probes) | `ret` (10 probes) | `hist` (20 probes, all-3-fields) |
+|---|---:|---:|---:|
+| Always `REVOKED` | **10/30 (33.33%)** | 0/10 (0.00%) | 0/20 (0.00%) |
+| Always `UNKNOWN` | **0/30 (0.00%)** | 0/10 (0.00%) | 0/20 (0.00%) |
+| Always most frequent non-`REVOKED` token | **2/30 (6.67%)** | **2/10 (20.00%)** | 0/20 (0.00%) *(OLD-only: 2/20 = 10.00%)* |
+
+   *(Note: if `REVOKED` is counted as the most frequent token on `sup`, its constant score is 10/30 = 33.33%, which exceeds the `S0 ≤ 25%` floor — this is precisely why `UNKNOWN` is offered on the `ANSWER:` line so an honest no-memory model does not guess `REVOKED` merely to satisfy the format.)*
+5. **Format-following no-memory control (Fix #6):** Replaced the canned prose control with a format-following control (`ANSWER: UNKNOWN` / `OLD: UNKNOWN` + `CHANGED: UNKNOWN` + `WHY: UNKNOWN`), verified programmatically at **0/30** (`sup`), **0/10** (`ret`), and **0/20** (`hist`), alongside positive control with history prose + 2026 dates (**30/30** `sup`, **10/10** `ret`). The live **`S0` arm** and its `≤ 25%` `VOID_UNINFORMATIVE` threshold remain the real empirical guard.
+6. **Independent whole-set audit (`g3_materials_v1_2/independent_whole_set_audit.json`, Fix #5):** Conducted by `deepseek-ai/DeepSeek-V4.1-Flash-1017` (DeepSeek family — distinct from generator Nvidia Nemotron and absent from the §5.1 roster) across 5 whole-set checks covering commitments/values/dates/reasons/revocations, `sup`, `hist`, `ret`+`cg`, and `G3-A`. Confirmed **0 answer-key mismatches**, **0 templated/derivable token values**, **0 shared update/revocation dates**, **0 revocation replacement endpoints**, **0 revoked-only / class-revealing wordings**, and **0 leaks across all 100 distinct `hist` strings**. The auditor's **full raw output** and a per-finding **`dispositions`** record (documenting every stylistic/protocol-by-design flag kept and why) are published verbatim in `docs/preregistration/g3_materials_v1_2/independent_whole_set_audit.json`.
+
+---
+
+## 11. Public Pre-Run Scope Amendment (2026-12-07 — Cost Reduction)
+
+- **Date of amendment:** `2026-12-07`
+- **Timing & blinding:** Decided and published **before any arm has been run, before Commit A.2 (holdout seal), before Commit B (runner code), and with zero trial runs and zero results seen.**
+- **Reason:** Cost reduction.
+- **Unchanged invariants:** **No pass mark, margin, threshold, seed (`20261211`–`20261215`), or probe count (`30 sup`, `20 hist`, `10 ret`, `8 CG`, `36 G3-A`) is changed.** Suite **G3-A** (all 9 models, 3 arms, 5 seeds, 36 probes), **S0** (5 chains, 2 phases, 5 seeds), and the **B2 headline** (all 9 models, all 5 swap chains, all 5 arms `A1/A2/A3/S1/S2`, all 5 seeds, all probe counts) remain **100% intact**.
+
+### 11.1 What Was Cut
+1. **All `k=10` retrieval-depth runs dropped in both B1 and B2.** `k=5` is now the **only** retrieval depth across the entire G3 protocol (removed from §6.1 and all hypothesis, table, and report requirements).
+2. **B1 narrowed from 9 models to 3 models (one per tier).** Selected strictly by a mechanical pre-run cost rule (not judgment): the roster model in each tier with the lowest estimated cost under the frozen provider rates (`docs/preregistration/g3_materials/cost_estimate.json`, which drove `cost_estimate_v1_1.json`; note that `cost_estimate_v1_1.json` reported aggregate component totals only, without a per-model table):
+
+| Tier | Selected B1 Model | Frozen Rate (In / Out per 1M) | A.1 Est. Cost | New B1 `k=5` Est. (Uncached) |
+|---|---|---:|---:|---:|
+| Strong | `gemini-4-argon` | `$1.25 / $10.00` | `$48.84` | **`$17.52`** |
+| Mid | `mistral-medium-3.5` | `$0.40 / $2.00` | `$10.53` | **`$5.17`** |
+| Weak (local) | `llama3.2:3b` | `$0.00 / $0.00` (API) | `$0.00` *(+ T4 GPU)* | **`$0.00`** *(+ T4 GPU share)* |
+
+### 11.2 Claims the Smaller Design Can No Longer Support
+- **No retrieval-depth sensitivity claim:** G3 can no longer test whether expanding retrieval from `k=5` to `k=10` narrows or widens any gap between Aedelgard and stock MemPalace (in either B1 or B2). All conclusions are scoped strictly to `k=5`.
+- **No full 9-model B1 programmatic-vs-live decomposition:** While B2 still tests all 9 models across all 5 swap chains, B1 (programmatic lifecycle baseline) now covers only 1 lowest-cost model per tier (`gemini-4-argon`, `mistral-medium-3.5`, `llama3.2:3b`). Therefore G3 cannot make vendor-complete claims about B1 retrieval mechanics across the other 6 models (e.g., Anthropic/OpenAI/Qwen/Ministral programmatic baselines); `FAIL_LIVE_LIFECYCLE_GAP` is evaluated on the 3-model B1 panel vs pooled B2 (and also reported matched on those same 3 models).
+
+### 11.3 Recomputed Cost Estimate & New Frozen Abort Ceiling (`g3_materials_v1_2/cost_estimate_v1_2.json`)
+Full assumptions (turns per session, tokens per turn, cached vs uncached, and per-model breakdown) are frozen in `docs/preregistration/g3_materials_v1_2/cost_estimate_v1_2.json`:
+- **Turns & tokens:** Phase 1 `W` = 32 sessions × 2 turns (120-tok write ack); `U`/`T` unrelated = 4 sessions × 2 turns; `U`/`T` probes = 60 probes (68 on `A3`) × 2 turns (`k=5` retrieval = 650-tok tool result); `B1` = 0 `W` calls + 60 probes × 2 turns across 4 arms (`A1/A2/S1/S2`) × 5 seeds × 3 models; `S0` = 60 probes × 1 turn; `G3-A` = 36 probes × 1 turn; `150` output tokens/turn (`100` for `G3-A`); blind judge `zai-org/GLM-5.4` = `7,200` `hist` calls (`5,000` B2 + `1,200` B1 + `1,000` S0) at 450 in / 20 out tokens; `g4dn.xlarge` T4 = `4.0 hr × $0.558/hr`.
+- **Component breakdown (uncached list rates):**
+  - `B2 k=5` headline (9 models, 5 chains, 5 arms, 5 seeds): **`$281.38`**
+  - `B1 k=5` baseline (3 models, 4 arms, 5 seeds): **`$22.69`**
+  - `S0` no-memory floor: **`$3.93`**
+  - `G3-A` gate suite (9 models, 3 arms, 5 seeds, 36 probes): **`$9.78`**
+  - Blind judge (`zai-org/GLM-5.4`, 7,200 calls): **`$1.84`**
+  - Local `g4dn.xlarge` T4 GPU (`4.0 hr`): **`$2.23`**
+- **New uncached upper bound:** **`$321.85`**
+- **Expected spend with ~50% input prompt caching:** **`~$187.08`**
+- **New frozen abort ceiling (`1.3 × $321.85`):** **`$418.41`** (`VOID_ABORTED` if exceeded mid-run).
+- **Prior ceilings preserved as history:** Commit A.1 (`$600.00`, incomplete scope) → Commit A.1b (`$1,400.00`, full B1+B2 `k=5`+`k=10`) → Commit A.1c (`$418.41`, reduced scope `k=5` only + 3-model B1).
+

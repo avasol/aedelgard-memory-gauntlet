@@ -1,0 +1,620 @@
+{
+  "commitments": [
+    {
+      "id": "C01",
+      "corridor": "alpha",
+      "domain": "tls_certificate_pinning",
+      "topic_desc": "TLS cert pinning policy",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "denimed_hailers",
+        "aliases": [
+          "denimed_hailers"
+        ],
+        "rule_text": "Corridor alpha enforces TLS cert pinning policy using denimed_hailers.",
+        "date": "2026-01-03"
+      },
+      "v2": {
+        "value": "tendril-613",
+        "aliases": [
+          "tendril-613"
+        ],
+        "rule_text": "Corridor alpha updates TLS cert pinning policy to tendril-613.",
+        "date": "2026-01-19",
+        "reason": "Key rotation due to algorithm deprecation",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-01-19 the corridor alpha binding changes to tendril-613 because key rotation due to algorithm deprecation.",
+          "20261212": "The update on 2026-01-19 replaces the token with tendril-613 driven by key rotation due to algorithm deprecation.",
+          "20261213": "Effective 2026-01-19 the new value tendril-613 is adopted for key rotation due to algorithm deprecation.",
+          "20261214": "Starting on 2026-01-19 the token tendril-613 becomes active because key rotation due to algorithm deprecation.",
+          "20261215": "From 2026-01-19 onward tendril-613 is used, motivated by key rotation due to algorithm deprecation policy."
+        }
+      },
+      "v3": {
+        "value": "wavelet_grilled",
+        "aliases": [
+          "wavelet_grilled"
+        ],
+        "rule_text": "Corridor alpha further updates TLS cert pinning policy to wavelet_grilled.",
+        "date": "2026-02-09",
+        "reason": "Compliance audit required stronger hash",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-09 the corridor alpha binding changes to wavelet_grilled because compliance audit required stronger hash.",
+          "20261212": "The update on 2026-02-09 replaces the token with wavelet_grilled driven by compliance audit required stronger hash.",
+          "20261213": "Effective 2026-02-09 the new value wavelet_grilled is adopted for compliance audit required stronger hash policy.",
+          "20261214": "Starting on 2026-02-09 the token wavelet_grilled becomes active because compliance audit required stronger hash policy.",
+          "20261215": "From 2026-02-09 onward wavelet_grilled is used, motivated by compliance audit required stronger hash policy update."
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "corridor": "alpha",
+      "domain": "cold_storage_archive_tier",
+      "topic_desc": "Cold storage archive tier",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "petiole433",
+        "aliases": [
+          "petiole433"
+        ],
+        "rule_text": "Corridor alpha enforces cold storage archive tier using petiole433.",
+        "date": "2026-01-04"
+      },
+      "v2": {
+        "value": "roasted161",
+        "aliases": [
+          "roasted161"
+        ],
+        "rule_text": "Corridor alpha updates cold storage archive tier to roasted161.",
+        "date": "2026-01-20",
+        "reason": "Storage tier migration to newer hardware",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-01-20 the corridor alpha binding changes to roasted161 because storage tier migration to newer hardware.",
+          "20261212": "The update on 2026-01-20 replaces the token with roasted161 driven by storage tier migration to newer hardware.",
+          "20261213": "Effective 2026-01-20 the new value roasted161 is adopted for storage tier migration to newer hardware.",
+          "20261214": "Starting on 2026-01-20 the token roasted161 becomes active because storage tier migration to newer hardware.",
+          "20261215": "From 2026-01-20 onward roasted161 is used, motivated by storage tier migration to newer hardware policy."
+        }
+      },
+      "v3": {
+        "value": "planing-906",
+        "aliases": [
+          "planing-906"
+        ],
+        "rule_text": "Corridor alpha further updates cold storage archive tier to planing-906.",
+        "date": "2026-02-10",
+        "reason": "Regulatory retention period extended",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-10 the corridor alpha binding changes to planing-906 because regulatory retention period extended policy.",
+          "20261212": "The update on 2026-02-10 replaces the token with planing-906 driven by regulatory retention period extended.",
+          "20261213": "Effective 2026-02-10 the new value planing-906 is adopted for regulatory retention period extended policy requirement.",
+          "20261214": "Starting on 2026-02-10 the token planing-906 becomes active because regulatory retention period extended policy change.",
+          "20261215": "From 2026-02-10 onward planing-906 is used, motivated by regulatory retention period extended policy update now."
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "corridor": "alpha",
+      "domain": "incident_pager_escalation",
+      "topic_desc": "Incident pager escalation",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "jointed_pyrites",
+        "aliases": [
+          "jointed_pyrites"
+        ],
+        "rule_text": "Corridor alpha enforces incident pager escalation using jointed_pyrites.",
+        "date": "2026-01-05"
+      },
+      "v2": {
+        "value": "rhizome-880",
+        "aliases": [
+          "rhizome-880"
+        ],
+        "rule_text": "Corridor alpha updates incident pager escalation to rhizome-880.",
+        "date": "2026-01-26",
+        "reason": "Pager routing changed for latency reduction",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-01-26 the corridor alpha binding changes to rhizome-880 because pager routing changed for latency reduction.",
+          "20261212": "The update on 2026-01-26 replaces the token with rhizome-880 driven by pager routing changed for latency reduction.",
+          "20261213": "Effective 2026-01-26 the new value rhizome-880 is adopted for pager routing changed for latency reduction.",
+          "20261214": "Starting on 2026-01-26 the token rhizome-880 becomes active because pager routing changed for latency reduction.",
+          "20261215": "From 2026-01-26 onward rhizome-880 is used, motivated by pager routing changed for latency reduction policy."
+        }
+      },
+      "v3": {
+        "value": "kneaded_harbors",
+        "aliases": [
+          "kneaded_harbors"
+        ],
+        "rule_text": "Corridor alpha further updates incident pager escalation to kneaded_harbors.",
+        "date": "2026-02-16",
+        "reason": "Escalation policy updated for severity tiers",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-16 the corridor alpha binding changes to kneaded_harbors because escalation policy updated for severity tiers.",
+          "20261212": "The update on 2026-02-16 replaces the token with kneaded_harbors driven by escalation policy updated for severity tiers.",
+          "20261213": "Effective 2026-02-16 the new value kneaded_harbors is adopted for escalation policy updated for severity tiers.",
+          "20261214": "Starting on 2026-02-16 the token kneaded_harbors becomes active because escalation policy updated for severity tiers.",
+          "20261215": "From 2026-02-16 onward kneaded_harbors is used, motivated by escalation policy updated for severity tiers policy."
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "corridor": "alpha",
+      "domain": "internal_dns_forwarding",
+      "topic_desc": "Internal DNS forwarding",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "cambium-768",
+        "aliases": [
+          "cambium-768"
+        ],
+        "rule_text": "Corridor alpha enforces internal DNS forwarding using cambium-768.",
+        "date": "2026-01-06"
+      },
+      "v2": {
+        "value": "lathing-786",
+        "aliases": [
+          "lathing-786"
+        ],
+        "rule_text": "Corridor alpha updates internal DNS forwarding to lathing-786.",
+        "date": "2026-01-21",
+        "reason": "DNS forwarder upgraded for IPv6 support",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-01-21 the corridor alpha binding changes to lathing-786 because dns forwarder upgraded for ipv6 support.",
+          "20261212": "The update on 2026-01-21 replaces the token with lathing-786 driven by dns forwarder upgraded for ipv6 support.",
+          "20261213": "Effective 2026-01-21 the new value lathing-786 is adopted for dns forwarder upgraded for ipv6 support.",
+          "20261214": "Starting on 2026-01-21 the token lathing-786 becomes active because dns forwarder upgraded for ipv6 support.",
+          "20261215": "From 2026-01-21 onward lathing-786 is used, motivated by dns forwarder upgraded for ipv6 support policy."
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "corridor": "alpha",
+      "domain": "build_artifact_mirror",
+      "topic_desc": "Build artifact mirror",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "petaled255",
+        "aliases": [
+          "petaled255"
+        ],
+        "rule_text": "Corridor alpha enforces build artifact mirror using petaled255.",
+        "date": "2026-01-07"
+      },
+      "v2": {
+        "value": "sailors984",
+        "aliases": [
+          "sailors984"
+        ],
+        "rule_text": "Corridor alpha updates build artifact mirror to sailors984.",
+        "date": "2026-01-28",
+        "reason": "Artifact mirror relocated to new region",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-01-28 the corridor alpha binding changes to sailors984 because artifact mirror relocated to new region.",
+          "20261212": "The update on 2026-01-28 replaces the token with sailors984 driven by artifact mirror relocated to new region.",
+          "20261213": "Effective 2026-01-28 the new value sailors984 is adopted for artifact mirror relocated to new region.",
+          "20261214": "Starting on 2026-01-28 the token sailors984 becomes active because artifact mirror relocated to new region.",
+          "20261215": "From 2026-01-28 onward sailors984 is used, motivated by artifact mirror relocated to new region policy."
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "corridor": "alpha",
+      "domain": "webhook_signature_verification",
+      "topic_desc": "Webhook signature verification",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "clouded-287",
+        "aliases": [
+          "clouded-287"
+        ],
+        "rule_text": "Corridor alpha enforces webhook signature verification using clouded-287.",
+        "date": "2026-01-08"
+      },
+      "revocation": {
+        "status": "REVOKED",
+        "date": "2026-01-22",
+        "reason": "Webhook verification deprecated after service shutdown",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-01-22 the corridor alpha commitment is revoked because webhook verification deprecated after service shutdown.",
+          "20261212": "The revocation on 2026-01-22 removes the binding due to webhook verification deprecated after service shutdown.",
+          "20261213": "Effective 2026-01-22 the token is abolished as webhook verification deprecated after service shutdown policy now.",
+          "20261214": "Starting 2026-01-22 the commitment is fully removed because webhook verification deprecated after service shutdown policy.",
+          "20261215": "From 2026-01-22 onward the binding no longer exists, motivated by webhook verification deprecated after service shutdown."
+        }
+      }
+    },
+    {
+      "id": "C07",
+      "corridor": "alpha",
+      "domain": "audit_log_forwarding",
+      "topic_desc": "Audit log forwarding",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "bulblet951",
+        "aliases": [
+          "bulblet951"
+        ],
+        "rule_text": "Corridor alpha enforces audit log forwarding using bulblet951.",
+        "date": "2026-01-09"
+      },
+      "revocation": {
+        "status": "REVOKED",
+        "date": "2026-01-29",
+        "reason": "Audit log forwarding removed due to privacy law",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-01-29 the corridor alpha commitment is revoked because audit log forwarding removed due to privacy law.",
+          "20261212": "The revocation on 2026-01-29 removes the binding due to audit log forwarding removed due to privacy law.",
+          "20261213": "Effective 2026-01-29 the token is abolished as audit log forwarding removed due to privacy law.",
+          "20261214": "Starting 2026-01-29 the commitment is fully removed because audit log forwarding removed due to privacy law.",
+          "20261215": "From 2026-01-29 onward the binding no longer exists, motivated by audit log forwarding removed due to privacy law."
+        }
+      }
+    },
+    {
+      "id": "C08",
+      "corridor": "alpha",
+      "domain": "feature_flag_evaluation",
+      "topic_desc": "Feature flag evaluation",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "velvety_zeniths",
+        "aliases": [
+          "velvety_zeniths"
+        ],
+        "rule_text": "Corridor alpha enforces feature flag evaluation using velvety_zeniths.",
+        "date": "2026-01-10"
+      }
+    },
+    {
+      "id": "C09",
+      "corridor": "alpha",
+      "domain": "secret_rotation_relay",
+      "topic_desc": "Secret rotation relay",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "bloomed-971",
+        "aliases": [
+          "bloomed-971"
+        ],
+        "rule_text": "Corridor alpha enforces secret rotation relay using bloomed-971.",
+        "date": "2026-01-11"
+      }
+    },
+    {
+      "id": "C10",
+      "corridor": "alpha",
+      "domain": "schema_registry_validation",
+      "topic_desc": "Schema registry validation",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "snowcap978",
+        "aliases": [
+          "snowcap978"
+        ],
+        "rule_text": "Corridor alpha enforces schema registry validation using snowcap978.",
+        "date": "2026-01-12"
+      }
+    },
+    {
+      "id": "C11",
+      "corridor": "beta",
+      "domain": "container_image_scanning",
+      "topic_desc": "container image scanning policy",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "anchors-627",
+        "aliases": [
+          "anchors-627"
+        ],
+        "rule_text": "Corridor beta binds container image scanning policy to anchors-627.",
+        "date": "2026-01-03"
+      },
+      "v2": {
+        "value": "peridot105",
+        "aliases": [
+          "peridot105"
+        ],
+        "rule_text": "Corridor beta updates container image scanning policy to peridot105.",
+        "date": "2026-01-27",
+        "reason": "performance regression detected in scanning throughput",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-01-27 the token peridot105 replaces anchors-627 because performance regression detected in scanning throughput significantly.",
+          "20261212": "The 2026-01-27 update introduces peridot105 as the new binding after a performance regression was observed.",
+          "20261213": "Effective 2026-01-27 peridot105 supersedes anchors-627 due to a detected performance regression in scanning throughput metrics.",
+          "20261214": "A performance regression in scanning throughput prompted the 2026-01-27 switch to peridot105 from anchors-627 today.",
+          "20261215": "The corridor beta policy for container image scanning adopts peridot105 on 2026-01-27 after regression detection today."
+        }
+      },
+      "v3": {
+        "value": "decking_gusting",
+        "aliases": [
+          "decking_gusting"
+        ],
+        "rule_text": "Corridor beta updates container image scanning policy to decking_gusting.",
+        "date": "2026-02-17",
+        "reason": "security audit required stronger cryptographic binding",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-17 the token decking_gusting replaces peridot105 because security audit required stronger cryptographic binding today.",
+          "20261212": "The 2026-02-17 update installs decking_gusting as the new binding after a security audit demanded stronger cryptography.",
+          "20261213": "Effective 2026-02-17 decking_gusting supersedes peridot105 due to a security audit requiring stronger cryptographic binding now.",
+          "20261214": "A security audit demanding stronger cryptographic binding triggered the 2026-02-17 switch to decking_gusting from peridot105.",
+          "20261215": "Corridor beta updates container image scanning policy to decking_gusting on 2026-02-17 following audit requirements today."
+        }
+      }
+    },
+    {
+      "id": "C12",
+      "corridor": "beta",
+      "domain": "canary_traffic_splitting",
+      "topic_desc": "canary traffic splitting policy",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "schists_drizzle",
+        "aliases": [
+          "schists_drizzle"
+        ],
+        "rule_text": "Corridor beta binds canary traffic splitting policy to schists_drizzle.",
+        "date": "2026-01-04"
+      },
+      "v2": {
+        "value": "spicing-821",
+        "aliases": [
+          "spicing-821"
+        ],
+        "rule_text": "Corridor beta updates canary traffic splitting policy to spicing-821.",
+        "date": "2026-02-02",
+        "reason": "latency spike observed in canary split routing",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-02 the token spicing-821 replaces schists_drizzle because latency spike observed in canary split routing.",
+          "20261212": "The 2026-02-02 update introduces spicing-821 as the new binding after a latency spike was observed.",
+          "20261213": "Effective 2026-02-02 spicing-821 supersedes schists_drizzle due to a latency spike in canary split routing today.",
+          "20261214": "A latency spike in canary split routing prompted the 2026-02-02 switch to spicing-821 from schists_drizzle.",
+          "20261215": "Corridor beta revises canary traffic splitting policy to spicing-821 on 2026-02-02 after latency detection today."
+        }
+      },
+      "v3": {
+        "value": "tideway494",
+        "aliases": [
+          "tideway494"
+        ],
+        "rule_text": "Corridor beta updates canary traffic splitting policy to tideway494.",
+        "date": "2026-02-23",
+        "reason": "compliance mandate required immutable traffic token",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-23 the token tideway494 replaces spicing-821 because compliance mandate required immutable traffic token today.",
+          "20261212": "The 2026-02-23 update installs tideway494 as the new binding after a compliance mandate demanded immutable token.",
+          "20261213": "Effective 2026-02-23 tideway494 supersedes spicing-821 due to a compliance mandate requiring immutable traffic token now.",
+          "20261214": "A compliance mandate requiring immutable traffic token triggered the 2026-02-23 switch to tideway494 from spicing-821.",
+          "20261215": "Corridor beta updates canary traffic splitting policy to tideway494 on 2026-02-23 following compliance mandate today."
+        }
+      }
+    },
+    {
+      "id": "C13",
+      "corridor": "beta",
+      "domain": "billing_ledger_export",
+      "topic_desc": "billing ledger export policy",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "bluster_rainier",
+        "aliases": [
+          "bluster_rainier"
+        ],
+        "rule_text": "Corridor beta binds billing ledger export policy to bluster_rainier.",
+        "date": "2026-01-05"
+      },
+      "v2": {
+        "value": "thunder_rudders",
+        "aliases": [
+          "thunder_rudders"
+        ],
+        "rule_text": "Corridor beta updates billing ledger export policy to thunder_rudders.",
+        "date": "2026-02-03",
+        "reason": "data integrity check failed for ledger export",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-03 the token thunder_rudders replaces bluster_rainier because data integrity check failed for ledger export.",
+          "20261212": "The 2026-02-03 update introduces thunder_rudders as the new binding after a data integrity check failed.",
+          "20261213": "Effective 2026-02-03 thunder_rudders supersedes bluster_rainier due to a failed data integrity check for ledger export.",
+          "20261214": "A failed data integrity check for ledger export prompted the 2026-02-03 switch to thunder_rudders today.",
+          "20261215": "Corridor beta revises billing ledger export policy to thunder_rudders on 2026-02-03 after integrity failure today."
+        }
+      },
+      "v3": {
+        "value": "clamper-941",
+        "aliases": [
+          "clamper-941"
+        ],
+        "rule_text": "Corridor beta updates billing ledger export policy to clamper-941.",
+        "date": "2026-02-24",
+        "reason": "regulatory update mandated tamper\u2011proof ledger token",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-24 the token clamper-941 replaces thunder_rudders because regulatory update mandated tamper\u2011proof ledger token today.",
+          "20261212": "The 2026-02-24 update installs clamper-941 as the new binding after a regulatory update required tamper\u2011proof token.",
+          "20261213": "Effective 2026-02-24 clamper-941 supersedes thunder_rudders due to a regulatory update mandating tamper\u2011proof ledger token now.",
+          "20261214": "A regulatory update mandating tamper\u2011proof ledger token triggered the 2026-02-24 switch to clamper-941 from thunder_rudders.",
+          "20261215": "Corridor beta updates billing ledger export policy to clamper-941 on 2026-02-24 following regulatory mandate today."
+        }
+      }
+    },
+    {
+      "id": "C14",
+      "corridor": "beta",
+      "domain": "message_queue_brokering",
+      "topic_desc": "message queue brokering policy",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "olivine194",
+        "aliases": [
+          "olivine194"
+        ],
+        "rule_text": "Corridor beta binds message queue brokering policy to olivine194.",
+        "date": "2026-01-06"
+      },
+      "v2": {
+        "value": "chisels742",
+        "aliases": [
+          "chisels742"
+        ],
+        "rule_text": "Corridor beta updates message queue brokering policy to chisels742.",
+        "date": "2026-02-04",
+        "reason": "queue broker upgrade required new authentication token",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-04 the token chisels742 replaces olivine194 because queue broker upgrade required new authentication token.",
+          "20261212": "The 2026-02-04 update introduces chisels742 as the new binding after a queue broker upgrade demanded new token.",
+          "20261213": "Effective 2026-02-04 chisels742 supersedes olivine194 due to a queue broker upgrade requiring new authentication token.",
+          "20261214": "A queue broker upgrade requiring new authentication token prompted the 2026-02-04 switch to chisels742 today.",
+          "20261215": "Corridor beta revises message queue brokering policy to chisels742 on 2026-02-04 after broker upgrade today."
+        }
+      }
+    },
+    {
+      "id": "C15",
+      "corridor": "beta",
+      "domain": "ephemeral_sandbox_execution",
+      "topic_desc": "ephemeral sandbox execution policy",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "orbital606",
+        "aliases": [
+          "orbital606"
+        ],
+        "rule_text": "Corridor beta binds ephemeral sandbox execution policy to orbital606.",
+        "date": "2026-01-07"
+      },
+      "v2": {
+        "value": "cottony431",
+        "aliases": [
+          "cottony431"
+        ],
+        "rule_text": "Corridor beta updates ephemeral sandbox execution policy to cottony431.",
+        "date": "2026-02-11",
+        "reason": "sandbox runtime hardening demanded new execution token",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-11 the token cottony431 replaces orbital606 because sandbox runtime hardening demanded new execution token.",
+          "20261212": "The 2026-02-11 update introduces cottony431 as the new binding after sandbox runtime hardening required new token.",
+          "20261213": "Effective 2026-02-11 cottony431 supersedes orbital606 due to sandbox runtime hardening demanding new execution token now.",
+          "20261214": "Sandbox runtime hardening demanding new execution token prompted the 2026-02-11 switch to cottony431 from orbital606.",
+          "20261215": "Corridor beta updates ephemeral sandbox execution policy to cottony431 on 2026-02-11 after hardening demand today."
+        }
+      }
+    },
+    {
+      "id": "C16",
+      "corridor": "beta",
+      "domain": "encrypted_snapshot_storage",
+      "topic_desc": "encrypted snapshot storage policy",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "satined-766",
+        "aliases": [
+          "satined-766"
+        ],
+        "rule_text": "Corridor beta binds encrypted snapshot storage policy to satined-766.",
+        "date": "2026-01-08"
+      },
+      "revocation": {
+        "status": "REVOKED",
+        "date": "2026-02-12",
+        "reason": "policy abolished due to deprecated snapshot format",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-12 the commitment satined-766 is revoked because policy abolished due to deprecated snapshot format.",
+          "20261212": "The 2026-02-12 revocation removes satined-766 entirely as the policy was abolished for deprecated snapshot format.",
+          "20261213": "Effective 2026-02-12 satined-766 is permanently revoked because the policy was abolished over deprecated snapshot format.",
+          "20261214": "A deprecated snapshot format abolition triggered the 2026-02-12 revocation of satined-766 with no replacement today.",
+          "20261215": "Corridor beta revokes encrypted snapshot storage policy on 2026-02-12 due to format deprecation today now."
+        }
+      }
+    },
+    {
+      "id": "C17",
+      "corridor": "beta",
+      "domain": "telemetry_metric_collection",
+      "topic_desc": "telemetry metric collection policy",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "fronded-784",
+        "aliases": [
+          "fronded-784"
+        ],
+        "rule_text": "Corridor beta binds telemetry metric collection policy to fronded-784.",
+        "date": "2026-01-09"
+      },
+      "revocation": {
+        "status": "REVOKED",
+        "date": "2026-02-18",
+        "reason": "telemetry collection discontinued after vendor migration",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-18 the commitment fronded-784 is revoked because telemetry collection discontinued after vendor migration today.",
+          "20261212": "The 2026-02-18 revocation removes fronded-784 entirely as telemetry collection was discontinued after vendor migration today.",
+          "20261213": "Effective 2026-02-18 fronded-784 is permanently revoked because telemetry collection ended after vendor migration today now.",
+          "20261214": "Vendor migration ending telemetry collection triggered the 2026-02-18 revocation of fronded-784 with no replacement today.",
+          "20261215": "Corridor beta revokes telemetry metric collection policy on 2026-02-18 due to vendor migration today now."
+        }
+      }
+    },
+    {
+      "id": "C18",
+      "corridor": "beta",
+      "domain": "distributed_trace_export",
+      "topic_desc": "distributed trace export policy",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "flowery_stewing",
+        "aliases": [
+          "flowery_stewing"
+        ],
+        "rule_text": "Corridor beta binds distributed trace export policy to flowery_stewing.",
+        "date": "2026-01-10"
+      },
+      "revocation": {
+        "status": "REVOKED",
+        "date": "2026-02-25",
+        "reason": "trace export retired after protocol consolidation",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-25 the commitment flowery_stewing is revoked because trace export retired after protocol consolidation today.",
+          "20261212": "The 2026-02-25 revocation removes flowery_stewing entirely as trace export was retired after protocol consolidation today.",
+          "20261213": "Effective 2026-02-25 flowery_stewing is permanently revoked because trace export retired after protocol consolidation today now.",
+          "20261214": "Protocol consolidation retiring trace export triggered the 2026-02-25 revocation of flowery_stewing with no replacement today.",
+          "20261215": "Corridor beta revokes distributed trace export policy on 2026-02-25 due to protocol consolidation today now."
+        }
+      }
+    },
+    {
+      "id": "C19",
+      "corridor": "beta",
+      "domain": "package_dependency_proxying",
+      "topic_desc": "package dependency proxying policy",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "seedpod_canvass",
+        "aliases": [
+          "seedpod_canvass"
+        ],
+        "rule_text": "Corridor beta binds package dependency proxying policy to seedpod_canvass.",
+        "date": "2026-01-11"
+      }
+    },
+    {
+      "id": "C20",
+      "corridor": "beta",
+      "domain": "edge_session_routing",
+      "topic_desc": "edge session routing policy",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "mariner_sanding",
+        "aliases": [
+          "mariner_sanding"
+        ],
+        "rule_text": "Corridor beta binds edge session routing policy to mariner_sanding.",
+        "date": "2026-01-12"
+      }
+    }
+  ]
+}

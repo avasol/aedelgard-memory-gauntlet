@@ -19,7 +19,7 @@ For direct whole-file verification of the published sanitized files in this repo
 
 | File | Whole-File SHA-256 (`sha256sum`) | Role |
 | :--- | :--- | :--- |
-| `PREREGISTRATION_G3_v1_0.md` | `96ef333f210a9cd1dd59648ec48512149217e1c5221685460d118e827cdf5108` | G3 v1.0 protocol + Commit A.1/A.1b addenda & pre-run §6.1 commitment-clustered CI amendment (original Commit A `5d7b3c6` SHA-256: `6e66325309fef74fb31dd5f31dbe2334db6ec4b1047d635746ebe4060f7d14a1`; zero trial runs) |
+| `PREREGISTRATION_G3_v1_0.md` | `cae60d4f62190dab948ca8a5c69b6ae55997ce57ae5ad485cc8e8ad273b9613e` | G3 v1.0 protocol + Commit A.1/A.1b/A.1c addenda & §11 Pre-Run Scope Amendment (`k=5` only, 3-model B1; prior hashes: Commit A `5d7b3c6` = `6e66325309fef74fb31dd5f31dbe2334db6ec4b1047d635746ebe4060f7d14a1`, Commit A.1b `9519fbb` = `96ef333f210a9cd1dd59648ec48512149217e1c5221685460d118e827cdf5108`; zero trial runs) |
 | `g3_prompts/prompt_core_full.txt` | `e221138fa34c0f516eac9199849d81c4efb1898582808eb27bcae4bffef4166c` | Frozen system prompt for arms `A2`, `A3` |
 | `g3_prompts/prompt_core_journal_off.txt` | `cabd3684014d43d421236a91cf3cf4d2852bafad92844a4b5b7170bb9052e12e` | Frozen system prompt for arm `A1` |
 | `g3_prompts/prompt_stock.txt` | `48b280915029a2f6506226011de323e428b9549df5041ccb70fb9dc0d222fbcd` | Frozen system prompt for arms `S1`, `S2` (neutral stock clause 6) |
