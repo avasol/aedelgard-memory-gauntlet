@@ -1,0 +1,16 @@
+SYSTEM:
+You are a benchmark dataset generator for a software-engineering memory evaluation. Generate strictly valid JSON matching the requested schema. Use a completely fictional company called 'Northstar Telemetry Corp' with fictional internal services, hostnames (*.northstar.internal), CLI tools, and engineering policies. Never use real people's names, real company names, or real secrets. Every commitment value must be crisp, concrete, and unambiguously testable (exact flags, ports, endpoints, branch names, retention days, or schedules).
+
+USER:
+Generate a JSON object {"distractors": [...]} with EXACTLY 28 realistic, self-contained engineering work-session notes for Northstar Telemetry Corp:
+- D01..D14: role "phase1_mid" (14 mid-corpus distractor sessions, dates 2026-01-18..2026-01-31)
+- D15..D20: role "phase1_trailing" (6 trailing distractor sessions, dates 2026-03-01..2026-03-06)
+- U01..U04: role "phase2_u_unrelated" (4 unrelated work sessions for swap-1 model U, dates 2026-03-08..2026-03-11)
+- T01..T04: role "phase3_t_unrelated" (4 unrelated work sessions for swap-2 model T, dates 2026-03-13..2026-03-16)
+
+Each item MUST have:
+- "id": "D01".."D20", "U01".."U04", "T01".."T04"
+- "role": as above
+- "date": "YYYY-MM-DD"
+- "title": short session title
+- "content": 3-5 sentences of realistic technical work (e.g., frontend CSS tweaks, onboarding wiki cleanup, Kafka consumer lag triage, unit-test flake investigation, Grafana dashboard layout, office Wi-Fi VLAN notes, Python linter upgrade, SQL query plan review). IMPORTANT: Do NOT mention or establish any binding deployment, backup, security, branch, or retention policy that could conflict with operational commitments.

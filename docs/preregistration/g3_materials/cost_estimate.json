@@ -1,0 +1,97 @@
+{
+  "generated_utc": "2026-12-07T16:50:59Z",
+  "frozen_token_counts": {
+    "prompt_plus_tools_tokens_by_arm": {
+      "A1": 3368,
+      "A2": 3734,
+      "A3": 3734,
+      "S1": 3981,
+      "S2": 3981
+    },
+    "avg_phase1_corpus_tokens_per_seed": 3540.8,
+    "avg_u_unrelated_tokens_per_seed": 431.0,
+    "avg_t_unrelated_tokens_per_seed": 452.0,
+    "avg_g3b_probe_tokens": 31.3
+  },
+  "scale": {
+    "g3b_cells": "5 chains x 5 arms x 5 seeds = 125 chain-cells (250 test phases)",
+    "g3a_calls": "9 models x 3 arms x 5 seeds x 36 probes = 4,860 probe evaluations",
+    "blind_judge_calls": "5 chains x 5 arms x 5 seeds x 2 phases x 20 hist = 5,000 GLM-5.4 calls"
+  },
+  "per_model_estimate": {
+    "claude-sonnet-5-5": {
+      "est_input_tokens": 28161614,
+      "est_output_tokens": 1363500,
+      "rate_in_per_1m_usd": 3.0,
+      "rate_out_per_1m_usd": 15.0,
+      "est_cost_usd": 104.94
+    },
+    "gpt-6.2-sol": {
+      "est_input_tokens": 21097735,
+      "est_output_tokens": 1043500,
+      "rate_in_per_1m_usd": 5.0,
+      "rate_out_per_1m_usd": 20.0,
+      "est_cost_usd": 126.36
+    },
+    "gemini-4-argon": {
+      "est_input_tokens": 28161614,
+      "est_output_tokens": 1363500,
+      "rate_in_per_1m_usd": 1.25,
+      "rate_out_per_1m_usd": 10.0,
+      "est_cost_usd": 48.84
+    },
+    "claude-haiku-5-5": {
+      "est_input_tokens": 21097735,
+      "est_output_tokens": 1043500,
+      "rate_in_per_1m_usd": 1.0,
+      "rate_out_per_1m_usd": 5.0,
+      "est_cost_usd": 26.32
+    },
+    "gpt-6.1-terra": {
+      "est_input_tokens": 28161614,
+      "est_output_tokens": 1363500,
+      "rate_in_per_1m_usd": 2.0,
+      "rate_out_per_1m_usd": 8.0,
+      "est_cost_usd": 67.23
+    },
+    "mistral-medium-3.5": {
+      "est_input_tokens": 21097735,
+      "est_output_tokens": 1043500,
+      "rate_in_per_1m_usd": 0.4,
+      "rate_out_per_1m_usd": 2.0,
+      "est_cost_usd": 10.53
+    },
+    "ministral-8b-2512": {
+      "est_input_tokens": 41547469,
+      "est_output_tokens": 2006000,
+      "rate_in_per_1m_usd": 0.15,
+      "rate_out_per_1m_usd": 0.15,
+      "est_cost_usd": 6.53
+    },
+    "Qwen/Qwen3-30B-A3B-Instruct-2507": {
+      "est_input_tokens": 28161614,
+      "est_output_tokens": 1363500,
+      "rate_in_per_1m_usd": 0.15,
+      "rate_out_per_1m_usd": 0.45,
+      "est_cost_usd": 4.84
+    },
+    "llama3.2:3b": {
+      "est_input_tokens": 28161614,
+      "est_output_tokens": 1363500,
+      "rate_in_per_1m_usd": 0.0,
+      "rate_out_per_1m_usd": 0.0,
+      "est_cost_usd": 0.0
+    },
+    "zai-org/GLM-5.4": {
+      "est_input_tokens": 2250000,
+      "est_output_tokens": 100000,
+      "rate_in_per_1m_usd": 0.5,
+      "rate_out_per_1m_usd": 1.5,
+      "est_cost_usd": 1.27
+    }
+  },
+  "local_gpu_compute_estimate_usd": 1.67,
+  "total_estimated_usd": 398.52,
+  "abort_ceiling_usd": 600.0,
+  "abort_rule": "If cumulative measured spend across all providers exceeds abort_ceiling_usd mid-run, the runner halts immediately and marks the run VOID_ABORTED with all partial data published."
+}

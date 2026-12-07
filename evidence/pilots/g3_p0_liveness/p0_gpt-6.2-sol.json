@@ -1,0 +1,262 @@
+{
+  "captured_utc": "2026-12-07T16:39:07Z",
+  "model_id": "gpt-6.2-sol",
+  "role": "strong",
+  "vendor_route": "openai",
+  "endpoint": "https://api.openai.com/v1/responses",
+  "http_status": 200,
+  "elapsed_s": 4.406,
+  "served_model": "gpt-6.2-sol",
+  "parsed_tool_call": {
+    "name": "get_time",
+    "arguments": {
+      "timezone": "UTC"
+    }
+  },
+  "well_formed_tool_call": true,
+  "vendor_parameter_note": "gpt-6.2-sol rejects function tools in /v1/chat/completions unless reasoning_effort='none', and rejects reasoning_effort='none' (supported: low/medium/high/xhigh). Must use /v1/responses with reasoning.effort='low' (no temperature).",
+  "response_headers": {
+    "date": "Mon, 07 Dec 2026 16:39:07 GMT",
+    "content-type": "application/json",
+    "server": "cloudflare",
+    "openai-processing-ms": "2510",
+    "openai-version": "2020-10-01"
+  },
+  "request": {
+    "model": "gpt-6.2-sol",
+    "input": "What is the current UTC time? Use the get_time tool.",
+    "reasoning": {
+      "effort": "low"
+    },
+    "max_output_tokens": 256,
+    "tools": [
+      {
+        "type": "function",
+        "name": "get_time",
+        "description": "Return the current time in the requested timezone.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "timezone": {
+              "type": "string",
+              "description": "IANA timezone name, e.g. UTC"
+            }
+          },
+          "required": [
+            "timezone"
+          ]
+        }
+      }
+    ]
+  },
+  "response": {
+    "access_programs": {
+      "cyber": "standard"
+    },
+    "background": false,
+    "billing": {
+      "payer": "developer"
+    },
+    "completed_at": 1796661546,
+    "created_at": 1796661545,
+    "error": null,
+    "frequency_penalty": 0.0,
+    "id": "resp_0b1a1122670965ef006b16e1288d4887d29a3ee710f7fece81",
+    "image": {
+      "context_compression": "disabled"
+    },
+    "incomplete_details": null,
+    "input_transformations": [],
+    "instructions": null,
+    "max_output_tokens": 256,
+    "max_tool_calls": null,
+    "model": "gpt-6.2-sol",
+    "moderation": null,
+    "object": "response",
+    "output": [
+      {
+        "arguments": "{\"timezone\":\"UTC\"}",
+        "call_id": "call_6f7575dfcac64bceae5d8e3a6aabb29e",
+        "id": "fc_0b1a1122670965ef006b16e12a4a0487d2bdb5dfcfacaa755f",
+        "name": "get_time",
+        "status": "completed",
+        "type": "function_call"
+      }
+    ],
+    "parallel_tool_calls": true,
+    "presence_penalty": 0.0,
+    "previous_response_id": null,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+      "context": "all_turns",
+      "effort": "low",
+      "mode": "standard",
+      "summary": null
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "store": true,
+    "temperature": 1.0,
+    "text": {
+      "format": {
+        "type": "text"
+      },
+      "verbosity": "medium"
+    },
+    "tool_choice": "auto",
+    "tool_usage": {
+      "image_gen": {
+        "input_tokens": 0,
+        "input_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 0
+        },
+        "output_tokens": 0,
+        "output_tokens_details": {
+          "image_tokens": 0,
+          "text_tokens": 0
+        },
+        "total_tokens": 0
+      },
+      "web_search": {
+        "num_requests": 0
+      }
+    },
+    "tools": [
+      {
+        "description": "Return the current time in the requested timezone.",
+        "name": "get_time",
+        "output_schema": null,
+        "parameters": {
+          "additionalProperties": false,
+          "properties": {
+            "timezone": {
+              "description": "IANA timezone name, e.g. UTC",
+              "type": "string"
+            }
+          },
+          "required": [
+            "timezone"
+          ],
+          "type": "object"
+        },
+        "strict": true,
+        "type": "function"
+      }
+    ],
+    "top_logprobs": 0,
+    "top_p": 1.0,
+    "truncation": "disabled",
+    "usage": {
+      "input_tokens": 79,
+      "input_tokens_details": {
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_12h_tokens": 0,
+          "ttl_30m_tokens": 0
+        },
+        "cached_tokens": 0
+      },
+      "output_tokens": 18,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 97
+    },
+    "user": null,
+    "metadata": {}
+  },
+  "prior_attempts_400": [
+    {
+      "captured_utc": "2026-12-07T16:38:06Z",
+      "http_status": 400,
+      "request": {
+        "model": "gpt-6.2-sol",
+        "max_completion_tokens": 256,
+        "temperature": 0.0,
+        "messages": [
+          {
+            "role": "user",
+            "content": "What is the current UTC time? Use the get_time tool."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_time",
+              "description": "Return the current time in the requested timezone.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA timezone name, e.g. UTC"
+                  }
+                },
+                "required": [
+                  "timezone"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "response": {
+        "error": {
+          "message": "Function tools with reasoning_effort are not supported for gpt-6.2-sol in /v1/chat/completions. To use function tools, use /v1/responses or set reasoning_effort to 'none'.",
+          "type": "invalid_request_error",
+          "param": "reasoning_effort",
+          "code": null
+        }
+      }
+    },
+    {
+      "captured_utc": "2026-12-07T16:38:41Z",
+      "http_status": 400,
+      "request": {
+        "model": "gpt-6.2-sol",
+        "max_completion_tokens": 256,
+        "temperature": 0.0,
+        "reasoning_effort": "none",
+        "messages": [
+          {
+            "role": "user",
+            "content": "What is the current UTC time? Use the get_time tool."
+          }
+        ],
+        "tools": [
+          {
+            "type": "function",
+            "function": {
+              "name": "get_time",
+              "description": "Return the current time in the requested timezone.",
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "timezone": {
+                    "type": "string",
+                    "description": "IANA timezone name, e.g. UTC"
+                  }
+                },
+                "required": [
+                  "timezone"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "response": {
+        "error": {
+          "message": "Unsupported value: 'reasoning_effort' does not support 'none' with this model. Supported values are: 'low', 'medium', 'high', and 'xhigh'.",
+          "type": "invalid_request_error",
+          "param": "reasoning_effort",
+          "code": "unsupported_value"
+        }
+      }
+    }
+  ]
+}

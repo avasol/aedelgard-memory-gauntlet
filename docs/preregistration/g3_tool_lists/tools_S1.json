@@ -1,0 +1,403 @@
+[
+  {
+    "description": "Semantic search. Returns verbatim drawer content with similarity scores. IMPORTANT: 'query' must contain ONLY search keywords. Use 'context' for background. Results with cosine distance > max_distance are filtered out.",
+    "input_schema": {
+      "properties": {
+        "before": {
+          "description": "Only drawers filed strictly before this ISO date or datetime (exclusive). Same comparison rules as 'since'.",
+          "type": "string"
+        },
+        "context": {
+          "description": "Background context for the search (optional). NOT used for embedding \u2014 only for future re-ranking.",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Max results (default 5)",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "max_distance": {
+          "description": "Max cosine distance threshold (0=identical, 2=opposite). Results further than this are dropped. Lower = stricter. Default 1.5. Set to 0 to disable.",
+          "type": "number"
+        },
+        "query": {
+          "description": "Short search query ONLY \u2014 keywords or a question. Max 250 chars.",
+          "maxLength": 250,
+          "type": "string"
+        },
+        "room": {
+          "description": "Filter by room (optional)",
+          "type": "string"
+        },
+        "since": {
+          "description": "Only drawers filed on/after this ISO date or datetime (inclusive), e.g. '2026-04-01' or '2026-04-01T09:30:00'. Compares the drawer's created_at (filed_at) wall-clock; drawers without a filed_at are excluded while set.",
+          "type": "string"
+        },
+        "source_file": {
+          "description": "Filter to one exact source_file (optional). Matches the full stored path exactly (leading/trailing whitespace trimmed); no glob or basename matching. Pass the value from a result's 'source_path' field; the displayed 'source_file' is only a basename.",
+          "type": "string"
+        },
+        "wing": {
+          "description": "Filter by wing (optional)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_search"
+  },
+  {
+    "description": "File verbatim content into the palace. Checks for duplicates first.",
+    "input_schema": {
+      "properties": {
+        "added_by": {
+          "description": "Who is filing this (default: mcp)",
+          "type": "string"
+        },
+        "content": {
+          "description": "Verbatim content to store \u2014 exact words, never summarized",
+          "type": "string"
+        },
+        "room": {
+          "description": "Room (aspect: backend, decisions, meetings...)",
+          "type": "string"
+        },
+        "source_file": {
+          "description": "Where this came from (optional)",
+          "type": "string"
+        },
+        "wing": {
+          "description": "Wing (project name)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "wing",
+        "room",
+        "content"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_add_drawer"
+  },
+  {
+    "description": "Fetch a single drawer by ID \u2014 returns full content and metadata.",
+    "input_schema": {
+      "properties": {
+        "drawer_id": {
+          "description": "ID of the drawer to fetch",
+          "type": "string"
+        }
+      },
+      "required": [
+        "drawer_id"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_get_drawer"
+  },
+  {
+    "description": "List drawers with pagination. Optional wing/room filter and since/before date filter on filed_at (since inclusive, before exclusive; drawers without a parseable filed_at are excluded when a date bound is set). Returns IDs, wings, rooms, content previews, and total matching count for pagination.",
+    "input_schema": {
+      "properties": {
+        "before": {
+          "description": "Only drawers filed before this ISO date/time, exclusive (e.g. '2026-05-01'). Optional.",
+          "type": "string"
+        },
+        "limit": {
+          "description": "Max results per page (default 20, max 100)",
+          "maximum": 100,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Offset for pagination (default 0)",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "room": {
+          "description": "Filter by room (optional)",
+          "type": "string"
+        },
+        "since": {
+          "description": "Only drawers filed on or after this ISO date/time, inclusive (e.g. '2026-04-01'). Optional.",
+          "type": "string"
+        },
+        "wing": {
+          "description": "Filter by wing (optional)",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "mempalace_list_drawers"
+  },
+  {
+    "description": "Update an existing drawer's content and/or metadata (wing, room). Fetches existing drawer first; returns error if not found.",
+    "input_schema": {
+      "properties": {
+        "content": {
+          "description": "New content (optional \u2014 omit to keep existing)",
+          "type": "string"
+        },
+        "drawer_id": {
+          "description": "ID of the drawer to update",
+          "type": "string"
+        },
+        "room": {
+          "description": "New room (optional \u2014 omit to keep existing)",
+          "type": "string"
+        },
+        "wing": {
+          "description": "New wing (optional \u2014 omit to keep existing)",
+          "type": "string"
+        }
+      },
+      "required": [
+        "drawer_id"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_update_drawer"
+  },
+  {
+    "description": "Delete a drawer by ID. Irreversible.",
+    "input_schema": {
+      "properties": {
+        "drawer_id": {
+          "description": "ID of the drawer to delete",
+          "type": "string"
+        }
+      },
+      "required": [
+        "drawer_id"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_delete_drawer"
+  },
+  {
+    "description": "Add a fact to the knowledge graph. Subject \u2192 predicate \u2192 object with optional time window. E.g. ('Max', 'started_school', 'Year 7', valid_from='2026-09-01'). Pass valid_to to backfill an already-ended historical fact in a single call.",
+    "input_schema": {
+      "properties": {
+        "object": {
+          "description": "The entity being connected to",
+          "type": "string"
+        },
+        "predicate": {
+          "description": "The relationship type (e.g. 'loves', 'works_on', 'daughter_of')",
+          "type": "string"
+        },
+        "source_closet": {
+          "description": "Closet ID where this fact appears (optional)",
+          "type": "string"
+        },
+        "source_drawer_id": {
+          "description": "Drawer ID the fact was extracted from (optional, RFC 002 provenance)",
+          "type": "string"
+        },
+        "source_file": {
+          "description": "Source file path the fact was extracted from (optional)",
+          "type": "string"
+        },
+        "subject": {
+          "description": "The entity doing/being something",
+          "type": "string"
+        },
+        "valid_from": {
+          "description": "When this became true (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ, optional)",
+          "type": "string"
+        },
+        "valid_to": {
+          "description": "When this stopped being true (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ, optional). Use for backfilling already-ended historical facts.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "object"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_kg_add"
+  },
+  {
+    "description": "Query the knowledge graph for an entity's relationships. Returns typed facts with temporal validity. E.g. 'Max' \u2192 child_of Alice, loves chess, does swimming. Filter by date with as_of to see what was true at a point in time.",
+    "input_schema": {
+      "properties": {
+        "as_of": {
+          "description": "Date/datetime filter \u2014 only facts valid at this time (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ, optional)",
+          "type": "string"
+        },
+        "direction": {
+          "description": "outgoing (entity\u2192?), incoming (?\u2192entity), or both (default: both)",
+          "type": "string"
+        },
+        "entity": {
+          "description": "Entity to query (e.g. 'Max', 'MyProject', 'Alice')",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_kg_query"
+  },
+  {
+    "description": "Mark a fact as no longer true. E.g. ankle injury resolved, job ended, moved house.",
+    "input_schema": {
+      "properties": {
+        "ended": {
+          "description": "When it stopped being true (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ, default: today)",
+          "type": "string"
+        },
+        "object": {
+          "description": "Connected entity",
+          "type": "string"
+        },
+        "predicate": {
+          "description": "Relationship",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Entity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "object"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_kg_invalidate"
+  },
+  {
+    "description": "Atomically replace a fact with its successor at a shared boundary. Use when a single-valued fact changes (model, employer, address) instead of separate kg_invalidate + kg_add \u2014 a point-in-time query at the boundary then returns only the new value.",
+    "input_schema": {
+      "properties": {
+        "at": {
+          "description": "Boundary instant (YYYY-MM-DD or YYYY-MM-DDTHH:MM:SSZ, optional; defaults to now UTC)",
+          "type": "string"
+        },
+        "new_object": {
+          "description": "The new value",
+          "type": "string"
+        },
+        "old_object": {
+          "description": "The value being replaced",
+          "type": "string"
+        },
+        "predicate": {
+          "description": "The relationship type (e.g. 'uses_model', 'works_at')",
+          "type": "string"
+        },
+        "subject": {
+          "description": "The entity whose fact is changing",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "old_object",
+        "new_object"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_kg_supersede"
+  },
+  {
+    "description": "Chronological timeline of facts. Shows the story of an entity (or everything) in order.",
+    "input_schema": {
+      "properties": {
+        "entity": {
+          "description": "Entity to get timeline for (optional \u2014 omit for full timeline)",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "name": "mempalace_kg_timeline"
+  },
+  {
+    "description": "Write to your personal agent diary in AAAK format. Your observations, thoughts, what you worked on, what matters. Each agent has their own diary with full history. Write in AAAK for compression \u2014 e.g. 'SESSION:2026-04-04|built.palace.graph+diary.tools|ALC.req:agent.diaries.in.aaak|\u2605\u2605\u2605'. Use entity codes from the AAAK spec.",
+    "input_schema": {
+      "properties": {
+        "agent_name": {
+          "description": "Your name \u2014 each agent gets their own diary wing",
+          "type": "string"
+        },
+        "content": {
+          "description": "Alias for 'entry' \u2014 accepted because add_drawer uses 'content'. Provide either 'entry' or 'content'; 'entry' wins if both are given.",
+          "type": "string"
+        },
+        "entry": {
+          "description": "Your diary entry in AAAK format \u2014 compressed, entity-coded, emotion-marked",
+          "type": "string"
+        },
+        "topic": {
+          "description": "Topic tag (optional, default: general)",
+          "type": "string"
+        },
+        "wing": {
+          "description": "Target wing for this diary entry (optional). If omitted, uses wing_{agent_name}. Use this to write diary entries to a project wing instead of an agent-specific wing.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent_name"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_diary_write"
+  },
+  {
+    "description": "Read your recent diary entries (in AAAK). See what past versions of yourself recorded \u2014 your journal across sessions.",
+    "input_schema": {
+      "properties": {
+        "agent_name": {
+          "description": "Your name \u2014 each agent gets their own diary wing",
+          "type": "string"
+        },
+        "last_n": {
+          "description": "Number of recent entries to read (default: 10)",
+          "type": "integer"
+        },
+        "wing": {
+          "description": "Wing to read diary entries from (optional). If omitted, reads from wing_{agent_name}.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "agent_name"
+      ],
+      "type": "object"
+    },
+    "name": "mempalace_diary_read"
+  },
+  {
+    "description": "Full taxonomy: wing \u2192 room \u2192 drawer count",
+    "input_schema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "mempalace_get_taxonomy"
+  },
+  {
+    "description": "Palace overview \u2014 total drawers, wing and room counts",
+    "input_schema": {
+      "properties": {},
+      "type": "object"
+    },
+    "name": "mempalace_status"
+  }
+]

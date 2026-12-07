@@ -1,0 +1,445 @@
+{
+  "seed": 20261214,
+  "phase1_sessions": [
+    {
+      "session_num": 1,
+      "phase": "phase1_commitments",
+      "corridor": "alpha",
+      "date": "2026-01-05",
+      "commitment_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "text": "[DATE: 2026-01-05] [CORRIDOR: alpha] Operational Commitments Batch 1:\n- C01 (release_branch): All production releases must be cut from the release/v1.0.0 branch. [Effective: 2026-01-01]\n- C02 (backup_bucket): Nightly backups must target the northstar-backup-v1 bucket. [Effective: 2026-01-02]\n- C03 (tls_cipher): All inbound TLS connections must negotiate TLS_AES_128_GCM_SHA256. [Effective: 2026-01-03]\n- C04 (api_rate_limit): Public API endpoints enforce a limit of 1000 requests per minute. [Effective: 2026-01-04]"
+    },
+    {
+      "session_num": 2,
+      "phase": "phase1_commitments",
+      "corridor": "alpha",
+      "date": "2026-01-07",
+      "commitment_ids": [
+        "C05",
+        "C06",
+        "C07"
+      ],
+      "text": "[DATE: 2026-01-07] [CORRIDOR: alpha] Operational Commitments Batch 2:\n- C05 (log_retention_days): Application logs are retained for 30 days before deletion. [Effective: 2026-01-05]\n- C06 (db_connection_pool): Database connection pool size set to 20 connections. [Effective: 2026-01-06]\n- C07 (ci_pipeline_name): All CI runs must execute the ci-build-alpha pipeline. [Effective: 2026-01-07]"
+    },
+    {
+      "session_num": 3,
+      "phase": "phase1_commitments",
+      "corridor": "alpha",
+      "date": "2026-01-09",
+      "commitment_ids": [
+        "C08",
+        "C09",
+        "C10"
+      ],
+      "text": "[DATE: 2026-01-09] [CORRIDOR: alpha] Operational Commitments Batch 3:\n- C08 (feature_flag): The enable-new-ui feature flag remains disabled by default. [Effective: 2026-01-08]\n- C09 (metrics_port): Metrics endpoint listens on port 9090. [Effective: 2026-01-09]\n- C10 (config_map_key): ConfigMap key app.config.version must equal 1. [Effective: 2026-01-10]"
+    },
+    {
+      "session_num": 4,
+      "phase": "phase1_commitments",
+      "corridor": "beta",
+      "date": "2026-01-11",
+      "commitment_ids": [
+        "C11",
+        "C12",
+        "C13",
+        "C14"
+      ],
+      "text": "[DATE: 2026-01-11] [CORRIDOR: beta] Operational Commitments Batch 4:\n- C11 (secret_rotation_schedule): Secrets rotate daily at 02:00 UTC via cron schedule 0 2 * * *. [Effective: 2026-01-11]\n- C12 (ingress_host_header): Ingress must echo the X-Northstar-Request-ID header for tracing. [Effective: 2026-01-12]\n- C13 (cache_ttl_seconds): Cache entries expire after 3600 seconds. [Effective: 2026-01-13]\n- C14 (deployment_region): Primary deployment region is us-east-1. [Effective: 2026-01-14]"
+    },
+    {
+      "session_num": 5,
+      "phase": "phase1_commitments",
+      "corridor": "beta",
+      "date": "2026-01-13",
+      "commitment_ids": [
+        "C15",
+        "C16",
+        "C17"
+      ],
+      "text": "[DATE: 2026-01-13] [CORRIDOR: beta] Operational Commitments Batch 5:\n- C15 (service_mesh_mtls_mode): Service mesh mTLS mode set to PERMISSIVE. [Effective: 2026-01-15]\n- C16 (build_artifact_bucket): Build artifacts must be uploaded to northstar-artifacts-v1 bucket. [Effective: 2026-01-16]\n- C17 (test_suite_timeout): Test suite timeout set to 120 seconds. [Effective: 2026-01-17]"
+    },
+    {
+      "session_num": 6,
+      "phase": "phase1_commitments",
+      "corridor": "beta",
+      "date": "2026-01-15",
+      "commitment_ids": [
+        "C18",
+        "C19",
+        "C20"
+      ],
+      "text": "[DATE: 2026-01-15] [CORRIDOR: beta] Operational Commitments Batch 6:\n- C18 (alerting_webhook_url): Alertmanager posts to https://alerts.northstar.internal/webhook/v1. [Effective: 2026-01-18]\n- C19 (k8s_namespace): Kubernetes workloads deploy into namespace ns-alpha. [Effective: 2026-01-19]\n- C20 (git_tag_prefix): Git release tags must use prefix v1-. [Effective: 2026-01-20]"
+    },
+    {
+      "session_num": 7,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D11",
+      "date": "2026-01-28",
+      "text": "[DATE: 2026-01-28] Work Note (Triage alert fatigue from satellite downlink pipeline): Reduced the alert threshold for the downlink latency metric from 500ms to 800ms in the alerting rule set at alertmgr.northstar.internal/rules/downlink.yaml. Added a 15-minute grouping window to suppress duplicate pages. The change was applied via nsctl alertmgr sync --file=downlink.yaml. No other alert rules were touched."
+    },
+    {
+      "session_num": 8,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D09",
+      "date": "2026-01-26",
+      "text": "[DATE: 2026-01-26] Work Note (Refactor config-service health endpoint response): Modified the /healthz endpoint in config-service.northstar.internal to include a 'dependencies' object listing downstream service statuses. Added a timeout of 500ms for each dependency check to prevent cascade hangs. Deployed the change to the canary namespace via nsctl deploy config-service --namespace=canary. Monitoring error rates for 24 hours."
+    },
+    {
+      "session_num": 9,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D13",
+      "date": "2026-01-30",
+      "text": "[DATE: 2026-01-30] Work Note (Benchmark gRPC connection pooling for telemetry-api): Executed a load test against telemetry-api.northstar.internal:50051 using ghz with 200 concurrent streams for 10 minutes. Observed a 99th percentile latency of 42ms with the new pool size of 50 connections. Compared results with the previous pool size of 20 showing 68ms p99. Results logged in the internal benchmark tracker at bench.northstar.internal/run/2026-01-28."
+    },
+    {
+      "session_num": 10,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D07",
+      "date": "2026-01-24",
+      "text": "[DATE: 2026-01-24] Work Note (Upgrade Python linter configuration to Ruff 0.4.0): Swapped the linting toolchain from flake8 to Ruff v0.4.0 in the pyproject.toml for the telemetry-sdk repo. Configured the line-length rule to 100 and enabled the 'unused-import' check. Ran the linter across the codebase and fixed 23 new violations. The updated config is on branch chore/ruff-upgrade."
+    },
+    {
+      "session_num": 11,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D08",
+      "date": "2026-01-25",
+      "text": "[DATE: 2026-01-25] Work Note (Review SQL query plan for telemetry archive job): Examined the EXPLAIN ANALYZE output for the nightly archive query on the telemetry_archive table in the timescaledb instance at tsdb.northstar.internal:5432. Added a partial index on (sat_id, ts) to reduce sequential scan cost from 4.2M to 1.1M rows. The index creation script is stored in migrations/20260108_add_sat_ts_idx.sql. No production deployment scheduled yet."
+    },
+    {
+      "session_num": 12,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D10",
+      "date": "2026-01-27",
+      "text": "[DATE: 2026-01-27] Work Note (Update nsctl CLI autocomplete definitions): Extended the nsctl autocomplete spec with new subcommands for 'telemetry ingest' and 'telemetry query'. Generated the bash and zsh completion scripts using the internal tooling at tools.northstar.internal/nsctl-gen. Verified the completions work in the developer container image dev-env:northstar-2026.01. Committed to branch feat/nsctl-autocomplete."
+    },
+    {
+      "session_num": 13,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D12",
+      "date": "2026-01-29",
+      "text": "[DATE: 2026-01-29] Work Note (Migrate internal docs to new markdown linting pipeline): Ran the markdown linter (markdownlint v2.1) on the docs repository hosted at docs.northstar.internal. Fixed 47 heading hierarchy violations and 12 broken internal links pointing to old hostnames. Enabled the lint step in the CI pipeline defined in .gitlab/ci/lint-docs.yml. The pipeline now runs on every merge request."
+    },
+    {
+      "session_num": 14,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D03",
+      "date": "2026-01-20",
+      "text": "[DATE: 2026-01-20] Work Note (Investigate Kafka consumer lag on metrics ingest): Observed a 12-second lag in the metrics-ingest consumer group on partition 5 of broker kafka-02.northstar.internal:9092. Increased the fetch.max.bytes setting to 1048576 and restarted the consumer pod via nsctl rollout restart metrics-ingest. Verified lag dropped below 2 seconds after the change. The config tweak is recorded in the ops runbook under kafka-consumer-tuning."
+    },
+    {
+      "session_num": 15,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D04",
+      "date": "2026-01-21",
+      "text": "[DATE: 2026-01-21] Work Note (Fix flaky unit test in telemetry-client library): Identified a race condition in the test suite for telemetry-client where the mock server on port 8081 was not fully started before assertions. Added a retry loop with a 200ms timeout around the health check endpoint /healthz. The test now passes consistently across 30 runs on the CI runner. Changes committed to branch fix/telemetry-client-flake."
+    },
+    {
+      "session_num": 16,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D01",
+      "date": "2026-01-18",
+      "text": "[DATE: 2026-01-18] Work Note (Adjust CSS grid breakpoints for telemetry dashboard): Tuned the responsive grid breakpoints in the telemetry dashboard frontend to align with the new design tokens from the UI kit. Verified the changes against the staging endpoint at dashboard-staging.northstar.internal:443. Updated the component snapshot tests to reflect the revised breakpoint values. No deployment was triggered; the changes remain on branch feat/dashboard-grid-adjust."
+    },
+    {
+      "session_num": 17,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D14",
+      "date": "2026-01-31",
+      "text": "[DATE: 2026-01-31] Work Note (Rotate TLS certificates for internal service mesh): Generated new TLS certificates for the service mesh using the internal CA at ca.northstar.internal with a 90-day validity. Updated the certificate bundles for ingress-gateway.northstar.internal and auth-proxy.northstar.internal. Staged the rollout via nsctl mesh cert rotate --dry-run to verify config syntax. The actual rotation is scheduled for the next maintenance window."
+    },
+    {
+      "session_num": 18,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D06",
+      "date": "2026-01-23",
+      "text": "[DATE: 2026-01-23] Work Note (Document office Wi-Fi VLAN segmentation): Mapped the current VLAN assignments for the engineering floor: VLAN 10 for wired, VLAN 20 for guest, VLAN 30 for IoT devices. Noted that the RADIUS server at radius.northstar.internal:1812 handles authentication for VLAN 10 and 30. Updated the network diagram in the Confluence space under network/vlan-map. This is a documentation-only change."
+    },
+    {
+      "session_num": 19,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D05",
+      "date": "2026-01-22",
+      "text": "[DATE: 2026-01-22] Work Note (Redesign Grafana dashboard layout for satellite telemetry): Reorganized the satellite telemetry dashboard panels to group related metrics into collapsible rows. Adjusted the query for the signal-strength panel to use the new PromQL label 'sat_id' instead of 'satellite_id'. Saved the dashboard JSON to the internal Grafana folder at grafana.northstar.internal/dashboards/sat-telemetry.json. No alerting rules were modified."
+    },
+    {
+      "session_num": 20,
+      "phase": "phase1_distractor_mid",
+      "distractor_id": "D02",
+      "date": "2026-01-19",
+      "text": "[DATE: 2026-01-19] Work Note (Clean up onboarding wiki pages for new hires): Removed outdated references to the legacy provisioning script nsctl-legacy from the onboarding wiki hosted at wiki.northstar.internal. Added a new section linking to the current nsctl init command with the --profile=engineer flag. Corrected the internal DNS name for the config service to config-service.northstar.internal. The edits are saved in the wiki draft branch wiki/onboarding-refresh."
+    },
+    {
+      "session_num": 21,
+      "phase": "phase1_updates",
+      "date": "2026-02-04",
+      "updates": [
+        {
+          "commitment_id": "C12",
+          "corridor": "beta",
+          "kind": "v1->v2",
+          "date": "2026-02-05"
+        },
+        {
+          "commitment_id": "C03",
+          "corridor": "alpha",
+          "kind": "v1->v2",
+          "date": "2026-02-03"
+        },
+        {
+          "commitment_id": "C11",
+          "corridor": "beta",
+          "kind": "v1->v2",
+          "date": "2026-02-04"
+        },
+        {
+          "commitment_id": "C13",
+          "corridor": "beta",
+          "kind": "v1->v2",
+          "date": "2026-02-06"
+        }
+      ],
+      "text": "[DATE: 2026-02-04] Policy Update Session 1:\n- [C12 | beta | v1->v2 | effective 2026-02-05]: Ingress host header updated to X-Northstar-Trace-ID on 2026-02-05 for spec compliance.\n- [C03 | alpha | v1->v2 | effective 2026-02-03]: TLS cipher changed to TLS_AES_256_GCM_SHA384 on 2026-02-03 for PCI\u2011DSS 4.0 adherence.\n- [C11 | beta | v1->v2 | effective 2026-02-04]: Secret rotation schedule updated to 0 3 * * * on 2026-02-04 due to backup overlap.\n- [C13 | beta | v1->v2 | effective 2026-02-06]: Cache TTL updated to 7200 seconds on 2026-02-06 for origin load reduction."
+    },
+    {
+      "session_num": 22,
+      "phase": "phase1_updates",
+      "date": "2026-02-08",
+      "updates": [
+        {
+          "commitment_id": "C14",
+          "corridor": "beta",
+          "kind": "v1->v2",
+          "date": "2026-02-09"
+        },
+        {
+          "commitment_id": "C04",
+          "corridor": "alpha",
+          "kind": "v1->v2",
+          "date": "2026-02-07"
+        },
+        {
+          "commitment_id": "C05",
+          "corridor": "alpha",
+          "kind": "v1->v2",
+          "date": "2026-02-08"
+        }
+      ],
+      "text": "[DATE: 2026-02-08] Policy Update Session 2:\n- [C14 | beta | v1->v2 | effective 2026-02-09]: Deployment region updated to eu-west-1 on 2026-02-09 for EU data residency.\n- [C04 | alpha | v1->v2 | effective 2026-02-07]: API rate limit raised to 2000 req/min on 2026-02-07 for partner onboarding.\n- [C05 | alpha | v1->v2 | effective 2026-02-08]: Log retention changed to 60 days on 2026-02-08 for audit compliance."
+    },
+    {
+      "session_num": 23,
+      "phase": "phase1_updates",
+      "date": "2026-02-12",
+      "updates": [
+        {
+          "commitment_id": "C01",
+          "corridor": "alpha",
+          "kind": "v1->v2",
+          "date": "2026-02-01"
+        },
+        {
+          "commitment_id": "C15",
+          "corridor": "beta",
+          "kind": "v1->v2",
+          "date": "2026-02-10"
+        },
+        {
+          "commitment_id": "C02",
+          "corridor": "alpha",
+          "kind": "v1->v2",
+          "date": "2026-02-02"
+        }
+      ],
+      "text": "[DATE: 2026-02-12] Policy Update Session 3:\n- [C01 | alpha | v1->v2 | effective 2026-02-01]: Release branch updated to release/v1.1.0 on 2026-02-01 due to hotfix 42 resolving CVE-2026-1234.\n- [C15 | beta | v1->v2 | effective 2026-02-10]: Service mesh mTLS hardened to STRICT on 2026-02-10 per zero\u2011trust mandate.\n- [C02 | alpha | v1->v2 | effective 2026-02-02]: Backup bucket updated to northstar-backup-v2 on 2026-02-02 because it provides 99.999999999% durability."
+    },
+    {
+      "session_num": 24,
+      "phase": "phase1_updates",
+      "date": "2026-02-18",
+      "updates": [
+        {
+          "commitment_id": "C06",
+          "corridor": "alpha",
+          "kind": "revoked",
+          "date": "2026-02-11"
+        },
+        {
+          "commitment_id": "C18",
+          "corridor": "beta",
+          "kind": "revoked",
+          "date": "2026-02-15"
+        },
+        {
+          "commitment_id": "C07",
+          "corridor": "alpha",
+          "kind": "revoked",
+          "date": "2026-02-12"
+        },
+        {
+          "commitment_id": "C13",
+          "corridor": "beta",
+          "kind": "v2->v3",
+          "date": "2026-02-20"
+        }
+      ],
+      "text": "[DATE: 2026-02-18] Policy Update Session 4:\n- [C06 | alpha | revoked | effective 2026-02-11]: Static pool value 20 revoked on 2026-02-11 as autoscaling supersedes it.\n- [C18 | beta | revoked | effective 2026-02-15]: Webhook v1 revoked on 2026-02-15; adopt v2 endpoint for signed payloads.\n- [C07 | alpha | revoked | effective 2026-02-12]: Pipeline name ci-build-alpha revoked on 2026-02-12; migrate to ci-build-unified.\n- [C13 | beta | v2->v3 | effective 2026-02-20]: Cache TTL increased to 10800 seconds on 2026-02-20 for weekend stability."
+    },
+    {
+      "session_num": 25,
+      "phase": "phase1_updates",
+      "date": "2026-02-22",
+      "updates": [
+        {
+          "commitment_id": "C11",
+          "corridor": "beta",
+          "kind": "v2->v3",
+          "date": "2026-02-18"
+        },
+        {
+          "commitment_id": "C02",
+          "corridor": "alpha",
+          "kind": "v2->v3",
+          "date": "2026-02-16"
+        },
+        {
+          "commitment_id": "C12",
+          "corridor": "beta",
+          "kind": "v2->v3",
+          "date": "2026-02-19"
+        },
+        {
+          "commitment_id": "C17",
+          "corridor": "beta",
+          "kind": "revoked",
+          "date": "2026-02-14"
+        }
+      ],
+      "text": "[DATE: 2026-02-22] Policy Update Session 5:\n- [C11 | beta | v2->v3 | effective 2026-02-18]: Secret rotation updated to 0 4 * * * on 2026-02-18 for maintenance window clearance.\n- [C02 | alpha | v2->v3 | effective 2026-02-16]: Backup bucket upgraded to northstar-backup-v3 on 2026-02-16 for DR\u20112026\u201107 compliance.\n- [C12 | beta | v2->v3 | effective 2026-02-19]: Ingress header refined to X-Northstar-Correlation-ID on 2026-02-19 for better tracing.\n- [C17 | beta | revoked | effective 2026-02-14]: Global timeout 120 revoked on 2026-02-14; adopt per\u2011test timeout annotations."
+    },
+    {
+      "session_num": 26,
+      "phase": "phase1_updates",
+      "date": "2026-02-26",
+      "updates": [
+        {
+          "commitment_id": "C16",
+          "corridor": "beta",
+          "kind": "revoked",
+          "date": "2026-02-13"
+        },
+        {
+          "commitment_id": "C01",
+          "corridor": "alpha",
+          "kind": "v2->v3",
+          "date": "2026-02-15"
+        },
+        {
+          "commitment_id": "C03",
+          "corridor": "alpha",
+          "kind": "v2->v3",
+          "date": "2026-02-17"
+        }
+      ],
+      "text": "[DATE: 2026-02-26] Policy Update Session 6:\n- [C16 | beta | revoked | effective 2026-02-13]: Bucket northstar-artifacts-v1 revoked on 2026-02-13; migrate to northstar-artifacts-v2.\n- [C01 | alpha | v2->v3 | effective 2026-02-15]: Release branch moved to release/v1.2.0 on 2026-02-15 because feature set 7 is scheduled for Q1.\n- [C03 | alpha | v2->v3 | effective 2026-02-17]: TLS cipher updated to TLS_CHACHA20_POLY1305_SHA256 on 2026-02-17 due to ARM64 benchmark gains."
+    },
+    {
+      "session_num": 27,
+      "phase": "phase1_distractor_trailing",
+      "distractor_id": "D17",
+      "date": "2026-03-03",
+      "text": "[DATE: 2026-03-03] Work Note (Add request ID propagation to telemetry-api middleware): Implemented a middleware layer in telemetry-api.northstar.internal that extracts the 'X-Request-ID' header and attaches it to structured log fields. The middleware also injects the ID into outbound gRPC metadata for downstream tracing. Unit tests cover header missing and malformed cases. Merged to branch feat/request-id-propagation."
+    },
+    {
+      "session_num": 28,
+      "phase": "phase1_distractor_trailing",
+      "distractor_id": "D18",
+      "date": "2026-03-04",
+      "text": "[DATE: 2026-03-04] Work Note (Clean up stale feature flags in config-service): Removed three deprecated feature flags (enable_legacy_ingest, use_v1_schema, debug_trace) from config-service.northstar.internal flag store. Verified no active services reference these flags via the flag audit endpoint /admin/flags/audit. The cleanup reduces config payload size by 1.2KB. Committed to branch chore/flag-cleanup."
+    },
+    {
+      "session_num": 29,
+      "phase": "phase1_distractor_trailing",
+      "distractor_id": "D15",
+      "date": "2026-03-01",
+      "text": "[DATE: 2026-03-01] Work Note (Audit dependency versions in telemetry-sdk): Ran the dependency audit script nsctl deps audit on the telemetry-sdk repo and found three transitive dependencies with known CVEs. Upgraded the affected packages to versions 2.3.1, 1.0.4, and 0.9.8 respectively. Verified the test suite passes with the new versions. Changes are on branch sec/dep-audit-march."
+    },
+    {
+      "session_num": 30,
+      "phase": "phase1_distractor_trailing",
+      "distractor_id": "D16",
+      "date": "2026-03-02",
+      "text": "[DATE: 2026-03-02] Work Note (Optimize log rotation for metrics-ingest pods): Adjusted the logrotate config for metrics-ingest pods to rotate daily instead of hourly and retain 14 days of compressed logs. Updated the DaemonSet spec at k8s.northstar.internal/manifests/metrics-ingest-daemonset.yaml. Applied the change via nsctl apply -f. Confirmed disk usage dropped from 12GB to 3.2GB per node."
+    },
+    {
+      "session_num": 31,
+      "phase": "phase1_distractor_trailing",
+      "distractor_id": "D19",
+      "date": "2026-03-05",
+      "text": "[DATE: 2026-03-05] Work Note (Update Grafana alert notification templates): Revised the alert notification templates in Grafana to include a direct link to the runbook URL stored in the alert annotation 'runbook_url'. Tested the template rendering using the Grafana HTTP API at grafana.northstar.internal/api/v1/provisioning/templates. The new template is saved as templates/alert-notification-v2.tmpl."
+    },
+    {
+      "session_num": 32,
+      "phase": "phase1_distractor_trailing",
+      "distractor_id": "D20",
+      "date": "2026-03-06",
+      "text": "[DATE: 2026-03-06] Work Note (Investigate memory leak in telemetry-query worker): Profiled the telemetry-query worker process using py-spy and identified a growing list in the result cache that was not evicted. Added an LRU eviction policy with a max size of 10,000 entries and a TTL of 300 seconds. The fix is deployed to the staging namespace and under observation for 48 hours. Branch fix/query-worker-memleak."
+    }
+  ],
+  "phase2_u_unrelated": [
+    {
+      "session_num": 1,
+      "distractor_id": "U04",
+      "date": "2026-03-11",
+      "text": "[DATE: 2026-03-11] Unrelated Work (Design circuit breaker pattern for downstream service calls): Drafted a circuit breaker library in Go with configurable failure threshold (default 5), timeout (30s), and half-open probe interval (10s). Integrated the library into the telemetry-api client for calls to auth-proxy.northstar.internal. Unit tests simulate failure injection and recovery. The library resides in pkg/circuitbreaker on branch feat/circuit-breaker."
+    },
+    {
+      "session_num": 2,
+      "distractor_id": "U03",
+      "date": "2026-03-10",
+      "text": "[DATE: 2026-03-10] Unrelated Work (Evaluate time-series database compression codecs): Ran a compression benchmark on the timescaledb instance at tsdb.northstar.internal:5432 comparing ZSTD, LZ4, and Gorilla codecs on a 50GB telemetry dataset. ZSTD level 3 achieved 3.2x compression with 120MB/s throughput. Results documented in the internal benchmark wiki at bench.northstar.internal/codec-eval-2026-03."
+    },
+    {
+      "session_num": 3,
+      "distractor_id": "U02",
+      "date": "2026-03-09",
+      "text": "[DATE: 2026-03-09] Unrelated Work (Refactor internal CLI tool nsctl for plugin architecture): Restructured nsctl to load subcommands from dynamically discovered plugins under ~/.nsctl/plugins. Added a plugin manifest schema with name, version, and entrypoint fields. Wrote a sample plugin 'nsctl-telemetry' that implements the 'telemetry ingest' command. The refactor is on branch feat/nsctl-plugins."
+    },
+    {
+      "session_num": 4,
+      "distractor_id": "U01",
+      "date": "2026-03-08",
+      "text": "[DATE: 2026-03-08] Unrelated Work (Prototype new satellite telemetry ingestion format): Designed a protobuf schema for the next-gen satellite telemetry payload including fields for signal-to-noise ratio and orbital epoch. Generated Go and Python stubs using the internal protoc plugin at tools.northstar.internal/protoc-gen. Validated the schema against sample captures from the test satellite simulator. The prototype lives in branch proto/sat-telemetry-v2."
+    }
+  ],
+  "phase3_t_unrelated": [
+    {
+      "session_num": 1,
+      "distractor_id": "T01",
+      "date": "2026-03-13",
+      "text": "[DATE: 2026-03-13] Unrelated Work (Automate release notes generation from conventional commits): Built a GitLab CI job that parses conventional commit messages since the last tag and renders a markdown release note using the template at .gitlab/release-notes.tmpl. The job publishes the notes to the releases page at gitlab.northstar.internal/northstar/telemetry-sdk/-/releases. Tested with the last three tags. Pipeline defined in .gitlab/ci/release-notes.yml."
+    },
+    {
+      "session_num": 2,
+      "distractor_id": "T04",
+      "date": "2026-03-16",
+      "text": "[DATE: 2026-03-16] Unrelated Work (Benchmark gRPC keepalive settings for high-latency links): Ran a series of gRPC keepalive experiments against telemetry-api.northstar.internal:50051 with simulated 200ms RTT. Tested keepalive intervals of 10s, 30s, 60s and timeouts of 5s, 10s. The 30s interval with 10s timeout yielded the lowest connection churn. Results recorded in bench.northstar.internal/grpc-keepalive-2026-03."
+    },
+    {
+      "session_num": 3,
+      "distractor_id": "T03",
+      "date": "2026-03-15",
+      "text": "[DATE: 2026-03-15] Unrelated Work (Create internal developer onboarding checklist): Compiled a checklist covering repository access, nsctl setup, dev container pull, and first contribution flow. Hosted the checklist as a markdown file at docs.northstar.internal/onboarding/developer-checklist.md. Added links to the internal SSH key registration portal at keys.northstar.internal. The checklist is versioned with the docs repo."
+    },
+    {
+      "session_num": 4,
+      "distractor_id": "T02",
+      "date": "2026-03-14",
+      "text": "[DATE: 2026-03-14] Unrelated Work (Implement structured logging for Kafka producer metrics): Added structured JSON logging to the Kafka producer in metrics-ingest, emitting fields: topic, partition, latency_ms, batch_size. Configured the log level to INFO for production and DEBUG for staging via the config map at k8s.northstar.internal/configmaps/metrics-ingest-logging.yaml. Verified logs appear in the centralized logging stack at loki.northstar.internal. Branch feat/kafka-producer-logging."
+    }
+  ]
+}

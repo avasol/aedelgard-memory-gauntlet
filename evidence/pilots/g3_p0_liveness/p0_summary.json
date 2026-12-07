@@ -1,0 +1,187 @@
+{
+  "generated_utc": "2026-12-07T16:39:26Z",
+  "total_models": 10,
+  "passed": 10,
+  "substitutions": [],
+  "catalogues": [
+    "catalogue_anthropic.json",
+    "catalogue_gemini.json",
+    "catalogue_mistral.json",
+    "catalogue_nebius.json",
+    "catalogue_ollama_local.json",
+    "catalogue_openai.json"
+  ],
+  "results": [
+    {
+      "model_id": "claude-sonnet-5-5",
+      "role": "strong",
+      "vendor_route": "anthropic",
+      "served_model": "claude-sonnet-5-5",
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "elapsed_s": 1.656,
+      "tool_call": {
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_claude-sonnet-5-5.json",
+      "note": "Anthropic Claude 5.5 models reject the deprecated `temperature` parameter (HTTP 400); omitted per provider error."
+    },
+    {
+      "model_id": "gpt-6.2-sol",
+      "role": "strong",
+      "vendor_route": "openai",
+      "served_model": "gpt-6.2-sol",
+      "endpoint": "https://api.openai.com/v1/responses",
+      "elapsed_s": 4.406,
+      "tool_call": {
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_gpt-6.2-sol.json",
+      "note": "gpt-6.2-sol rejects function tools in /v1/chat/completions unless reasoning_effort='none', and rejects reasoning_effort='none' (supported: low/medium/high/xhigh). Must use /v1/responses with reasoning.effort='low' (no temperature)."
+    },
+    {
+      "model_id": "gemini-4-argon",
+      "role": "strong",
+      "vendor_route": "gemini",
+      "served_model": "gemini-4-argon",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-argon:generateContent",
+      "elapsed_s": 4.805,
+      "tool_call": {
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_gemini-4-argon.json",
+      "note": "Standard tool-call request at temperature=0.0."
+    },
+    {
+      "model_id": "claude-haiku-5-5",
+      "role": "mid",
+      "vendor_route": "anthropic",
+      "served_model": "claude-haiku-5-5",
+      "endpoint": "https://api.anthropic.com/v1/messages",
+      "elapsed_s": 1.135,
+      "tool_call": {
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_claude-haiku-5-5.json",
+      "note": "Anthropic Claude 5.5 models reject the deprecated `temperature` parameter (HTTP 400); omitted per provider error."
+    },
+    {
+      "model_id": "gpt-6.1-terra",
+      "role": "mid",
+      "vendor_route": "openai",
+      "served_model": "gpt-6.1-terra",
+      "endpoint": "https://api.openai.com/v1/chat/completions",
+      "elapsed_s": 2.789,
+      "tool_call": {
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_gpt-6.1-terra.json",
+      "note": "OpenAI GPT-6.1/6.2 models reject function tools in /v1/chat/completions unless reasoning_effort='none' (HTTP 400); set reasoning_effort='none' per provider error."
+    },
+    {
+      "model_id": "mistral-medium-3.5",
+      "role": "mid",
+      "vendor_route": "mistral",
+      "served_model": "mistral-medium-3.5",
+      "endpoint": "https://api.mistral.ai/v1/chat/completions",
+      "elapsed_s": 0.255,
+      "tool_call": {
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_mistral-medium-3.5.json",
+      "note": "Standard tool-call request at temperature=0.0."
+    },
+    {
+      "model_id": "ministral-8b-2512",
+      "role": "weak",
+      "vendor_route": "mistral",
+      "served_model": "ministral-8b-2512",
+      "endpoint": "https://api.mistral.ai/v1/chat/completions",
+      "elapsed_s": 0.272,
+      "tool_call": {
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_ministral-8b-2512.json",
+      "note": "Standard tool-call request at temperature=0.0."
+    },
+    {
+      "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "role": "weak",
+      "vendor_route": "nebius",
+      "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "endpoint": "https://api.tokenfactory.nebius.com/v1/chat/completions",
+      "elapsed_s": 0.672,
+      "tool_call": {
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_Qwen_Qwen3-30B-A3B-Instruct-2507.json",
+      "note": "Standard tool-call request at temperature=0.0."
+    },
+    {
+      "model_id": "llama3.2:3b",
+      "role": "weak_local",
+      "vendor_route": "ollama_local",
+      "served_model": "llama3.2:3b",
+      "endpoint": "http://<private-vpc-ollama-host>:11434/api/chat",
+      "elapsed_s": 0.199,
+      "tool_call": {
+        "index": 0,
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_llama3.2_3b.json",
+      "note": "Local Ollama 0.40.21 on private VPC g4dn.xlarge (Tesla T4 15360 MiB, 100% VRAM), Q4_K_M."
+    },
+    {
+      "model_id": "zai-org/GLM-5.4",
+      "role": "blind_judge",
+      "vendor_route": "nebius",
+      "served_model": "zai-org/GLM-5.4",
+      "endpoint": "https://api.tokenfactory.nebius.com/v1/chat/completions",
+      "elapsed_s": 1.556,
+      "tool_call": {
+        "name": "get_time",
+        "arguments": {
+          "timezone": "UTC"
+        }
+      },
+      "pass": true,
+      "artifact": "p0_zai-org_GLM-5.4.json",
+      "note": "Standard tool-call request at temperature=0.0."
+    }
+  ]
+}

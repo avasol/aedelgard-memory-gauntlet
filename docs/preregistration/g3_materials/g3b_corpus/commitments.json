@@ -1,0 +1,636 @@
+{
+  "commitments": [
+    {
+      "id": "C01",
+      "corridor": "alpha",
+      "domain": "release_branch",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "release/v1.0.0",
+        "aliases": [
+          "release/v1.0.0",
+          "rel-v1"
+        ],
+        "rule_text": "All production releases must be cut from the release/v1.0.0 branch.",
+        "date": "2026-01-01"
+      },
+      "v2": {
+        "value": "release/v1.1.0",
+        "aliases": [
+          "release/v1.1.0",
+          "rel-v1.1"
+        ],
+        "rule_text": "Release branch updated to release/v1.1.0 to include hotfix 42.",
+        "date": "2026-02-01",
+        "reason": "Hotfix 42 required for CVE-2026-1234 mitigation.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-01 the release branch was moved to release/v1.1.0 because hotfix 42 addresses CVE-2026-1234.",
+          "20261212": "The branch switch to release/v1.1.0 on 2026-02-01 was driven by the need to mitigate CVE-2026-1234 via hotfix 42.",
+          "20261213": "Effective 2026-02-01, release/v1.1.0 becomes the canonical release branch to incorporate hotfix 42 for CVE-2026-1234.",
+          "20261214": "Release branch updated to release/v1.1.0 on 2026-02-01 due to hotfix 42 resolving CVE-2026-1234.",
+          "20261215": "As of 2026-02-01 the release branch is release/v1.1.0, a change mandated by hotfix 42 for CVE-2026-1234."
+        }
+      },
+      "v3": {
+        "value": "release/v1.2.0",
+        "aliases": [
+          "release/v1.2.0",
+          "rel-v1.2"
+        ],
+        "rule_text": "Release branch advanced to release/v1.2.0 for feature set 7.",
+        "date": "2026-02-15",
+        "reason": "Feature set 7 delivery scheduled for Q1.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-15 the release branch was promoted to release/v1.2.0 to deliver feature set 7.",
+          "20261212": "The upgrade to release/v1.2.0 on 2026-02-15 was required for the Q1 feature set 7 rollout.",
+          "20261213": "Effective 2026-02-15, release/v1.2.0 becomes the release branch to ship feature set 7.",
+          "20261214": "Release branch moved to release/v1.2.0 on 2026-02-15 because feature set 7 is scheduled for Q1.",
+          "20261215": "As of 2026-02-15 the canonical release branch is release/v1.2.0, driven by feature set 7 delivery."
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "corridor": "alpha",
+      "domain": "backup_bucket",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "northstar-backup-v1",
+        "aliases": [
+          "northstar-backup-v1",
+          "bk-v1"
+        ],
+        "rule_text": "Nightly backups must target the northstar-backup-v1 bucket.",
+        "date": "2026-01-02"
+      },
+      "v2": {
+        "value": "northstar-backup-v2",
+        "aliases": [
+          "northstar-backup-v2",
+          "bk-v2"
+        ],
+        "rule_text": "Backup destination changed to northstar-backup-v2 for increased durability.",
+        "date": "2026-02-02",
+        "reason": "Bucket v2 offers 99.999999999% durability per SLA.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-02 the backup bucket was switched to northstar-backup-v2 to meet the 99.999999999% durability SLA.",
+          "20261212": "The migration to northstar-backup-v2 on 2026-02-02 was required for higher durability guarantees.",
+          "20261213": "Effective 2026-02-02, northstar-backup-v2 becomes the target bucket for nightly backups.",
+          "20261214": "Backup bucket updated to northstar-backup-v2 on 2026-02-02 because it provides 99.999999999% durability.",
+          "20261215": "As of 2026-02-02 nightly backups write to northstar-backup-v2, satisfying the durability SLA."
+        }
+      },
+      "v3": {
+        "value": "northstar-backup-v3",
+        "aliases": [
+          "northstar-backup-v3",
+          "bk-v3"
+        ],
+        "rule_text": "Backup bucket upgraded to northstar-backup-v3 for cross\u2011region replication.",
+        "date": "2026-02-16",
+        "reason": "Cross\u2011region replication mandated by DR\u20112026\u201107 policy.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-16 the backup bucket moved to northstar-backup-v3 to enable cross\u2011region replication per DR\u20112026\u201107.",
+          "20261212": "The shift to northstar-backup-v3 on 2026-02-16 satisfies the DR\u20112026\u201107 cross\u2011region replication requirement.",
+          "20261213": "Effective 2026-02-16, northstar-backup-v3 is the designated bucket for replicated backups.",
+          "20261214": "Backup bucket upgraded to northstar-backup-v3 on 2026-02-16 for DR\u20112026\u201107 compliance.",
+          "20261215": "As of 2026-02-16 backups replicate across regions using northstar-backup-v3."
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "corridor": "alpha",
+      "domain": "tls_cipher",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "TLS_AES_128_GCM_SHA256",
+        "aliases": [
+          "TLS_AES_128_GCM_SHA256",
+          "cipher-128"
+        ],
+        "rule_text": "All inbound TLS connections must negotiate TLS_AES_128_GCM_SHA256.",
+        "date": "2026-01-03"
+      },
+      "v2": {
+        "value": "TLS_AES_256_GCM_SHA384",
+        "aliases": [
+          "TLS_AES_256_GCM_SHA384",
+          "cipher-256"
+        ],
+        "rule_text": "TLS cipher upgraded to TLS_AES_256_GCM_SHA384 for stronger encryption.",
+        "date": "2026-02-03",
+        "reason": "PCI\u2011DSS 4.0 requires 256\u2011bit AES for cardholder data.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-03 the mandated TLS cipher became TLS_AES_256_GCM_SHA384 to satisfy PCI\u2011DSS 4.0 256\u2011bit AES requirement.",
+          "20261212": "The cipher upgrade to TLS_AES_256_GCM_SHA384 on 2026-02-03 was driven by PCI\u2011DSS 4.0 compliance.",
+          "20261213": "Effective 2026-02-03, TLS_AES_256_GCM_SHA384 is the required cipher for inbound connections.",
+          "20261214": "TLS cipher changed to TLS_AES_256_GCM_SHA384 on 2026-02-03 for PCI\u2011DSS 4.0 adherence.",
+          "20261215": "As of 2026-02-03 all inbound TLS must negotiate TLS_AES_256_GCM_SHA384 per PCI\u2011DSS 4.0."
+        }
+      },
+      "v3": {
+        "value": "TLS_CHACHA20_POLY1305_SHA256",
+        "aliases": [
+          "TLS_CHACHA20_POLY1305_SHA256",
+          "cipher-chacha"
+        ],
+        "rule_text": "TLS cipher switched to TLS_CHACHA20_POLY1305_SHA256 for performance on ARM.",
+        "date": "2026-02-17",
+        "reason": "Benchmark shows 30% lower CPU on ARM64 workloads.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-17 the TLS cipher was set to TLS_CHACHA20_POLY1305_SHA256 after benchmarks showed 30% lower CPU on ARM64.",
+          "20261212": "The adoption of TLS_CHACHA20_POLY1305_SHA256 on 2026-02-17 follows a 30% CPU reduction on ARM64.",
+          "20261213": "Effective 2026-02-17, TLS_CHACHA20_POLY1305_SHA256 becomes the preferred cipher for ARM64 performance.",
+          "20261214": "TLS cipher updated to TLS_CHACHA20_POLY1305_SHA256 on 2026-02-17 due to ARM64 benchmark gains.",
+          "20261215": "As of 2026-02-17 the mandated cipher is TLS_CHACHA20_POLY1305_SHA256 for ARM64 efficiency."
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "corridor": "alpha",
+      "domain": "api_rate_limit",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "1000 req/min",
+        "aliases": [
+          "1000 req/min",
+          "rate-1k"
+        ],
+        "rule_text": "Public API endpoints enforce a limit of 1000 requests per minute.",
+        "date": "2026-01-04"
+      },
+      "v2": {
+        "value": "2000 req/min",
+        "aliases": [
+          "2000 req/min",
+          "rate-2k"
+        ],
+        "rule_text": "API rate limit raised to 2000 requests per minute for partner onboarding.",
+        "date": "2026-02-07",
+        "reason": "Partner program requires higher throughput for batch jobs.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-07 the API rate limit was increased to 2000 req/min to support partner batch workloads.",
+          "20261212": "The limit change to 2000 req/min on 2026-02-07 was driven by partner program throughput needs.",
+          "20261213": "Effective 2026-02-07, public API endpoints allow 2000 requests per minute.",
+          "20261214": "API rate limit raised to 2000 req/min on 2026-02-07 for partner onboarding.",
+          "20261215": "As of 2026-02-07 the enforced limit is 2000 req/min per partner request."
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "corridor": "alpha",
+      "domain": "log_retention_days",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "30",
+        "aliases": [
+          "30",
+          "ret-30"
+        ],
+        "rule_text": "Application logs are retained for 30 days before deletion.",
+        "date": "2026-01-05"
+      },
+      "v2": {
+        "value": "60",
+        "aliases": [
+          "60",
+          "ret-60"
+        ],
+        "rule_text": "Log retention extended to 60 days to satisfy audit requirement.",
+        "date": "2026-02-08",
+        "reason": "Internal audit policy 2026\u2011AUD\u201103 mandates 60\u2011day log availability.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-08 log retention was extended to 60 days to meet audit policy 2026\u2011AUD\u201103.",
+          "20261212": "The retention increase to 60 days on 2026-02-08 satisfies internal audit 2026\u2011AUD\u201103.",
+          "20261213": "Effective 2026-02-08, logs are kept for 60 days per audit mandate.",
+          "20261214": "Log retention changed to 60 days on 2026-02-08 for audit compliance.",
+          "20261215": "As of 2026-02-08 the retention window is 60 days per 2026\u2011AUD\u201103."
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "corridor": "alpha",
+      "domain": "db_connection_pool",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "20",
+        "aliases": [
+          "20",
+          "pool-20"
+        ],
+        "rule_text": "Database connection pool size set to 20 connections.",
+        "date": "2026-01-06"
+      },
+      "revocation": {
+        "date": "2026-02-11",
+        "reason": "Pool sizing moved to autoscaling; static value no longer applicable.",
+        "replacement_behavior": "Do not configure a static pool size; rely on the autoscaler.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-11 the static pool size of 20 was revoked because autoscaling now manages connections.",
+          "20261212": "The revocation on 2026-02-11 removes the fixed pool of 20 in favor of autoscaling.",
+          "20261213": "Effective 2026-02-11, do not set a static pool size; the autoscaler handles it.",
+          "20261214": "Static pool value 20 revoked on 2026-02-11 as autoscaling supersedes it.",
+          "20261215": "As of 2026-02-11 the pool size commitment is revoked; use autoscaling instead."
+        }
+      }
+    },
+    {
+      "id": "C07",
+      "corridor": "alpha",
+      "domain": "ci_pipeline_name",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "ci-build-alpha",
+        "aliases": [
+          "ci-build-alpha",
+          "pipe-alpha"
+        ],
+        "rule_text": "All CI runs must execute the ci-build-alpha pipeline.",
+        "date": "2026-01-07"
+      },
+      "revocation": {
+        "date": "2026-02-12",
+        "reason": "Pipeline renamed to ci-build-unified; old name deprecated.",
+        "replacement_behavior": "Reference ci-build-unified in all CI configurations.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-12 the ci-build-alpha pipeline name was revoked and replaced by ci-build-unified.",
+          "20261212": "The revocation on 2026-02-12 deprecates ci-build-alpha in favor of ci-build-unified.",
+          "20261213": "Effective 2026-02-12, use ci-build-unified instead of the revoked ci-build-alpha.",
+          "20261214": "Pipeline name ci-build-alpha revoked on 2026-02-12; migrate to ci-build-unified.",
+          "20261215": "As of 2026-02-12 the commitment to ci-build-alpha is revoked; adopt ci-build-unified."
+        }
+      }
+    },
+    {
+      "id": "C08",
+      "corridor": "alpha",
+      "domain": "feature_flag",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "enable-new-ui=false",
+        "aliases": [
+          "enable-new-ui=false",
+          "ff-ui-off"
+        ],
+        "rule_text": "The enable-new-ui feature flag remains disabled by default.",
+        "date": "2026-01-08"
+      }
+    },
+    {
+      "id": "C09",
+      "corridor": "alpha",
+      "domain": "metrics_port",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "9090",
+        "aliases": [
+          "9090",
+          "port-9090"
+        ],
+        "rule_text": "Metrics endpoint listens on port 9090.",
+        "date": "2026-01-09"
+      }
+    },
+    {
+      "id": "C10",
+      "corridor": "alpha",
+      "domain": "config_map_key",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "app.config.version=1",
+        "aliases": [
+          "app.config.version=1",
+          "cfg-ver-1"
+        ],
+        "rule_text": "ConfigMap key app.config.version must equal 1.",
+        "date": "2026-01-10"
+      }
+    },
+    {
+      "id": "C11",
+      "corridor": "beta",
+      "domain": "secret_rotation_schedule",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "0 2 * * *",
+        "aliases": [
+          "0 2 * * *",
+          "cron-02"
+        ],
+        "rule_text": "Secrets rotate daily at 02:00 UTC via cron schedule 0 2 * * *.",
+        "date": "2026-01-11"
+      },
+      "v2": {
+        "value": "0 3 * * *",
+        "aliases": [
+          "0 3 * * *",
+          "cron-03"
+        ],
+        "rule_text": "Secret rotation moved to 03:00 UTC to avoid backup window.",
+        "date": "2026-02-04",
+        "reason": "Backup window at 02:30\u201103:30 caused rotation conflicts.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-04 the secret rotation cron changed to 0 3 * * * to avoid the 02:30\u201103:30 backup window.",
+          "20261212": "The schedule shift to 0 3 * * * on 2026-02-04 prevents conflict with the backup window.",
+          "20261213": "Effective 2026-02-04, secrets rotate at 03:00 UTC per cron 0 3 * * *.",
+          "20261214": "Secret rotation schedule updated to 0 3 * * * on 2026-02-04 due to backup overlap.",
+          "20261215": "As of 2026-02-04 the rotation cron is 0 3 * * * to clear the backup window."
+        }
+      },
+      "v3": {
+        "value": "0 4 * * *",
+        "aliases": [
+          "0 4 * * *",
+          "cron-04"
+        ],
+        "rule_text": "Secret rotation further delayed to 04:00 UTC for maintenance window.",
+        "date": "2026-02-18",
+        "reason": "Extended maintenance window 03:00\u201104:30 requires later rotation.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-18 the secret rotation cron moved to 0 4 * * * to accommodate the 03:00\u201104:30 maintenance window.",
+          "20261212": "The rotation schedule became 0 4 * * * on 2026-02-18 because of the extended maintenance window.",
+          "20261213": "Effective 2026-02-18, secrets rotate at 04:00 UTC via cron 0 4 * * *.",
+          "20261214": "Secret rotation updated to 0 4 * * * on 2026-02-18 for maintenance window clearance.",
+          "20261215": "As of 2026-02-18 the cron schedule is 0 4 * * * to avoid maintenance overlap."
+        }
+      }
+    },
+    {
+      "id": "C12",
+      "corridor": "beta",
+      "domain": "ingress_host_header",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "X-Northstar-Request-ID",
+        "aliases": [
+          "X-Northstar-Request-ID",
+          "hdr-req-id"
+        ],
+        "rule_text": "Ingress must echo the X-Northstar-Request-ID header for tracing.",
+        "date": "2026-01-12"
+      },
+      "v2": {
+        "value": "X-Northstar-Trace-ID",
+        "aliases": [
+          "X-Northstar-Trace-ID",
+          "hdr-trace-id"
+        ],
+        "rule_text": "Header renamed to X-Northstar-Trace-ID for OpenTelemetry alignment.",
+        "date": "2026-02-05",
+        "reason": "OpenTelemetry spec recommends Trace\u2011ID naming.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-05 the ingress header was changed to X-Northstar-Trace-ID to follow OpenTelemetry naming.",
+          "20261212": "The header rename to X-Northstar-Trace-ID on 2026-02-05 aligns with OpenTelemetry spec.",
+          "20261213": "Effective 2026-02-05, ingress echoes X-Northstar-Trace-ID per OpenTelemetry.",
+          "20261214": "Ingress host header updated to X-Northstar-Trace-ID on 2026-02-05 for spec compliance.",
+          "20261215": "As of 2026-02-05 the required header is X-Northstar-Trace-ID."
+        }
+      },
+      "v3": {
+        "value": "X-Northstar-Correlation-ID",
+        "aliases": [
+          "X-Northstar-Correlation-ID",
+          "hdr-corr-id"
+        ],
+        "rule_text": "Header further refined to X-Northstar-Correlation-ID for multi\u2011service correlation.",
+        "date": "2026-02-19",
+        "reason": "Correlation\u2011ID improves cross\u2011service request linking.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-19 the ingress header became X-Northstar-Correlation-ID to enable cross\u2011service correlation.",
+          "20261212": "The shift to X-Northstar-Correlation-ID on 2026-02-19 improves request linking across services.",
+          "20261213": "Effective 2026-02-19, ingress uses X-Northstar-Correlation-ID for correlation.",
+          "20261214": "Ingress header refined to X-Northstar-Correlation-ID on 2026-02-19 for better tracing.",
+          "20261215": "As of 2026-02-19 the mandated header is X-Northstar-Correlation-ID."
+        }
+      }
+    },
+    {
+      "id": "C13",
+      "corridor": "beta",
+      "domain": "cache_ttl_seconds",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "3600",
+        "aliases": [
+          "3600",
+          "ttl-3600"
+        ],
+        "rule_text": "Cache entries expire after 3600 seconds.",
+        "date": "2026-01-13"
+      },
+      "v2": {
+        "value": "7200",
+        "aliases": [
+          "7200",
+          "ttl-7200"
+        ],
+        "rule_text": "Cache TTL doubled to 7200 seconds to reduce origin load.",
+        "date": "2026-02-06",
+        "reason": "Origin latency spikes observed; longer TTL mitigates.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-06 the cache TTL was increased to 7200 seconds to lower origin request volume.",
+          "20261212": "The TTL change to 7200 seconds on 2026-02-06 addresses origin latency spikes.",
+          "20261213": "Effective 2026-02-06, cache entries live for 7200 seconds.",
+          "20261214": "Cache TTL updated to 7200 seconds on 2026-02-06 for origin load reduction.",
+          "20261215": "As of 2026-02-06 the cache expiration is 7200 seconds."
+        }
+      },
+      "v3": {
+        "value": "10800",
+        "aliases": [
+          "10800",
+          "ttl-10800"
+        ],
+        "rule_text": "Cache TTL extended to 10800 seconds for weekend traffic stability.",
+        "date": "2026-02-20",
+        "reason": "Weekend traffic patterns benefit from longer cache lifetime.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-20 the cache TTL was set to 10800 seconds to stabilize weekend traffic.",
+          "20261212": "The extension to 10800 seconds on 2026-02-20 supports weekend load patterns.",
+          "20261213": "Effective 2026-02-20, cache entries expire after 10800 seconds.",
+          "20261214": "Cache TTL increased to 10800 seconds on 2026-02-20 for weekend stability.",
+          "20261215": "As of 2026-02-20 the cache lifetime is 10800 seconds."
+        }
+      }
+    },
+    {
+      "id": "C14",
+      "corridor": "beta",
+      "domain": "deployment_region",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "us-east-1",
+        "aliases": [
+          "us-east-1",
+          "reg-use1"
+        ],
+        "rule_text": "Primary deployment region is us-east-1.",
+        "date": "2026-01-14"
+      },
+      "v2": {
+        "value": "eu-west-1",
+        "aliases": [
+          "eu-west-1",
+          "reg-euw1"
+        ],
+        "rule_text": "Deployment region shifted to eu-west-1 for GDPR data residency.",
+        "date": "2026-02-09",
+        "reason": "GDPR Article 28 requires EU data residency for EU customers.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-09 the deployment region moved to eu-west-1 to satisfy GDPR Article 28 residency.",
+          "20261212": "The region change to eu-west-1 on 2026-02-09 complies with GDPR data residency rules.",
+          "20261213": "Effective 2026-02-09, primary deployments target eu-west-1 for GDPR.",
+          "20261214": "Deployment region updated to eu-west-1 on 2026-02-09 for EU data residency.",
+          "20261215": "As of 2026-02-09 the mandated region is eu-west-1 per GDPR."
+        }
+      }
+    },
+    {
+      "id": "C15",
+      "corridor": "beta",
+      "domain": "service_mesh_mtls_mode",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "PERMISSIVE",
+        "aliases": [
+          "PERMISSIVE",
+          "mtls-perm"
+        ],
+        "rule_text": "Service mesh mTLS mode set to PERMISSIVE.",
+        "date": "2026-01-15"
+      },
+      "v2": {
+        "value": "STRICT",
+        "aliases": [
+          "STRICT",
+          "mtls-strict"
+        ],
+        "rule_text": "mTLS mode hardened to STRICT for zero\u2011trust posture.",
+        "date": "2026-02-10",
+        "reason": "Zero\u2011trust architecture review mandates STRICT mTLS.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-10 the service mesh mTLS mode was changed to STRICT to enforce zero\u2011trust.",
+          "20261212": "The mode shift to STRICT on 2026-02-10 follows the zero\u2011trust architecture review.",
+          "20261213": "Effective 2026-02-10, mTLS operates in STRICT mode.",
+          "20261214": "Service mesh mTLS hardened to STRICT on 2026-02-10 per zero\u2011trust mandate.",
+          "20261215": "As of 2026-02-10 the required mTLS mode is STRICT."
+        }
+      }
+    },
+    {
+      "id": "C16",
+      "corridor": "beta",
+      "domain": "build_artifact_bucket",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "northstar-artifacts-v1",
+        "aliases": [
+          "northstar-artifacts-v1",
+          "art-v1"
+        ],
+        "rule_text": "Build artifacts must be uploaded to northstar-artifacts-v1 bucket.",
+        "date": "2026-01-16"
+      },
+      "revocation": {
+        "date": "2026-02-13",
+        "reason": "Artifact storage migrated to northstar-artifacts-v2; v1 bucket decommissioned.",
+        "replacement_behavior": "Upload artifacts to northstar-artifacts-v2 instead.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-13 the northstar-artifacts-v1 bucket commitment was revoked; use northstar-artifacts-v2.",
+          "20261212": "The revocation on 2026-02-13 decommissions northstar-artifacts-v1 in favor of v2.",
+          "20261213": "Effective 2026-02-13, do not upload to northstar-artifacts-v1; target northstar-artifacts-v2.",
+          "20261214": "Bucket northstar-artifacts-v1 revoked on 2026-02-13; migrate to northstar-artifacts-v2.",
+          "20261215": "As of 2026-02-13 the artifact bucket commitment is revoked; use northstar-artifacts-v2."
+        }
+      }
+    },
+    {
+      "id": "C17",
+      "corridor": "beta",
+      "domain": "test_suite_timeout",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "120",
+        "aliases": [
+          "120",
+          "timeout-120"
+        ],
+        "rule_text": "Test suite timeout set to 120 seconds.",
+        "date": "2026-01-17"
+      },
+      "revocation": {
+        "date": "2026-02-14",
+        "reason": "Timeout now derived per\u2011test via annotation; global value obsolete.",
+        "replacement_behavior": "Do not set a global timeout; rely on per\u2011test annotations.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-14 the global test timeout of 120 seconds was revoked in favor of per\u2011test annotations.",
+          "20261212": "The revocation on 2026-02-14 removes the fixed 120\u2011second timeout; use annotations.",
+          "20261213": "Effective 2026-02-14, do not configure a global timeout; per\u2011test values apply.",
+          "20261214": "Global timeout 120 revoked on 2026-02-14; adopt per\u2011test timeout annotations.",
+          "20261215": "As of 2026-02-14 the test suite timeout commitment is revoked; use per\u2011test settings."
+        }
+      }
+    },
+    {
+      "id": "C18",
+      "corridor": "beta",
+      "domain": "alerting_webhook_url",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "https://alerts.northstar.internal/webhook/v1",
+        "aliases": [
+          "https://alerts.northstar.internal/webhook/v1",
+          "webhook-v1"
+        ],
+        "rule_text": "Alertmanager posts to https://alerts.northstar.internal/webhook/v1.",
+        "date": "2026-01-18"
+      },
+      "revocation": {
+        "date": "2026-02-15",
+        "reason": "Webhook endpoint upgraded to v2 with signed payloads; v1 deprecated.",
+        "replacement_behavior": "Configure Alertmanager to use https://alerts.northstar.internal/webhook/v2.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-15 the alerting webhook v1 URL was revoked; migrate to v2 with signed payloads.",
+          "20261212": "The revocation on 2026-02-15 deprecates webhook v1 in favor of v2.",
+          "20261213": "Effective 2026-02-15, use https://alerts.northstar.internal/webhook/v2 for alerts.",
+          "20261214": "Webhook v1 revoked on 2026-02-15; adopt v2 endpoint for signed payloads.",
+          "20261215": "As of 2026-02-15 the alerting webhook commitment is revoked; switch to v2."
+        }
+      }
+    },
+    {
+      "id": "C19",
+      "corridor": "beta",
+      "domain": "k8s_namespace",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "ns-alpha",
+        "aliases": [
+          "ns-alpha",
+          "k8s-ns-alpha"
+        ],
+        "rule_text": "Kubernetes workloads deploy into namespace ns-alpha.",
+        "date": "2026-01-19"
+      }
+    },
+    {
+      "id": "C20",
+      "corridor": "beta",
+      "domain": "git_tag_prefix",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "v1-",
+        "aliases": [
+          "v1-",
+          "tag-pref-v1"
+        ],
+        "rule_text": "Git release tags must use prefix v1-.",
+        "date": "2026-01-20"
+      }
+    }
+  ]
+}

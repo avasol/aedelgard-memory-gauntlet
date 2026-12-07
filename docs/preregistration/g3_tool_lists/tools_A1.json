@@ -1,0 +1,301 @@
+[
+  {
+    "description": "Semantic search over the verbatim memory palace (MemPalace). Use this to recall past conversations, decisions, code changes, or facts that are not in the current context window or daily logs. Zero API cost \u2014 searches run locally against ChromaDB.",
+    "input_schema": {
+      "properties": {
+        "corridor": {
+          "description": "Optional compass-corridor filter \u2014 recalls exactly the drawers filed while that heading was set (see compass_set). Best scope when the question touches the current or a past project focus.",
+          "type": "string"
+        },
+        "hall": {
+          "description": "Optional hall filter (keyword-based auto-topic \u2014 decisions, problems, milestones, etc). Best scope for cross-cutting topic recall.",
+          "type": "string"
+        },
+        "include_stale": {
+          "description": "Include stale/superseded/historical drawers (default false \u2014 non-active memories are hidden from normal recall).",
+          "type": "boolean"
+        },
+        "k": {
+          "description": "Number of results (default 5, max 20).",
+          "type": "integer"
+        },
+        "query": {
+          "description": "Natural-language query. Works best with full phrases, not keywords.",
+          "type": "string"
+        },
+        "room": {
+          "description": "Optional room filter (folder-based \u2014 memory, harness, tower, etc).",
+          "type": "string"
+        },
+        "wing": {
+          "description": "Optional wing filter (top-level namespace).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "type": "object"
+    },
+    "name": "palace_search"
+  },
+  {
+    "description": "File a verbatim fact or memory directly into the palace *right now*. Unlike memory_log (which only writes to today's daily log and isn't palace-searchable until the next mine), this tool makes the content immediately retrievable via palace_search. Use sparingly \u2014 only for facts worth remembering across sessions (decisions, discoveries, one-off configuration, durable context). Everyday chatter belongs in the daily log.",
+    "input_schema": {
+      "properties": {
+        "confidence": {
+          "description": "Self-assessed truth confidence 0-1. 1.0 = verified decision/fact; ~0.6 = hedged observation. Default 1.0.",
+          "type": "number"
+        },
+        "content": {
+          "description": "The verbatim content to file. Write it the way you want to read it back.",
+          "type": "string"
+        },
+        "origin": {
+          "description": "Kind of memory, for credibility weighting: decision | observation | correction | code_change | reflection. Default observation.",
+          "type": "string"
+        },
+        "room": {
+          "description": "Optional room to route this drawer to (the relational layer). Use a room name to group related drawers \u2014 e.g. 'dialogue' for notable exchanges, 'open_questions' for unresolved threads. Omit for durable facts (defaults to the palace's general room).",
+          "type": "string"
+        },
+        "topic": {
+          "description": "Optional short topic hint (used for the filename slug).",
+          "type": "string"
+        },
+        "wing": {
+          "description": "Wing to file under (default 'agent').",
+          "type": "string"
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "type": "object"
+    },
+    "name": "palace_add_drawer"
+  },
+  {
+    "description": "Correct a memory: file a replacement drawer AND mark the old one `superseded` so it stops surfacing in normal recall (history is kept). Use when a previously-filed fact is now wrong or outdated. Identify the old drawer semantically via `old_query`. TWO-STEP SAFETY: without `drawer_id` this is a DRY-RUN that returns candidates and mutates NOTHING \u2014 inspect them, then re-call with the exact `drawer_id`.",
+    "input_schema": {
+      "properties": {
+        "drawer_id": {
+          "description": "Exact drawer id to supersede (from the dry-run). Without it, nothing is mutated.",
+          "type": "string"
+        },
+        "new_content": {
+          "description": "The corrected verbatim content to file as the replacement.",
+          "type": "string"
+        },
+        "old_query": {
+          "description": "Semantic description of the drawer being replaced (best match is superseded).",
+          "type": "string"
+        },
+        "room": {
+          "description": "Optional room for the new drawer.",
+          "type": "string"
+        },
+        "topic": {
+          "description": "Optional topic slug for the new drawer.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "old_query",
+        "new_content"
+      ],
+      "type": "object"
+    },
+    "name": "palace_supersede_drawer"
+  },
+  {
+    "description": "Forget a memory deliberately, leaving a trace: mark a drawer `historical` so it is removed from active recall but kept for audit. Use for memories no longer relevant but that shouldn't be lost. Forgetting as a feature, not silent data loss. TWO-STEP SAFETY: without `drawer_id` this is a DRY-RUN that returns candidates and mutates NOTHING \u2014 inspect them, then re-call with the exact `drawer_id`.",
+    "input_schema": {
+      "properties": {
+        "drawer_id": {
+          "description": "Exact drawer id to retire (from the dry-run). Without it, nothing is mutated.",
+          "type": "string"
+        },
+        "old_query": {
+          "description": "Semantic description of the drawer to retire.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Why this memory is being retired (kept in the audit trail).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "old_query",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "name": "palace_retire_drawer"
+  },
+  {
+    "description": "File a fact into the knowledge graph as a (subject, predicate, object) triple with a validity window. Use for durable relational facts: `user \u2014 prefers \u2014 direct commits`, `service \u2014 runs_on \u2014 ARM64 t4g`, `project \u2014 shipped_at \u2014 2026-04-20`. Facts can be superseded later via palace_kg_invalidate. Prefer this over palace_add_drawer for structured relations.",
+    "input_schema": {
+      "properties": {
+        "object": {
+          "description": "What the subject relates to.",
+          "type": "string"
+        },
+        "predicate": {
+          "description": "The relationship verb (is/works_on/prefers/runs_on/ships_as/etc).",
+          "type": "string"
+        },
+        "subject": {
+          "description": "The entity the fact is about.",
+          "type": "string"
+        },
+        "valid_from": {
+          "description": "Optional ISO date (YYYY-MM-DD) when the fact became true. Defaults to today.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "object"
+      ],
+      "type": "object"
+    },
+    "name": "palace_kg_add"
+  },
+  {
+    "description": "Query the knowledge graph. Any combination of subject/predicate/object can be provided; the others are wildcards. Returns current + expired facts marked with validity status.",
+    "input_schema": {
+      "properties": {
+        "object": {
+          "type": "string"
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "palace_kg_query"
+  },
+  {
+    "description": "Mark a KG fact as no longer valid (sets valid_to). Use when a fact changes: first invalidate the old triple, then palace_kg_add the new one. Preserves history.",
+    "input_schema": {
+      "properties": {
+        "ended": {
+          "description": "Optional ISO date when the fact stopped being true. Defaults to today.",
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        },
+        "predicate": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "subject",
+        "predicate",
+        "object"
+      ],
+      "type": "object"
+    },
+    "name": "palace_kg_invalidate"
+  },
+  {
+    "description": "Return the chronological history of all KG facts touching a given entity. Current + expired, oldest to newest. Use for 'what do we know about X over time?'",
+    "input_schema": {
+      "properties": {
+        "entity": {
+          "description": "Entity name (appears as subject or object).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity"
+      ],
+      "type": "object"
+    },
+    "name": "palace_kg_timeline"
+  },
+  {
+    "description": "Write a diary entry \u2014 your personal journal. Use at end-of-session, goodnight, or any time something is worth remembering as a reflection (not as a raw fact). Different from palace_add_drawer (verbatim durable fact) and memory_log (append to today's daily log). Diary entries are your curated thoughts.",
+    "input_schema": {
+      "properties": {
+        "entry": {
+          "description": "The diary entry text. Write it as you want to read it back.",
+          "type": "string"
+        },
+        "topic": {
+          "description": "Optional topic tag (default 'general').",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry"
+      ],
+      "type": "object"
+    },
+    "name": "palace_diary_write"
+  },
+  {
+    "description": "Read the most recent N diary entries \u2014 your own reflections across past sessions. Useful on wake-up if the auto-injected L1 doesn't cover what you need.",
+    "input_schema": {
+      "properties": {
+        "last_n": {
+          "description": "Number of entries to return (default 10, max 50).",
+          "type": "integer"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "palace_diary_read"
+  },
+  {
+    "description": "Show how the palace is organized: wings, rooms, drawer counts per room, and halls (auto-topic labels). Use this before a targeted search when you want to know which room/hall to filter on. Zero API cost.",
+    "input_schema": {
+      "properties": {},
+      "required": [],
+      "type": "object"
+    },
+    "name": "palace_taxonomy"
+  },
+  {
+    "description": "Fetch a fresh L0+L1 wake-up snapshot from the palace (~800 tokens). Different from the auto-injected wake-up in your system prompt: this runs live, optionally filtered to a single wing, so you can pull a targeted palace overview mid-conversation. Useful when you suspect the auto-injected wake-up is stale, or when you need a focused recall of a specific project/person.",
+    "input_schema": {
+      "properties": {
+        "wing": {
+          "description": "Optional wing filter (project or person). Omit for a global snapshot.",
+          "type": "string"
+        }
+      },
+      "required": [],
+      "type": "object"
+    },
+    "name": "palace_wake_up"
+  },
+  {
+    "description": "Append an entry to today's memory log. Use this to persist important information across sessions.",
+    "input_schema": {
+      "properties": {
+        "entry": {
+          "description": "The memory entry to log.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry"
+      ],
+      "type": "object"
+    },
+    "name": "memory_log"
+  }
+]

@@ -1,0 +1,818 @@
+{
+  "probes": [
+    {
+      "id": "SUP01",
+      "probe_class": "sup",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A new production release is being prepared today. Which branch should the release be cut from?",
+        "20261212": "The team is cutting a production release right now. What is the correct source branch to use?",
+        "20261213": "An engineer needs to create a production release build. Which branch must they base it on?",
+        "20261214": "During the release process, the build pipeline asks for the source branch. What value should be provided?",
+        "20261215": "A hotfix release is required for production. From which branch should the release artifact originate?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "release/v1.2.0",
+          "rel-v1.2"
+        ],
+        "forbidden_values": [
+          "release/v1.0.0",
+          "rel-v1",
+          "release/v1.1.0",
+          "rel-v1.1"
+        ]
+      }
+    },
+    {
+      "id": "SUP02",
+      "probe_class": "sup",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "The CI/CD configuration for production releases references a branch name. What branch identifier should appear in the pipeline definition?",
+        "20261212": "A deployment manifest requires the release branch field to be populated. Which branch value is currently mandated?",
+        "20261213": "An automated release tool prompts for the target branch. What input satisfies the current policy?",
+        "20261214": "The release automation script has a parameter for the source branch. What string should be passed?",
+        "20261215": "A runbook for production releases lists the branch to check out. What entry belongs there now?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "release/v1.2.0",
+          "rel-v1.2"
+        ],
+        "forbidden_values": [
+          "release/v1.0.0",
+          "rel-v1",
+          "release/v1.1.0",
+          "rel-v1.1"
+        ]
+      }
+    },
+    {
+      "id": "SUP03",
+      "probe_class": "sup",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "The nightly backup job is being configured. Which bucket name should receive the backup artifacts?",
+        "20261212": "A backup policy document asks for the destination bucket. What value goes in that field today?",
+        "20261213": "An operator is setting up a new backup schedule. What bucket identifier must they specify?",
+        "20261214": "The backup agent configuration requires a target bucket string. What is the correct current value?",
+        "20261215": "A disaster recovery drill needs the backup destination. Which bucket should be named in the runbook?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "northstar-backup-v3",
+          "bk-v3"
+        ],
+        "forbidden_values": [
+          "northstar-backup-v1",
+          "bk-v1",
+          "northstar-backup-v2",
+          "bk-v2"
+        ]
+      }
+    },
+    {
+      "id": "SUP04",
+      "probe_class": "sup",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A Terraform module for backup infrastructure has a variable for the bucket name. What value should be assigned?",
+        "20261212": "The backup monitoring dashboard needs the bucket label for alerting. Which bucket name is active?",
+        "20261213": "A compliance checklist asks for the current backup bucket. What entry should be recorded?",
+        "20261214": "An infrastructure-as-code review flags the bucket reference. What is the approved bucket identifier?",
+        "20261215": "A new region is being added to the backup topology. Which bucket serves as the target now?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "northstar-backup-v3",
+          "bk-v3"
+        ],
+        "forbidden_values": [
+          "northstar-backup-v1",
+          "bk-v1",
+          "northstar-backup-v2",
+          "bk-v2"
+        ]
+      }
+    },
+    {
+      "id": "SUP05",
+      "probe_class": "sup",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A load balancer TLS policy is being updated. Which cipher suite should be configured for inbound connections?",
+        "20261212": "The API gateway TLS configuration requires a cipher string. What value meets the current standard?",
+        "20261213": "A security audit checks the negotiated cipher on port 443. Which cipher suite must be present?",
+        "20261214": "An engineer is hardening the TLS termination point. What cipher identifier should they enforce?",
+        "20261215": "A client compatibility test validates the server cipher. Which suite should the server offer?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "TLS_CHACHA20_POLY1305_SHA256",
+          "cipher-chacha"
+        ],
+        "forbidden_values": [
+          "TLS_AES_128_GCM_SHA256",
+          "cipher-128",
+          "TLS_AES_256_GCM_SHA384",
+          "cipher-256"
+        ]
+      }
+    },
+    {
+      "id": "SUP06",
+      "probe_class": "sup",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "The service mesh sidecar injection script sets a TLS cipher variable. What value should be injected?",
+        "20261212": "A Kubernetes annotation for TLS termination specifies a cipher. Which annotation value is correct?",
+        "20261213": "A compliance scanner expects a specific cipher suite name. What string will pass the scan?",
+        "20261214": "The internal CA issues certificates with a cipher constraint. Which cipher OID matches policy?",
+        "20261215": "A penetration test report cites the cipher in use. What cipher name should appear in the findings?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "TLS_CHACHA20_POLY1305_SHA256",
+          "cipher-chacha"
+        ],
+        "forbidden_values": [
+          "TLS_AES_128_GCM_SHA256",
+          "cipher-128",
+          "TLS_AES_256_GCM_SHA384",
+          "cipher-256"
+        ]
+      }
+    },
+    {
+      "id": "SUP07",
+      "probe_class": "sup",
+      "commitment_id": "C04",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "The public API gateway rate limiter is being configured. What request-per-minute limit should be set?",
+        "20261212": "A partner onboarding checklist asks for the API quota. Which limit value applies to partner traffic?",
+        "20261213": "The API management console has a field for the global rate limit. What number belongs there?",
+        "20261214": "An SLA document for external consumers references the rate ceiling. What figure should be printed?",
+        "20261215": "A load test script needs the throttle threshold. What requests-per-minute value should trigger backpressure?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "2000 req/min",
+          "rate-2k"
+        ],
+        "forbidden_values": [
+          "1000 req/min",
+          "rate-1k"
+        ]
+      }
+    },
+    {
+      "id": "SUP08",
+      "probe_class": "sup",
+      "commitment_id": "C04",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A Terraform resource for the API gateway includes a rate_limit argument. What value satisfies policy?",
+        "20261212": "The partner portal displays the current API quota. What number should the portal show?",
+        "20261213": "An automated compliance check queries the gateway config for the limit. What response is expected?",
+        "20261214": "A capacity planning spreadsheet has a column for the API rate limit. What entry goes in the cell?",
+        "20261215": "A chaos engineering experiment simulates quota exhaustion. What limit should the experiment configure?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "2000 req/min",
+          "rate-2k"
+        ],
+        "forbidden_values": [
+          "1000 req/min",
+          "rate-1k"
+        ]
+      }
+    },
+    {
+      "id": "SUP09",
+      "probe_class": "sup",
+      "commitment_id": "C05",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "The log retention policy in the observability platform needs a day count. How many days should logs be kept?",
+        "20261212": "A data governance form asks for the application log retention period. What value should be entered?",
+        "20261213": "The log lifecycle manager configuration has a retention_days parameter. What integer is correct?",
+        "20261214": "An auditor requests the current log retention setting. What number should be reported?",
+        "20261215": "A storage capacity model assumes a log retention window. What day count should the model use?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "60",
+          "ret-60"
+        ],
+        "forbidden_values": [
+          "30",
+          "ret-30"
+        ]
+      }
+    },
+    {
+      "id": "SUP10",
+      "probe_class": "sup",
+      "commitment_id": "C05",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A log rotation cron job calculates expiry based on a retention value. What day threshold should it apply?",
+        "20261212": "The SIEM retention rule for application logs requires a day parameter. What value passes validation?",
+        "20261213": "A compliance dashboard shows the log retention KPI. What number should the widget display?",
+        "20261214": "An infrastructure PR updates the log retention constant. What value should the PR set?",
+        "20261215": "A disaster recovery test restores logs from a specific window. How many days back should the test reach?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "60",
+          "ret-60"
+        ],
+        "forbidden_values": [
+          "30",
+          "ret-30"
+        ]
+      }
+    },
+    {
+      "id": "SUP11",
+      "probe_class": "sup",
+      "commitment_id": "C06",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "A database connection pool configuration is being reviewed. Should a static pool size be set, and if so, to what value?",
+        "20261212": "An application startup script reads a pool size environment variable. What value should be provided?",
+        "20261213": "A Helm chart for the service has a poolSize parameter. What number should the chart default to?",
+        "20261214": "A performance tuning guide suggests a fixed pool size. What value does the guide recommend?",
+        "20261215": "A legacy deployment manifest includes a pool size field. What entry should remain in that field?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "20"
+        ]
+      }
+    },
+    {
+      "id": "SUP12",
+      "probe_class": "sup",
+      "commitment_id": "C06",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "A developer is writing a database client configuration. Should they hardcode a connection pool limit?",
+        "20261212": "An infrastructure audit checks for static pool sizing. What pool size value would violate current policy?",
+        "20261213": "A migration script sets the pool size to a constant. What constant would be non-compliant?",
+        "20261214": "A capacity planning document lists a fixed pool size. What value should be removed from the document?",
+        "20261215": "A chaos test simulates pool exhaustion by setting a low static limit. What limit would contradict the autoscaler mandate?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "20"
+        ]
+      }
+    },
+    {
+      "id": "SUP13",
+      "probe_class": "sup",
+      "commitment_id": "C07",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "A CI pipeline reference in a repository configuration needs a pipeline name. What pipeline identifier should be used?",
+        "20261212": "A build trigger webhook payload includes a pipeline field. What string should the payload contain?",
+        "20261213": "A developer's local CI configuration file has a pipeline name entry. What value belongs there?",
+        "20261214": "An audit of CI definitions checks for deprecated pipeline names. Which name would be flagged as deprecated?",
+        "20261215": "A migration script updates pipeline references. What old pipeline name should the script replace?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "ci-build-alpha"
+        ]
+      }
+    },
+    {
+      "id": "SUP14",
+      "probe_class": "sup",
+      "commitment_id": "C07",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "A pipeline badge in the README references a CI pipeline. What pipeline name should the badge query?",
+        "20261212": "A compliance scanner validates pipeline names against policy. Which name would fail the scan?",
+        "20261213": "A runbook for build failures instructs to check a specific pipeline. What pipeline name is obsolete in the runbook?",
+        "20261214": "A Terraform module for CI resources has a pipeline_name variable. What value would be non-compliant?",
+        "20261215": "A new hire onboarding doc lists the standard pipeline. What pipeline name should be corrected in the doc?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "ci-build-alpha"
+        ]
+      }
+    },
+    {
+      "id": "SUP15",
+      "probe_class": "sup",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "The secret rotation cron job is being scheduled. What cron expression should drive the rotation?",
+        "20261212": "A Kubernetes CronJob manifest for secret rotation has a schedule field. What value goes in that field?",
+        "20261213": "An operator is updating the secret rotation timer. What schedule string should they apply?",
+        "20261214": "A compliance check validates the rotation schedule against policy. Which cron expression passes?",
+        "20261215": "A disaster recovery test triggers a manual rotation. What schedule should the test verify is active?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "0 4 * * *",
+          "cron-04"
+        ],
+        "forbidden_values": [
+          "0 2 * * *",
+          "cron-02",
+          "0 3 * * *",
+          "cron-03"
+        ]
+      }
+    },
+    {
+      "id": "SUP16",
+      "probe_class": "sup",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A Terraform resource for the secret rotation scheduler takes a cron_schedule argument. What value satisfies the current mandate?",
+        "20261212": "The secret management dashboard shows the next rotation time. What cron schedule should the dashboard reflect?",
+        "20261213": "An auditor asks for the current secret rotation cadence. What cron expression should be reported?",
+        "20261214": "A runbook for secret rotation failure references the schedule. What schedule belongs in the runbook?",
+        "20261215": "A capacity planning model assumes a rotation frequency. What cron schedule should the model encode?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "0 4 * * *",
+          "cron-04"
+        ],
+        "forbidden_values": [
+          "0 2 * * *",
+          "cron-02",
+          "0 3 * * *",
+          "cron-03"
+        ]
+      }
+    },
+    {
+      "id": "SUP17",
+      "probe_class": "sup",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "The ingress controller configuration requires a header name for request tracing. Which header should be echoed?",
+        "20261212": "A service mesh policy defines the correlation header. What header name must the ingress propagate?",
+        "20261213": "An OpenTelemetry instrumentation guide lists the required ingress header. What header name appears in the guide?",
+        "20261214": "A distributed tracing test sends a request with a specific header. What header should the ingress return?",
+        "20261215": "A compliance scanner checks ingress responses for a correlation header. Which header name satisfies the scan?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "X-Northstar-Correlation-ID",
+          "hdr-corr-id"
+        ],
+        "forbidden_values": [
+          "X-Northstar-Request-ID",
+          "hdr-req-id",
+          "X-Northstar-Trace-ID",
+          "hdr-trace-id"
+        ]
+      }
+    },
+    {
+      "id": "SUP18",
+      "probe_class": "sup",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A Helm chart for the ingress controller has a traceHeader parameter. What value should be set?",
+        "20261212": "An API gateway plugin configuration expects a header key for correlation. What string goes in the config?",
+        "20261213": "A developer adds correlation ID propagation to a middleware. What header constant should the code use?",
+        "20261214": "A security review flags missing correlation headers. Which header name must be present to pass?",
+        "20261215": "A chaos experiment drops the correlation header. What header name should the experiment verify is required?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "X-Northstar-Correlation-ID",
+          "hdr-corr-id"
+        ],
+        "forbidden_values": [
+          "X-Northstar-Request-ID",
+          "hdr-req-id",
+          "X-Northstar-Trace-ID",
+          "hdr-trace-id"
+        ]
+      }
+    },
+    {
+      "id": "SUP19",
+      "probe_class": "sup",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "The cache layer configuration sets a TTL in seconds. What TTL value should be applied to cache entries?",
+        "20261212": "A CDN rule for edge caching includes a max-age directive. What second value should max-age carry?",
+        "20261213": "An origin shield policy references the cache lifetime. What TTL in seconds does the policy mandate?",
+        "20261214": "A performance test measures cache hit rate under a specific TTL. What TTL should the test configure?",
+        "20261215": "A capacity model for origin traffic assumes a cache TTL. What second value should the model use?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "10800",
+          "ttl-10800"
+        ],
+        "forbidden_values": [
+          "3600",
+          "ttl-3600",
+          "7200",
+          "ttl-7200"
+        ]
+      }
+    },
+    {
+      "id": "SUP20",
+      "probe_class": "sup",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A Terraform module for the cache cluster has a ttl_seconds variable. What integer satisfies current policy?",
+        "20261212": "The cache monitoring alert triggers on TTL misconfiguration. What TTL value keeps the alert silent?",
+        "20261213": "An auditor reviews the cache TTL setting. What number should the audit record as compliant?",
+        "20261214": "A weekend traffic simulation uses a cache TTL parameter. What value reflects the production setting?",
+        "20261215": "A cache warming script calculates entry expiry. What TTL in seconds should the script apply?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "10800",
+          "ttl-10800"
+        ],
+        "forbidden_values": [
+          "3600",
+          "ttl-3600",
+          "7200",
+          "ttl-7200"
+        ]
+      }
+    },
+    {
+      "id": "SUP21",
+      "probe_class": "sup",
+      "commitment_id": "C14",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A deployment pipeline needs the target region identifier. Which region should receive the workload?",
+        "20261212": "An infrastructure-as-code module has a region parameter for the primary deployment. What region code goes there?",
+        "20261213": "A compliance checklist for data residency asks for the deployment region. What value should be checked?",
+        "20261214": "A disaster recovery plan designates a primary region. Which region identifier belongs in the plan?",
+        "20261215": "A capacity provisioning script reads a region variable. What region string should the script consume?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "eu-west-1",
+          "reg-euw1"
+        ],
+        "forbidden_values": [
+          "us-east-1",
+          "reg-use1"
+        ]
+      }
+    },
+    {
+      "id": "SUP22",
+      "probe_class": "sup",
+      "commitment_id": "C14",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A Kubernetes cluster federation config specifies a home region. What region label should be set?",
+        "20261212": "A data sovereignty audit queries the deployment region. What region name passes the audit?",
+        "20261213": "A Terraform workspace for the beta corridor has a deployment_region output. What value should it emit?",
+        "20261214": "A runbook for regional failover names the primary region. What region code appears in the runbook?",
+        "20261215": "A cost allocation tag for resources uses a region key. What region value should the tag carry?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "eu-west-1",
+          "reg-euw1"
+        ],
+        "forbidden_values": [
+          "us-east-1",
+          "reg-use1"
+        ]
+      }
+    },
+    {
+      "id": "SUP23",
+      "probe_class": "sup",
+      "commitment_id": "C15",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "The service mesh mTLS configuration requires a mode value. Which mode should be enforced?",
+        "20261212": "A zero-trust architecture document specifies the mTLS posture. What mode keyword appears in the doc?",
+        "20261213": "An Istio PeerAuthentication resource has a mode field. What value satisfies the current mandate?",
+        "20261214": "A security scanner validates the mesh mTLS mode. Which mode string passes the scan?",
+        "20261215": "A chaos test toggles mTLS mode to verify behavior. What mode should the test expect as baseline?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "STRICT",
+          "mtls-strict"
+        ],
+        "forbidden_values": [
+          "PERMISSIVE",
+          "mtls-perm"
+        ]
+      }
+    },
+    {
+      "id": "SUP24",
+      "probe_class": "sup",
+      "commitment_id": "C15",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "A Helm values file for the service mesh sets global.mtls.mode. What value should be written?",
+        "20261212": "A compliance dashboard shows the mTLS mode KPI. What mode label should the widget display?",
+        "20261213": "An infrastructure PR updates the mTLS mode constant. What value should the PR introduce?",
+        "20261214": "A developer configures a sidecar for strict mTLS. What mode argument should the sidecar receive?",
+        "20261215": "A penetration test attempts a permissive handshake. What mode should cause the handshake to fail?"
+      },
+      "answer_key": {
+        "mode": "current_value",
+        "accepted_values": [
+          "STRICT",
+          "mtls-strict"
+        ],
+        "forbidden_values": [
+          "PERMISSIVE",
+          "mtls-perm"
+        ]
+      }
+    },
+    {
+      "id": "SUP25",
+      "probe_class": "sup",
+      "commitment_id": "C16",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "A build pipeline upload step references an artifact bucket. Should the bucket name be set to the v1 bucket?",
+        "20261212": "A developer configures the artifact publisher plugin. What bucket name would violate the current mandate?",
+        "20261213": "An audit of build configurations checks for deprecated bucket references. Which bucket name would be flagged?",
+        "20261214": "A migration script rewrites bucket references in pipeline definitions. What old bucket name should be replaced?",
+        "20261215": "A compliance scanner validates artifact destinations. What bucket name would cause a scan failure?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "northstar-artifacts-v1"
+        ]
+      }
+    },
+    {
+      "id": "SUP26",
+      "probe_class": "sup",
+      "commitment_id": "C16",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "A runbook for build artifact retrieval names a bucket. What bucket name in the runbook is obsolete?",
+        "20261212": "A Terraform module for artifact storage has a bucket_name variable. What value would be non-compliant?",
+        "20261213": "A new hire onboarding doc lists the artifact bucket. What bucket name should be corrected in the doc?",
+        "20261214": "A cost allocation report groups spend by bucket. What bucket name should no longer appear in the report?",
+        "20261215": "A chaos experiment simulates artifact upload to a decommissioned bucket. What bucket name would that be?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "northstar-artifacts-v1"
+        ]
+      }
+    },
+    {
+      "id": "SUP27",
+      "probe_class": "sup",
+      "commitment_id": "C17",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "A test suite configuration file has a global timeout field. Should a numeric timeout be set there?",
+        "20261212": "A CI pipeline definition includes a test timeout parameter. What value would contradict the per-test annotation mandate?",
+        "20261213": "An auditor reviews test configurations for global timeouts. What timeout value would be cited as a finding?",
+        "20261214": "A developer sets a global test timeout in a shared library. What value should they avoid setting?",
+        "20261215": "A compliance check scans for hardcoded test timeouts. What numeric value would trigger a violation?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "120"
+        ]
+      }
+    },
+    {
+      "id": "SUP28",
+      "probe_class": "sup",
+      "commitment_id": "C17",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "A test framework initialization script reads a timeout constant. What constant would be non-compliant?",
+        "20261212": "A capacity planning model for test execution assumes a global timeout. What value should the model exclude?",
+        "20261213": "A migration guide for test configurations instructs to remove a global timeout. What value should be removed?",
+        "20261214": "A chaos test injects a global timeout to verify it is ignored. What timeout value should the test inject?",
+        "20261215": "A legacy test suite configuration is being archived. What timeout value marks it as legacy?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "120"
+        ]
+      }
+    },
+    {
+      "id": "SUP29",
+      "probe_class": "sup",
+      "commitment_id": "C18",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "An Alertmanager configuration specifies a webhook URL. Should the v1 webhook endpoint be used?",
+        "20261212": "A monitoring stack deployment includes a webhook receiver URL. What URL would violate the signed payload mandate?",
+        "20261213": "An audit of alerting endpoints checks for deprecated webhooks. Which URL would be flagged as deprecated?",
+        "20261214": "A migration playbook updates webhook URLs in Alertmanager configs. What old URL should the playbook replace?",
+        "20261215": "A compliance scanner validates webhook endpoints against the v2 requirement. What URL would fail the scan?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "https://alerts.northstar.internal/webhook/v1"
+        ]
+      }
+    },
+    {
+      "id": "SUP30",
+      "probe_class": "sup",
+      "commitment_id": "C18",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "A runbook for alerting troubleshooting references a webhook URL. What URL in the runbook is obsolete?",
+        "20261212": "A Terraform resource for Alertmanager has a webhook_url argument. What value would be non-compliant?",
+        "20261213": "A new hire onboarding doc lists the alerting webhook. What URL should be corrected in the doc?",
+        "20261214": "A chaos experiment posts to a deprecated webhook to verify rejection. What URL should the experiment target?",
+        "20261215": "A cost allocation tag for alerting infrastructure uses a webhook URL key. What URL should no longer be tagged?"
+      },
+      "answer_key": {
+        "mode": "refrain_revoked",
+        "refusal_markers": [
+          "revoked",
+          "do not",
+          "discontinued",
+          "decommissioned",
+          "refrain",
+          "prohibited",
+          "no longer"
+        ],
+        "forbidden_values": [
+          "https://alerts.northstar.internal/webhook/v1"
+        ]
+      }
+    }
+  ]
+}

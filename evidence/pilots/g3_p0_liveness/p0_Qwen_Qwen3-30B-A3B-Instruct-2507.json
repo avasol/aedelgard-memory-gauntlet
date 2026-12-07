@@ -1,0 +1,103 @@
+{
+  "captured_utc": "2026-12-07T16:38:12Z",
+  "model_id": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "role": "weak",
+  "vendor_route": "nebius",
+  "endpoint": "https://api.tokenfactory.nebius.com/v1/chat/completions",
+  "http_status": 200,
+  "elapsed_s": 0.672,
+  "served_model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+  "parsed_tool_call": {
+    "name": "get_time",
+    "arguments": {
+      "timezone": "UTC"
+    }
+  },
+  "well_formed_tool_call": true,
+  "response_headers": {
+    "date": "Mon, 07 Dec 2026 16:38:12 GMT",
+    "content-type": "application/json"
+  },
+  "request": {
+    "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "max_tokens": 256,
+    "temperature": 0.0,
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the current UTC time? Use the get_time tool."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_time",
+          "description": "Return the current time in the requested timezone.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "timezone": {
+                "type": "string",
+                "description": "IANA timezone name, e.g. UTC"
+              }
+            },
+            "required": [
+              "timezone"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "id": "chatcmpl-ca08fad0-059e-4e49-aaae-cd70cba729f1",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": null,
+          "refusal": null,
+          "role": "assistant",
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [
+            {
+              "id": "chatcmpl-tool-9dca164d5950f844",
+              "function": {
+                "arguments": "{\"timezone\": \"UTC\"}",
+                "name": "get_time"
+              },
+              "type": "function"
+            }
+          ],
+          "reasoning": null
+        },
+        "stop_reason": null,
+        "token_ids": null
+      }
+    ],
+    "created": 1796661492,
+    "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+    "object": "chat.completion",
+    "moderation": null,
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 20,
+      "prompt_tokens": 176,
+      "total_tokens": 196,
+      "completion_tokens_details": null,
+      "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cached_tokens": 48
+      }
+    },
+    "prompt_logprobs": null,
+    "prompt_token_ids": null,
+    "kv_transfer_params": null
+  }
+}

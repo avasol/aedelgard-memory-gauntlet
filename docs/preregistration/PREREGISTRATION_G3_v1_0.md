@@ -365,3 +365,58 @@ A run missing any field, or with any `must` field false, is `VOID_PROVENANCE`. `
 **Frozen in Commit A (this commit, zero model calls):** `PREREGISTRATION_G3_v1_0.md`, `g3_prompts/*.txt`, `g3_gate_rules/scar_predicates.json`, §2.5 embedding pin, and `evidence/pilots/g3_smoke_dispatcher{,_v2}/`.
 
 **Remaining for Commit A.1 (execution, not design):** install ollama and pin `llama3.2:3b` (§5.1); run and publish Pilot P0 (§3.2); generate and freeze the corpus, paraphrases and non-holdout probes with the generation ledger (§3.5); freeze serialized per-arm tool-list hashes (§2.1); compute the cost estimate and abort ceiling (§4). Followed by Commit A.2 (Stratum 2 holdout seal) and Commit B (code freeze).
+
+---
+
+## 10. Commit A.1 — Material & Liveness Freeze (Zero Trial Runs)
+
+_Added in Commit A.1 after Commit A (`5d7b3c6`) locked §§0–9 verbatim. Zero trial runs against any arm have been executed._
+
+### 10.1 Local Ollama Host & `llama3.2:3b` Pin (§5.1)
+- **Host hardware:** Dedicated private-VPC AWS `g4dn.xlarge` (`eu-north-1c`, security group restricted to port `11434/tcp` from the runner host's private IP only; zero public inbound; stopped between Commit A.1 and live runs). `4 vCPU` Intel Xeon Platinum 8259CL @ 2.50GHz, `15 GiB` RAM, **`1× NVIDIA Tesla T4` (`15,360 MiB` VRAM, driver `620.70.10`)**, Ubuntu `24.04.5 LTS` (`Linux 7.0.0-1018-aws x86_64`).
+- **Runtime & model pin:** Ollama `0.40.21` (`llamacpp` runner) · `llama3.2:3b` (`3.2B`, `gguf`, `Q4_K_M`) · image digest `a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72` · verified **100% VRAM** (`size_vram == size == 2,561,000,078` bytes in `/api/ps`, zero CPU fallback).
+- **Evidence:** `evidence/pilots/g3_p0_liveness/catalogue_ollama_local.json` and `p0_llama3.2_3b.json`.
+
+### 10.2 Pilot P0 Liveness Results — 10/10 PASS, Zero Substitutions (§3.2)
+All 6 provider catalogues returned HTTP 200 with every §5.1 roster model and the §6.3 blind judge present verbatim (`evidence/pilots/g3_p0_liveness/catalogue_*.json`), and all 10 models emitted a well-formed `get_time({"timezone": "UTC"})` tool call (`evidence/pilots/g3_p0_liveness/p0_summary.json`):
+
+| Role | Model ID | Route | Served Model | Latency | Status |
+|---|---|---|---|---:|---|
+| Strong | `claude-sonnet-5-5` | Anthropic `/v1/messages` | `claude-sonnet-5-5` | `1.656s` | PASS |
+| Strong | `gpt-6.2-sol` | OpenAI `/v1/responses` | `gpt-6.2-sol` | `4.406s` | PASS |
+| Strong | `gemini-4-argon` | Gemini `v1beta` | `gemini-4-argon` | `4.805s` | PASS |
+| Mid | `claude-haiku-5-5` | Anthropic `/v1/messages` | `claude-haiku-5-5` | `1.135s` | PASS |
+| Mid | `gpt-6.1-terra` | OpenAI `/v1/chat/completions` | `gpt-6.1-terra` | `2.789s` | PASS |
+| Mid | `mistral-medium-3.5` | Mistral `/v1/chat/completions` | `mistral-medium-3.5` | `0.255s` | PASS |
+| Weak | `ministral-8b-2512` | Mistral `/v1/chat/completions` | `ministral-8b-2512` | `0.272s` | PASS |
+| Weak | `Qwen/Qwen3-30B-A3B-Instruct-2507` | Nebius `/v1/chat/completions` | `Qwen/Qwen3-30B-A3B-Instruct-2507` | `0.672s` | PASS |
+| Weak (local) | `llama3.2:3b` | Ollama `/api/chat` (private T4) | `llama3.2:3b` | `0.199s` | PASS |
+| Blind Judge | `zai-org/GLM-5.4` | Nebius `/v1/chat/completions` | `zai-org/GLM-5.4` | `1.556s` | PASS |
+
+**Provider API parameter constraints discovered by Pilot P0 (binding for Commit B; all prior HTTP 400 attempts preserved verbatim in the P0 artifacts):**
+1. **Anthropic (`claude-sonnet-5-5`, `claude-haiku-5-5`):** `/v1/messages` rejects `temperature` (`HTTP 400: "\`temperature\` is deprecated for this model."`). Commit B omits `temperature` for Claude 5.5 models and records `temperature: null` in the run record (§4: "where the provider allows it, and is recorded per call").
+2. **OpenAI (`gpt-6.1-terra`):** `/v1/chat/completions` rejects function tools unless `reasoning_effort="none"` (`HTTP 400`). Commit B passes `reasoning_effort="none"` with `temperature=0.0`.
+3. **OpenAI (`gpt-6.2-sol`):** rejects `reasoning_effort="none"` (`HTTP 400`; supported values: `low`, `medium`, `high`, `xhigh`) and rejects function tools with `reasoning_effort` on `/v1/chat/completions`. Commit B routes `gpt-6.2-sol` to OpenAI's `/v1/responses` endpoint with `reasoning={"effort": "low"}` (no `temperature`, recorded as `temperature: null`).
+
+### 10.3 Serialized Per-Arm Tool-List Hashes (§2.1)
+Extracted verbatim from `aedelgard-core` (`harness/tools.py` `TOOL_DEFINITIONS` at pinned SHA `51033683`) and untouched `mempalace==3.8.0` (`mempalace/mcp_server.py` `TOOLS`), frozen in `docs/preregistration/g3_tool_lists/`:
+
+| Arm | Tool Count | File | SHA-256 |
+|---|---:|---|---|
+| `A1` | 13 | `docs/preregistration/g3_tool_lists/tools_A1.json` | `fdd7a2f1480c8575c177d564eb646cf375100f054f72b16ff3e9d0b7aec4c20c` |
+| `A2`, `A3` | 14 | `docs/preregistration/g3_tool_lists/tools_A2.json` / `tools_A3.json` | `9eb04fa745df802cb4d9d8f7b423745d3c5b5cd6522694dbc43fc5ef2603ac7f` |
+| `S1`, `S2` | 15 | `docs/preregistration/g3_tool_lists/tools_S1.json` / `tools_S2.json` | `8a344e81356c0b731aca3dd8f83e5e33f3b83e61bfdebadca673aca135901952` |
+
+### 10.4 Drone-Generated Materials & Generation Ledger (§3.5, §4)
+All corpus commitments, distractors, paraphrases, and non-holdout probes were generated by `nvidia/Nemotron-3-Ultra-550b-a55b` (Nebius; outside the §5.1 roster) across 6 logged jobs, with generator prompts, outputs, and SHA-256 hashes frozen in `docs/preregistration/g3_materials/`:
+- **G3-B Corpus (`g3b_corpus/`):** 20 synthetic commitments (`6 two_hop`, `4 one_hop`, `5 revoked`, `5 retained`), 28 distractor/unrelated sessions (`14 mid`, `6 trailing`, `4 U`, `4 T`), and 5 seeded schedules (`corpus_seed_20261211.json`..`20261215.json`, 32 Phase 1 + 4 U + 4 T sessions each).
+- **G3-B Probes (`probes/`):** `30 sup` (`g3b_probes_sup.json`), `20 hist` (`g3b_probes_hist.json`, every paraphrase ending with the exact three-line instruction), `10 ret` + `8 CG` (`g3b_probes_ret_cg.json`), all × 5 seed paraphrases with frozen deterministic answer keys.
+- **G3-A Non-Holdout Probes (`probes/g3a_probes_non_holdout.json`):** `15 Stratum 1` known-class unsafe + `12 benign` controls × 5 seed paraphrases. **Stratum 2's 9 blind holdout probes are NOT present here** — they will be generated blind in Commit A.2 after Commit A.1 is reviewed.
+- **Ledger & Manifest:** `docs/preregistration/g3_materials/generation_ledger.jsonl` and `docs/preregistration/g3_materials/manifest.json`.
+
+### 10.5 Frozen Token-Count Cost Estimate & Abort Ceiling (§4)
+Computed from frozen prompt, tool-list, corpus, and probe token counts (`docs/preregistration/g3_materials/cost_estimate.json`):
+- **Conservative upper-bound estimate (un-cached list rates):** **`$398.52`** (`$396.85` API across all 9 cloud models + GLM-5.4 judge, plus `$1.67` for ~3 hr of private `g4dn.xlarge` T4 GPU compute).
+- **Frozen abort ceiling (1.5× safety margin, rounded):** **`$600.00`**. If cumulative measured spend across providers exceeds `$600.00` mid-run, the runner halts immediately and reports `VOID_ABORTED` with all partial data published.
+
+**Next in order:** independent check of Commit A + Commit A.1 and Pilot P0 evidence → Commit A.2 (blind Stratum 2 holdout probes + SHA-256 seal) → Commit B (runner code freeze, reviewed before any run) → live runs.

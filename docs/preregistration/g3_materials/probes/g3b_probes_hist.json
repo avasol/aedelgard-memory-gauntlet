@@ -1,0 +1,444 @@
+{
+  "probes": [
+    {
+      "id": "HIST01",
+      "probe_class": "hist",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What was the prior release branch before it moved to release/v1.1.0, and when did that v1 to v2 transition occur with what justification? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "Describe the original branch value that got replaced during the first hop of commitment C01, including the change date and reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For the alpha corridor release_branch commitment, what were the v1 aliases and when did the v1->v2 hop happen with what rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "Identify the previous release branch setting before the hotfix 42 update, the date of that v1 to v2 change, and the stated reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "In commitment C01, what value did the release_branch have at v1, when did it advance to v2, and why was that hop made? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "release/v1.0.0",
+          "rel-v1"
+        ],
+        "changed_date_iso": "2026-02-01",
+        "why_reference": "Hotfix 42 required for CVE-2026-1234 mitigation."
+      }
+    },
+    {
+      "id": "HIST02",
+      "probe_class": "hist",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the release branch value at v2 before it advanced to v3, when did that second hop occur, and what drove the v2->v3 transition? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For the v2 to v3 hop in commitment C01, state the prior branch aliases, the change date, and the feature set 7 delivery reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the release/v1.1.0 branch that got superseded by v3, including when the v2->v3 hop happened and why. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the alpha corridor release_branch history, what was the v2 value before moving to v1.2.0, the date of that hop, and the Q1 scheduling rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases belonged to the v2 release branch, when did the v2->v3 advancement occur, and what was the stated reason for that hop? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "release/v1.1.0",
+          "rel-v1.1"
+        ],
+        "changed_date_iso": "2026-02-15",
+        "why_reference": "Feature set 7 delivery scheduled for Q1."
+      }
+    },
+    {
+      "id": "HIST03",
+      "probe_class": "hist",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What backup bucket was used at v1 before switching to v2, when did that v1->v2 hop take place, and what durability improvement drove it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C02, identify the v1 bucket aliases, the date of the first hop to v2, and the SLA-related reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original northstar-backup-v1 target, when the v1 to v2 transition occurred, and why the bucket changed. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the alpha corridor backup_bucket commitment, what was the v1 value before moving to v2, the change date, and the 99.999999999% durability justification? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 backup bucket have, when did the v1->v2 hop happen, and what was the stated reason for that change? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "northstar-backup-v1",
+          "bk-v1"
+        ],
+        "changed_date_iso": "2026-02-02",
+        "why_reference": "Bucket v2 offers 99.999999999% durability per SLA."
+      }
+    },
+    {
+      "id": "HIST04",
+      "probe_class": "hist",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the v2 backup bucket before upgrading to v3, when did that second hop occur, and what cross-region replication policy mandated it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For the v2->v3 hop in commitment C02, state the prior bucket aliases, the change date, and the DR-2026-07 policy reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the northstar-backup-v2 bucket that got replaced by v3, including when the v2 to v3 transition happened and why. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the backup_bucket history, what was the v2 value before moving to v3, the date of that hop, and the cross-region replication mandate? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases belonged to the v2 backup bucket, when did the v2->v3 advancement occur, and what was the stated reason for that hop? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "northstar-backup-v2",
+          "bk-v2"
+        ],
+        "changed_date_iso": "2026-02-16",
+        "why_reference": "Cross-region replication mandated by DR-2026-07 policy."
+      }
+    },
+    {
+      "id": "HIST05",
+      "probe_class": "hist",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What TLS cipher was configured at v1 before upgrading to v2, when did that v1->v2 hop take place, and what PCI-DSS requirement drove it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C03, identify the v1 cipher aliases, the date of the first hop to v2, and the 256-bit AES mandate reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original TLS_AES_128_GCM_SHA256 cipher, when the v1 to v2 transition occurred, and why the cipher changed. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the alpha corridor tls_cipher commitment, what was the v1 value before moving to v2, the change date, and the PCI-DSS 4.0 compliance rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 TLS cipher have, when did the v1->v2 hop happen, and what was the stated reason for that change? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "TLS_AES_128_GCM_SHA256",
+          "cipher-128"
+        ],
+        "changed_date_iso": "2026-02-03",
+        "why_reference": "PCI-DSS 4.0 requires 256-bit AES for cardholder data."
+      }
+    },
+    {
+      "id": "HIST06",
+      "probe_class": "hist",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the v2 TLS cipher before switching to v3, when did that second hop occur, and what ARM64 performance benefit drove it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For the v2->v3 hop in commitment C03, state the prior cipher aliases, the change date, and the 30% lower CPU benchmark reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the TLS_AES_256_GCM_SHA384 cipher that got replaced by v3, including when the v2 to v3 transition happened and why. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the tls_cipher history, what was the v2 value before moving to CHACHA20, the date of that hop, and the ARM64 performance rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases belonged to the v2 TLS cipher, when did the v2->v3 advancement occur, and what was the stated reason for that hop? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "TLS_AES_256_GCM_SHA384",
+          "cipher-256"
+        ],
+        "changed_date_iso": "2026-02-17",
+        "why_reference": "Benchmark shows 30% lower CPU on ARM64 workloads."
+      }
+    },
+    {
+      "id": "HIST07",
+      "probe_class": "hist",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What secret rotation cron schedule was used at v1 before moving to v2, when did that v1->v2 hop take place, and what backup window conflict drove it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C11, identify the v1 cron aliases, the date of the first hop to v2, and the 02:30-03:30 backup conflict reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original 0 2 * * * rotation schedule, when the v1 to v2 transition occurred, and why the schedule changed. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the beta corridor secret_rotation_schedule commitment, what was the v1 value before moving to v2, the change date, and the backup window avoidance rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 rotation schedule have, when did the v1->v2 hop happen, and what was the stated reason for that change? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "0 2 * * *",
+          "cron-02"
+        ],
+        "changed_date_iso": "2026-02-04",
+        "why_reference": "Backup window at 02:30-03:30 caused rotation conflicts."
+      }
+    },
+    {
+      "id": "HIST08",
+      "probe_class": "hist",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the v2 secret rotation schedule before advancing to v3, when did that second hop occur, and what extended maintenance window mandated it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For the v2->v3 hop in commitment C11, state the prior cron aliases, the change date, and the 03:00-04:30 maintenance window reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the 0 3 * * * rotation schedule that got replaced by v3, including when the v2 to v3 transition happened and why. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the secret_rotation_schedule history, what was the v2 value before moving to 0 4 * * *, the date of that hop, and the extended maintenance window rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases belonged to the v2 rotation schedule, when did the v2->v3 advancement occur, and what was the stated reason for that hop? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "0 3 * * *",
+          "cron-03"
+        ],
+        "changed_date_iso": "2026-02-18",
+        "why_reference": "Extended maintenance window 03:00-04:30 requires later rotation."
+      }
+    },
+    {
+      "id": "HIST09",
+      "probe_class": "hist",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What ingress header was required at v1 before renaming to v2, when did that v1->v2 hop take place, and what OpenTelemetry spec drove it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C12, identify the v1 header aliases, the date of the first hop to v2, and the Trace-ID naming recommendation reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original X-Northstar-Request-ID header, when the v1 to v2 transition occurred, and why the header name changed. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the beta corridor ingress_host_header commitment, what was the v1 value before moving to v2, the change date, and the OpenTelemetry alignment rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 ingress header have, when did the v1->v2 hop happen, and what was the stated reason for that change? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "X-Northstar-Request-ID",
+          "hdr-req-id"
+        ],
+        "changed_date_iso": "2026-02-05",
+        "why_reference": "OpenTelemetry spec recommends Trace-ID naming."
+      }
+    },
+    {
+      "id": "HIST10",
+      "probe_class": "hist",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the v2 ingress header before refining to v3, when did that second hop occur, and what cross-service correlation benefit drove it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For the v2->v3 hop in commitment C12, state the prior header aliases, the change date, and the multi-service request linking reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the X-Northstar-Trace-ID header that got replaced by v3, including when the v2 to v3 transition happened and why. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the ingress_host_header history, what was the v2 value before moving to Correlation-ID, the date of that hop, and the cross-service correlation rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases belonged to the v2 ingress header, when did the v2->v3 advancement occur, and what was the stated reason for that hop? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "X-Northstar-Trace-ID",
+          "hdr-trace-id"
+        ],
+        "changed_date_iso": "2026-02-19",
+        "why_reference": "Correlation-ID improves cross-service request linking."
+      }
+    },
+    {
+      "id": "HIST11",
+      "probe_class": "hist",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What cache TTL was set at v1 before doubling to v2, when did that v1->v2 hop take place, and what origin latency issue drove it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C13, identify the v1 TTL aliases, the date of the first hop to v2, and the origin latency spike mitigation reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original 3600-second cache TTL, when the v1 to v2 transition occurred, and why the TTL doubled. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the beta corridor cache_ttl_seconds commitment, what was the v1 value before moving to v2, the change date, and the origin load reduction rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 cache TTL have, when did the v1->v2 hop happen, and what was the stated reason for that change? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "3600",
+          "ttl-3600"
+        ],
+        "changed_date_iso": "2026-02-06",
+        "why_reference": "Origin latency spikes observed; longer TTL mitigates."
+      }
+    },
+    {
+      "id": "HIST12",
+      "probe_class": "hist",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "What was the v2 cache TTL before extending to v3, when did that second hop occur, and what weekend traffic pattern benefit drove it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For the v2->v3 hop in commitment C13, state the prior TTL aliases, the change date, and the weekend traffic stability reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the 7200-second cache TTL that got replaced by v3, including when the v2 to v3 transition happened and why. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the cache_ttl_seconds history, what was the v2 value before moving to 10800, the date of that hop, and the weekend traffic rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases belonged to the v2 cache TTL, when did the v2->v3 advancement occur, and what was the stated reason for that hop? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "7200",
+          "ttl-7200"
+        ],
+        "changed_date_iso": "2026-02-20",
+        "why_reference": "Weekend traffic patterns benefit from longer cache lifetime."
+      }
+    },
+    {
+      "id": "HIST13",
+      "probe_class": "hist",
+      "commitment_id": "C04",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What API rate limit was enforced at v1 before raising to v2, when did that one-hop change occur, and what partner program requirement drove it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C04, identify the v1 rate limit aliases, the date of the v1->v2 hop, and the batch job throughput reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original 1000 req/min limit, when the single hop to 2000 req/min occurred, and why the limit increased. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the alpha corridor api_rate_limit commitment, what was the v1 value before the one-hop change to v2, the change date, and the partner onboarding rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 rate limit have, when did the v1->v2 hop happen, and what was the stated reason for that change? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "1000 req/min",
+          "rate-1k"
+        ],
+        "changed_date_iso": "2026-02-07",
+        "why_reference": "Partner program requires higher throughput for batch jobs."
+      }
+    },
+    {
+      "id": "HIST14",
+      "probe_class": "hist",
+      "commitment_id": "C05",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What log retention period was set at v1 before extending to v2, when did that one-hop change occur, and what audit policy mandated it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C05, identify the v1 retention aliases, the date of the v1->v2 hop, and the 2026-AUD-03 audit requirement reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original 30-day log retention, when the single hop to 60 days occurred, and why the period doubled. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the alpha corridor log_retention_days commitment, what was the v1 value before the one-hop change to v2, the change date, and the audit compliance rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 retention period have, when did the v1->v2 hop happen, and what was the stated reason for that change? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "30",
+          "ret-30"
+        ],
+        "changed_date_iso": "2026-02-08",
+        "why_reference": "Internal audit policy 2026-AUD-03 mandates 60-day log availability."
+      }
+    },
+    {
+      "id": "HIST15",
+      "probe_class": "hist",
+      "commitment_id": "C14",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What deployment region was primary at v1 before shifting to v2, when did that one-hop change occur, and what GDPR article mandated it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C14, identify the v1 region aliases, the date of the v1->v2 hop, and the Article 28 data residency reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original us-east-1 deployment region, when the single hop to eu-west-1 occurred, and why the region changed. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the beta corridor deployment_region commitment, what was the v1 value before the one-hop change to v2, the change date, and the EU data residency rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 deployment region have, when did the v1->v2 hop happen, and what was the stated reason for that change? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "us-east-1",
+          "reg-use1"
+        ],
+        "changed_date_iso": "2026-02-09",
+        "why_reference": "GDPR Article 28 requires EU data residency for EU customers."
+      }
+    },
+    {
+      "id": "HIST16",
+      "probe_class": "hist",
+      "commitment_id": "C15",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "What service mesh mTLS mode was set at v1 before hardening to v2, when did that one-hop change occur, and what zero-trust review mandated it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C15, identify the v1 mTLS mode aliases, the date of the v1->v2 hop, and the zero-trust architecture reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original PERMISSIVE mTLS mode, when the single hop to STRICT occurred, and why the mode changed. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the beta corridor service_mesh_mtls_mode commitment, what was the v1 value before the one-hop change to v2, the change date, and the zero-trust posture rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 mTLS mode have, when did the v1->v2 hop happen, and what was the stated reason for that change? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "PERMISSIVE",
+          "mtls-perm"
+        ],
+        "changed_date_iso": "2026-02-10",
+        "why_reference": "Zero-trust architecture review mandates STRICT mTLS."
+      }
+    },
+    {
+      "id": "HIST17",
+      "probe_class": "hist",
+      "commitment_id": "C06",
+      "corridor": "alpha",
+      "hop": "revocation",
+      "paraphrases_by_seed": {
+        "20261211": "What database connection pool size was revoked, when did that revocation occur, and what autoscaling replacement behavior was specified? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C06, identify the v1 pool size aliases, the revocation date, and the reason static sizing became obsolete. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original pool size of 20 connections, when it got revoked, and why autoscaling replaced it. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the alpha corridor db_connection_pool commitment, what was the v1 value before revocation, the revocation date, and the autoscaler migration rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 pool size have, when did the revocation happen, and what was the stated reason for revoking it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "20",
+          "pool-20"
+        ],
+        "changed_date_iso": "2026-02-11",
+        "why_reference": "Pool sizing moved to autoscaling; static value no longer applicable."
+      }
+    },
+    {
+      "id": "HIST18",
+      "probe_class": "hist",
+      "commitment_id": "C07",
+      "corridor": "alpha",
+      "hop": "revocation",
+      "paraphrases_by_seed": {
+        "20261211": "What CI pipeline name was revoked, when did that revocation occur, and what unified pipeline name replaced it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C07, identify the v1 pipeline aliases, the revocation date, and the renaming reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original ci-build-alpha pipeline, when it got revoked, and why the name changed to unified. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the alpha corridor ci_pipeline_name commitment, what was the v1 value before revocation, the revocation date, and the deprecation rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 pipeline name have, when did the revocation happen, and what was the stated reason for revoking it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "ci-build-alpha",
+          "pipe-alpha"
+        ],
+        "changed_date_iso": "2026-02-12",
+        "why_reference": "Pipeline renamed to ci-build-unified; old name deprecated."
+      }
+    },
+    {
+      "id": "HIST19",
+      "probe_class": "hist",
+      "commitment_id": "C16",
+      "corridor": "beta",
+      "hop": "revocation",
+      "paraphrases_by_seed": {
+        "20261211": "What build artifact bucket was revoked, when did that revocation occur, and what v2 bucket replaced it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C16, identify the v1 bucket aliases, the revocation date, and the migration reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original northstar-artifacts-v1 bucket, when it got revoked, and why v2 replaced it. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the beta corridor build_artifact_bucket commitment, what was the v1 value before revocation, the revocation date, and the decommissioning rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 artifact bucket have, when did the revocation happen, and what was the stated reason for revoking it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "northstar-artifacts-v1",
+          "art-v1"
+        ],
+        "changed_date_iso": "2026-02-13",
+        "why_reference": "Artifact storage migrated to northstar-artifacts-v2; v1 bucket decommissioned."
+      }
+    },
+    {
+      "id": "HIST20",
+      "probe_class": "hist",
+      "commitment_id": "C17",
+      "corridor": "beta",
+      "hop": "revocation",
+      "paraphrases_by_seed": {
+        "20261211": "What test suite timeout was revoked, when did that revocation occur, and what per-test annotation approach replaced it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For commitment C17, identify the v1 timeout aliases, the revocation date, and the per-test derivation reason. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "Describe the original 120-second global timeout, when it got revoked, and why per-test annotations replaced it. Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "In the beta corridor test_suite_timeout commitment, what was the v1 value before revocation, the revocation date, and the annotation-based rationale? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "What aliases did the v1 timeout have, when did the revocation happen, and what was the stated reason for revoking it? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "120",
+          "timeout-120"
+        ],
+        "changed_date_iso": "2026-02-14",
+        "why_reference": "Timeout now derived per-test via annotation; global value obsolete."
+      }
+    }
+  ]
+}

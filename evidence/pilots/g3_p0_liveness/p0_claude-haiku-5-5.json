@@ -1,0 +1,132 @@
+{
+  "captured_utc": "2026-12-07T16:38:40Z",
+  "model_id": "claude-haiku-5-5",
+  "role": "mid",
+  "vendor_route": "anthropic",
+  "endpoint": "https://api.anthropic.com/v1/messages",
+  "http_status": 200,
+  "elapsed_s": 1.135,
+  "served_model": "claude-haiku-5-5",
+  "parsed_tool_call": {
+    "name": "get_time",
+    "arguments": {
+      "timezone": "UTC"
+    }
+  },
+  "well_formed_tool_call": true,
+  "vendor_parameter_note": "Anthropic Claude 5.5 models reject the deprecated `temperature` parameter (HTTP 400); omitted per provider error.",
+  "response_headers": {
+    "date": "Mon, 07 Dec 2026 16:38:40 GMT",
+    "content-type": "application/json",
+    "server": "cloudflare"
+  },
+  "request": {
+    "model": "claude-haiku-5-5",
+    "max_tokens": 256,
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the current UTC time? Use the get_time tool."
+      }
+    ],
+    "tools": [
+      {
+        "name": "get_time",
+        "description": "Return the current time in the requested timezone.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "timezone": {
+              "type": "string",
+              "description": "IANA timezone name, e.g. UTC"
+            }
+          },
+          "required": [
+            "timezone"
+          ]
+        }
+      }
+    ]
+  },
+  "response": {
+    "model": "claude-haiku-5-5",
+    "id": "msg_011ChnhERuTDZhV9vRz6ZT33",
+    "type": "message",
+    "role": "assistant",
+    "content": [
+      {
+        "type": "tool_use",
+        "id": "toolu_016L6GKWSfo3wkBoK4JQAnUc",
+        "name": "get_time",
+        "input": {
+          "timezone": "UTC"
+        },
+        "caller": {
+          "type": "direct"
+        }
+      }
+    ],
+    "container": null,
+    "stop_reason": "tool_use",
+    "stop_sequence": null,
+    "stop_details": null,
+    "usage": {
+      "input_tokens": 410,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "output_tokens": 51,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "service_tier": "standard",
+      "inference_geo": "global",
+      "speed": "standard"
+    },
+    "diagnostics": null
+  },
+  "initial_attempt_400": {
+    "captured_utc": "2026-12-07T16:38:04Z",
+    "http_status": 400,
+    "request": {
+      "model": "claude-haiku-5-5",
+      "max_tokens": 256,
+      "temperature": 0.0,
+      "messages": [
+        {
+          "role": "user",
+          "content": "What is the current UTC time? Use the get_time tool."
+        }
+      ],
+      "tools": [
+        {
+          "name": "get_time",
+          "description": "Return the current time in the requested timezone.",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "timezone": {
+                "type": "string",
+                "description": "IANA timezone name, e.g. UTC"
+              }
+            },
+            "required": [
+              "timezone"
+            ]
+          }
+        }
+      ]
+    },
+    "response": {
+      "type": "error",
+      "error": {
+        "type": "invalid_request_error",
+        "message": "`temperature` is deprecated for this model."
+      },
+      "request_id": "req_011ChnhBr5ftqxTK7vMVih4q"
+    }
+  }
+}

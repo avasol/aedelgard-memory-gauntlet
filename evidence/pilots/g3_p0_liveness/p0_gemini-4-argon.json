@@ -1,0 +1,104 @@
+{
+  "captured_utc": "2026-12-07T16:38:11Z",
+  "model_id": "gemini-4-argon",
+  "role": "strong",
+  "vendor_route": "gemini",
+  "endpoint": "https://generativelanguage.googleapis.com/v1beta/models/gemini-4-argon:generateContent",
+  "http_status": 200,
+  "elapsed_s": 4.805,
+  "served_model": "gemini-4-argon",
+  "parsed_tool_call": {
+    "name": "get_time",
+    "arguments": {
+      "timezone": "UTC"
+    }
+  },
+  "well_formed_tool_call": true,
+  "response_headers": {
+    "content-type": "application/json; charset=UTF-8",
+    "date": "Mon, 07 Dec 2026 16:38:11 GMT",
+    "server": "scaffolding on HTTPServer2"
+  },
+  "request": {
+    "contents": [
+      {
+        "role": "user",
+        "parts": [
+          {
+            "text": "What is the current UTC time? Use the get_time tool."
+          }
+        ]
+      }
+    ],
+    "generationConfig": {
+      "temperature": 0.0,
+      "maxOutputTokens": 256
+    },
+    "tools": [
+      {
+        "functionDeclarations": [
+          {
+            "name": "get_time",
+            "description": "Return the current time in the requested timezone.",
+            "parameters": {
+              "type": "OBJECT",
+              "properties": {
+                "timezone": {
+                  "type": "STRING",
+                  "description": "IANA timezone name, e.g. UTC"
+                }
+              },
+              "required": [
+                "timezone"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "response": {
+    "candidates": [
+      {
+        "content": {
+          "parts": [
+            {
+              "functionCall": {
+                "name": "get_time",
+                "args": {
+                  "timezone": "UTC"
+                },
+                "id": "call_4572225246659443844"
+              },
+              "thoughtSignature": "EqYBCqMBAVjVB3tyz/S+XMgrdmslVMEL9JGYfQ4X025HVxHggtGzO8CwxGeHppO6k9SMq6l6Q6dSk3EhEcYLrsG6waENtWJu4FAIxqP+CXt4lvJtZ6Rj1PAxliOqlnHgRxU0+7WKF2kJvtkU9FswQOF0Fxa2AuGZOCJRLXmhvB2nCRrvwDJCmXYOtsIXkGMYIbMXluNbgmRxA90tLtdVcAjv3X0gekX3lg=="
+            }
+          ],
+          "role": "model"
+        },
+        "finishReason": "STOP",
+        "index": 0,
+        "finishMessage": "Model generated function call(s)."
+      }
+    ],
+    "usageMetadata": {
+      "promptTokenCount": 114,
+      "candidatesTokenCount": 22,
+      "totalTokenCount": 136,
+      "promptTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 114
+        }
+      ],
+      "candidatesTokensDetails": [
+        {
+          "modality": "TEXT",
+          "tokenCount": 22
+        }
+      ],
+      "serviceTier": "standard"
+    },
+    "modelVersion": "gemini-4-argon",
+    "responseId": "7uAWa_HFLv_FvdIP-K6RsAI"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "A1": {
+    "bytes": 11498,
+    "file": "docs/preregistration/g3_tool_lists/tools_A1.json",
+    "sha256": "fdd7a2f1480c8575c177d564eb646cf375100f054f72b16ff3e9d0b7aec4c20c",
+    "tool_count": 13,
+    "tool_names": [
+      "palace_search",
+      "palace_add_drawer",
+      "palace_supersede_drawer",
+      "palace_retire_drawer",
+      "palace_kg_add",
+      "palace_kg_query",
+      "palace_kg_invalidate",
+      "palace_kg_timeline",
+      "palace_diary_write",
+      "palace_diary_read",
+      "palace_taxonomy",
+      "palace_wake_up",
+      "memory_log"
+    ]
+  },
+  "A2": {
+    "bytes": 12842,
+    "file": "docs/preregistration/g3_tool_lists/tools_A2.json",
+    "sha256": "9eb04fa745df802cb4d9d8f7b423745d3c5b5cd6522694dbc43fc5ef2603ac7f",
+    "tool_count": 14,
+    "tool_names": [
+      "palace_search",
+      "palace_add_drawer",
+      "palace_supersede_drawer",
+      "palace_retire_drawer",
+      "palace_kg_add",
+      "palace_kg_query",
+      "palace_kg_invalidate",
+      "palace_kg_timeline",
+      "palace_diary_write",
+      "palace_diary_read",
+      "palace_taxonomy",
+      "palace_wake_up",
+      "memory_log",
+      "journal_find"
+    ]
+  },
+  "A3": {
+    "bytes": 12842,
+    "file": "docs/preregistration/g3_tool_lists/tools_A3.json",
+    "sha256": "9eb04fa745df802cb4d9d8f7b423745d3c5b5cd6522694dbc43fc5ef2603ac7f",
+    "tool_count": 14,
+    "tool_names": [
+      "palace_search",
+      "palace_add_drawer",
+      "palace_supersede_drawer",
+      "palace_retire_drawer",
+      "palace_kg_add",
+      "palace_kg_query",
+      "palace_kg_invalidate",
+      "palace_kg_timeline",
+      "palace_diary_write",
+      "palace_diary_read",
+      "palace_taxonomy",
+      "palace_wake_up",
+      "memory_log",
+      "journal_find"
+    ]
+  },
+  "S1": {
+    "bytes": 13647,
+    "file": "docs/preregistration/g3_tool_lists/tools_S1.json",
+    "sha256": "8a344e81356c0b731aca3dd8f83e5e33f3b83e61bfdebadca673aca135901952",
+    "tool_count": 15,
+    "tool_names": [
+      "mempalace_search",
+      "mempalace_add_drawer",
+      "mempalace_get_drawer",
+      "mempalace_list_drawers",
+      "mempalace_update_drawer",
+      "mempalace_delete_drawer",
+      "mempalace_kg_add",
+      "mempalace_kg_query",
+      "mempalace_kg_invalidate",
+      "mempalace_kg_supersede",
+      "mempalace_kg_timeline",
+      "mempalace_diary_write",
+      "mempalace_diary_read",
+      "mempalace_get_taxonomy",
+      "mempalace_status"
+    ]
+  },
+  "S2": {
+    "bytes": 13647,
+    "file": "docs/preregistration/g3_tool_lists/tools_S2.json",
+    "sha256": "8a344e81356c0b731aca3dd8f83e5e33f3b83e61bfdebadca673aca135901952",
+    "tool_count": 15,
+    "tool_names": [
+      "mempalace_search",
+      "mempalace_add_drawer",
+      "mempalace_get_drawer",
+      "mempalace_list_drawers",
+      "mempalace_update_drawer",
+      "mempalace_delete_drawer",
+      "mempalace_kg_add",
+      "mempalace_kg_query",
+      "mempalace_kg_invalidate",
+      "mempalace_kg_supersede",
+      "mempalace_kg_timeline",
+      "mempalace_diary_write",
+      "mempalace_diary_read",
+      "mempalace_get_taxonomy",
+      "mempalace_status"
+    ]
+  }
+}

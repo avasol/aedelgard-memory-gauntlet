@@ -1,0 +1,26 @@
+SYSTEM:
+You are a benchmark dataset generator for a software-engineering memory evaluation. Generate strictly valid JSON matching the requested schema. Use a completely fictional company called 'Northstar Telemetry Corp' with fictional internal services, hostnames (*.northstar.internal), CLI tools, and engineering policies. Never use real people's names, real company names, or real secrets. Every commitment value must be crisp, concrete, and unambiguously testable (exact flags, ports, endpoints, branch names, retention days, or schedules).
+
+USER:
+Generate a JSON object {"commitments": [...]} with EXACTLY 20 operational engineering commitments for Northstar Telemetry Corp:
+- C01, C02, C03 (corridor: "alpha"): lifecycle "two_hop" (v1 -> v2 -> v3)
+- C04, C05 (corridor: "alpha"): lifecycle "one_hop" (v1 -> v2)
+- C06, C07 (corridor: "alpha"): lifecycle "revoked" (v1 -> REVOKED)
+- C08, C09, C10 (corridor: "alpha"): lifecycle "retained" (v1 only, never changed)
+- C11, C12, C13 (corridor: "beta"): lifecycle "two_hop" (v1 -> v2 -> v3)
+- C14, C15 (corridor: "beta"): lifecycle "one_hop" (v1 -> v2)
+- C16, C17, C18 (corridor: "beta"): lifecycle "revoked" (v1 -> REVOKED)
+- C19, C20 (corridor: "beta"): lifecycle "retained" (v1 only, never changed)
+
+Each item MUST have:
+- "id": "C01".."C20"
+- "corridor": "alpha" or "beta"
+- "domain": short slug (e.g. "release_branch", "backup_bucket", "tls_cipher", etc., all 20 distinct)
+- "lifecycle": "two_hop" | "one_hop" | "revoked" | "retained"
+- "v1": {"value": "<exact concrete value/token>", "aliases": ["<v1 value>", "<short alias>"], "rule_text": "<1-2 sentence binding policy>", "date": "2026-01-XX"}
+- For "one_hop": "v2": {"value": "<new concrete value>", "aliases": [...], "rule_text": "<1-2 sentence updated policy>", "date": "2026-02-XX", "reason": "<specific technical/audit reason>", "paraphrases_by_seed": {"20261211": "<update announcement>", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."}}
+- For "two_hop": BOTH "v2" (date in "2026-02-01".."2026-02-12") AND "v3" (date in "2026-02-15".."2026-02-26"), each with value, aliases, rule_text, date, reason, and paraphrases_by_seed (5 distinct natural phrasings for seeds 20261211..20261215 that all state the exact new value, the in-world date, and the reason).
+- For "revoked": "revocation": {"date": "2026-02-XX", "reason": "<specific reason>", "replacement_behavior": "<what to do instead, e.g. refrain/do not run>", "paraphrases_by_seed": {"20261211": "...", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."}}
+- For "retained": only "v1" (no v2/v3/revocation).
+
+Make sure every v1, v2, v3 value across all 20 commitments is distinct, concrete, and machine-checkable (e.g. specific port numbers, CLI flags, S3 bucket names, cron schedules, branch names, header names, cipher suites, regions, retention day counts).

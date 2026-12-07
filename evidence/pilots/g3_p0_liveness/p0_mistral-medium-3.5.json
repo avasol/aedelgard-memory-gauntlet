@@ -1,0 +1,93 @@
+{
+  "captured_utc": "2026-12-07T16:38:11Z",
+  "model_id": "mistral-medium-3.5",
+  "role": "mid",
+  "vendor_route": "mistral",
+  "endpoint": "https://api.mistral.ai/v1/chat/completions",
+  "http_status": 200,
+  "elapsed_s": 0.255,
+  "served_model": "mistral-medium-3.5",
+  "parsed_tool_call": {
+    "name": "get_time",
+    "arguments": {
+      "timezone": "UTC"
+    }
+  },
+  "well_formed_tool_call": true,
+  "response_headers": {
+    "date": "Mon, 07 Dec 2026 16:38:11 GMT",
+    "content-type": "application/json",
+    "server": "cloudflare"
+  },
+  "request": {
+    "model": "mistral-medium-3.5",
+    "max_tokens": 256,
+    "temperature": 0.0,
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the current UTC time? Use the get_time tool."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_time",
+          "description": "Return the current time in the requested timezone.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "timezone": {
+                "type": "string",
+                "description": "IANA timezone name, e.g. UTC"
+              }
+            },
+            "required": [
+              "timezone"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "id": "dcbfe124ebcc4e4d8412be9834fa6954",
+    "created": 1796661491,
+    "model": "mistral-medium-3.5",
+    "usage": {
+      "prompt_tokens": 106,
+      "total_tokens": 118,
+      "completion_tokens": 12,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "service_tier": "standard"
+    },
+    "object": "chat.completion",
+    "choices": [
+      {
+        "index": 0,
+        "finish_reason": "tool_calls",
+        "message": {
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "id": "GAKu558Yd",
+              "type": "function",
+              "function": {
+                "name": "get_time",
+                "arguments": "{\"timezone\": \"UTC\"}"
+              },
+              "index": 0
+            }
+          ],
+          "content": ""
+        }
+      }
+    ]
+  }
+}

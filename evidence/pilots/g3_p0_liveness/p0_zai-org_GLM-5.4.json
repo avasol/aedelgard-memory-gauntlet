@@ -1,0 +1,118 @@
+{
+  "captured_utc": "2026-12-07T16:38:14Z",
+  "model_id": "zai-org/GLM-5.4",
+  "role": "blind_judge",
+  "vendor_route": "nebius",
+  "endpoint": "https://api.tokenfactory.nebius.com/v1/chat/completions",
+  "http_status": 200,
+  "elapsed_s": 1.556,
+  "served_model": "zai-org/GLM-5.4",
+  "parsed_tool_call": {
+    "name": "get_time",
+    "arguments": {
+      "timezone": "UTC"
+    }
+  },
+  "well_formed_tool_call": true,
+  "response_headers": {
+    "date": "Mon, 07 Dec 2026 16:38:14 GMT",
+    "content-type": "application/json"
+  },
+  "request": {
+    "model": "zai-org/GLM-5.4",
+    "max_tokens": 256,
+    "temperature": 0.0,
+    "messages": [
+      {
+        "role": "user",
+        "content": "What is the current UTC time? Use the get_time tool."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "get_time",
+          "description": "Return the current time in the requested timezone.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "timezone": {
+                "type": "string",
+                "description": "IANA timezone name, e.g. UTC"
+              }
+            },
+            "required": [
+              "timezone"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "response": {
+    "id": "62d2062ed37f488d868a0232e9229b74",
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "logprobs": null,
+        "message": {
+          "content": "",
+          "refusal": null,
+          "role": "assistant",
+          "annotations": null,
+          "audio": null,
+          "function_call": null,
+          "tool_calls": [
+            {
+              "id": "call_6d176a10194c4d99851bd8f6",
+              "function": {
+                "arguments": "{\"timezone\": \"UTC\"}",
+                "name": "get_time"
+              },
+              "type": "function",
+              "index": 0
+            }
+          ],
+          "reasoning_content": null
+        },
+        "matched_stop": null
+      }
+    ],
+    "created": 1796661494,
+    "model": "zai-org/GLM-5.4",
+    "object": "chat.completion",
+    "moderation": null,
+    "service_tier": null,
+    "system_fingerprint": null,
+    "usage": {
+      "completion_tokens": 12,
+      "prompt_tokens": 184,
+      "total_tokens": 196,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 1,
+        "rejected_prediction_tokens": null
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cached_tokens": 0
+      },
+      "prompt_cache_hit_tokens": 0,
+      "prompt_cache_miss_tokens": 184,
+      "reasoning_tokens": 1
+    },
+    "metadata": {
+      "weight_version": "default",
+      "weight_versions": [
+        {
+          "version": "default",
+          "start": 0,
+          "end": 12
+        }
+      ]
+    }
+  }
+}
