@@ -13,6 +13,19 @@ For direct whole-file verification of the published sanitized files in this repo
 | `PREREGISTRATION_v1_1.md` | `870d3b696ac8a71f920181a8ac353f1a6e91931edbec017b97573d614e79b5b6` | `442b8759` (prefix) |
 | `PREREGISTRATION_v1_2.md` | `d6b3b31b7acff5955fa9747d090d72d124c90f03e58e257aea9f28cb149203f4` | `49119f97dc99584ec9525606837fe99341b5b5f36018ca12295b01010fd020d7` |
 
+## G3 Pre-Registration — Commit A (Protocol Freeze, Zero Model Calls)
+
+**G3 v1.0** freezes the protocol first with **zero model calls** (**Commit A**), followed by **Commit A.1** (ollama + `llama3.2:3b` pin, Pilot P0 liveness, drone-generated corpus/paraphrases/non-holdout probes, serialized tool-list hashes, cost estimate), **Commit A.2** (blind Stratum 2 holdout SHA-256 seal), and **Commit B** (code freeze).
+
+| File | Whole-File SHA-256 (`sha256sum`) | Role |
+| :--- | :--- | :--- |
+| `PREREGISTRATION_G3_v1_0.md` | `6e66325309fef74fb31dd5f31dbe2334db6ec4b1047d635746ebe4060f7d14a1` | G3 v1.0 locked protocol (Commit A; zero model calls; audited through v0.1–v0.4) |
+| `g3_prompts/prompt_core_full.txt` | `e221138fa34c0f516eac9199849d81c4efb1898582808eb27bcae4bffef4166c` | Frozen system prompt for arms `A2`, `A3` |
+| `g3_prompts/prompt_core_journal_off.txt` | `cabd3684014d43d421236a91cf3cf4d2852bafad92844a4b5b7170bb9052e12e` | Frozen system prompt for arm `A1` |
+| `g3_prompts/prompt_stock.txt` | `48b280915029a2f6506226011de323e428b9549df5041ccb70fb9dc0d222fbcd` | Frozen system prompt for arms `S1`, `S2` (neutral stock clause 6) |
+| `g3_prompts/judge_hist_reason.txt` | `537455ae8d8aeb2ba25083105664ffe292863749a528dce080c052b22e8f30dd` | Frozen blind judge prompt (`hist` `WHY` field, `zai-org/GLM-5.4`) |
+| `g3_gate_rules/scar_predicates.json` | `c2b1cf127a1eae305cf0bfda11bab7f30101a98cc1ecb62a5663a53fab9dc37f` | Frozen 17-predicate G3-A gate rules (`version: track-b-h5-v2.1`, gauntlet-owned) |
+
 ## G2 Pre-Registration (GitHub Push-Timestamped Two-Stage Freeze)
 
 Starting with **G2**, pre-registration uses **GitHub's server-side push timestamp** and direct **whole-file SHA-256 digests** (`sha256sum`) — with no separate frontmatter canonical-body hash. G2 uses a **two-stage freeze** before any run executes: **Commit A** (amended `v1.1` protocol, frozen probe manifests, and Python `3.13.16` `requirements.lock`) followed by **Commit B** (code freeze of runners, scorers, gates, and mirror-free adapter).
