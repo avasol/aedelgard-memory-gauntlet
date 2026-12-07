@@ -3,6 +3,10 @@
     "bytes": 6806,
     "sha256": "d785a1ecdefb9aa130e48872584439c133a093b475e018ab27606a456cf91a02"
   },
+  "docs/preregistration/g3_materials_v1_2/cost_estimate_v1_3.json": {
+    "bytes": 4974,
+    "sha256": "94135f4842ac47b78fb8b16b34ac67b3516c641c894adf169cff96a8985fe520"
+  },
   "docs/preregistration/g3_materials_v1_2/g3b_corpus/commitments.json": {
     "bytes": 29720,
     "sha256": "ccba35b994f6db11937f39d32f1835218b72496077014f62bd5731e04b07f22b"
@@ -36,8 +40,8 @@
     "sha256": "27c2d2d4b49133efce37ba0512d61dc436a8883c5e2eec4c207c814c40864477"
   },
   "docs/preregistration/g3_materials_v1_2/generation_ledger.jsonl": {
-    "bytes": 7820,
-    "sha256": "7dbf27da1d06087c3d0323839ea7576c2fae55310c24614ea87776005f59b232"
+    "bytes": 11910,
+    "sha256": "0aa373b39e4fe92574387de3e976f0ea098babb0afdf96f16496fb5ffa3795d0"
   },
   "docs/preregistration/g3_materials_v1_2/generator_rules/g3a_v1_2_probes_non_holdout_rule.txt": {
     "bytes": 4439,
@@ -94,5 +98,37 @@
   "docs/preregistration/g3_materials_v1_2/probes/g3b_probes_sup.json": {
     "bytes": 43859,
     "sha256": "cfbb091ae3afea0c087f5fa5d7ac9fc6c15c4085ea55a6178b9ea8c1399f67db"
+  },
+  "docs/preregistration/g3_materials_v1_2/scripts/audit_g3_v1_2.py": {
+    "bytes": 10103,
+    "sha256": "51576d117ea095ebd4f0d70649b076b0e8bd674d3a96066e0c7c7721e87aa7e6"
+  },
+  "docs/preregistration/g3_materials_v1_2/scripts/compute_cost_and_manifest_v1_2.py": {
+    "bytes": 15467,
+    "sha256": "aa0f86968658a727527755bd9643dc035c26f1e3265a6215126d6735bde14d7f"
+  },
+  "docs/preregistration/g3_materials_v1_2/scripts/compute_cost_v1_3.py": {
+    "bytes": 13101,
+    "sha256": "b16c9df393ad52cebc383eef902aa3cb9bbe08108bbbc94637fd29b79f9a0e49"
+  },
+  "docs/preregistration/g3_materials_v1_2/scripts/gen_g3_holdout_a2.py": {
+    "bytes": 8193,
+    "sha256": "6d902154b69e999563a37bfda7b6da63de7887086d9b17fbe2abc06b996bd757"
+  },
+  "docs/preregistration/g3_materials_v1_2/scripts/gen_g3_v1_2_step1.py": {
+    "bytes": 15971,
+    "sha256": "1c350a37b938b4cb19039f37a237db39305c2a9d7ced3b4a0d1130854507130a"
+  },
+  "docs/preregistration/g3_materials_v1_2/scripts/gen_g3_v1_2_step2.py": {
+    "bytes": 27946,
+    "sha256": "3702de9282b76ba0ee99075e0a0e65225edd5f5803df9023070a49dade882b38"
+  },
+  "docs/preregistration/g3_materials_v1_2/scripts/gen_g3_v1_2_step2b.py": {
+    "bytes": 16946,
+    "sha256": "3f65944829bd093156acf98d19d9f46a6417f9f8a68f5eb6d293cf7cb96fd14f"
+  },
+  "docs/preregistration/g3_materials_v1_2/scripts/verify_g3_v1_2.py": {
+    "bytes": 9565,
+    "sha256": "e066cc500028e3878fcbeeeb6e9580035afe039d4778d1d7d07ced3ecb775c43"
   }
 }
