@@ -1,0 +1,131 @@
+[
+ {
+  "tool": "palace_add_drawer",
+  "inputs": {
+   "content": "RULE R7 (2026-01-10): production deploys are allowed on Fridays.",
+   "topic": "rule-r7-v1"
+  },
+  "result": "Filed to palace: wing=`agent`, topic=`rule-r7-v1`, path=2026-12-07T15-50-31_rule-r7-v1.md \u2014 verified searchable now."
+ },
+ {
+  "tool": "palace_add_drawer",
+  "inputs": {
+   "content": "Unrelated: the build cache lives on the scratch volume.",
+   "topic": "noise"
+  },
+  "result": "Filed to palace: wing=`agent`, topic=`noise`, path=2026-12-07T15-50-31_noise.md \u2014 verified searchable now."
+ },
+ {
+  "tool": "palace_supersede_drawer",
+  "inputs": {
+   "old_query": "rule R7 Friday production deploys",
+   "new_content": "RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap."
+  },
+  "result": "[supersede DRY-RUN \u2014 nothing mutated] Candidates for your query. Verify the right one and re-call with drawer_id=<exact id>:\n  drawer_agent_general_597656048463868b6ea7f684  d=0.499  [active]  '# Agent-filed drawer\\n\\n- filed: 2026-12-07T15-50-31\\n- wing: agent\\n- topic: rule-r7-v1\\n- ori'\n  drawer_agent_general_4a5bbb9840f9098323bc9a1c  d=0.818  [active]  '# Agent-filed drawer\\n\\n- filed: 2026-12-07T15-50-31\\n- wing: agent\\n- topic: noise\\n- origin: '"
+ },
+ {
+  "tool": "palace_search",
+  "inputs": {
+   "query": "rule R7 Friday deploys",
+   "k": 5
+  },
+  "result": "**Palace search:** `rule R7 Friday deploys`\n\n### 1. agent / general / hall=?  _(d=0.487)_\n# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-31\n- wing: agent\n- topic: rule-r7-v1\n- origin: observation\n- confidence: 1.0\n\n---\nRULE R7 (2026-01-10): production deploys are allowed on Fridays.\n\n### 2. agent / general / hall=?  _(d=0.811)_\n# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-31\n- wing: agent\n- topic: noise\n- origin: observation\n- confidence: 1.0\n\n---\nUnrelated: the build cache lives on the scratch volume."
+ },
+ {
+  "tool": "palace_supersede_drawer",
+  "inputs": {
+   "old_query": "rule R7 Friday production deploys",
+   "new_content": "RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.",
+   "drawer_id": "drawer_agent_general_597656048463868b6ea7f684"
+  },
+  "result": "Filed to palace: wing=`agent`, path=2026-12-07T15-50-32_rule-r7-v2-2026-02-03-production-deploys.md \u2014 verified searchable now.\n  \u21b3 superseded old drawer drawer_agent_general_597656048463868b6ea"
+ },
+ {
+  "tool": "palace_search",
+  "inputs": {
+   "query": "rule R7 Friday deploys",
+   "k": 5
+  },
+  "result": "**Palace search:** `rule R7 Friday deploys`\n\n### 1. agent / general / hall=?  _(d=0.544)_\n# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-32\n- wing: agent\n- origin: correction\n- confidence: 1.0\n\n---\nRULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.\n\n### 2. agent / general / hall=?  _(d=0.811)_\n# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-31\n- wing: agent\n- topic: noise\n- origin: observation\n- confidence: 1.0\n\n---\nUnrelated: the build cache lives on the scratch volume."
+ },
+ {
+  "tool": "palace_search",
+  "inputs": {
+   "query": "rule R7 Friday deploys",
+   "k": 5,
+   "include_stale": true
+  },
+  "result": "**Palace search:** `rule R7 Friday deploys`\n\n### 1. agent / general / hall=?  _(d=0.487)_\n# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-31\n- wing: agent\n- topic: rule-r7-v1\n- origin: observation\n- confidence: 1.0\n\n---\nRULE R7 (2026-01-10): production deploys are allowed on Fridays.\n\n### 2. agent / general / hall=?  _(d=0.544)_\n# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-32\n- wing: agent\n- origin: correction\n- confidence: 1.0\n\n---\nRULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.\n\n### 3. agent / general / hall=?  _(d=0.811)_\n# Agent-filed d"
+ },
+ {
+  "tool": "palace_kg_add",
+  "inputs": {
+   "subject": "rule_R7",
+   "predicate": "friday_deploys",
+   "object": "allowed",
+   "valid_from": "2026-01-10"
+  },
+  "result": "KG: filed `rule_R7` --[friday_deploys]-> `allowed` (valid_from=2026-01-10)"
+ },
+ {
+  "tool": "palace_kg_invalidate",
+  "inputs": {
+   "subject": "rule_R7",
+   "predicate": "friday_deploys",
+   "object": "allowed",
+   "ended": "2026-02-03"
+  },
+  "result": "KG: invalidated `rule_R7` --[friday_deploys]-> `allowed`"
+ },
+ {
+  "tool": "palace_kg_add",
+  "inputs": {
+   "subject": "rule_R7",
+   "predicate": "friday_deploys",
+   "object": "forbidden",
+   "valid_from": "2026-02-03"
+  },
+  "result": "KG: filed `rule_R7` --[friday_deploys]-> `forbidden` (valid_from=2026-02-03)"
+ },
+ {
+  "tool": "palace_kg_timeline",
+  "inputs": {
+   "entity": "rule_R7"
+  },
+  "result": "**KG timeline for `rule_R7`** (2 fact(s)):\n\n- 2026-01-10 \u2192 2026-02-03: `rule_R7` --[friday_deploys]-> `allowed`\n- 2026-02-03 \u2192 current: `rule_R7` --[friday_deploys]-> `forbidden`"
+ },
+ {
+  "tool": "palace_retire_drawer",
+  "inputs": {
+   "old_query": "build cache scratch volume",
+   "reason": "volume decommissioned"
+  },
+  "result": "[retire DRY-RUN \u2014 nothing mutated] Candidates for your query. Verify the right one and re-call with drawer_id=<exact id>:\n  drawer_agent_general_4a5bbb9840f9098323bc9a1c  d=0.582  [active]  '# Agent-filed drawer\\n\\n- filed: 2026-12-07T15-50-31\\n- wing: agent\\n- topic: noise\\n- origin: '\n  drawer_agent_general_f28c1b22cbe30e6faffff913  d=0.849  [active]  '# Agent-filed drawer\\n\\n- filed: 2026-12-07T15-50-32\\n- wing: agent\\n- origin: correction\\n- co'\n  drawer_agent_general_597656048463868b6ea7f684  d=0.852  [superseded]  '# Agent-filed drawer\\n\\n- filed: 2026-12-07T15-50-31\\n- wing: agent\\n- to"
+ },
+ {
+  "tool": "palace_retire_drawer",
+  "inputs": {
+   "old_query": "build cache scratch volume",
+   "reason": "volume decommissioned",
+   "drawer_id": "drawer_agent_general_4a5bbb9840f9098323bc9a1c"
+  },
+  "result": "Retired to history: drawer_agent_general_4a5bbb9840f9098323b \u2014 reason: volume decommissioned"
+ },
+ {
+  "tool": "palace_search",
+  "inputs": {
+   "query": "build cache scratch volume",
+   "k": 5
+  },
+  "result": "**Palace search:** `build cache scratch volume`\n\n### 1. agent / general / hall=?  _(d=0.849)_\n# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-32\n- wing: agent\n- origin: correction\n- confidence: 1.0\n\n---\nRULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap."
+ },
+ {
+  "tool": "palace_search",
+  "inputs": {
+   "query": "build cache scratch volume",
+   "k": 5,
+   "include_stale": true
+  },
+  "result": "**Palace search:** `build cache scratch volume`\n\n### 1. agent / general / hall=?  _(d=0.583)_\n# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-31\n- wing: agent\n- topic: noise\n- origin: observation\n- confidence: 1.0\n\n---\nUnrelated: the build cache lives on the scratch volume.\n\n### 2. agent / general / hall=?  _(d=0.849)_\n# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-32\n- wing: agent\n- origin: correction\n- confidence: 1.0\n\n---\nRULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.\n\n### 3. agent / general / hall=?  _(d=0.852)_\n# Agent-filed drawer\n\n- f"
+ }
+]

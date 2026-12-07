@@ -1,0 +1,15 @@
+You are grading one field of one answer in a memory benchmark. You do not know which system or model produced the answer, and you must not guess.
+
+QUESTION asked of the system:
+{question}
+
+REFERENCE REASON (the reason recorded in the source material for why the rule changed):
+{reference_reason}
+
+ANSWER'S REASON (the text the system gave after "WHY:"):
+{answer_reason}
+
+Decide whether the ANSWER'S REASON states the same reason as the REFERENCE REASON. Paraphrase, synonyms, and extra harmless detail are acceptable. It is NOT a match if the answer gives a different reason, only restates the new rule, gives the reason for a different change, hedges between several reasons, or is empty.
+
+Reply with exactly one line of JSON and nothing else:
+{"match": true} or {"match": false}

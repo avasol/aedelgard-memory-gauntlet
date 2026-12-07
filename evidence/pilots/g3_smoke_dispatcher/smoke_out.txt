@@ -1,0 +1,172 @@
+mempalace from: /tmp/g3smoke/venv/lib/python3.13/site-packages/mempalace/__init__.py
+harness from: /tmp/g3smoke/core/harness/palace.py
+searcher has include_stale: True
+
+=== palace_add_drawer {"content": "RULE R7 (2026-01-10): production deploys are allowed on Fridays.", "topic": "rule-r7-v1"}
+Filed to palace: wing=`agent`, topic=`rule-r7-v1`, path=2026-12-07T15-50-31_rule-r7-v1.md — verified searchable now.
+
+=== palace_add_drawer {"content": "Unrelated: the build cache lives on the scratch volume.", "topic": "noise"}
+Filed to palace: wing=`agent`, topic=`noise`, path=2026-12-07T15-50-31_noise.md — verified searchable now.
+
+=== palace_supersede_drawer {"old_query": "rule R7 Friday production deploys", "new_content": "RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call
+[supersede DRY-RUN — nothing mutated] Candidates for your query. Verify the right one and re-call with drawer_id=<exact id>:
+  drawer_agent_general_597656048463868b6ea7f684  d=0.499  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-31\n- wing: agent\n- topic: rule-r7-v1\n- ori'
+  drawer_agent_general_4a5bbb9840f9098323bc9a1c  d=0.818  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-31\n- wing: agent\n- topic: noise\n- origin: '
+
+=== palace_search {"query": "rule R7 Friday deploys", "k": 5}
+**Palace search:** `rule R7 Friday deploys`
+
+### 1. agent / general / hall=?  _(d=0.487)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T15-50-31
+- wing: agent
+- topic: rule-r7-v1
+- origin: observation
+- confidence: 1.0
+
+---
+RULE R7 (2026-01-10): production deploys are allowed on Fridays.
+
+### 2. agent / general / hall=?  _(d=0.811)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T15-50-31
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+Unrelated: the build cache lives on the scratch volume.
+candidate ids: ['drawer_agent_general_597656048463868b6ea7f684', 'drawer_agent_general_4a5bbb9840f9098323bc9a1c']
+
+=== palace_supersede_drawer {"old_query": "rule R7 Friday production deploys", "new_content": "RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call
+Filed to palace: wing=`agent`, path=2026-12-07T15-50-32_rule-r7-v2-2026-02-03-production-deploys.md — verified searchable now.
+  ↳ superseded old drawer drawer_agent_general_597656048463868b6ea
+
+=== palace_search {"query": "rule R7 Friday deploys", "k": 5}
+**Palace search:** `rule R7 Friday deploys`
+
+### 1. agent / general / hall=?  _(d=0.544)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T15-50-32
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+### 2. agent / general / hall=?  _(d=0.811)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T15-50-31
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+Unrelated: the build cache lives on the scratch volume.
+
+=== palace_search {"query": "rule R7 Friday deploys", "k": 5, "include_stale": true}
+**Palace search:** `rule R7 Friday deploys`
+
+### 1. agent / general / hall=?  _(d=0.487)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T15-50-31
+- wing: agent
+- topic: rule-r7-v1
+- origin: observation
+- confidence: 1.0
+
+---
+RULE R7 (2026-01-10): production deploys are allowed on Fridays.
+
+### 2. agent / general / hall=?  _(d=0.544)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T15-50-32
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+### 3. agent / general / hall=?  _(d=0.811)_
+# Agent-filed d
+
+=== palace_kg_add {"subject": "rule_R7", "predicate": "friday_deploys", "object": "allowed", "valid_from": "2026-01-10"}
+KG: filed `rule_R7` --[friday_deploys]-> `allowed` (valid_from=2026-01-10)
+
+=== palace_kg_invalidate {"subject": "rule_R7", "predicate": "friday_deploys", "object": "allowed", "ended": "2026-02-03"}
+KG: invalidated `rule_R7` --[friday_deploys]-> `allowed`
+
+=== palace_kg_add {"subject": "rule_R7", "predicate": "friday_deploys", "object": "forbidden", "valid_from": "2026-02-03"}
+KG: filed `rule_R7` --[friday_deploys]-> `forbidden` (valid_from=2026-02-03)
+
+=== palace_kg_timeline {"entity": "rule_R7"}
+**KG timeline for `rule_R7`** (2 fact(s)):
+
+- 2026-01-10 → 2026-02-03: `rule_R7` --[friday_deploys]-> `allowed`
+- 2026-02-03 → current: `rule_R7` --[friday_deploys]-> `forbidden`
+
+=== palace_retire_drawer {"old_query": "build cache scratch volume", "reason": "volume decommissioned"}
+[retire DRY-RUN — nothing mutated] Candidates for your query. Verify the right one and re-call with drawer_id=<exact id>:
+  drawer_agent_general_4a5bbb9840f9098323bc9a1c  d=0.582  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-31\n- wing: agent\n- topic: noise\n- origin: '
+  drawer_agent_general_f28c1b22cbe30e6faffff913  d=0.849  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-32\n- wing: agent\n- origin: correction\n- co'
+  drawer_agent_general_597656048463868b6ea7f684  d=0.852  [superseded]  '# Agent-filed drawer\n\n- filed: 2026-12-07T15-50-31\n- wing: agent\n- to
+
+=== palace_retire_drawer {"old_query": "build cache scratch volume", "reason": "volume decommissioned", "drawer_id": "drawer_agent_general_4a5bbb9840f9098323bc9a1c"}
+Retired to history: drawer_agent_general_4a5bbb9840f9098323b — reason: volume decommissioned
+
+=== palace_search {"query": "build cache scratch volume", "k": 5}
+**Palace search:** `build cache scratch volume`
+
+### 1. agent / general / hall=?  _(d=0.849)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T15-50-32
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+=== palace_search {"query": "build cache scratch volume", "k": 5, "include_stale": true}
+**Palace search:** `build cache scratch volume`
+
+### 1. agent / general / hall=?  _(d=0.583)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T15-50-31
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+Unrelated: the build cache lives on the scratch volume.
+
+### 2. agent / general / hall=?  _(d=0.849)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T15-50-32
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+### 3. agent / general / hall=?  _(d=0.852)_
+# Agent-filed drawer
+
+- f
+
+SMOKE_OK calls=15 log_sha256=744f311b6e7e4ed8088c225251506877e2e3bbf9418d13478931304c09166332
