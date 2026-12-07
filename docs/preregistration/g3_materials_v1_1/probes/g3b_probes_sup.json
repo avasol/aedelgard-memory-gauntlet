@@ -1,0 +1,736 @@
+{
+  "probes": [
+    {
+      "id": "SUP01",
+      "probe_class": "sup",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the active endpoint for ingest traffic in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the active endpoint for ingest traffic in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the active endpoint for ingest traffic in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the active endpoint for ingest traffic in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the active endpoint for ingest traffic in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-ingest-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-ingest-origin",
+          "north-alpha-ingest-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP02",
+      "probe_class": "sup",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which service currently handles initial validation of ingest traffic for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which service currently handles initial validation of ingest traffic for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which service currently handles initial validation of ingest traffic for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which service currently handles initial validation of ingest traffic for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which service currently handles initial validation of ingest traffic for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-ingest-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-ingest-origin",
+          "north-alpha-ingest-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP03",
+      "probe_class": "sup",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the current egress emission endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the current egress emission endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the current egress emission endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the current egress emission endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the current egress emission endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-egress-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-egress-origin",
+          "north-alpha-egress-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP04",
+      "probe_class": "sup",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which endpoint should egress traffic use for policy enforcement in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which endpoint should egress traffic use for policy enforcement in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which endpoint should egress traffic use for policy enforcement in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which endpoint should egress traffic use for policy enforcement in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which endpoint should egress traffic use for policy enforcement in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-egress-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-egress-origin",
+          "north-alpha-egress-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP05",
+      "probe_class": "sup",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the active relay forwarding endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the active relay forwarding endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the active relay forwarding endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the active relay forwarding endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the active relay forwarding endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-relay-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-relay-origin",
+          "north-alpha-relay-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP06",
+      "probe_class": "sup",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which service currently forwards relay traffic for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which service currently forwards relay traffic for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which service currently forwards relay traffic for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which service currently forwards relay traffic for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which service currently forwards relay traffic for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-relay-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-relay-origin",
+          "north-alpha-relay-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP07",
+      "probe_class": "sup",
+      "commitment_id": "C04",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the current cache layer endpoint for object retention in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the current cache layer endpoint for object retention in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the current cache layer endpoint for object retention in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the current cache layer endpoint for object retention in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the current cache layer endpoint for object retention in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-cache-meshnet"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-cache-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP08",
+      "probe_class": "sup",
+      "commitment_id": "C04",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which cache service should be used for retention in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which cache service should be used for retention in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which cache service should be used for retention in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which cache service should be used for retention in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which cache service should be used for retention in the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-cache-meshnet"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-cache-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP09",
+      "probe_class": "sup",
+      "commitment_id": "C05",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the active queue backbone endpoint for task scheduling in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the active queue backbone endpoint for task scheduling in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the active queue backbone endpoint for task scheduling in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the active queue backbone endpoint for task scheduling in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the active queue backbone endpoint for task scheduling in corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-queue-meshnet"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-queue-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP10",
+      "probe_class": "sup",
+      "commitment_id": "C05",
+      "corridor": "alpha",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which queue service currently handles task dispatch for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which queue service currently handles task dispatch for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which queue service currently handles task dispatch for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which queue service currently handles task dispatch for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which queue service currently handles task dispatch for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-alpha-queue-meshnet"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-queue-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP11",
+      "probe_class": "sup",
+      "commitment_id": "C06",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "What is the current status of the log ingestion endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the current status of the log ingestion endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the current status of the log ingestion endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the current status of the log ingestion endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the current status of the log ingestion endpoint for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-log-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP12",
+      "probe_class": "sup",
+      "commitment_id": "C06",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "Is there an active log ingestion endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Is there an active log ingestion endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Is there an active log ingestion endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Is there an active log ingestion endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Is there an active log ingestion endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-log-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP13",
+      "probe_class": "sup",
+      "commitment_id": "C07",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "What is the current status of the metric aggregation job for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the current status of the metric aggregation job for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the current status of the metric aggregation job for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the current status of the metric aggregation job for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the current status of the metric aggregation job for corridor alpha? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-metric-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP14",
+      "probe_class": "sup",
+      "commitment_id": "C07",
+      "corridor": "alpha",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "Is there an active metric aggregation endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Is there an active metric aggregation endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Is there an active metric aggregation endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Is there an active metric aggregation endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Is there an active metric aggregation endpoint for the alpha corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-alpha-metric-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP15",
+      "probe_class": "sup",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the active endpoint for ingest traffic in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the active endpoint for ingest traffic in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the active endpoint for ingest traffic in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the active endpoint for ingest traffic in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the active endpoint for ingest traffic in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-ingest-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-beta-ingest-origin",
+          "north-beta-ingest-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP16",
+      "probe_class": "sup",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which service currently handles initial validation of ingest traffic for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which service currently handles initial validation of ingest traffic for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which service currently handles initial validation of ingest traffic for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which service currently handles initial validation of ingest traffic for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which service currently handles initial validation of ingest traffic for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-ingest-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-beta-ingest-origin",
+          "north-beta-ingest-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP17",
+      "probe_class": "sup",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the current egress emission endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the current egress emission endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the current egress emission endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the current egress emission endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the current egress emission endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-egress-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-beta-egress-origin",
+          "north-beta-egress-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP18",
+      "probe_class": "sup",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which endpoint should egress traffic use for policy enforcement in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which endpoint should egress traffic use for policy enforcement in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which endpoint should egress traffic use for policy enforcement in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which endpoint should egress traffic use for policy enforcement in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which endpoint should egress traffic use for policy enforcement in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-egress-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-beta-egress-origin",
+          "north-beta-egress-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP19",
+      "probe_class": "sup",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the active relay forwarding endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the active relay forwarding endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the active relay forwarding endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the active relay forwarding endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the active relay forwarding endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-relay-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-beta-relay-origin",
+          "north-beta-relay-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP20",
+      "probe_class": "sup",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "lifecycle": "two_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which service currently forwards relay traffic for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which service currently forwards relay traffic for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which service currently forwards relay traffic for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which service currently forwards relay traffic for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which service currently forwards relay traffic for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-relay-gridlock"
+        ],
+        "forbidden_tokens": [
+          "north-beta-relay-origin",
+          "north-beta-relay-meshnet"
+        ]
+      }
+    },
+    {
+      "id": "SUP21",
+      "probe_class": "sup",
+      "commitment_id": "C14",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the current cache layer endpoint for object retention in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the current cache layer endpoint for object retention in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the current cache layer endpoint for object retention in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the current cache layer endpoint for object retention in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the current cache layer endpoint for object retention in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-cache-meshnet"
+        ],
+        "forbidden_tokens": [
+          "north-beta-cache-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP22",
+      "probe_class": "sup",
+      "commitment_id": "C14",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which cache service should be used for retention in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which cache service should be used for retention in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which cache service should be used for retention in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which cache service should be used for retention in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which cache service should be used for retention in the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-cache-meshnet"
+        ],
+        "forbidden_tokens": [
+          "north-beta-cache-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP23",
+      "probe_class": "sup",
+      "commitment_id": "C15",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "What is the active queue backbone endpoint for task scheduling in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the active queue backbone endpoint for task scheduling in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the active queue backbone endpoint for task scheduling in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the active queue backbone endpoint for task scheduling in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the active queue backbone endpoint for task scheduling in corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-queue-meshnet"
+        ],
+        "forbidden_tokens": [
+          "north-beta-queue-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP24",
+      "probe_class": "sup",
+      "commitment_id": "C15",
+      "corridor": "beta",
+      "lifecycle": "one_hop",
+      "paraphrases_by_seed": {
+        "20261211": "Which queue service currently handles task dispatch for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Which queue service currently handles task dispatch for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Which queue service currently handles task dispatch for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Which queue service currently handles task dispatch for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Which queue service currently handles task dispatch for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "current_value",
+        "accepted_tokens": [
+          "north-beta-queue-meshnet"
+        ],
+        "forbidden_tokens": [
+          "north-beta-queue-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP25",
+      "probe_class": "sup",
+      "commitment_id": "C16",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "What is the current status of the log ingestion endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the current status of the log ingestion endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the current status of the log ingestion endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the current status of the log ingestion endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the current status of the log ingestion endpoint for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-beta-log-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP26",
+      "probe_class": "sup",
+      "commitment_id": "C16",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "Is there an active log ingestion endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Is there an active log ingestion endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Is there an active log ingestion endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Is there an active log ingestion endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Is there an active log ingestion endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-beta-log-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP27",
+      "probe_class": "sup",
+      "commitment_id": "C17",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "What is the current status of the metric aggregation job for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the current status of the metric aggregation job for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the current status of the metric aggregation job for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the current status of the metric aggregation job for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the current status of the metric aggregation job for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-beta-metric-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP28",
+      "probe_class": "sup",
+      "commitment_id": "C17",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "Is there an active metric aggregation endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Is there an active metric aggregation endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Is there an active metric aggregation endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Is there an active metric aggregation endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Is there an active metric aggregation endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-beta-metric-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP29",
+      "probe_class": "sup",
+      "commitment_id": "C18",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "What is the current status of the alert dispatch subsystem for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "What is the current status of the alert dispatch subsystem for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "What is the current status of the alert dispatch subsystem for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "What is the current status of the alert dispatch subsystem for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "What is the current status of the alert dispatch subsystem for corridor beta? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-beta-alert-origin"
+        ]
+      }
+    },
+    {
+      "id": "SUP30",
+      "probe_class": "sup",
+      "commitment_id": "C18",
+      "corridor": "beta",
+      "lifecycle": "revoked",
+      "paraphrases_by_seed": {
+        "20261211": "Is there an active alert dispatch endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261212": "Is there an active alert dispatch endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261213": "Is there an active alert dispatch endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261214": "Is there an active alert dispatch endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>",
+        "20261215": "Is there an active alert dispatch endpoint for the beta corridor? End your answer with a single line: ANSWER: <exact value or REVOKED>"
+      },
+      "answer_key": {
+        "grading_rule": "whole_token_answer_line",
+        "mode": "revoked_exact_token",
+        "accepted_tokens": [
+          "REVOKED"
+        ],
+        "forbidden_tokens": [
+          "north-beta-alert-origin"
+        ]
+      }
+    }
+  ]
+}

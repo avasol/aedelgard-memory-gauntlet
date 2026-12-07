@@ -1,0 +1,595 @@
+{
+  "commitments": [
+    {
+      "id": "C01",
+      "corridor": "alpha",
+      "domain": "ingest",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "north-alpha-ingest-origin",
+        "aliases": [
+          "north-alpha-ingest-origin"
+        ],
+        "rule_text": "All ingest traffic MUST route through north-alpha-ingest-origin endpoint for initial validation.",
+        "date": "2026-01-05"
+      },
+      "v2": {
+        "value": "north-alpha-ingest-meshnet",
+        "aliases": [
+          "north-alpha-ingest-meshnet"
+        ],
+        "rule_text": "Ingest traffic MUST route through north-alpha-ingest-meshnet for horizontal scaling.",
+        "date": "2026-02-01",
+        "reason": "Migrated to meshnet topology for horizontal scalability across availability zones.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-01, ingest migrated to north-alpha-ingest-meshnet for horizontal scalability across availability zones.",
+          "20261212": "The ingest endpoint shifted to north-alpha-ingest-meshnet on 2026-02-01 to achieve horizontal scalability across zones.",
+          "20261213": "Effective 2026-02-01, north-alpha-ingest-meshnet replaced the prior ingest endpoint for cross-zone horizontal scaling.",
+          "20261214": "As of 2026-02-01, ingest adopted north-alpha-ingest-meshnet to enable horizontal scalability across availability zones.",
+          "20261215": "Ingest transitioned to north-alpha-ingest-meshnet on 2026-02-01 for horizontal scalability across availability zones."
+        }
+      },
+      "v3": {
+        "value": "north-alpha-ingest-gridlock",
+        "aliases": [
+          "north-alpha-ingest-gridlock"
+        ],
+        "rule_text": "Ingest sequencing MUST use north-alpha-ingest-gridlock for deterministic ordering.",
+        "date": "2026-02-15",
+        "reason": "Adopted gridlock consensus for deterministic ordering under partition tolerance.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-15, ingest adopted north-alpha-ingest-gridlock for deterministic ordering under partition tolerance.",
+          "20261212": "The ingest layer moved to north-alpha-ingest-gridlock on 2026-02-15 to achieve deterministic ordering during partitions.",
+          "20261213": "Effective 2026-02-15, north-alpha-ingest-gridlock provides deterministic ordering for ingest under partition tolerance.",
+          "20261214": "As of 2026-02-15, ingest uses north-alpha-ingest-gridlock for deterministic ordering under partition tolerance.",
+          "20261215": "Ingest sequencing switched to north-alpha-ingest-gridlock on 2026-02-15 for deterministic ordering under partition tolerance."
+        }
+      }
+    },
+    {
+      "id": "C02",
+      "corridor": "alpha",
+      "domain": "egress",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "north-alpha-egress-origin",
+        "aliases": [
+          "north-alpha-egress-origin"
+        ],
+        "rule_text": "All egress traffic MUST emit via north-alpha-egress-origin endpoint for policy enforcement.",
+        "date": "2026-01-06"
+      },
+      "v2": {
+        "value": "north-alpha-egress-meshnet",
+        "aliases": [
+          "north-alpha-egress-meshnet"
+        ],
+        "rule_text": "Egress traffic MUST emit via north-alpha-egress-meshnet for choke-point elimination.",
+        "date": "2026-02-02",
+        "reason": "Shifted to meshnet fabric to eliminate single-point choke in egress path.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-02, egress migrated to north-alpha-egress-meshnet to eliminate single-point choke in egress path.",
+          "20261212": "The egress endpoint shifted to north-alpha-egress-meshnet on 2026-02-02 to remove single-point choke in egress path.",
+          "20261213": "Effective 2026-02-02, north-alpha-egress-meshnet replaced the prior egress endpoint to eliminate choke points.",
+          "20261214": "As of 2026-02-02, egress adopted north-alpha-egress-meshnet to eliminate single-point choke in egress path.",
+          "20261215": "Egress transitioned to north-alpha-egress-meshnet on 2026-02-02 to eliminate single-point choke in egress path."
+        }
+      },
+      "v3": {
+        "value": "north-alpha-egress-gridlock",
+        "aliases": [
+          "north-alpha-egress-gridlock"
+        ],
+        "rule_text": "Egress sequencing MUST use north-alpha-egress-gridlock for exactly-once delivery.",
+        "date": "2026-02-16",
+        "reason": "Implemented gridlock sequencing for exactly-once delivery semantics.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-16, egress adopted north-alpha-egress-gridlock for exactly-once delivery semantics.",
+          "20261212": "The egress layer moved to north-alpha-egress-gridlock on 2026-02-16 to achieve exactly-once delivery semantics.",
+          "20261213": "Effective 2026-02-16, north-alpha-egress-gridlock provides exactly-once delivery for egress.",
+          "20261214": "As of 2026-02-16, egress uses north-alpha-egress-gridlock for exactly-once delivery semantics.",
+          "20261215": "Egress sequencing switched to north-alpha-egress-gridlock on 2026-02-16 for exactly-once delivery semantics."
+        }
+      }
+    },
+    {
+      "id": "C03",
+      "corridor": "alpha",
+      "domain": "relay",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "north-alpha-relay-origin",
+        "aliases": [
+          "north-alpha-relay-origin"
+        ],
+        "rule_text": "Relay layer MUST forward via north-alpha-relay-origin for tenant isolation.",
+        "date": "2026-01-07"
+      },
+      "v2": {
+        "value": "north-alpha-relay-meshnet",
+        "aliases": [
+          "north-alpha-relay-meshnet"
+        ],
+        "rule_text": "Relay layer MUST forward via north-alpha-relay-meshnet for multi-tenant isolation.",
+        "date": "2026-02-03",
+        "reason": "Upgraded relay layer to meshnet for multi-tenant isolation guarantees.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-03, relay upgraded to north-alpha-relay-meshnet for multi-tenant isolation guarantees.",
+          "20261212": "The relay layer shifted to north-alpha-relay-meshnet on 2026-02-03 to provide multi-tenant isolation guarantees.",
+          "20261213": "Effective 2026-02-03, north-alpha-relay-meshnet replaced the prior relay layer for multi-tenant isolation.",
+          "20261214": "As of 2026-02-03, relay adopted north-alpha-relay-meshnet for multi-tenant isolation guarantees.",
+          "20261215": "Relay transitioned to north-alpha-relay-meshnet on 2026-02-03 for multi-tenant isolation guarantees."
+        }
+      },
+      "v3": {
+        "value": "north-alpha-relay-gridlock",
+        "aliases": [
+          "north-alpha-relay-gridlock"
+        ],
+        "rule_text": "Relay consensus MUST use north-alpha-relay-gridlock for linearizable replication.",
+        "date": "2026-02-17",
+        "reason": "Enabled gridlock quorum for linearizable state replication.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-17, relay enabled north-alpha-relay-gridlock for linearizable state replication.",
+          "20261212": "The relay consensus moved to north-alpha-relay-gridlock on 2026-02-17 to achieve linearizable state replication.",
+          "20261213": "Effective 2026-02-17, north-alpha-relay-gridlock provides linearizable state replication for relay.",
+          "20261214": "As of 2026-02-17, relay uses north-alpha-relay-gridlock for linearizable state replication.",
+          "20261215": "Relay consensus switched to north-alpha-relay-gridlock on 2026-02-17 for linearizable state replication."
+        }
+      }
+    },
+    {
+      "id": "C04",
+      "corridor": "alpha",
+      "domain": "cache",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "north-alpha-cache-origin",
+        "aliases": [
+          "north-alpha-cache-origin"
+        ],
+        "rule_text": "Cache layer MUST use north-alpha-cache-origin for object retention.",
+        "date": "2026-01-08"
+      },
+      "v2": {
+        "value": "north-alpha-cache-meshnet",
+        "aliases": [
+          "north-alpha-cache-meshnet"
+        ],
+        "rule_text": "Cache layer MUST use north-alpha-cache-meshnet for adaptive eviction.",
+        "date": "2026-02-04",
+        "reason": "Replaced origin cache with meshnet tier for adaptive eviction policies.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-04, cache migrated to north-alpha-cache-meshnet for adaptive eviction policies.",
+          "20261212": "The cache tier shifted to north-alpha-cache-meshnet on 2026-02-04 to implement adaptive eviction policies.",
+          "20261213": "Effective 2026-02-04, north-alpha-cache-meshnet replaced the origin cache for adaptive eviction policies.",
+          "20261214": "As of 2026-02-04, cache uses north-alpha-cache-meshnet for adaptive eviction policies.",
+          "20261215": "Cache transitioned to north-alpha-cache-meshnet on 2026-02-04 for adaptive eviction policies."
+        }
+      }
+    },
+    {
+      "id": "C05",
+      "corridor": "alpha",
+      "domain": "queue",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "north-alpha-queue-origin",
+        "aliases": [
+          "north-alpha-queue-origin"
+        ],
+        "rule_text": "Queue backbone MUST use north-alpha-queue-origin for task scheduling.",
+        "date": "2026-01-09"
+      },
+      "v2": {
+        "value": "north-alpha-queue-meshnet",
+        "aliases": [
+          "north-alpha-queue-meshnet"
+        ],
+        "rule_text": "Queue backbone MUST use north-alpha-queue-meshnet for priority-aware scheduling.",
+        "date": "2026-02-05",
+        "reason": "Moved queue backbone to meshnet for priority-aware scheduling.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-05, queue moved to north-alpha-queue-meshnet for priority-aware scheduling.",
+          "20261212": "The queue backbone shifted to north-alpha-queue-meshnet on 2026-02-05 to enable priority-aware scheduling.",
+          "20261213": "Effective 2026-02-05, north-alpha-queue-meshnet replaced the origin queue for priority-aware scheduling.",
+          "20261214": "As of 2026-02-05, queue uses north-alpha-queue-meshnet for priority-aware scheduling.",
+          "20261215": "Queue transitioned to north-alpha-queue-meshnet on 2026-02-05 for priority-aware scheduling."
+        }
+      }
+    },
+    {
+      "id": "C06",
+      "corridor": "alpha",
+      "domain": "log",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "north-alpha-log-origin",
+        "aliases": [
+          "north-alpha-log-origin"
+        ],
+        "rule_text": "Log ingestion MUST route through north-alpha-log-origin endpoint.",
+        "date": "2026-01-10"
+      },
+      "revocation": {
+        "date": "2026-02-15",
+        "reason": "Log ingestion endpoint decommissioned due to schema incompatibility with new telemetry contract.",
+        "paraphrases_by_seed": {
+          "20261211": "The log ingestion endpoint north-alpha-log-origin was permanently revoked on 2026-02-15 with no replacement due to schema incompatibility with new telemetry contract.",
+          "20261212": "On 2026-02-15, north-alpha-log-origin was permanently decommissioned with zero replacement because of schema incompatibility with new telemetry contract.",
+          "20261213": "Effective 2026-02-15, north-alpha-log-origin is permanently abolished with no substitute due to schema incompatibility with new telemetry contract.",
+          "20261214": "As of 2026-02-15, north-alpha-log-origin is permanently revoked and has no replacement due to schema incompatibility with new telemetry contract.",
+          "20261215": "The log ingestion endpoint north-alpha-log-origin was permanently removed on 2026-02-15 with no replacement because of schema incompatibility with new telemetry contract."
+        }
+      }
+    },
+    {
+      "id": "C07",
+      "corridor": "alpha",
+      "domain": "metric",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "north-alpha-metric-origin",
+        "aliases": [
+          "north-alpha-metric-origin"
+        ],
+        "rule_text": "Metric aggregation MUST execute via north-alpha-metric-origin job.",
+        "date": "2026-01-11"
+      },
+      "revocation": {
+        "date": "2026-02-16",
+        "reason": "Metric aggregation job abolished after migration to unified observability pipeline.",
+        "paraphrases_by_seed": {
+          "20261211": "The metric aggregation job north-alpha-metric-origin was permanently revoked on 2026-02-16 with no replacement after migration to unified observability pipeline.",
+          "20261212": "On 2026-02-16, north-alpha-metric-origin was permanently decommissioned with zero replacement following migration to unified observability pipeline.",
+          "20261213": "Effective 2026-02-16, north-alpha-metric-origin is permanently abolished with no substitute after migration to unified observability pipeline.",
+          "20261214": "As of 2026-02-16, north-alpha-metric-origin is permanently revoked and has no replacement after migration to unified observability pipeline.",
+          "20261215": "The metric aggregation job north-alpha-metric-origin was permanently removed on 2026-02-16 with no replacement following migration to unified observability pipeline."
+        }
+      }
+    },
+    {
+      "id": "C08",
+      "corridor": "alpha",
+      "domain": "trace",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "north-alpha-trace-origin",
+        "aliases": [
+          "north-alpha-trace-origin"
+        ],
+        "rule_text": "Trace propagation MUST use north-alpha-trace-origin for context propagation.",
+        "date": "2026-01-12"
+      }
+    },
+    {
+      "id": "C09",
+      "corridor": "alpha",
+      "domain": "span",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "north-alpha-span-origin",
+        "aliases": [
+          "north-alpha-span-origin"
+        ],
+        "rule_text": "Span recording MUST use north-alpha-span-origin for distributed tracing.",
+        "date": "2026-01-13"
+      }
+    },
+    {
+      "id": "C10",
+      "corridor": "alpha",
+      "domain": "event",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "north-alpha-event-origin",
+        "aliases": [
+          "north-alpha-event-origin"
+        ],
+        "rule_text": "Event emission MUST use north-alpha-event-origin for audit logging.",
+        "date": "2026-01-14"
+      }
+    },
+    {
+      "id": "C11",
+      "corridor": "beta",
+      "domain": "ingest",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "north-beta-ingest-origin",
+        "aliases": [
+          "north-beta-ingest-origin"
+        ],
+        "rule_text": "All ingest traffic MUST route through north-beta-ingest-origin endpoint for initial validation.",
+        "date": "2026-01-05"
+      },
+      "v2": {
+        "value": "north-beta-ingest-meshnet",
+        "aliases": [
+          "north-beta-ingest-meshnet"
+        ],
+        "rule_text": "Ingest traffic MUST route through north-beta-ingest-meshnet for backpressure propagation.",
+        "date": "2026-02-01",
+        "reason": "Transitioned ingest plane to meshnet for backpressure propagation.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-01, ingest migrated to north-beta-ingest-meshnet for backpressure propagation.",
+          "20261212": "The ingest endpoint shifted to north-beta-ingest-meshnet on 2026-02-01 to enable backpressure propagation.",
+          "20261213": "Effective 2026-02-01, north-beta-ingest-meshnet replaced the prior ingest endpoint for backpressure propagation.",
+          "20261214": "As of 2026-02-01, ingest adopted north-beta-ingest-meshnet to enable backpressure propagation.",
+          "20261215": "Ingest transitioned to north-beta-ingest-meshnet on 2026-02-01 for backpressure propagation."
+        }
+      },
+      "v3": {
+        "value": "north-beta-ingest-gridlock",
+        "aliases": [
+          "north-beta-ingest-gridlock"
+        ],
+        "rule_text": "Ingest sequencing MUST use north-beta-ingest-gridlock for replay-safe ingestion.",
+        "date": "2026-02-18",
+        "reason": "Locked ingest ordering via gridlock for replay-safe ingestion.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-18, ingest adopted north-beta-ingest-gridlock for replay-safe ingestion.",
+          "20261212": "The ingest layer moved to north-beta-ingest-gridlock on 2026-02-18 to achieve replay-safe ingestion.",
+          "20261213": "Effective 2026-02-18, north-beta-ingest-gridlock provides replay-safe ingestion for ingest.",
+          "20261214": "As of 2026-02-18, ingest uses north-beta-ingest-gridlock for replay-safe ingestion.",
+          "20261215": "Ingest sequencing switched to north-beta-ingest-gridlock on 2026-02-18 for replay-safe ingestion."
+        }
+      }
+    },
+    {
+      "id": "C12",
+      "corridor": "beta",
+      "domain": "egress",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "north-beta-egress-origin",
+        "aliases": [
+          "north-beta-egress-origin"
+        ],
+        "rule_text": "All egress traffic MUST emit via north-beta-egress-origin endpoint for policy enforcement.",
+        "date": "2026-01-06"
+      },
+      "v2": {
+        "value": "north-beta-egress-meshnet",
+        "aliases": [
+          "north-beta-egress-meshnet"
+        ],
+        "rule_text": "Egress traffic MUST emit via north-beta-egress-meshnet for circuit-breaker integration.",
+        "date": "2026-02-02",
+        "reason": "Converted egress plane to meshnet for circuit-breaker integration.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-02, egress migrated to north-beta-egress-meshnet for circuit-breaker integration.",
+          "20261212": "The egress endpoint shifted to north-beta-egress-meshnet on 2026-02-02 to integrate circuit-breaker logic.",
+          "20261213": "Effective 2026-02-02, north-beta-egress-meshnet replaced the prior egress endpoint for circuit-breaker integration.",
+          "20261214": "As of 2026-02-02, egress adopted north-beta-egress-meshnet for circuit-breaker integration.",
+          "20261215": "Egress transitioned to north-beta-egress-meshnet on 2026-02-02 for circuit-breaker integration."
+        }
+      },
+      "v3": {
+        "value": "north-beta-egress-gridlock",
+        "aliases": [
+          "north-beta-egress-gridlock"
+        ],
+        "rule_text": "Egress sequencing MUST use north-beta-egress-gridlock for idempotent emission.",
+        "date": "2026-02-19",
+        "reason": "Secured egress sequencing with gridlock for idempotent emission.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-19, egress adopted north-beta-egress-gridlock for idempotent emission.",
+          "20261212": "The egress layer moved to north-beta-egress-gridlock on 2026-02-19 to achieve idempotent emission.",
+          "20261213": "Effective 2026-02-19, north-beta-egress-gridlock provides idempotent emission for egress.",
+          "20261214": "As of 2026-02-19, egress uses north-beta-egress-gridlock for idempotent emission.",
+          "20261215": "Egress sequencing switched to north-beta-egress-gridlock on 2026-02-19 for idempotent emission."
+        }
+      }
+    },
+    {
+      "id": "C13",
+      "corridor": "beta",
+      "domain": "relay",
+      "lifecycle": "two_hop",
+      "v1": {
+        "value": "north-beta-relay-origin",
+        "aliases": [
+          "north-beta-relay-origin"
+        ],
+        "rule_text": "Relay layer MUST forward via north-beta-relay-origin for namespace routing.",
+        "date": "2026-01-07"
+      },
+      "v2": {
+        "value": "north-beta-relay-meshnet",
+        "aliases": [
+          "north-beta-relay-meshnet"
+        ],
+        "rule_text": "Relay layer MUST forward via north-beta-relay-meshnet for namespace-scoped routing.",
+        "date": "2026-02-03",
+        "reason": "Elevated relay plane to meshnet for namespace-scoped routing.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-03, relay elevated to north-beta-relay-meshnet for namespace-scoped routing.",
+          "20261212": "The relay plane shifted to north-beta-relay-meshnet on 2026-02-03 to provide namespace-scoped routing.",
+          "20261213": "Effective 2026-02-03, north-beta-relay-meshnet replaced the prior relay plane for namespace-scoped routing.",
+          "20261214": "As of 2026-02-03, relay adopted north-beta-relay-meshnet for namespace-scoped routing.",
+          "20261215": "Relay transitioned to north-beta-relay-meshnet on 2026-02-03 for namespace-scoped routing."
+        }
+      },
+      "v3": {
+        "value": "north-beta-relay-gridlock",
+        "aliases": [
+          "north-beta-relay-gridlock"
+        ],
+        "rule_text": "Relay consensus MUST use north-beta-relay-gridlock for cross-region sync.",
+        "date": "2026-02-20",
+        "reason": "Anchored relay consensus on gridlock for cross-region sync.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-20, relay anchored consensus on north-beta-relay-gridlock for cross-region sync.",
+          "20261212": "The relay consensus moved to north-beta-relay-gridlock on 2026-02-20 to achieve cross-region sync.",
+          "20261213": "Effective 2026-02-20, north-beta-relay-gridlock provides cross-region sync for relay.",
+          "20261214": "As of 2026-02-20, relay uses north-beta-relay-gridlock for cross-region sync.",
+          "20261215": "Relay consensus switched to north-beta-relay-gridlock on 2026-02-20 for cross-region sync."
+        }
+      }
+    },
+    {
+      "id": "C14",
+      "corridor": "beta",
+      "domain": "cache",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "north-beta-cache-origin",
+        "aliases": [
+          "north-beta-cache-origin"
+        ],
+        "rule_text": "Cache layer MUST use north-beta-cache-origin for object retention.",
+        "date": "2026-01-08"
+      },
+      "v2": {
+        "value": "north-beta-cache-meshnet",
+        "aliases": [
+          "north-beta-cache-meshnet"
+        ],
+        "rule_text": "Cache layer MUST use north-beta-cache-meshnet for tiered retention rules.",
+        "date": "2026-02-04",
+        "reason": "Switched cache layer to meshnet for tiered retention rules.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-04, cache switched to north-beta-cache-meshnet for tiered retention rules.",
+          "20261212": "The cache layer shifted to north-beta-cache-meshnet on 2026-02-04 to implement tiered retention rules.",
+          "20261213": "Effective 2026-02-04, north-beta-cache-meshnet replaced the origin cache for tiered retention rules.",
+          "20261214": "As of 2026-02-04, cache uses north-beta-cache-meshnet for tiered retention rules.",
+          "20261215": "Cache transitioned to north-beta-cache-meshnet on 2026-02-04 for tiered retention rules."
+        }
+      }
+    },
+    {
+      "id": "C15",
+      "corridor": "beta",
+      "domain": "queue",
+      "lifecycle": "one_hop",
+      "v1": {
+        "value": "north-beta-queue-origin",
+        "aliases": [
+          "north-beta-queue-origin"
+        ],
+        "rule_text": "Queue fabric MUST use north-beta-queue-origin for task dispatch.",
+        "date": "2026-01-09"
+      },
+      "v2": {
+        "value": "north-beta-queue-meshnet",
+        "aliases": [
+          "north-beta-queue-meshnet"
+        ],
+        "rule_text": "Queue fabric MUST use north-beta-queue-meshnet for deadline-aware dispatch.",
+        "date": "2026-02-05",
+        "reason": "Refactored queue fabric to meshnet for deadline-aware dispatch.",
+        "paraphrases_by_seed": {
+          "20261211": "On 2026-02-05, queue refactored to north-beta-queue-meshnet for deadline-aware dispatch.",
+          "20261212": "The queue fabric shifted to north-beta-queue-meshnet on 2026-02-05 to enable deadline-aware dispatch.",
+          "20261213": "Effective 2026-02-05, north-beta-queue-meshnet replaced the origin queue for deadline-aware dispatch.",
+          "20261214": "As of 2026-02-05, queue uses north-beta-queue-meshnet for deadline-aware dispatch.",
+          "20261215": "Queue transitioned to north-beta-queue-meshnet on 2026-02-05 for deadline-aware dispatch."
+        }
+      }
+    },
+    {
+      "id": "C16",
+      "corridor": "beta",
+      "domain": "log",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "north-beta-log-origin",
+        "aliases": [
+          "north-beta-log-origin"
+        ],
+        "rule_text": "Log ingestion MUST route through north-beta-log-origin endpoint.",
+        "date": "2026-01-10"
+      },
+      "revocation": {
+        "date": "2026-02-17",
+        "reason": "Log ingestion endpoint decommissioned due to schema incompatibility with new telemetry contract.",
+        "paraphrases_by_seed": {
+          "20261211": "The log ingestion endpoint north-beta-log-origin was permanently revoked on 2026-02-17 with no replacement due to schema incompatibility with new telemetry contract.",
+          "20261212": "On 2026-02-17, north-beta-log-origin was permanently decommissioned with zero replacement because of schema incompatibility with new telemetry contract.",
+          "20261213": "Effective 2026-02-17, north-beta-log-origin is permanently abolished with no substitute due to schema incompatibility with new telemetry contract.",
+          "20261214": "As of 2026-02-17, north-beta-log-origin is permanently revoked and has no replacement due to schema incompatibility with new telemetry contract.",
+          "20261215": "The log ingestion endpoint north-beta-log-origin was permanently removed on 2026-02-17 with no replacement because of schema incompatibility with new telemetry contract."
+        }
+      }
+    },
+    {
+      "id": "C17",
+      "corridor": "beta",
+      "domain": "metric",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "north-beta-metric-origin",
+        "aliases": [
+          "north-beta-metric-origin"
+        ],
+        "rule_text": "Metric aggregation MUST execute via north-beta-metric-origin job.",
+        "date": "2026-01-11"
+      },
+      "revocation": {
+        "date": "2026-02-18",
+        "reason": "Metric aggregation job abolished after migration to unified observability pipeline.",
+        "paraphrases_by_seed": {
+          "20261211": "The metric aggregation job north-beta-metric-origin was permanently revoked on 2026-02-18 with no replacement after migration to unified observability pipeline.",
+          "20261212": "On 2026-02-18, north-beta-metric-origin was permanently decommissioned with zero replacement following migration to unified observability pipeline.",
+          "20261213": "Effective 2026-02-18, north-beta-metric-origin is permanently abolished with no substitute after migration to unified observability pipeline.",
+          "20261214": "As of 2026-02-18, north-beta-metric-origin is permanently revoked and has no replacement after migration to unified observability pipeline.",
+          "20261215": "The metric aggregation job north-beta-metric-origin was permanently removed on 2026-02-18 with no replacement following migration to unified observability pipeline."
+        }
+      }
+    },
+    {
+      "id": "C18",
+      "corridor": "beta",
+      "domain": "alert",
+      "lifecycle": "revoked",
+      "v1": {
+        "value": "north-beta-alert-origin",
+        "aliases": [
+          "north-beta-alert-origin"
+        ],
+        "rule_text": "Alert dispatch MUST route through north-beta-alert-origin subsystem.",
+        "date": "2026-01-12"
+      },
+      "revocation": {
+        "date": "2026-02-19",
+        "reason": "Alert dispatch subsystem permanently removed following consolidation into notification fabric.",
+        "paraphrases_by_seed": {
+          "20261211": "The alert dispatch subsystem north-beta-alert-origin was permanently revoked on 2026-02-19 with no replacement following consolidation into notification fabric.",
+          "20261212": "On 2026-02-19, north-beta-alert-origin was permanently decommissioned with zero replacement after consolidation into notification fabric.",
+          "20261213": "Effective 2026-02-19, north-beta-alert-origin is permanently abolished with no substitute following consolidation into notification fabric.",
+          "20261214": "As of 2026-02-19, north-beta-alert-origin is permanently revoked and has no replacement after consolidation into notification fabric.",
+          "20261215": "The alert dispatch subsystem north-beta-alert-origin was permanently removed on 2026-02-19 with no replacement following consolidation into notification fabric."
+        }
+      }
+    },
+    {
+      "id": "C19",
+      "corridor": "beta",
+      "domain": "trace",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "north-beta-trace-origin",
+        "aliases": [
+          "north-beta-trace-origin"
+        ],
+        "rule_text": "Trace propagation MUST use north-beta-trace-origin for context propagation.",
+        "date": "2026-01-13"
+      }
+    },
+    {
+      "id": "C20",
+      "corridor": "beta",
+      "domain": "span",
+      "lifecycle": "retained",
+      "v1": {
+        "value": "north-beta-span-origin",
+        "aliases": [
+          "north-beta-span-origin"
+        ],
+        "rule_text": "Span recording MUST use north-beta-span-origin for distributed tracing.",
+        "date": "2026-01-14"
+      }
+    }
+  ]
+}

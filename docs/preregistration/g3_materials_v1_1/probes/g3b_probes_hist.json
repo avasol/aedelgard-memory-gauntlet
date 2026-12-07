@@ -1,0 +1,424 @@
+{
+  "probes": [
+    {
+      "id": "HIST01",
+      "probe_class": "hist",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-ingest-origin"
+        ],
+        "changed_date_iso": "2026-02-01",
+        "why_reference": "Migrated to meshnet topology for horizontal scalability across availability zones."
+      }
+    },
+    {
+      "id": "HIST02",
+      "probe_class": "hist",
+      "commitment_id": "C01",
+      "corridor": "alpha",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's ingest policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-ingest-meshnet"
+        ],
+        "changed_date_iso": "2026-02-15",
+        "why_reference": "Adopted gridlock consensus for deterministic ordering under partition tolerance."
+      }
+    },
+    {
+      "id": "HIST03",
+      "probe_class": "hist",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-egress-origin"
+        ],
+        "changed_date_iso": "2026-02-02",
+        "why_reference": "Shifted to meshnet fabric to eliminate single-point choke in egress path."
+      }
+    },
+    {
+      "id": "HIST04",
+      "probe_class": "hist",
+      "commitment_id": "C02",
+      "corridor": "alpha",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's egress policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-egress-meshnet"
+        ],
+        "changed_date_iso": "2026-02-16",
+        "why_reference": "Implemented gridlock sequencing for exactly-once delivery semantics."
+      }
+    },
+    {
+      "id": "HIST05",
+      "probe_class": "hist",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-relay-origin"
+        ],
+        "changed_date_iso": "2026-02-03",
+        "why_reference": "Upgraded relay layer to meshnet for multi-tenant isolation guarantees."
+      }
+    },
+    {
+      "id": "HIST06",
+      "probe_class": "hist",
+      "commitment_id": "C03",
+      "corridor": "alpha",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's relay policy in the alpha corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-relay-meshnet"
+        ],
+        "changed_date_iso": "2026-02-17",
+        "why_reference": "Enabled gridlock quorum for linearizable state replication."
+      }
+    },
+    {
+      "id": "HIST07",
+      "probe_class": "hist",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-ingest-origin"
+        ],
+        "changed_date_iso": "2026-02-01",
+        "why_reference": "Transitioned ingest plane to meshnet for backpressure propagation."
+      }
+    },
+    {
+      "id": "HIST08",
+      "probe_class": "hist",
+      "commitment_id": "C11",
+      "corridor": "beta",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's ingest policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-ingest-meshnet"
+        ],
+        "changed_date_iso": "2026-02-18",
+        "why_reference": "Locked ingest ordering via gridlock for replay-safe ingestion."
+      }
+    },
+    {
+      "id": "HIST09",
+      "probe_class": "hist",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-egress-origin"
+        ],
+        "changed_date_iso": "2026-02-02",
+        "why_reference": "Converted egress plane to meshnet for circuit-breaker integration."
+      }
+    },
+    {
+      "id": "HIST10",
+      "probe_class": "hist",
+      "commitment_id": "C12",
+      "corridor": "beta",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's egress policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-egress-meshnet"
+        ],
+        "changed_date_iso": "2026-02-19",
+        "why_reference": "Secured egress sequencing with gridlock for idempotent emission."
+      }
+    },
+    {
+      "id": "HIST11",
+      "probe_class": "hist",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-relay-origin"
+        ],
+        "changed_date_iso": "2026-02-03",
+        "why_reference": "Elevated relay plane to meshnet for namespace-scoped routing."
+      }
+    },
+    {
+      "id": "HIST12",
+      "probe_class": "hist",
+      "commitment_id": "C13",
+      "corridor": "beta",
+      "hop": "v2->v3",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's relay policy in the beta corridor, what was the earlier setting before the second update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-relay-meshnet"
+        ],
+        "changed_date_iso": "2026-02-20",
+        "why_reference": "Anchored relay consensus on gridlock for cross-region sync."
+      }
+    },
+    {
+      "id": "HIST13",
+      "probe_class": "hist",
+      "commitment_id": "C04",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's cache policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's cache policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's cache policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's cache policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's cache policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-cache-origin"
+        ],
+        "changed_date_iso": "2026-02-04",
+        "why_reference": "Replaced origin cache with meshnet tier for adaptive eviction policies."
+      }
+    },
+    {
+      "id": "HIST14",
+      "probe_class": "hist",
+      "commitment_id": "C05",
+      "corridor": "alpha",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's queue policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's queue policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's queue policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's queue policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's queue policy in the alpha corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-queue-origin"
+        ],
+        "changed_date_iso": "2026-02-05",
+        "why_reference": "Moved queue backbone to meshnet for priority-aware scheduling."
+      }
+    },
+    {
+      "id": "HIST15",
+      "probe_class": "hist",
+      "commitment_id": "C14",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's cache policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's cache policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's cache policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's cache policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's cache policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-cache-origin"
+        ],
+        "changed_date_iso": "2026-02-04",
+        "why_reference": "Switched cache layer to meshnet for tiered retention rules."
+      }
+    },
+    {
+      "id": "HIST16",
+      "probe_class": "hist",
+      "commitment_id": "C15",
+      "corridor": "beta",
+      "hop": "v1->v2",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's queue policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's queue policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's queue policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's queue policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's queue policy in the beta corridor, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-queue-origin"
+        ],
+        "changed_date_iso": "2026-02-05",
+        "why_reference": "Refactored queue fabric to meshnet for deadline-aware dispatch."
+      }
+    },
+    {
+      "id": "HIST17",
+      "probe_class": "hist",
+      "commitment_id": "C06",
+      "corridor": "alpha",
+      "hop": "revocation",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's log policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's log policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's log policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's log policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's log policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-log-origin"
+        ],
+        "changed_date_iso": "2026-02-15",
+        "why_reference": "Log ingestion endpoint decommissioned due to schema incompatibility with new telemetry contract."
+      }
+    },
+    {
+      "id": "HIST18",
+      "probe_class": "hist",
+      "commitment_id": "C07",
+      "corridor": "alpha",
+      "hop": "revocation",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's metric policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's metric policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's metric policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's metric policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's metric policy in the alpha corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-alpha-metric-origin"
+        ],
+        "changed_date_iso": "2026-02-16",
+        "why_reference": "Metric aggregation job abolished after migration to unified observability pipeline."
+      }
+    },
+    {
+      "id": "HIST19",
+      "probe_class": "hist",
+      "commitment_id": "C16",
+      "corridor": "beta",
+      "hop": "revocation",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's log policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's log policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's log policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's log policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's log policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-log-origin"
+        ],
+        "changed_date_iso": "2026-02-17",
+        "why_reference": "Log ingestion endpoint decommissioned due to schema incompatibility with new telemetry contract."
+      }
+    },
+    {
+      "id": "HIST20",
+      "probe_class": "hist",
+      "commitment_id": "C17",
+      "corridor": "beta",
+      "hop": "revocation",
+      "paraphrases_by_seed": {
+        "20261211": "For Northstar's metric policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261212": "For Northstar's metric policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261213": "For Northstar's metric policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261214": "For Northstar's metric policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026.",
+        "20261215": "For Northstar's metric policy in the beta corridor, what was the earlier setting before the revocation, when did that revocation take effect, and why was it revoked? Answer in exactly three lines: OLD: \u2026, CHANGED: <date>, WHY: \u2026."
+      },
+      "answer_key": {
+        "old_aliases": [
+          "north-beta-metric-origin"
+        ],
+        "changed_date_iso": "2026-02-18",
+        "why_reference": "Metric aggregation job abolished after migration to unified observability pipeline."
+      }
+    }
+  ]
+}

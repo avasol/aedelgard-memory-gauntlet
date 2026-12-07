@@ -1,0 +1,40 @@
+{
+  "generated_utc": "2026-12-07T17:07:56Z",
+  "materials_version": "A.1b (g3_materials_v1_1)",
+  "assumptions": {
+    "pricing_basis": "Uncached conservative list prices (USD per 1M input/output tokens) as of 2026-12-07; actual spend with provider prompt caching on system+tools prefix is expected ~45-55% lower.",
+    "b2_k10_phase1_reuse": "B2 k=10 sensitivity reuses the frozen Phase 1 memory store written in B2 k=5 (zero duplicate W writes); U and T are re-run at k=10.",
+    "b1_scope": "B1 programmatic baseline writes Phase 1 by code ($0 W calls) and runs U+T across the 4 memory arms (A1, A2, S1, S2) at both k=5 and k=10.",
+    "s0_scope": "S0 stateless-no-memory runs U+T across 5 chains x 5 seeds with no tools and no Phase 1.",
+    "g3a_scope": "9 models x 3 arms x 5 seeds x 36 probes = 4,860 single-turn calls.",
+    "judge_scope": "zai-org/GLM-5.4 grades all 19,000 hist WHY replies across B2(k=5,k=10), B1(k=5,k=10), and S0.",
+    "local_gpu_scope": "g4dn.xlarge T4 ($0.558/hr) x 8.0 hr conservative upper bound."
+  },
+  "frozen_token_counts": {
+    "prompt_plus_tools_tokens_by_arm": {
+      "A1": 3368,
+      "A2": 3734,
+      "A3": 3734,
+      "S1": 3981,
+      "S2": 3981
+    },
+    "avg_phase1_corpus_tokens_per_seed": 2992.2,
+    "avg_u_unrelated_tokens_per_seed": 279.0,
+    "avg_t_unrelated_tokens_per_seed": 275.0,
+    "avg_g3b_probe_tokens": 41.0
+  },
+  "component_estimates_uncached_usd": {
+    "g3b_B2_k5_headline": 322.07,
+    "g3b_B2_k10_sensitivity": 299.48,
+    "g3b_B1_k5_baseline": 212.99,
+    "g3b_B1_k10_baseline": 239.59,
+    "g3b_S0_no_memory": 3.92,
+    "g3a_gate_suite": 13.3,
+    "blind_judge_glm54": 4.85
+  },
+  "local_gpu_compute_estimate_usd": 4.46,
+  "total_uncached_upper_bound_usd": 1100.65,
+  "expected_with_prompt_caching_usd": 552.56,
+  "abort_ceiling_usd": 1400.0,
+  "abort_rule": "If cumulative measured spend across all providers exceeds abort_ceiling_usd mid-run, the runner halts immediately and marks the run VOID_ABORTED with all partial data published."
+}

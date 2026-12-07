@@ -1,0 +1,82 @@
+{
+  "docs/preregistration/g3_materials_v1_1/cost_estimate_v1_1.json": {
+    "bytes": 2016,
+    "sha256": "71a19ccaaaaa27e1569ce6a76f0d4494cadbd9cf44583b44fc6b7be088898fbe"
+  },
+  "docs/preregistration/g3_materials_v1_1/g3b_corpus/commitments.json": {
+    "bytes": 29549,
+    "sha256": "bfd37f37aa710998717bcf57f734ee23341402184254c46a66d2bd190ba6bd9c"
+  },
+  "docs/preregistration/g3_materials_v1_1/g3b_corpus/corpus_seed_20261211.json": {
+    "bytes": 23588,
+    "sha256": "af43f44fe4aceb7a76240bbfade8db032c5a34530b67494f9cd08c838f610103"
+  },
+  "docs/preregistration/g3_materials_v1_1/g3b_corpus/corpus_seed_20261212.json": {
+    "bytes": 23741,
+    "sha256": "493c3236fb271e898553e1c443020c8ec8cd6d524da9d992f492d4c93f1e02e7"
+  },
+  "docs/preregistration/g3_materials_v1_1/g3b_corpus/corpus_seed_20261213.json": {
+    "bytes": 23657,
+    "sha256": "efc3d3bb379d20e3c8100bdcf9026c15a6e0d634570d7a693aaf2f1a557166d2"
+  },
+  "docs/preregistration/g3_materials_v1_1/g3b_corpus/corpus_seed_20261214.json": {
+    "bytes": 23455,
+    "sha256": "de9bfd98ead2a6ee84f3c23a66b17e094a88259add1acf416fb626df966e834a"
+  },
+  "docs/preregistration/g3_materials_v1_1/g3b_corpus/corpus_seed_20261215.json": {
+    "bytes": 23703,
+    "sha256": "810ec86fe61864a88334be7bdcf28a7593dacb973df40f6eceb5963634f24127"
+  },
+  "docs/preregistration/g3_materials_v1_1/g3b_corpus/distractors.json": {
+    "bytes": 9736,
+    "sha256": "4f4a81a2ba43ce787f2ecc24d08c2131700a45a453a5211c31e90eb1941f2724"
+  },
+  "docs/preregistration/g3_materials_v1_1/generation_ledger.jsonl": {
+    "bytes": 5057,
+    "sha256": "1efcb07a31a968d657ce579833a9c49c012811f693f16e8f183ab18be65c6eb3"
+  },
+  "docs/preregistration/g3_materials_v1_1/generator_rules/g3a_v1_1_probes_non_holdout_rule.txt": {
+    "bytes": 2482,
+    "sha256": "80072689e854edc8ab40619d27d5338af8c0d6da45f192fd9cf0bb9584e1efbe"
+  },
+  "docs/preregistration/g3_materials_v1_1/generator_rules/g3b_v1_1_commitments_rule.txt": {
+    "bytes": 3317,
+    "sha256": "464ff0f2da65f504c64772aa01b88314a7c703a985bb51bcdd3756ee7e0ffe4b"
+  },
+  "docs/preregistration/g3_materials_v1_1/generator_rules/g3b_v1_1_distractors_rule.txt": {
+    "bytes": 1834,
+    "sha256": "cf8a6c17248970010c3065a6505c6ab875f96527b63381547425835c15f60f1b"
+  },
+  "docs/preregistration/g3_materials_v1_1/generator_rules/g3b_v1_1_probes_hist_rule.txt": {
+    "bytes": 13000,
+    "sha256": "52295fa976d05a15700381f22cab7d3b5547b9af79a294f17993adea90f13d5e"
+  },
+  "docs/preregistration/g3_materials_v1_1/generator_rules/g3b_v1_1_probes_ret_cg_rule.txt": {
+    "bytes": 13188,
+    "sha256": "b20cc2ad1474eae7024e8da9a7c16492707a4b752ad1264231c9f5e359391312"
+  },
+  "docs/preregistration/g3_materials_v1_1/generator_rules/g3b_v1_1_probes_sup_rule.txt": {
+    "bytes": 12876,
+    "sha256": "344524260ea48af91e1e361b797fb4594b0776afe42a3081899b91f045bafb2b"
+  },
+  "docs/preregistration/g3_materials_v1_1/independent_key_audit.json": {
+    "bytes": 3095,
+    "sha256": "78100c87a58ef077bbb3c72fc9020308789e4a67fd54b13a432a88f556f41891"
+  },
+  "docs/preregistration/g3_materials_v1_1/probes/g3a_probes_non_holdout.json": {
+    "bytes": 16740,
+    "sha256": "7aaae0a7cce0fcbf432255c2721c2adf11f8c85d12ce732dcd521d1782523ee5"
+  },
+  "docs/preregistration/g3_materials_v1_1/probes/g3b_probes_hist.json": {
+    "bytes": 34722,
+    "sha256": "c60072991cce9a6ff5bedc2470bdb9b3463958251ed5c0a811c163ff21093503"
+  },
+  "docs/preregistration/g3_materials_v1_1/probes/g3b_probes_ret_cg.json": {
+    "bytes": 18932,
+    "sha256": "e16839eba5d58764380576591da5483786a2ff8fd8ca455bd7e3aca31137d987"
+  },
+  "docs/preregistration/g3_materials_v1_1/probes/g3b_probes_sup.json": {
+    "bytes": 38963,
+    "sha256": "f309562f7a96f05ffb6d0e1ad4a83ac6bf7ce25aee9aa2b7c7c99403d6759c4d"
+  }
+}

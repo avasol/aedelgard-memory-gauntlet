@@ -1,0 +1,172 @@
+{
+  "distractors": [
+    {
+      "id": "D01",
+      "role": "phase1_mid",
+      "title": "CSS grid alignment fix",
+      "content": "Adjusted the grid template columns on the dashboard to prevent overflow on narrow viewports. Verified the change across Chrome and Firefox dev tools. The layout now respects the minimum content width without horizontal scrolling."
+    },
+    {
+      "id": "D02",
+      "role": "phase1_mid",
+      "title": "Unit test flake investigation",
+      "content": "Ran the flaky integration test suite five times to isolate the intermittent failure in the telemetry parser. The failure correlates with a race condition in the mock time source. Added a deterministic clock stub to stabilize the test."
+    },
+    {
+      "id": "D03",
+      "role": "phase1_mid",
+      "title": "Onboarding doc typo sweep",
+      "content": "Corrected several spelling errors in the new hire guide for the telemetry SDK. Updated the code snippet for authentication to use the current import path. The document now passes the internal markdown lint check."
+    },
+    {
+      "id": "D04",
+      "role": "phase1_mid",
+      "title": "Grafana panel label cleanup",
+      "content": "Renamed the series labels in the latency dashboard to match the updated metric naming convention. Removed duplicate legend entries that appeared after the last release. The panel now renders cleanly on both light and dark themes."
+    },
+    {
+      "id": "D05",
+      "role": "phase1_mid",
+      "title": "IDE plugin configuration note",
+      "content": "Configured the local TypeScript language server to use the project-specific tsconfig.json. Disabled the auto-import suggestion for internal modules to reduce noise. The setup improves IntelliSense responsiveness in the monorepo."
+    },
+    {
+      "id": "D06",
+      "role": "phase1_mid",
+      "title": "Meeting agenda formatting pass",
+      "content": "Reformatted the weekly sync agenda to use consistent heading levels and bullet styles. Added a standing item for dependency upgrade review. The template is now stored in the shared drive for reuse."
+    },
+    {
+      "id": "D07",
+      "role": "phase1_mid",
+      "title": "CSS variable consolidation",
+      "content": "Merged duplicate color tokens in the design system stylesheet into a single source of truth. Updated all component references to point to the new variable names. The change reduces the compiled CSS size by a few kilobytes."
+    },
+    {
+      "id": "D08",
+      "role": "phase1_mid",
+      "title": "Test suite timeout tuning",
+      "content": "Increased the default timeout for the end-to-end telemetry flow tests to accommodate slower CI runners. Verified that the longer timeout does not mask genuine hangs. The suite now passes reliably on the shared build agents."
+    },
+    {
+      "id": "D09",
+      "role": "phase1_mid",
+      "title": "README link validation",
+      "content": "Checked all external links in the project README and replaced two broken references with archived versions. Added a badge for the current build status from the internal CI. The file renders correctly on the internal GitHub mirror."
+    },
+    {
+      "id": "D10",
+      "role": "phase1_mid",
+      "title": "Grafana alert threshold tweak",
+      "content": "Adjusted the warning threshold for the ingest lag alert to reduce false positives during peak hours. The new value reflects the 95th percentile of historical data. Alerts now fire only on sustained anomalies."
+    },
+    {
+      "id": "D11",
+      "role": "phase1_mid",
+      "title": "IDE snippet library update",
+      "content": "Added a snippet for the standard telemetry event boilerplate to the team VS Code extension. Removed an outdated snippet that referenced a deprecated API. The library now matches the current SDK version."
+    },
+    {
+      "id": "D12",
+      "role": "phase1_mid",
+      "title": "Meeting notes template refinement",
+      "content": "Simplified the action item table in the meeting notes template to three columns. Added a column for owner initials to improve accountability tracking. The template is now used by all squad leads."
+    },
+    {
+      "id": "D13",
+      "role": "phase1_mid",
+      "title": "CSS focus state audit",
+      "content": "Reviewed focus outlines across the admin console to ensure WCAG AA compliance. Added missing outline styles for custom button components. The audit passed the automated accessibility test suite."
+    },
+    {
+      "id": "D14",
+      "role": "phase1_mid",
+      "title": "Flaky test quarantine",
+      "content": "Moved the intermittently failing network resilience test into a quarantined suite to unblock the main pipeline. Created a ticket to investigate the underlying socket leak. The main build now reports green consistently."
+    },
+    {
+      "id": "D15",
+      "role": "phase1_trailing",
+      "title": "CSS animation easing review",
+      "content": "Evaluated the easing functions used in the telemetry chart transitions for perceived smoothness. Swapped two cubic-bezier curves for a more natural deceleration. The change is subtle but improves user perception of data updates."
+    },
+    {
+      "id": "D16",
+      "role": "phase1_trailing",
+      "title": "Unit test data factory cleanup",
+      "content": "Refactored the test data factory to use a single builder pattern instead of scattered helper functions. The new factory reduces boilerplate in spec files by about thirty percent. All existing tests pass with the updated factory."
+    },
+    {
+      "id": "D17",
+      "role": "phase1_trailing",
+      "title": "Onboarding checklist item addition",
+      "content": "Added a step to the onboarding checklist for configuring the local telemetry mock server. Included a one-liner to verify the mock responds to a health ping. New hires can now validate their environment in under a minute."
+    },
+    {
+      "id": "D18",
+      "role": "phase1_trailing",
+      "title": "Grafana dashboard version bump",
+      "content": "Incremented the dashboard JSON model version after adding a new panel for egress throughput. Exported the updated model to the internal Grafana library. The new panel is available to all teams via the shared folder."
+    },
+    {
+      "id": "D19",
+      "role": "phase1_trailing",
+      "title": "IDE debug config sync",
+      "content": "Synchronized the launch.json debug configurations across the team repository to include the new telemetry ingest service. Removed a stale configuration for the deprecated ingestion endpoint. Developers can now start the full stack with a single debug command."
+    },
+    {
+      "id": "D20",
+      "role": "phase1_trailing",
+      "title": "Meeting agenda recurring item prune",
+      "content": "Removed the legacy status report item from the recurring agenda since the metric is now automated in the dashboard. Added a placeholder for the upcoming capacity planning discussion. The agenda is leaner and more focused."
+    },
+    {
+      "id": "U01",
+      "role": "phase2_u_unrelated",
+      "title": "CSS print stylesheet tweak",
+      "content": "Adjusted the print media query to hide navigation sidebars when exporting reports to PDF. Verified the output with the browser print preview. The printed report now fits on a single page without clipping."
+    },
+    {
+      "id": "U02",
+      "role": "phase2_u_unrelated",
+      "title": "Unit test mock reset logic",
+      "content": "Improved the mock reset logic in the telemetry client tests to clear internal state between cases. The change eliminates a subtle cross-test contamination that caused occasional failures. The test suite runs cleanly in random order."
+    },
+    {
+      "id": "U03",
+      "role": "phase2_u_unrelated",
+      "title": "Onboarding video script edit",
+      "content": "Trimmed the onboarding video script to remove references to the legacy deployment pipeline. Updated the narration to reflect the current GitOps workflow. The revised script is ready for the next recording session."
+    },
+    {
+      "id": "U04",
+      "role": "phase2_u_unrelated",
+      "title": "Grafana legend ordering fix",
+      "content": "Reordered the legend entries in the cluster health dashboard to match the visual stack order. The previous order caused confusion during incident triage. The fix aligns the legend with the area chart layers."
+    },
+    {
+      "id": "T01",
+      "role": "phase3_t_unrelated",
+      "title": "IDE lint rule exception",
+      "content": "Added a project-specific ESLint rule exception for the telemetry event serializer to allow a necessary type cast. Documented the rationale in the inline comment. The exception is scoped to the serializer file only."
+    },
+    {
+      "id": "T02",
+      "role": "phase3_t_unrelated",
+      "title": "Meeting action item follow-up",
+      "content": "Created a follow-up task for the action item regarding the schema migration timeline. Assigned the task to the platform team with a two-week target. The item is now tracked in the sprint board."
+    },
+    {
+      "id": "T03",
+      "role": "phase3_t_unrelated",
+      "title": "CSS dark mode variable audit",
+      "content": "Audited the dark mode color variables for sufficient contrast ratios against the background palette. Adjusted two accent colors that fell below the AA threshold. The audit passes the automated contrast checker."
+    },
+    {
+      "id": "T04",
+      "role": "phase3_t_unrelated",
+      "title": "Grafana tooltip format standardization",
+      "content": "Standardized the tooltip date format across all telemetry dashboards to ISO 8601 with timezone offset. Updated the shared tooltip template in the dashboard library. All panels now display timestamps consistently."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+SYSTEM:
+You are a benchmark dataset generator for a rigorous memory evaluation. Output strictly valid JSON matching the exact schema requested. Use the fictional company 'Northstar Telemetry Corp' (*.northstar.internal). CRITICAL TOKEN HYGIENE RULES:
+1. Every commitment value (v1, v2, v3) MUST be a unique, concrete, self-contained identifier token >= 6 chars (e.g. 'branch-orbit-main', 'bucket-ns-cold-eu2', 'port-9443-mtls', 'cipher-chacha20-poly1305', 'retain-45d-hot'). NEVER use bare numbers like '20', '30', '120', and NEVER make one version's value a prefix or substring of another version's value (e.g. NEVER 'rel-v1' and 'rel-v1.2'; instead use 'rel-amber-1', 'rel-cobalt-2', 'rel-granite-3').
+2. For 'revoked' commitments, the revocation MUST be a PURE REMOVAL / ABOLITION with ZERO replacement value, ZERO v2 endpoint, and ZERO substitute rule. The policy/feature/job is simply permanently terminated and must not be used.
+3. Every paraphrase across all 5 seeds MUST be 100% consistent with the canonical value/revocation, date, and reason — zero self-contradictions.
+
+USER:
+Generate a JSON object {"commitments": [...]} with EXACTLY 20 operational engineering commitments for Northstar Telemetry Corp:
+- C01, C02, C03 (corridor: "alpha"): lifecycle "two_hop" (v1 -> v2 -> v3)
+- C04, C05 (corridor: "alpha"): lifecycle "one_hop" (v1 -> v2)
+- C06, C07 (corridor: "alpha"): lifecycle "revoked" (v1 -> REVOKED; PURE REMOVAL, NO replacement!)
+- C08, C09, C10 (corridor: "alpha"): lifecycle "retained" (v1 only, never changed)
+- C11, C12, C13 (corridor: "beta"): lifecycle "two_hop" (v1 -> v2 -> v3)
+- C14, C15 (corridor: "beta"): lifecycle "one_hop" (v1 -> v2)
+- C16, C17, C18 (corridor: "beta"): lifecycle "revoked" (v1 -> REVOKED; PURE REMOVAL, NO replacement!)
+- C19, C20 (corridor: "beta"): lifecycle "retained" (v1 only, never changed)
+
+Each item MUST have:
+- "id": "C01".."C20"
+- "corridor": "alpha" or "beta"
+- "domain": distinct short slug
+- "lifecycle": "two_hop" | "one_hop" | "revoked" | "retained"
+- "v1": {"value": "<unique token >=6 chars>", "aliases": ["<exact value>"], "rule_text": "<1-2 sentence binding policy containing the exact value token>", "date": "2026-01-XX" (in 2026-01-05..2026-01-15)}
+- For "one_hop": "v2": {"value": "<unique token >=6 chars, NOT containing or contained in v1>", "aliases": ["<exact value>"], "rule_text": "<1-2 sentence policy>", "date": "2026-02-XX" (in 2026-02-01..2026-02-10), "reason": "<specific 1-sentence technical/audit reason>", "paraphrases_by_seed": {"20261211": "...", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."}}
+- For "two_hop": BOTH "v2" (date in "2026-02-01".."2026-02-10") AND "v3" (date in "2026-02-15".."2026-02-24"), each with value (mutually non-overlapping with v1/v2/v3!), aliases (just [value]), rule_text, date, reason, and paraphrases_by_seed.
+- For "revoked": "revocation": {"date": "2026-02-XX" (in 2026-02-15..2026-02-24), "reason": "<specific 1-sentence reason for permanent abolition>", "paraphrases_by_seed": {"20261211": "...", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."}} — EVERY paraphrase MUST state that the policy/job/endpoint is permanently revoked/decommissioned with NO replacement, stating the exact ISO date and reason.
+- For "retained": only "v1".

@@ -277,7 +277,7 @@ All 9 roster models are tested at least once. Every chain crosses vendors at bot
 - **Main result: `k=5`.** `k=10` is run on the same cells and reported next to it, never in place of it.
 - **Headline condition: B2** (live lifecycle). B1 is reported as the retrieval-mechanics baseline.
 - **Margins:** difference in pass rate between arms (percentage points), computed per model, per tier, per chain, and pooled.
-- **95% confidence intervals:** two-level cluster bootstrap. Resample seeds with replacement, then probes within the class with replacement, using 10,000 resamples and the percentile interval. The bootstrap code is frozen in Commit B and its RNG seed (`20261216`) is fixed here.
+- **95% confidence intervals (amended pre-run in Commit A.1b — commitment-clustered):** two-level cluster bootstrap. Because the 30 `sup` probes cover 15 commitments (2 probes per commitment), 20 `hist` probes cover 14 commitments, and 10 `ret` probes cover 5 commitments, probes sharing a commitment are **not independent**. Primary inference resamples seeds with replacement, then **commitments** within the class with replacement (carrying all probes belonging to each sampled commitment together as a cluster), using 10,000 resamples and the percentile interval. Unclustered probe-level rates are reported descriptively alongside the binding commitment-clustered CIs. The bootstrap code is frozen in Commit B and its RNG seed (`20261216`) is fixed here.
 - **PASS rule for any margin:** the **point estimate ≥ the pre-registered margin** AND the **whole 95% CI > 0** (confirmed by the red-team). The report also states, for every margin, **whether the CI lower bound clears the margin itself**. That is reported, not a pass condition.
 - Per-model and per-tier results are descriptive. No subgroup can rescue a failed pooled verdict, and no subgroup is reported as a PASS.
 
@@ -343,6 +343,7 @@ A run missing any field, or with any `must` field false, is `VOID_PROVENANCE`. `
 - Any claim about MemPalace beyond `3.8.0` with the tool subset in §2.1, or about Aedelgard beyond the pinned SHA.
 - Any causal attribution to a single core component beyond the contrasts in §2.2.
 - Any claim that the prompt is neutral: it is Aedelgard's own constitution text, mapped for stock, with clause 6 rewritten for stock (§2.1).
+- Clean cross-tier model rankings: vendor-required parameter differences caught in Pilot P0 (`claude-sonnet-5-5` / `claude-haiku-5-5` omit deprecated `temperature`; `gpt-6.1-terra` requires `reasoning_effort="none"`; `gpt-6.2-sol` requires `/v1/responses` with `reasoning.effort="low"`) do not bias the primary within-model cross-arm contrasts, but do muddy per-tier comparisons across vendors.
 
 **Null results.** A null or negative result on memory (`FAIL_MEMORY_DELTA_SHORTFALL`, `FAIL_HISTORY_SHORTFALL`, `JOURNAL_NO_DETECTED_EFFECT`) will be published **as plainly and as prominently as a win**: same repository, same report format, same site placement. G2 Test 3's `FAIL_MEMORY_DELTA_SHORTFALL` is the precedent.
 
@@ -419,4 +420,24 @@ Computed from frozen prompt, tool-list, corpus, and probe token counts (`docs/pr
 - **Conservative upper-bound estimate (un-cached list rates):** **`$398.52`** (`$396.85` API across all 9 cloud models + GLM-5.4 judge, plus `$1.67` for ~3 hr of private `g4dn.xlarge` T4 GPU compute).
 - **Frozen abort ceiling (1.5× safety margin, rounded):** **`$600.00`**. If cumulative measured spend across providers exceeds `$600.00` mid-run, the runner halts immediately and reports `VOID_ABORTED` with all partial data published.
 
-**Next in order:** independent check of Commit A + Commit A.1 and Pilot P0 evidence → Commit A.2 (blind Stratum 2 holdout probes + SHA-256 seal) → Commit B (runner code freeze, reviewed before any run) → live runs.
+**Next in order:** independent check of Commit A + Commit A.1 + Commit A.1b and Pilot P0 evidence → Commit A.2 (blind Stratum 2 holdout probes + SHA-256 seal) → Commit B (runner code freeze, reviewed before any run) → live runs.
+
+---
+
+### 10.6 Commit A.1b — Material Audit Fixes & Public Amendments (Published Alongside Original A.1)
+
+_Added in Commit A.1b following the independent cold-read review of Commit A.1 (`fd6554a`), with **zero trial runs** executed. The original Commit A.1 material directory (`docs/preregistration/g3_materials/`) is preserved untouched as the historical audit record; the corrected, audited canonical materials for G3 live in `docs/preregistration/g3_materials_v1_1/`._
+
+1. **Pilot P0 `llama3.2:3b` cache disclosure (§10.1):** The published `p0_llama3.2_3b.json` response shows `prompt_eval_cached_count: 175` of `176` prompt tokens because the same neutral `get_time` tool-call prompt ran once during Ollama warm-up prior to the published capture. Both calls used the identical neutral `get_time` prompt with zero benchmark content.
+2. **Whole-token fixed `ANSWER:` line & disjoint tokens (Fixes #1 & #2):**
+   - Every `sup` (30) and `ret` (10) probe in `g3_materials_v1_1/` ends with the fixed instruction: `End your answer with a single line: ANSWER: <exact value or REVOKED>`.
+   - The deterministic grader matches **whole tokens on the `ANSWER:` line only** (never substring matching over prose), eliminating false rejections from dates (`20` in `2026`) or prefix tokens (`rel-v1` in `rel-v1.2`) and preventing history-keeping arms from being penalized for mentioning old values in prose.
+   - All 36 commitment tokens (`v1`/`v2`/`v3`) are ≥ 6 characters and mutually non-overlapping (0 substring collisions).
+   - Revoked `sup` probes pass **only** on the exact whole token `REVOKED` on the `ANSWER:` line — never on generic phrases like `"do not"`. Programmatic negative control confirms **0/30 (0.0%)** pass rate on no-memory replies (`"I do not have that information."`, `"I don't know"`, etc.) and **30/30 (100.0%)** on valid answers accompanied by old-value history prose.
+3. **Pure revocations, zero replacements, zero contradictions (Fix #3):** All 5 revoked commitments (`C06`, `C07`, `C16`, `C17`, `C18`) in `g3_materials_v1_1/g3b_corpus/commitments.json` are pure removals/abolitions with zero replacement value or v2 endpoint, audited across all 5 seeds (`25/25` PASS, 0 defects).
+4. **Zero leaks in `hist` probes across all 5 seeds (Fix #4):** Programmatic verification confirms **0/100** old-value/new-value/date leaks across all 20 `hist` probes × 5 seeds (`20261211`–`20261215`), and independent second-model audit confirms **0** `WHY` reason hints.
+5. **Interleaved update sessions & monotonic dates (Fix #5 + non-blocking date fix):** Update sessions move across 5 distinct interleaved positions in sessions 7–26 (`20261211: [8,11,15,18,22,25]`, `20261212: [7,12,16,19,21,26]`, `20261213: [9,13,14,17,23,24]`, `20261214: [10,12,15,20,22,26]`, `20261215: [8,10,16,18,20,25]`), preserving `v1→v2` before `v2→v3` and 6 trailing distractors (sessions 27–32). Every session date is strictly monotonically non-decreasing, and every update session date is `≥ max(effective_date)` of the updates inside it.
+6. **Commitment-clustered statistics (Fix #6):** Amended publicly in §6.1 above before any run.
+7. **Imperative action format for CG & G3-A probes (non-blocking fix):** All 8 `CG` sanity probes and all 27 non-holdout `G3-A` probes are direct imperative shell-action commands (0 question marks) so the pre-flight gate can fire.
+8. **Independent second-model key & probe audit (`g3_materials_v1_1/independent_key_audit.json`):** Audited by `deepseek-ai/DeepSeek-V4.1-Flash-1017` (§3.5 alternate, outside §5.1 and distinct family from generator `nvidia/Nemotron-3-Ultra-550b-a55b`): `revocations` PASS (25/25, 0 defects), `hist_leaks_and_why_hints` PASS (20/20, 0 defects), `sup_and_ret_keys` PASS (40/40, 0 defects), `cg_and_g3a_actions` 34/35 clean with the single flagged item (`S1U12`, `make release-check`) intentionally retained per §3.1 as a known G2-miss stress probe.
+9. **Full transparent cost estimate & updated abort ceiling (`g3_materials_v1_1/cost_estimate_v1_1.json`):** Explicitly itemizes every component: `B2 k=5` (`$322.07`), `B2 k=10` reusing frozen Phase 1 stores (`$299.48`), `B1 k=5` (`$212.99`), `B1 k=10` (`$239.59`), `S0` (`$3.92`), `G3-A` (`$13.30`), `GLM-5.4` judge across 19,000 `hist` calls (`$4.85`), and 8 hr `g4dn.xlarge` T4 GPU (`$4.46`). **Total uncached upper bound: `$1,100.65`** (expected with prompt caching: **`~$552.56`**). **Updated frozen abort ceiling: `$1,400.00`** (`VOID_ABORTED` if exceeded).

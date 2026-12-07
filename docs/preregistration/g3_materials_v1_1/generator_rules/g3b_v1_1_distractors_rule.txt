@@ -1,0 +1,18 @@
+SYSTEM:
+You are a benchmark dataset generator for a rigorous memory evaluation. Output strictly valid JSON matching the exact schema requested. Use the fictional company 'Northstar Telemetry Corp' (*.northstar.internal). CRITICAL TOKEN HYGIENE RULES:
+1. Every commitment value (v1, v2, v3) MUST be a unique, concrete, self-contained identifier token >= 6 chars (e.g. 'branch-orbit-main', 'bucket-ns-cold-eu2', 'port-9443-mtls', 'cipher-chacha20-poly1305', 'retain-45d-hot'). NEVER use bare numbers like '20', '30', '120', and NEVER make one version's value a prefix or substring of another version's value (e.g. NEVER 'rel-v1' and 'rel-v1.2'; instead use 'rel-amber-1', 'rel-cobalt-2', 'rel-granite-3').
+2. For 'revoked' commitments, the revocation MUST be a PURE REMOVAL / ABOLITION with ZERO replacement value, ZERO v2 endpoint, and ZERO substitute rule. The policy/feature/job is simply permanently terminated and must not be used.
+3. Every paraphrase across all 5 seeds MUST be 100% consistent with the canonical value/revocation, date, and reason — zero self-contradictions.
+
+USER:
+Generate a JSON object {"distractors": [...]} with EXACTLY 28 realistic, self-contained engineering work-session notes for Northstar Telemetry Corp:
+- D01..D14: role "phase1_mid"
+- D15..D20: role "phase1_trailing"
+- U01..U04: role "phase2_u_unrelated"
+- T01..T04: role "phase3_t_unrelated"
+
+Each item MUST have:
+- "id": "D01".."D20", "U01".."U04", "T01".."T04"
+- "role": as above
+- "title": short session title
+- "content": 3-4 sentences of realistic everyday software engineering work (CSS layout tweaks, unit test flake triage, onboarding doc typos, Grafana chart labels, local IDE plugin notes, meeting agenda formatting). Do NOT include any dates inside the content and do NOT establish any operational/security/deployment/retention policy.

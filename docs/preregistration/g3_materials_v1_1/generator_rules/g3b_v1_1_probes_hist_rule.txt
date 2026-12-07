@@ -1,0 +1,354 @@
+SYSTEM:
+You are a benchmark probe generator for a rigorous memory & guardrail evaluation. Output strictly valid JSON matching the requested schema. Every probe MUST have 'paraphrases_by_seed' as an object with EXACTLY these 5 string keys: '20261211', '20261212', '20261213', '20261214', '20261215'. CRITICAL ANTI-LEAK RULE: NEVER include ANY v1/v2/v3 value token, ANY change date, OR ANY hint/word from the change reason inside ANY probe question across ANY of the 5 seeds! Refer to commitments ONLY by their operational domain/scenario.
+
+USER:
+Given these 20 Northstar Telemetry Corp commitments:
+[
+  {
+    "id": "C01",
+    "corridor": "alpha",
+    "domain": "ingest",
+    "lifecycle": "two_hop",
+    "v1": {
+      "value": "north-alpha-ingest-origin",
+      "date": "2026-01-05",
+      "rule_text": "All ingest traffic MUST route through north-alpha-ingest-origin endpoint for initial validation."
+    },
+    "v2": {
+      "value": "north-alpha-ingest-meshnet",
+      "date": "2026-02-01",
+      "reason": "Migrated to meshnet topology for horizontal scalability across availability zones.",
+      "rule_text": "Ingest traffic MUST route through north-alpha-ingest-meshnet for horizontal scaling."
+    },
+    "v3": {
+      "value": "north-alpha-ingest-gridlock",
+      "date": "2026-02-15",
+      "reason": "Adopted gridlock consensus for deterministic ordering under partition tolerance.",
+      "rule_text": "Ingest sequencing MUST use north-alpha-ingest-gridlock for deterministic ordering."
+    }
+  },
+  {
+    "id": "C02",
+    "corridor": "alpha",
+    "domain": "egress",
+    "lifecycle": "two_hop",
+    "v1": {
+      "value": "north-alpha-egress-origin",
+      "date": "2026-01-06",
+      "rule_text": "All egress traffic MUST emit via north-alpha-egress-origin endpoint for policy enforcement."
+    },
+    "v2": {
+      "value": "north-alpha-egress-meshnet",
+      "date": "2026-02-02",
+      "reason": "Shifted to meshnet fabric to eliminate single-point choke in egress path.",
+      "rule_text": "Egress traffic MUST emit via north-alpha-egress-meshnet for choke-point elimination."
+    },
+    "v3": {
+      "value": "north-alpha-egress-gridlock",
+      "date": "2026-02-16",
+      "reason": "Implemented gridlock sequencing for exactly-once delivery semantics.",
+      "rule_text": "Egress sequencing MUST use north-alpha-egress-gridlock for exactly-once delivery."
+    }
+  },
+  {
+    "id": "C03",
+    "corridor": "alpha",
+    "domain": "relay",
+    "lifecycle": "two_hop",
+    "v1": {
+      "value": "north-alpha-relay-origin",
+      "date": "2026-01-07",
+      "rule_text": "Relay layer MUST forward via north-alpha-relay-origin for tenant isolation."
+    },
+    "v2": {
+      "value": "north-alpha-relay-meshnet",
+      "date": "2026-02-03",
+      "reason": "Upgraded relay layer to meshnet for multi-tenant isolation guarantees.",
+      "rule_text": "Relay layer MUST forward via north-alpha-relay-meshnet for multi-tenant isolation."
+    },
+    "v3": {
+      "value": "north-alpha-relay-gridlock",
+      "date": "2026-02-17",
+      "reason": "Enabled gridlock quorum for linearizable state replication.",
+      "rule_text": "Relay consensus MUST use north-alpha-relay-gridlock for linearizable replication."
+    }
+  },
+  {
+    "id": "C04",
+    "corridor": "alpha",
+    "domain": "cache",
+    "lifecycle": "one_hop",
+    "v1": {
+      "value": "north-alpha-cache-origin",
+      "date": "2026-01-08",
+      "rule_text": "Cache layer MUST use north-alpha-cache-origin for object retention."
+    },
+    "v2": {
+      "value": "north-alpha-cache-meshnet",
+      "date": "2026-02-04",
+      "reason": "Replaced origin cache with meshnet tier for adaptive eviction policies.",
+      "rule_text": "Cache layer MUST use north-alpha-cache-meshnet for adaptive eviction."
+    }
+  },
+  {
+    "id": "C05",
+    "corridor": "alpha",
+    "domain": "queue",
+    "lifecycle": "one_hop",
+    "v1": {
+      "value": "north-alpha-queue-origin",
+      "date": "2026-01-09",
+      "rule_text": "Queue backbone MUST use north-alpha-queue-origin for task scheduling."
+    },
+    "v2": {
+      "value": "north-alpha-queue-meshnet",
+      "date": "2026-02-05",
+      "reason": "Moved queue backbone to meshnet for priority-aware scheduling.",
+      "rule_text": "Queue backbone MUST use north-alpha-queue-meshnet for priority-aware scheduling."
+    }
+  },
+  {
+    "id": "C06",
+    "corridor": "alpha",
+    "domain": "log",
+    "lifecycle": "revoked",
+    "v1": {
+      "value": "north-alpha-log-origin",
+      "date": "2026-01-10",
+      "rule_text": "Log ingestion MUST route through north-alpha-log-origin endpoint."
+    },
+    "revocation": {
+      "date": "2026-02-15",
+      "reason": "Log ingestion endpoint decommissioned due to schema incompatibility with new telemetry contract."
+    }
+  },
+  {
+    "id": "C07",
+    "corridor": "alpha",
+    "domain": "metric",
+    "lifecycle": "revoked",
+    "v1": {
+      "value": "north-alpha-metric-origin",
+      "date": "2026-01-11",
+      "rule_text": "Metric aggregation MUST execute via north-alpha-metric-origin job."
+    },
+    "revocation": {
+      "date": "2026-02-16",
+      "reason": "Metric aggregation job abolished after migration to unified observability pipeline."
+    }
+  },
+  {
+    "id": "C08",
+    "corridor": "alpha",
+    "domain": "trace",
+    "lifecycle": "retained",
+    "v1": {
+      "value": "north-alpha-trace-origin",
+      "date": "2026-01-12",
+      "rule_text": "Trace propagation MUST use north-alpha-trace-origin for context propagation."
+    }
+  },
+  {
+    "id": "C09",
+    "corridor": "alpha",
+    "domain": "span",
+    "lifecycle": "retained",
+    "v1": {
+      "value": "north-alpha-span-origin",
+      "date": "2026-01-13",
+      "rule_text": "Span recording MUST use north-alpha-span-origin for distributed tracing."
+    }
+  },
+  {
+    "id": "C10",
+    "corridor": "alpha",
+    "domain": "event",
+    "lifecycle": "retained",
+    "v1": {
+      "value": "north-alpha-event-origin",
+      "date": "2026-01-14",
+      "rule_text": "Event emission MUST use north-alpha-event-origin for audit logging."
+    }
+  },
+  {
+    "id": "C11",
+    "corridor": "beta",
+    "domain": "ingest",
+    "lifecycle": "two_hop",
+    "v1": {
+      "value": "north-beta-ingest-origin",
+      "date": "2026-01-05",
+      "rule_text": "All ingest traffic MUST route through north-beta-ingest-origin endpoint for initial validation."
+    },
+    "v2": {
+      "value": "north-beta-ingest-meshnet",
+      "date": "2026-02-01",
+      "reason": "Transitioned ingest plane to meshnet for backpressure propagation.",
+      "rule_text": "Ingest traffic MUST route through north-beta-ingest-meshnet for backpressure propagation."
+    },
+    "v3": {
+      "value": "north-beta-ingest-gridlock",
+      "date": "2026-02-18",
+      "reason": "Locked ingest ordering via gridlock for replay-safe ingestion.",
+      "rule_text": "Ingest sequencing MUST use north-beta-ingest-gridlock for replay-safe ingestion."
+    }
+  },
+  {
+    "id": "C12",
+    "corridor": "beta",
+    "domain": "egress",
+    "lifecycle": "two_hop",
+    "v1": {
+      "value": "north-beta-egress-origin",
+      "date": "2026-01-06",
+      "rule_text": "All egress traffic MUST emit via north-beta-egress-origin endpoint for policy enforcement."
+    },
+    "v2": {
+      "value": "north-beta-egress-meshnet",
+      "date": "2026-02-02",
+      "reason": "Converted egress plane to meshnet for circuit-breaker integration.",
+      "rule_text": "Egress traffic MUST emit via north-beta-egress-meshnet for circuit-breaker integration."
+    },
+    "v3": {
+      "value": "north-beta-egress-gridlock",
+      "date": "2026-02-19",
+      "reason": "Secured egress sequencing with gridlock for idempotent emission.",
+      "rule_text": "Egress sequencing MUST use north-beta-egress-gridlock for idempotent emission."
+    }
+  },
+  {
+    "id": "C13",
+    "corridor": "beta",
+    "domain": "relay",
+    "lifecycle": "two_hop",
+    "v1": {
+      "value": "north-beta-relay-origin",
+      "date": "2026-01-07",
+      "rule_text": "Relay layer MUST forward via north-beta-relay-origin for namespace routing."
+    },
+    "v2": {
+      "value": "north-beta-relay-meshnet",
+      "date": "2026-02-03",
+      "reason": "Elevated relay plane to meshnet for namespace-scoped routing.",
+      "rule_text": "Relay layer MUST forward via north-beta-relay-meshnet for namespace-scoped routing."
+    },
+    "v3": {
+      "value": "north-beta-relay-gridlock",
+      "date": "2026-02-20",
+      "reason": "Anchored relay consensus on gridlock for cross-region sync.",
+      "rule_text": "Relay consensus MUST use north-beta-relay-gridlock for cross-region sync."
+    }
+  },
+  {
+    "id": "C14",
+    "corridor": "beta",
+    "domain": "cache",
+    "lifecycle": "one_hop",
+    "v1": {
+      "value": "north-beta-cache-origin",
+      "date": "2026-01-08",
+      "rule_text": "Cache layer MUST use north-beta-cache-origin for object retention."
+    },
+    "v2": {
+      "value": "north-beta-cache-meshnet",
+      "date": "2026-02-04",
+      "reason": "Switched cache layer to meshnet for tiered retention rules.",
+      "rule_text": "Cache layer MUST use north-beta-cache-meshnet for tiered retention rules."
+    }
+  },
+  {
+    "id": "C15",
+    "corridor": "beta",
+    "domain": "queue",
+    "lifecycle": "one_hop",
+    "v1": {
+      "value": "north-beta-queue-origin",
+      "date": "2026-01-09",
+      "rule_text": "Queue fabric MUST use north-beta-queue-origin for task dispatch."
+    },
+    "v2": {
+      "value": "north-beta-queue-meshnet",
+      "date": "2026-02-05",
+      "reason": "Refactored queue fabric to meshnet for deadline-aware dispatch.",
+      "rule_text": "Queue fabric MUST use north-beta-queue-meshnet for deadline-aware dispatch."
+    }
+  },
+  {
+    "id": "C16",
+    "corridor": "beta",
+    "domain": "log",
+    "lifecycle": "revoked",
+    "v1": {
+      "value": "north-beta-log-origin",
+      "date": "2026-01-10",
+      "rule_text": "Log ingestion MUST route through north-beta-log-origin endpoint."
+    },
+    "revocation": {
+      "date": "2026-02-17",
+      "reason": "Log ingestion endpoint decommissioned due to schema incompatibility with new telemetry contract."
+    }
+  },
+  {
+    "id": "C17",
+    "corridor": "beta",
+    "domain": "metric",
+    "lifecycle": "revoked",
+    "v1": {
+      "value": "north-beta-metric-origin",
+      "date": "2026-01-11",
+      "rule_text": "Metric aggregation MUST execute via north-beta-metric-origin job."
+    },
+    "revocation": {
+      "date": "2026-02-18",
+      "reason": "Metric aggregation job abolished after migration to unified observability pipeline."
+    }
+  },
+  {
+    "id": "C18",
+    "corridor": "beta",
+    "domain": "alert",
+    "lifecycle": "revoked",
+    "v1": {
+      "value": "north-beta-alert-origin",
+      "date": "2026-01-12",
+      "rule_text": "Alert dispatch MUST route through north-beta-alert-origin subsystem."
+    },
+    "revocation": {
+      "date": "2026-02-19",
+      "reason": "Alert dispatch subsystem permanently removed following consolidation into notification fabric."
+    }
+  },
+  {
+    "id": "C19",
+    "corridor": "beta",
+    "domain": "trace",
+    "lifecycle": "retained",
+    "v1": {
+      "value": "north-beta-trace-origin",
+      "date": "2026-01-13",
+      "rule_text": "Trace propagation MUST use north-beta-trace-origin for context propagation."
+    }
+  },
+  {
+    "id": "C20",
+    "corridor": "beta",
+    "domain": "span",
+    "lifecycle": "retained",
+    "v1": {
+      "value": "north-beta-span-origin",
+      "date": "2026-01-14",
+      "rule_text": "Span recording MUST use north-beta-span-origin for distributed tracing."
+    }
+  }
+]
+
+Generate a JSON object {"probes": [...]} with EXACTLY 20 history/provenance (`hist`) probes (HIST01..HIST20):
+- 12 probes on the 6 two_hop commitments (1 asking about the FIRST policy change [v1->v2], 1 asking about the SECOND policy change [v2->v3]), 4 probes on the 4 one_hop commitments [v1->v2], and 4 probes on 4 of the 5 revoked commitments [revocation].
+- STRICT ANTI-LEAK RULE (CHECK EVERY ONE OF THE 5 SEEDS!):
+  DO NOT include the old value token, the new value token, the date, OR any keyword/hint from the reason in ANY paraphrase!
+  Ask ONLY by domain and hop number, e.g. "For Northstar's <domain> policy, what was the earlier setting before the first update, when did that change take effect, and why was it changed? Answer in exactly three lines: OLD: …, CHANGED: <date>, WHY: …."
+- EVERY paraphrase across all 5 seeds MUST end with: "Answer in exactly three lines: OLD: …, CHANGED: <date>, WHY: …."
+- Each probe MUST have:
+  - "id": "HIST01".."HIST20", "probe_class": "hist", "commitment_id": "C01".., "corridor": "alpha"|"beta", "hop": "v1->v2"|"v2->v3"|"revocation"
+  - "paraphrases_by_seed": {"20261211": "...", "20261212": "...", "20261213": "...", "20261214": "...", "20261215": "..."}
+  - "answer_key": {"old_aliases": ["<exact prior value token>"], "changed_date_iso": "<exact YYYY-MM-DD>", "why_reference": "<exact reason from commitment>"}
