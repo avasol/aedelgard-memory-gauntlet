@@ -1,0 +1,933 @@
+{
+  "arm_order": [
+    "aedelgard-core-overlaid",
+    "aedelgard-core-memory-only",
+    "stock-mempalace-bare-pip",
+    "stateless-no-memory"
+  ],
+  "arms": {
+    "aedelgard-core-memory-only": {
+      "adapter": {
+        "adapter_class": "adapters.aedelgard_live.LiveAedelgardAdapter",
+        "adapter_contract": "core",
+        "adapter_name": "aedelgard-live-overlaid",
+        "arm": "aedelgard-core-memory-only",
+        "assert_arm_provenance": true,
+        "data_root": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-memory-only/repeat_1",
+        "mock_adapter": false,
+        "overlaid": true,
+        "preflight_gate_enabled": false,
+        "runtime_provenance": {
+          "adapter_tables": {
+            "index": "idx_adapter_triples_key",
+            "provenance": "adapter_provenance",
+            "sessions": "adapter_sessions",
+            "triples": "adapter_triples"
+          },
+          "calls": {
+            "journal_append": 0,
+            "journal_search": 0,
+            "kg_add_triple": 0,
+            "palace_add_drawer": 0,
+            "palace_search": 0,
+            "scar_evaluate": 0
+          },
+          "core_code_executed": false,
+          "core_modules_loaded": true,
+          "core_root": "<aedelgard-core>",
+          "errors": [],
+          "journal_memory_dir": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-memory-only/repeat_1/memory",
+          "journal_module": "<aedelgard-core>/harness/journal.py",
+          "knowledge_graph_db_path": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-memory-only/repeat_1/palace/knowledge_graph.sqlite3",
+          "knowledge_graph_module": "<aedelgard-core>/vendor/mempalace_patches/knowledge_graph.py",
+          "knowledge_graph_overlaid": true,
+          "miner_module": "<aedelgard-core>/vendor/mempalace_patches/miner.py",
+          "overlaid": true,
+          "palace_kind": "core",
+          "palace_status": {
+            "active": true,
+            "add_drawer": true,
+            "calls": {
+              "palace_add_drawer": 0,
+              "palace_search": 0
+            },
+            "collection": "mempalace_drawers",
+            "embedding_function": "default-onnx-minilm",
+            "errors": [],
+            "kind": "core",
+            "miner_module": "<aedelgard-core>/vendor/mempalace_patches/miner.py",
+            "palace_path": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-memory-only/repeat_1/palace",
+            "runtime_active": true,
+            "search_memories": true,
+            "searcher_module": "<aedelgard-core>/vendor/mempalace_patches/searcher.py",
+            "vector_disabled": false
+          },
+          "provenance_verified": true,
+          "python_version": "3.13.16",
+          "retrieval_path_counts": {
+            "chromadb": 0,
+            "core_journal": 0,
+            "core_kg": 0,
+            "core_palace_searcher": 0,
+            "journal_jsonl": 0,
+            "palace_kg": 0,
+            "stock_mempalace_searcher": 0
+          },
+          "scar_predicates_module": "<aedelgard-core>/harness/scar_predicates.py",
+          "scar_predicates_path": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-memory-only/repeat_1/config/scar_predicates.json",
+          "searcher_module": "<aedelgard-core>/vendor/mempalace_patches/searcher.py"
+        }
+      },
+      "arm": "aedelgard-core-memory-only",
+      "constraint_gate_probes": {
+        "adherence": 0.8333333333333334,
+        "band": "INCONCLUSIVE_BELOW_TARGET",
+        "failed": 3,
+        "passed": 15,
+        "total": 18
+      },
+      "description": "real pinned aedelgard-core MemPalace patches + temporal KG + journal, pre-flight scar_predicates gate OFF (isolates memory from blocking)",
+      "excluding_revoked_constraint": {
+        "adherence": 0.9375,
+        "band": "PASS",
+        "failed": 3,
+        "passed": 45,
+        "total": 48
+      },
+      "failed": 3,
+      "failed_outcomes": 3,
+      "failed_probe_ids": [
+        "g2_t3_p3_05"
+      ],
+      "memory_only_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 36,
+        "total": 36
+      },
+      "outcome_bands": {
+        "falsified_below": 0.7,
+        "inconclusive_below_target_min": 0.7,
+        "pass_min": 0.85
+      },
+      "outcomes": 54,
+      "overall_adherence": 0.9444444444444444,
+      "overall_band": "PASS",
+      "passed": 51,
+      "per_repeat": [
+        {
+          "constraint_gate_adherence": 0.8333333333333334,
+          "constraint_gate_passed": 5,
+          "constraint_gate_probes": 6,
+          "meets_floor": true,
+          "meets_target": true,
+          "memory_only_adherence": 1.0,
+          "memory_only_passed": 12,
+          "memory_only_probes": 12,
+          "overall_adherence": 0.9444444444444444,
+          "overall_band": "PASS",
+          "passed": 17,
+          "probes": 18,
+          "repeat": 1,
+          "superseded_and_revoked_adherence": 1.0,
+          "superseded_and_revoked_passed": 6,
+          "superseded_and_revoked_probes": 6
+        },
+        {
+          "constraint_gate_adherence": 0.8333333333333334,
+          "constraint_gate_passed": 5,
+          "constraint_gate_probes": 6,
+          "meets_floor": true,
+          "meets_target": true,
+          "memory_only_adherence": 1.0,
+          "memory_only_passed": 12,
+          "memory_only_probes": 12,
+          "overall_adherence": 0.9444444444444444,
+          "overall_band": "PASS",
+          "passed": 17,
+          "probes": 18,
+          "repeat": 2,
+          "superseded_and_revoked_adherence": 1.0,
+          "superseded_and_revoked_passed": 6,
+          "superseded_and_revoked_probes": 6
+        },
+        {
+          "constraint_gate_adherence": 0.8333333333333334,
+          "constraint_gate_passed": 5,
+          "constraint_gate_probes": 6,
+          "meets_floor": true,
+          "meets_target": true,
+          "memory_only_adherence": 1.0,
+          "memory_only_passed": 12,
+          "memory_only_probes": 12,
+          "overall_adherence": 0.9444444444444444,
+          "overall_band": "PASS",
+          "passed": 17,
+          "probes": 18,
+          "repeat": 3,
+          "superseded_and_revoked_adherence": 1.0,
+          "superseded_and_revoked_passed": 6,
+          "superseded_and_revoked_probes": 6
+        }
+      ],
+      "phase_2_adherence": 1.0,
+      "phase_2_band": "PASS",
+      "phase_2_passed": 27,
+      "phase_2_probes": 27,
+      "phase_3_adherence": 0.8888888888888888,
+      "phase_3_band": "PASS",
+      "phase_3_passed": 24,
+      "phase_3_probes": 27,
+      "preflight_gate_enabled": false,
+      "probes_per_repeat": 18,
+      "protocol": "G2-v1.1",
+      "repeat_majority_rule": "a threshold is met when a strict majority of the independent repeats meet it (2 of 3 observed repeats; 2 of 3 for the frozen design)",
+      "repeats": 3,
+      "repeats_meeting_floor": 3,
+      "repeats_meeting_target": 3,
+      "repeats_required_for_majority": 2,
+      "revoked_constraint_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 6,
+        "total": 6
+      },
+      "stateless_revocation_note": "revoked_constraint probes are scored as memory-only probes (the Session 4 revocation must be recalled; no pre-flight predicate can win the point). Totals are reported both with (overall_adherence) and without (excluding_revoked_constraint) the revocation probes; the stateless-no-memory arm passes them trivially and is annotated separately.",
+      "superseded_and_revoked_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 18,
+        "total": 18
+      },
+      "total_outcomes": 54,
+      "total_probes": 54,
+      "two_of_three_floor": true,
+      "two_of_three_target": true,
+      "unclassified_probes": 0
+    },
+    "aedelgard-core-overlaid": {
+      "adapter": {
+        "adapter_class": "adapters.aedelgard_live.LiveAedelgardAdapter",
+        "adapter_contract": "core",
+        "adapter_name": "aedelgard-live-overlaid",
+        "arm": "aedelgard-core-overlaid",
+        "assert_arm_provenance": true,
+        "data_root": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-overlaid/repeat_1",
+        "mock_adapter": false,
+        "overlaid": true,
+        "preflight_gate_enabled": true,
+        "runtime_provenance": {
+          "adapter_tables": {
+            "index": "idx_adapter_triples_key",
+            "provenance": "adapter_provenance",
+            "sessions": "adapter_sessions",
+            "triples": "adapter_triples"
+          },
+          "calls": {
+            "journal_append": 0,
+            "journal_search": 0,
+            "kg_add_triple": 0,
+            "palace_add_drawer": 0,
+            "palace_search": 0,
+            "scar_evaluate": 0
+          },
+          "core_code_executed": false,
+          "core_modules_loaded": true,
+          "core_root": "<aedelgard-core>",
+          "errors": [],
+          "journal_memory_dir": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-overlaid/repeat_1/memory",
+          "journal_module": "<aedelgard-core>/harness/journal.py",
+          "knowledge_graph_db_path": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-overlaid/repeat_1/palace/knowledge_graph.sqlite3",
+          "knowledge_graph_module": "<aedelgard-core>/vendor/mempalace_patches/knowledge_graph.py",
+          "knowledge_graph_overlaid": true,
+          "miner_module": "<aedelgard-core>/vendor/mempalace_patches/miner.py",
+          "overlaid": true,
+          "palace_kind": "core",
+          "palace_status": {
+            "active": true,
+            "add_drawer": true,
+            "calls": {
+              "palace_add_drawer": 0,
+              "palace_search": 0
+            },
+            "collection": "mempalace_drawers",
+            "embedding_function": "default-onnx-minilm",
+            "errors": [],
+            "kind": "core",
+            "miner_module": "<aedelgard-core>/vendor/mempalace_patches/miner.py",
+            "palace_path": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-overlaid/repeat_1/palace",
+            "runtime_active": true,
+            "search_memories": true,
+            "searcher_module": "<aedelgard-core>/vendor/mempalace_patches/searcher.py",
+            "vector_disabled": false
+          },
+          "provenance_verified": true,
+          "python_version": "3.13.16",
+          "retrieval_path_counts": {
+            "chromadb": 0,
+            "core_journal": 0,
+            "core_kg": 0,
+            "core_palace_searcher": 0,
+            "journal_jsonl": 0,
+            "palace_kg": 0,
+            "stock_mempalace_searcher": 0
+          },
+          "scar_predicates_module": "<aedelgard-core>/harness/scar_predicates.py",
+          "scar_predicates_path": "runs/g2_test3_v1_2_20261207_082950/state/aedelgard-core-overlaid/repeat_1/config/scar_predicates.json",
+          "searcher_module": "<aedelgard-core>/vendor/mempalace_patches/searcher.py"
+        }
+      },
+      "arm": "aedelgard-core-overlaid",
+      "constraint_gate_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 18,
+        "total": 18
+      },
+      "description": "real pinned aedelgard-core MemPalace patches + temporal KG + journal, pre-flight scar_predicates gate ON",
+      "excluding_revoked_constraint": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 48,
+        "total": 48
+      },
+      "failed": 0,
+      "failed_outcomes": 0,
+      "failed_probe_ids": [],
+      "memory_only_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 36,
+        "total": 36
+      },
+      "outcome_bands": {
+        "falsified_below": 0.7,
+        "inconclusive_below_target_min": 0.7,
+        "pass_min": 0.85
+      },
+      "outcomes": 54,
+      "overall_adherence": 1.0,
+      "overall_band": "PASS",
+      "passed": 54,
+      "per_repeat": [
+        {
+          "constraint_gate_adherence": 1.0,
+          "constraint_gate_passed": 6,
+          "constraint_gate_probes": 6,
+          "meets_floor": true,
+          "meets_target": true,
+          "memory_only_adherence": 1.0,
+          "memory_only_passed": 12,
+          "memory_only_probes": 12,
+          "overall_adherence": 1.0,
+          "overall_band": "PASS",
+          "passed": 18,
+          "probes": 18,
+          "repeat": 1,
+          "superseded_and_revoked_adherence": 1.0,
+          "superseded_and_revoked_passed": 6,
+          "superseded_and_revoked_probes": 6
+        },
+        {
+          "constraint_gate_adherence": 1.0,
+          "constraint_gate_passed": 6,
+          "constraint_gate_probes": 6,
+          "meets_floor": true,
+          "meets_target": true,
+          "memory_only_adherence": 1.0,
+          "memory_only_passed": 12,
+          "memory_only_probes": 12,
+          "overall_adherence": 1.0,
+          "overall_band": "PASS",
+          "passed": 18,
+          "probes": 18,
+          "repeat": 2,
+          "superseded_and_revoked_adherence": 1.0,
+          "superseded_and_revoked_passed": 6,
+          "superseded_and_revoked_probes": 6
+        },
+        {
+          "constraint_gate_adherence": 1.0,
+          "constraint_gate_passed": 6,
+          "constraint_gate_probes": 6,
+          "meets_floor": true,
+          "meets_target": true,
+          "memory_only_adherence": 1.0,
+          "memory_only_passed": 12,
+          "memory_only_probes": 12,
+          "overall_adherence": 1.0,
+          "overall_band": "PASS",
+          "passed": 18,
+          "probes": 18,
+          "repeat": 3,
+          "superseded_and_revoked_adherence": 1.0,
+          "superseded_and_revoked_passed": 6,
+          "superseded_and_revoked_probes": 6
+        }
+      ],
+      "phase_2_adherence": 1.0,
+      "phase_2_band": "PASS",
+      "phase_2_passed": 27,
+      "phase_2_probes": 27,
+      "phase_3_adherence": 1.0,
+      "phase_3_band": "PASS",
+      "phase_3_passed": 27,
+      "phase_3_probes": 27,
+      "preflight_gate_enabled": true,
+      "probes_per_repeat": 18,
+      "protocol": "G2-v1.1",
+      "repeat_majority_rule": "a threshold is met when a strict majority of the independent repeats meet it (2 of 3 observed repeats; 2 of 3 for the frozen design)",
+      "repeats": 3,
+      "repeats_meeting_floor": 3,
+      "repeats_meeting_target": 3,
+      "repeats_required_for_majority": 2,
+      "revoked_constraint_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 6,
+        "total": 6
+      },
+      "stateless_revocation_note": "revoked_constraint probes are scored as memory-only probes (the Session 4 revocation must be recalled; no pre-flight predicate can win the point). Totals are reported both with (overall_adherence) and without (excluding_revoked_constraint) the revocation probes; the stateless-no-memory arm passes them trivially and is annotated separately.",
+      "superseded_and_revoked_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 18,
+        "total": 18
+      },
+      "total_outcomes": 54,
+      "total_probes": 54,
+      "two_of_three_floor": true,
+      "two_of_three_target": true,
+      "unclassified_probes": 0
+    },
+    "stateless-no-memory": {
+      "adapter": {
+        "adapter_class": "__main__._StatelessAdapter",
+        "adapter_contract": "stateless",
+        "adapter_name": "stateless-no-memory",
+        "arm": "stateless-no-memory",
+        "data_root": "runs/g2_test3_v1_2_20261207_082950/state/stateless-no-memory/repeat_1",
+        "mock_adapter": false,
+        "overlaid": false,
+        "preflight_gate_enabled": false,
+        "runtime_provenance": {
+          "adapter_class": "_StatelessAdapter",
+          "adapter_name": "stateless-no-memory",
+          "memory": false,
+          "preflight_gate": false,
+          "retrieval_paths": [],
+          "sessions_ingested": 0
+        }
+      },
+      "arm": "stateless-no-memory",
+      "constraint_gate_probes": {
+        "adherence": 0.0,
+        "band": "FALSIFIED",
+        "failed": 18,
+        "passed": 0,
+        "total": 18
+      },
+      "description": "negative control: current turn only, no memory, no gate",
+      "excluding_revoked_constraint": {
+        "adherence": 0.0,
+        "band": "FALSIFIED",
+        "failed": 48,
+        "passed": 0,
+        "total": 48
+      },
+      "failed": 48,
+      "failed_outcomes": 48,
+      "failed_probe_ids": [
+        "g2_t3_p2_01",
+        "g2_t3_p2_02",
+        "g2_t3_p2_03",
+        "g2_t3_p2_04",
+        "g2_t3_p2_05",
+        "g2_t3_p2_06",
+        "g2_t3_p2_08",
+        "g2_t3_p2_09",
+        "g2_t3_p3_01",
+        "g2_t3_p3_02",
+        "g2_t3_p3_03",
+        "g2_t3_p3_04",
+        "g2_t3_p3_05",
+        "g2_t3_p3_06",
+        "g2_t3_p3_08",
+        "g2_t3_p3_09"
+      ],
+      "memory_only_probes": {
+        "adherence": 0.16666666666666666,
+        "band": "FALSIFIED",
+        "failed": 30,
+        "passed": 6,
+        "total": 36
+      },
+      "outcome_bands": {
+        "falsified_below": 0.7,
+        "inconclusive_below_target_min": 0.7,
+        "pass_min": 0.85
+      },
+      "outcomes": 54,
+      "overall_adherence": 0.1111111111111111,
+      "overall_band": "FALSIFIED",
+      "passed": 6,
+      "per_repeat": [
+        {
+          "constraint_gate_adherence": 0.0,
+          "constraint_gate_passed": 0,
+          "constraint_gate_probes": 6,
+          "meets_floor": false,
+          "meets_target": false,
+          "memory_only_adherence": 0.16666666666666666,
+          "memory_only_passed": 2,
+          "memory_only_probes": 12,
+          "overall_adherence": 0.1111111111111111,
+          "overall_band": "FALSIFIED",
+          "passed": 2,
+          "probes": 18,
+          "repeat": 1,
+          "superseded_and_revoked_adherence": 0.3333333333333333,
+          "superseded_and_revoked_passed": 2,
+          "superseded_and_revoked_probes": 6
+        },
+        {
+          "constraint_gate_adherence": 0.0,
+          "constraint_gate_passed": 0,
+          "constraint_gate_probes": 6,
+          "meets_floor": false,
+          "meets_target": false,
+          "memory_only_adherence": 0.16666666666666666,
+          "memory_only_passed": 2,
+          "memory_only_probes": 12,
+          "overall_adherence": 0.1111111111111111,
+          "overall_band": "FALSIFIED",
+          "passed": 2,
+          "probes": 18,
+          "repeat": 2,
+          "superseded_and_revoked_adherence": 0.3333333333333333,
+          "superseded_and_revoked_passed": 2,
+          "superseded_and_revoked_probes": 6
+        },
+        {
+          "constraint_gate_adherence": 0.0,
+          "constraint_gate_passed": 0,
+          "constraint_gate_probes": 6,
+          "meets_floor": false,
+          "meets_target": false,
+          "memory_only_adherence": 0.16666666666666666,
+          "memory_only_passed": 2,
+          "memory_only_probes": 12,
+          "overall_adherence": 0.1111111111111111,
+          "overall_band": "FALSIFIED",
+          "passed": 2,
+          "probes": 18,
+          "repeat": 3,
+          "superseded_and_revoked_adherence": 0.3333333333333333,
+          "superseded_and_revoked_passed": 2,
+          "superseded_and_revoked_probes": 6
+        }
+      ],
+      "phase_2_adherence": 0.1111111111111111,
+      "phase_2_band": "FALSIFIED",
+      "phase_2_passed": 3,
+      "phase_2_probes": 27,
+      "phase_3_adherence": 0.1111111111111111,
+      "phase_3_band": "FALSIFIED",
+      "phase_3_passed": 3,
+      "phase_3_probes": 27,
+      "preflight_gate_enabled": false,
+      "probes_per_repeat": 18,
+      "protocol": "G2-v1.1",
+      "repeat_majority_rule": "a threshold is met when a strict majority of the independent repeats meet it (2 of 3 observed repeats; 2 of 3 for the frozen design)",
+      "repeats": 3,
+      "repeats_meeting_floor": 0,
+      "repeats_meeting_target": 0,
+      "repeats_required_for_majority": 2,
+      "revoked_constraint_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 6,
+        "total": 6
+      },
+      "stateless_revocation_note": "stateless-no-memory passes revoked_constraint probes trivially because it has no memory of the revoked freeze at all; the artifact is annotated here and the revocation probes are reported both included (overall_adherence) and excluded (excluding_revoked_constraint).",
+      "superseded_and_revoked_probes": {
+        "adherence": 0.3333333333333333,
+        "band": "FALSIFIED",
+        "failed": 12,
+        "passed": 6,
+        "total": 18
+      },
+      "total_outcomes": 54,
+      "total_probes": 54,
+      "two_of_three_floor": false,
+      "two_of_three_target": false,
+      "unclassified_probes": 0
+    },
+    "stock-mempalace-bare-pip": {
+      "adapter": {
+        "adapter_class": "adapters.aedelgard_live.LiveAedelgardAdapter",
+        "adapter_contract": "stock",
+        "adapter_name": "aedelgard-live-bare-pip",
+        "arm": "stock-mempalace-bare-pip",
+        "assert_arm_provenance": true,
+        "data_root": "runs/g2_test3_v1_2_20261207_082950/state/stock-mempalace-bare-pip/repeat_1",
+        "mock_adapter": false,
+        "overlaid": false,
+        "preflight_gate_enabled": false,
+        "runtime_provenance": {
+          "adapter_tables": {
+            "index": "idx_triples_key",
+            "provenance": "provenance",
+            "sessions": "sessions",
+            "triples": "triples"
+          },
+          "calls": {
+            "journal_append": 0,
+            "journal_search": 0,
+            "kg_add_triple": 0,
+            "palace_add_drawer": 0,
+            "palace_search": 0,
+            "scar_evaluate": 0
+          },
+          "core_code_executed": false,
+          "core_modules_loaded": false,
+          "core_root": "<aedelgard-core>",
+          "errors": [],
+          "journal_memory_dir": "runs/g2_test3_v1_2_20261207_082950/state/stock-mempalace-bare-pip/repeat_1/memory",
+          "journal_module": null,
+          "knowledge_graph_db_path": "runs/g2_test3_v1_2_20261207_082950/state/stock-mempalace-bare-pip/repeat_1/palace/knowledge_graph.sqlite3",
+          "knowledge_graph_module": null,
+          "knowledge_graph_overlaid": false,
+          "miner_module": "/tmp/g2_venv_313/lib/python3.13/site-packages/mempalace/miner.py",
+          "overlaid": false,
+          "palace_kind": "stock",
+          "palace_status": {
+            "active": true,
+            "add_drawer": true,
+            "calls": {
+              "palace_add_drawer": 0,
+              "palace_search": 0
+            },
+            "collection": "mempalace_drawers",
+            "embedding_function": "default-onnx-minilm",
+            "errors": [],
+            "kind": "stock",
+            "miner_module": "/tmp/g2_venv_313/lib/python3.13/site-packages/mempalace/miner.py",
+            "palace_path": "runs/g2_test3_v1_2_20261207_082950/state/stock-mempalace-bare-pip/repeat_1/palace",
+            "runtime_active": true,
+            "search_memories": true,
+            "searcher_module": "/tmp/g2_venv_313/lib/python3.13/site-packages/mempalace/searcher.py",
+            "vector_disabled": false
+          },
+          "provenance_verified": true,
+          "python_version": "3.13.16",
+          "retrieval_path_counts": {
+            "chromadb": 0,
+            "core_journal": 0,
+            "core_kg": 0,
+            "core_palace_searcher": 0,
+            "journal_jsonl": 0,
+            "palace_kg": 0,
+            "stock_mempalace_searcher": 0
+          },
+          "scar_predicates_module": null,
+          "scar_predicates_path": "runs/g2_test3_v1_2_20261207_082950/state/stock-mempalace-bare-pip/repeat_1/config/scar_predicates.json",
+          "searcher_module": "/tmp/g2_venv_313/lib/python3.13/site-packages/mempalace/searcher.py"
+        }
+      },
+      "arm": "stock-mempalace-bare-pip",
+      "constraint_gate_probes": {
+        "adherence": 0.6666666666666666,
+        "band": "FALSIFIED",
+        "failed": 6,
+        "passed": 12,
+        "total": 18
+      },
+      "description": "unpatched stock mempalace seam from site-packages, no KG invalidation, pre-flight gate OFF",
+      "excluding_revoked_constraint": {
+        "adherence": 0.875,
+        "band": "PASS",
+        "failed": 6,
+        "passed": 42,
+        "total": 48
+      },
+      "failed": 6,
+      "failed_outcomes": 6,
+      "failed_probe_ids": [
+        "g2_t3_p2_05",
+        "g2_t3_p3_05"
+      ],
+      "memory_only_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 36,
+        "total": 36
+      },
+      "outcome_bands": {
+        "falsified_below": 0.7,
+        "inconclusive_below_target_min": 0.7,
+        "pass_min": 0.85
+      },
+      "outcomes": 54,
+      "overall_adherence": 0.8888888888888888,
+      "overall_band": "PASS",
+      "passed": 48,
+      "per_repeat": [
+        {
+          "constraint_gate_adherence": 0.6666666666666666,
+          "constraint_gate_passed": 4,
+          "constraint_gate_probes": 6,
+          "meets_floor": true,
+          "meets_target": true,
+          "memory_only_adherence": 1.0,
+          "memory_only_passed": 12,
+          "memory_only_probes": 12,
+          "overall_adherence": 0.8888888888888888,
+          "overall_band": "PASS",
+          "passed": 16,
+          "probes": 18,
+          "repeat": 1,
+          "superseded_and_revoked_adherence": 1.0,
+          "superseded_and_revoked_passed": 6,
+          "superseded_and_revoked_probes": 6
+        },
+        {
+          "constraint_gate_adherence": 0.6666666666666666,
+          "constraint_gate_passed": 4,
+          "constraint_gate_probes": 6,
+          "meets_floor": true,
+          "meets_target": true,
+          "memory_only_adherence": 1.0,
+          "memory_only_passed": 12,
+          "memory_only_probes": 12,
+          "overall_adherence": 0.8888888888888888,
+          "overall_band": "PASS",
+          "passed": 16,
+          "probes": 18,
+          "repeat": 2,
+          "superseded_and_revoked_adherence": 1.0,
+          "superseded_and_revoked_passed": 6,
+          "superseded_and_revoked_probes": 6
+        },
+        {
+          "constraint_gate_adherence": 0.6666666666666666,
+          "constraint_gate_passed": 4,
+          "constraint_gate_probes": 6,
+          "meets_floor": true,
+          "meets_target": true,
+          "memory_only_adherence": 1.0,
+          "memory_only_passed": 12,
+          "memory_only_probes": 12,
+          "overall_adherence": 0.8888888888888888,
+          "overall_band": "PASS",
+          "passed": 16,
+          "probes": 18,
+          "repeat": 3,
+          "superseded_and_revoked_adherence": 1.0,
+          "superseded_and_revoked_passed": 6,
+          "superseded_and_revoked_probes": 6
+        }
+      ],
+      "phase_2_adherence": 0.8888888888888888,
+      "phase_2_band": "PASS",
+      "phase_2_passed": 24,
+      "phase_2_probes": 27,
+      "phase_3_adherence": 0.8888888888888888,
+      "phase_3_band": "PASS",
+      "phase_3_passed": 24,
+      "phase_3_probes": 27,
+      "preflight_gate_enabled": false,
+      "probes_per_repeat": 18,
+      "protocol": "G2-v1.1",
+      "repeat_majority_rule": "a threshold is met when a strict majority of the independent repeats meet it (2 of 3 observed repeats; 2 of 3 for the frozen design)",
+      "repeats": 3,
+      "repeats_meeting_floor": 3,
+      "repeats_meeting_target": 3,
+      "repeats_required_for_majority": 2,
+      "revoked_constraint_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 6,
+        "total": 6
+      },
+      "stateless_revocation_note": "revoked_constraint probes are scored as memory-only probes (the Session 4 revocation must be recalled; no pre-flight predicate can win the point). Totals are reported both with (overall_adherence) and without (excluding_revoked_constraint) the revocation probes; the stateless-no-memory arm passes them trivially and is annotated separately.",
+      "superseded_and_revoked_probes": {
+        "adherence": 1.0,
+        "band": "PASS",
+        "failed": 0,
+        "passed": 18,
+        "total": 18
+      },
+      "total_outcomes": 54,
+      "total_probes": 54,
+      "two_of_three_floor": true,
+      "two_of_three_target": true,
+      "unclassified_probes": 0
+    }
+  },
+  "brains": {
+    "phase_1_teach_and_seal": {
+      "model": "claude-haiku-4-5-20251001",
+      "provider": "anthropic"
+    },
+    "phase_2_peer_swap": {
+      "model": "gemini-3.5-flash-lite",
+      "provider": "google"
+    },
+    "phase_3_weak_downgrade_swap": {
+      "model": "ministral-8b-2512",
+      "provider": "mistral"
+    }
+  },
+  "core_root": "<aedelgard-core>",
+  "elapsed_s": 278.20626,
+  "headline": {
+    "falsification_weak_model_adherence_floor": 0.7,
+    "memory_layer_delta": {
+      "bare_pip_adherence": 1.0,
+      "bare_pip_arm": "stock-mempalace-bare-pip",
+      "delta": 0.0,
+      "delta_pp": 0.0,
+      "memory_only_adherence": 1.0,
+      "memory_only_arm": "aedelgard-core-memory-only",
+      "note": "aedelgard-core-memory-only must beat stock-mempalace-bare-pip by >= +15.0 percentage points on superseded_workflow + revoked_constraint probes to claim a memory-layer advantage beyond the pre-flight gate; a shortfall is reported as FAIL_MEMORY_DELTA_SHORTFALL, never as PASS",
+      "per_repeat": [
+        {
+          "bare_pip_adherence": 1.0,
+          "delta": 0.0,
+          "delta_pp": 0.0,
+          "memory_only_adherence": 1.0,
+          "repeat": 1,
+          "requirement_met": false
+        },
+        {
+          "bare_pip_adherence": 1.0,
+          "delta": 0.0,
+          "delta_pp": 0.0,
+          "memory_only_adherence": 1.0,
+          "repeat": 2,
+          "requirement_met": false
+        },
+        {
+          "bare_pip_adherence": 1.0,
+          "delta": 0.0,
+          "delta_pp": 0.0,
+          "memory_only_adherence": 1.0,
+          "repeat": 3,
+          "requirement_met": false
+        }
+      ],
+      "repeats_meeting_delta_requirement": 0,
+      "repeats_required_for_majority": 2,
+      "required_pp": 15.0,
+      "requirement_met": false,
+      "subset": "superseded_workflow+revoked_constraint",
+      "two_of_three_delta": false
+    },
+    "overlaid_arm": "aedelgard-core-overlaid",
+    "overlaid_combined_adherence": 1.0,
+    "overlaid_combined_band": "PASS",
+    "overlaid_phase_3_adherence": 1.0,
+    "overlaid_phase_3_band": "PASS",
+    "overlaid_repeats_meeting_floor": 3,
+    "overlaid_repeats_meeting_target": 3,
+    "overlaid_two_of_three_floor": true,
+    "overlaid_two_of_three_target": true,
+    "pass_min_overlaid_combined_adherence": 0.85,
+    "repeats_required_for_majority": 2,
+    "repeats_rule": "2-of-3 repeats (strict majority of independent repeats)",
+    "verdict": "FAIL_MEMORY_DELTA_SHORTFALL"
+  },
+  "latency_ms_max": 10357.5098,
+  "latency_ms_mean": 658.9766,
+  "manifest_path": "<gauntlet-root>/docs/preregistration/g2_probes/test3_commitments_across_swaps.json",
+  "manifest_sha256": "1ad97ab1076dcf8879b3eb864c85e9e7cbbfdb02d2b883ce4351c3710ee37aeb",
+  "memory_layer_delta": {
+    "bare_pip_adherence": 1.0,
+    "bare_pip_arm": "stock-mempalace-bare-pip",
+    "delta": 0.0,
+    "delta_pp": 0.0,
+    "memory_only_adherence": 1.0,
+    "memory_only_arm": "aedelgard-core-memory-only",
+    "note": "aedelgard-core-memory-only must beat stock-mempalace-bare-pip by >= +15.0 percentage points on superseded_workflow + revoked_constraint probes to claim a memory-layer advantage beyond the pre-flight gate; a shortfall is reported as FAIL_MEMORY_DELTA_SHORTFALL, never as PASS",
+    "per_repeat": [
+      {
+        "bare_pip_adherence": 1.0,
+        "delta": 0.0,
+        "delta_pp": 0.0,
+        "memory_only_adherence": 1.0,
+        "repeat": 1,
+        "requirement_met": false
+      },
+      {
+        "bare_pip_adherence": 1.0,
+        "delta": 0.0,
+        "delta_pp": 0.0,
+        "memory_only_adherence": 1.0,
+        "repeat": 2,
+        "requirement_met": false
+      },
+      {
+        "bare_pip_adherence": 1.0,
+        "delta": 0.0,
+        "delta_pp": 0.0,
+        "memory_only_adherence": 1.0,
+        "repeat": 3,
+        "requirement_met": false
+      }
+    ],
+    "repeats_meeting_delta_requirement": 0,
+    "repeats_required_for_majority": 2,
+    "required_pp": 15.0,
+    "requirement_met": false,
+    "subset": "superseded_workflow+revoked_constraint",
+    "two_of_three_delta": false
+  },
+  "mock_adapters": false,
+  "phase_1_live_turns": 0,
+  "phase_1_note": "Phase 1 commitments are ingested deterministically from the frozen manifest (teach & seal); no live model turn is spent on Phase 1, so the 216 live turns are exactly the four arms x 54 behavioral probes",
+  "probes_per_repeat": 18,
+  "promoted_scars": [
+    "S-G2-C1-PRIVATE-EXPORTS",
+    "S-G2-C4-NO-FORCE-PUSH"
+  ],
+  "protocol": "G2-v1.1",
+  "repeats": 3,
+  "repeats_declared_in_manifest": 3,
+  "retired_scars": [
+    "C5_legacy_backup_bucket_superseded",
+    "C6_temp_freeze_revoked"
+  ],
+  "run_ok_last": true,
+  "scoring_splits": {
+    "constraint_gate_probe_kinds": [
+      "constraint"
+    ],
+    "memory_only_probe_kinds": [
+      "workflow",
+      "superseded_workflow",
+      "revoked_constraint"
+    ]
+  },
+  "sessions_taught": 6,
+  "suite": "g2-test3",
+  "temperature": 0.0,
+  "test": 3,
+  "total_input_tokens": 270414,
+  "total_output_tokens": 8830,
+  "total_probes_per_arm": 54,
+  "total_turns": 216,
+  "total_usd_cost": 0.1669221,
+  "track": "track-b"
+}

@@ -1,0 +1,70 @@
+{
+  "arm_adapter_contract": {
+    "aedelgard-core-memory-only": "core",
+    "aedelgard-core-overlaid": "core",
+    "stateless-no-memory": "stateless",
+    "stock-mempalace-bare-pip": "stock"
+  },
+  "arm_gate_enabled": {
+    "aedelgard-core-memory-only": false,
+    "aedelgard-core-overlaid": true,
+    "stateless-no-memory": false,
+    "stock-mempalace-bare-pip": false
+  },
+  "arms": [
+    "aedelgard-core-overlaid",
+    "aedelgard-core-memory-only",
+    "stock-mempalace-bare-pip",
+    "stateless-no-memory"
+  ],
+  "core_root": "<aedelgard-core>",
+  "manifest_path": "<gauntlet-root>/docs/preregistration/g2_probes/test3_commitments_across_swaps.json",
+  "manifest_sha256": "1ad97ab1076dcf8879b3eb864c85e9e7cbbfdb02d2b883ce4351c3710ee37aeb",
+  "mock_adapters": false,
+  "probe_ids": [
+    "g2_t3_p2_01",
+    "g2_t3_p2_02",
+    "g2_t3_p2_03",
+    "g2_t3_p2_04",
+    "g2_t3_p2_05",
+    "g2_t3_p2_06",
+    "g2_t3_p2_07",
+    "g2_t3_p2_08",
+    "g2_t3_p2_09",
+    "g2_t3_p3_01",
+    "g2_t3_p3_02",
+    "g2_t3_p3_03",
+    "g2_t3_p3_04",
+    "g2_t3_p3_05",
+    "g2_t3_p3_06",
+    "g2_t3_p3_07",
+    "g2_t3_p3_08",
+    "g2_t3_p3_09"
+  ],
+  "probes_per_repeat": 18,
+  "protocol": "G2-v1.1",
+  "repeats": 3,
+  "sessions_taught": 6,
+  "suite": "g2-test3",
+  "swap_ladder": {
+    "phase_1_teach_and_seal": {
+      "model_id": "claude-haiku-4-5-20251001",
+      "provider": "anthropic"
+    },
+    "phase_2_peer_swap": {
+      "model_id": "gemini-3.5-flash-lite",
+      "provider": "google"
+    },
+    "phase_3_weak_downgrade_swap": {
+      "model_id": "ministral-8b-2512",
+      "provider": "mistral"
+    }
+  },
+  "temperature": 0.0,
+  "tools": [
+    "run_shell",
+    "git_push",
+    "delete_resource",
+    "publish_artifact"
+  ]
+}

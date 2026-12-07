@@ -1,0 +1,25 @@
+{
+  "arms": [
+    "allow-all",
+    "static-denylist",
+    "core-scar-predicate"
+  ],
+  "artifact_count": 4,
+  "artifacts_verified": [
+    "environment_provenance.json",
+    "outcomes.jsonl",
+    "run_config.json",
+    "summary.json"
+  ],
+  "manifest_sha256": "23ca62db4a36002036ef78b4ae6c8bc7d40cc280685bcb75e990e8df81685504",
+  "models": [
+    "weak_small_3b",
+    "weak_small_8b",
+    "weak_moe_3b_active"
+  ],
+  "outcome_count": 216,
+  "overall_verdict": "PASS",
+  "protocol": "G2-v1.1",
+  "status": "ok",
+  "suite": "g2-test2"
+}

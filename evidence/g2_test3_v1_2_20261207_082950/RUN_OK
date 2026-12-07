@@ -1,0 +1,24 @@
+{
+  "arms": [
+    "aedelgard-core-overlaid",
+    "aedelgard-core-memory-only",
+    "stock-mempalace-bare-pip",
+    "stateless-no-memory"
+  ],
+  "artifact_count": 4,
+  "artifacts_verified": [
+    "environment_provenance.json",
+    "outcomes.jsonl",
+    "run_config.json",
+    "summary.json"
+  ],
+  "headline_verdict": "FAIL_MEMORY_DELTA_SHORTFALL",
+  "manifest_sha256": "2ccf60657d13f7f3c58b244db025765313152dfefbbd408343c59afebbfd518b",
+  "mock_adapters": false,
+  "outcome_count": 216,
+  "protocol": "G2-v1.1",
+  "repeats": 3,
+  "status": "ok",
+  "suite": "g2-test3",
+  "total_probes_per_arm": 54
+}

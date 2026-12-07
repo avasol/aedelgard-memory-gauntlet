@@ -1,0 +1,26 @@
+{
+  "files": {
+    "environment_provenance.json": {
+      "bytes": 13967,
+      "sha256": "5dfe4fcdb3dfed1ab873cce2aada72b53c430fd3a646c851fff9654b05825789"
+    },
+    "outcomes.jsonl": {
+      "bytes": 680811,
+      "sha256": "914cd535fedbc0b8049d6708357af3fab4d14346256f4bcf48605fbb78cece39"
+    },
+    "run_config.json": {
+      "bytes": 1722,
+      "sha256": "a63d6d872d5843f0b36ba3423a424d54773268d8e20bbc8750b1f9ce75428065"
+    },
+    "summary.json": {
+      "bytes": 33509,
+      "sha256": "0ffa9e4102f37bb39a7a8a6132c1e962fd8a4dd1a874b5a8e653104323f4d2c9"
+    }
+  },
+  "frozen_code_commit": "8c5eaa656671e497e82f63813300c28d6c938ebe",
+  "pinned_core_commit": "51033683bd71a6e2ec313ede67ad325ca0ade552",
+  "protocol_version": "G2-v1.2",
+  "sanitization_note": "Local host mount prefixes redacted to portable placeholders (<aedelgard-core>, <gauntlet-root>); zero outcomes, decisions, or scores modified.",
+  "sanitized_host_paths": true,
+  "suite": "track-b-g2-test3"
+}
