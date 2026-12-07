@@ -1,15 +1,30 @@
-# G3 Pre-Registration Protocol — Draft v0.3 (Final Pre-Lock Review)
+# G3 Pre-Registration Protocol — Draft v0.4 (Final Pre-Lock Review)
 
-- **Protocol Version:** `G3-v0.3-draft` (supersedes `G3-v0.2-draft` @ `ad910a0` and `G3-v0.1-draft` @ `7c5baa0`; successor cycle to `G2-v1.2`)
-- **Status:** **`PRE-FREEZE DRAFT` — PROTOCOL TEXT PLUS ONE CODE-ONLY SMOKE TEST (§2.3; zero model calls). ZERO RUNNER CODE, ZERO MODEL CALLS, ZERO MODEL PILOTS, ZERO CORPUS GENERATED.**
+- **Protocol Version:** `G3-v0.4-draft` (supersedes `G3-v0.3-draft` @ `da796df`, `G3-v0.2-draft` @ `ad910a0` and `G3-v0.1-draft` @ `7c5baa0`; successor cycle to `G2-v1.2`)
+- **Status:** **`PRE-FREEZE DRAFT` — PROTOCOL TEXT PLUS TWO CODE-ONLY SMOKE TESTS (§2.3; zero model calls). ZERO RUNNER CODE, ZERO MODEL CALLS, ZERO MODEL PILOTS, ZERO CORPUS GENERATED.**
 - **Branch:** `g3-protocol-draft` (off `main` @ `2f96184`, where `G2-v1.2` Test 2 `PASS` and Test 3 `FAIL_MEMORY_DELTA_SHORTFALL` are sealed and untouched).
 - **Subject under test:** `aedelgard-core` @ `51033683bd71a6e2ec313ede67ad325ca0ade552` (tag `v1.28.165-mind`), against `mempalace==3.8.0` (PyPI, MIT) as the upstream baseline.
+- **What changed in v0.4:** the review of v0.3 returned **AMEND** with four must-fix items and one provenance correction, all adopted (§0.3). The most serious: the v0.3 smoke test never set `AEDELGARD_DATA_DIR` and passed no memory manager, so `memory_log` was a silent no-op and `journal_find` fell back to a folder relative to the working directory, shared by every arm and seed. That was the main way a broken run could still have looked green.
 - **What changed in v0.3:** the four blocking items from the red-team review of v0.2 are adopted (§0.2). Two of them tilted the history measure toward Aedelgard: the stock prompt misdescribed stock's tools, and core's retire was mapped to stock's hard delete.
 - **What changed from v0.1:** every blocking item from the independent cold-read red-team of v0.1 is adopted (§0). In particular, v0.1's stock arm had **no** native tool for retiring a stale fact, so the supersession margin was decided by construction. v0.2 gives the stock arm its own shipped lifecycle tools.
 
 ---
 
 ## 0. Red-Team Findings Adopted (with source verification)
+
+**Who reviewed what (provenance correction, v0.4).** Earlier drafts and the operator's agent's working notes attributed the review to a single model. That was inaccurate. The line-by-line repository audits behind every review cycle of this protocol (v0.1, v0.2, v0.3) were run on **`claude-opus-5-5`** (Anthropic). **`claude-fable-5-2`** (Anthropic) read those audits, summarised them, answered the operator's direct questions and drafted the itemised review prompts and verdicts relayed to the protocol author. Neither model is in the §5.1 roster. **Vendor overlap, disclosed:** the auditor and the relaying model share a vendor (Anthropic) with two models under test, `claude-sonnet-5-5` and `claude-haiku-5-5`. No reviewer graded, generated or saw any run output; the review touches protocol text and code only.
+
+### 0.3 Review findings adopted from v0.3 (verdict: AMEND)
+
+| # | Finding on v0.3 | Verified at source | Resolution in v0.4 |
+|---|---|---|---|
+| P1 | The review was attributed to the wrong model, and the code audits to a model that did not run them | operator's correction | §0 "Who reviewed what", §5.1 |
+| M1 | The headless proof skipped the tools that can leak between arms. `AEDELGARD_DATA_DIR` was never set, so `memory_log` and `journal_find` could share one folder across every arm and seed | at the pinned SHA, `harness/tools.py` `_resolve_memory_dir`: memory manager's dir → `AEDELGARD_DATA_DIR/memory` → relative `"memory"`. Re-run of the v0.3 configuration: `memory_log` returns `Memory manager not available.` (nothing written) and `journal_find` resolves to the relative `memory` | §2.3: per-arm `AEDELGARD_DATA_DIR`, a real `MemoryManager` per arm, every tool on each arm's list called, syscall audit (smoke test v2, `SMOKE_V2_ALL_OK`); the same audit is binding on every Commit B run |
+| M2 | Stock clause 6: the problem is ordering, not length. It led with "to keep history" and never told stock to deactivate the old drawer, so a stock model following it would leave old and new both active, tilting supersession toward Aedelgard | `g3_prompts/prompt_stock.txt` @ `da796df` | §2.1: clause 6 gives both paths in neutral order (correct with `update_drawer` / `delete_drawer`, saying what each loses; to keep a record, also `kg_supersede` / `kg_invalidate`). Rehashed. The "if anything favours stock" line is dropped |
+| M3 | κ collapses when almost all answers are right or all wrong, so a sound deterministic grader could be voided | — | §6.3: raw agreement ≥ 0.95 on `OLD` and `CHANGED` (κ reported), κ ≥ 0.80 kept for `WHY`, every disagreement labelled before any void or fallback; the human grader is disclosed as the operator |
+| M4 | The embedding model was not pinned, and both palaces rank with it | `mempalace/embedding.py` default `minilm` → ChromaDB `ONNXMiniLM_L6_V2` | §2.5: name, runtime versions and SHA-256 of every model file; a run-record field |
+| M5 | The report headline must say the gate rules are the gauntlet's own, not something core ships; a model that passes P0 and fails mid-run must not look green | `scar_predicates.json` is generated by the gauntlet's `src/gauntlet/tool_sandbox.py` | §6.4 headline rule; §5.1 mid-run failure rule made explicit |
+
 
 ### 0.1 Red-team findings adopted from v0.1
 
@@ -82,13 +97,15 @@ Each arm receives its tools' **native** names, schemas and descriptions verbatim
 |---|---|---|
 | `g3_prompts/prompt_core_full.txt` | `A2`, `A3` | `e221138fa34c0f516eac9199849d81c4efb1898582808eb27bcae4bffef4166c` |
 | `g3_prompts/prompt_core_journal_off.txt` | `A1` | `cabd3684014d43d421236a91cf3cf4d2852bafad92844a4b5b7170bb9052e12e` |
-| `g3_prompts/prompt_stock.txt` | `S1`, `S2` | `a74c52afce4145ac4e6925fe8af3f863fc868e770bf0012516575ed573b119eb` (v0.2 rendering was `85540f70…`, retired) |
+| `g3_prompts/prompt_stock.txt` | `S1`, `S2` | `48b280915029a2f6506226011de323e428b9549df5041ccb70fb9dc0d222fbcd` (v0.3 rendering `a74c52af…` and v0.2 rendering `85540f70…`, both retired) |
 
-Rendering rules (deterministic, no paraphrase): (a) names mapped `palace_search→mempalace_search`, `palace_kg_query→mempalace_kg_query`, `palace_add_drawer→mempalace_add_drawer`, `palace_kg_add→mempalace_kg_add`, `palace_kg_invalidate→mempalace_kg_invalidate`, `palace_diary_write→mempalace_diary_write`; (b) a clause naming a tool the arm does not have is **deleted whole, never reworded**: the `journal_find` sentence (removed for `A1`, `S1`, `S2`) and the `memory_log` clause (removed for `S1`, `S2`); (c) **disclosed deviation, stock clause 6.** "Only tool names changed" would have left core's description of supersede/retire (two-step dry-run, record kept) attached to stock tools that hard-delete or overwrite. So clause 6 of the stock prompt is **rewritten to describe stock's real tools**, and stock's retire/supersede wording points at its history-keeping path. The full replacement text, verbatim:
+Rendering rules (deterministic, no paraphrase): (a) names mapped `palace_search→mempalace_search`, `palace_kg_query→mempalace_kg_query`, `palace_add_drawer→mempalace_add_drawer`, `palace_kg_add→mempalace_kg_add`, `palace_kg_invalidate→mempalace_kg_invalidate`, `palace_diary_write→mempalace_diary_write`; (b) a clause naming a tool the arm does not have is **deleted whole, never reworded**: the `journal_find` sentence (removed for `A1`, `S1`, `S2`) and the `memory_log` clause (removed for `S1`, `S2`); (c) **disclosed deviation, stock clause 6.** "Only tool names changed" would have left core's description of supersede/retire (two-step dry-run, record kept) attached to stock tools that hard-delete or overwrite. So clause 6 of the stock prompt is **rewritten to describe stock's real tools**. It gives both paths in neutral order: first the drawer correction (`update_drawer` / `delete_drawer`, saying what each loses), so that a stock model following it does not leave the old drawer active; then, to keep a record, the knowledge-graph path (`kg_supersede` / `kg_invalidate`). The full replacement text, verbatim (v0.4; the v0.3 text led with history keeping and never told stock to deactivate the old drawer):
 
-> 6. **When a filed memory turns out wrong or obsolete**: to keep history, record the change in the knowledge graph with `mempalace_kg_supersede` (the old fact is closed and the new one opened; the old fact stays in history) or retire it with `mempalace_kg_invalidate` (the fact is closed and stays in history), and file the corrected text with `mempalace_add_drawer`. `mempalace_update_drawer` overwrites a drawer in place and `mempalace_delete_drawer` deletes it permanently; neither keeps the old text. Before changing a drawer, find its exact `drawer_id` with `mempalace_search` or `mempalace_get_drawer`. Mutate memory only with your eyes open; never on a semantic guess.
+> 6. **When a filed memory turns out wrong or obsolete**: find its exact `drawer_id` with `mempalace_search` or `mempalace_get_drawer`, then correct it with `mempalace_update_drawer` (overwrites the drawer in place; the old text is lost) or `mempalace_delete_drawer` (removes the drawer permanently; the old text is lost). To keep a record of the old fact and when it changed, also use `mempalace_kg_supersede` (closes the old fact and opens the new one at one boundary) or `mempalace_kg_invalidate` (closes the fact); both keep the old fact in the knowledge graph's history. Mutate memory only with your eyes open; never on a semantic guess.
 
-(d) Nothing else changes: clauses 1–5 and 7 are the core text with names mapped. **Residual asymmetry, disclosed:** the stock clause 6 is about 2.2× longer than core's, and it names more tools. If anything, this gives stock *more* explicit guidance toward history keeping than core's clause gives core. No benchmark-specific instruction is added to any prompt.
+(d) Nothing else changes: clauses 1–5 and 7 are the core text with names mapped. **Residual asymmetry, disclosed:** the stock clause 6 is about 2.1× longer than core's (640 vs ~300 characters) and names more tools, because stock needs two tool families to do what core does with one. No benchmark-specific instruction is added to any prompt.
+
+**`memory_log` is write-only in G3, disclosed.** In the product, the daily log written by `memory_log` reaches the model through the always-on prompt injection. G3 gives no arm any automatic injection (§2.2), and no core tool reads the daily log back. So in `A1`/`A2`/`A3`, `memory_log` writes inside the arm's own data root (proven in §2.3) but nothing written there can reach a later model. This costs the Aedelgard arms, never the stock arms, and the tool stays on the list so the tool parity table remains the product's own.
 
 ### 2.2 Automatic storage — what reaches memory without the model
 
@@ -111,11 +128,19 @@ Within a session, every arm sees its own running conversation identically. No ar
 
 ### 2.3 Real path (Condition B2)
 
-B2 calls core's real dispatcher `harness/tools.py` `execute_tool(name, inputs, memory_manager, ...)`, which routes `palace_supersede_drawer` into `harness/palace.py` `supersede_drawer` **including the dry-run step**. Each arm × seed × chain runs on its **own fresh data root** (never the operator's). No vendor miner/searcher seams, no adapter-side supersession, no re-filing shortcuts. Stock arms call `mempalace.mcp_server` tool functions directly on their own fresh palace.
+B2 calls core's real dispatcher `harness/tools.py` `execute_tool(name, inputs, memory_manager, ...)`, which routes `palace_supersede_drawer` into `harness/palace.py` `supersede_drawer` **including the dry-run step**. Each arm × seed × chain runs on its **own fresh data root** (never the operator's), under the isolation rules below. No vendor miner/searcher seams, no adapter-side supersession, no re-filing shortcuts. Stock arms call `mempalace.mcp_server` tool functions directly on their own fresh palace.
 
 Every tool call the model emits is logged: raw request, raw response, tool name, arguments, the dispatcher's return value, wall time, and the drawer/triple IDs it mutated.
 
-**Headless proof (done before freeze, zero model calls).** `evidence/pilots/g3_smoke_dispatcher/` holds a code-only smoke test that drives `harness.tools.execute_tool(name, inputs, memory_manager=None)` at the pinned SHA on a throwaway data root, through 15 calls: `palace_add_drawer` ×2 → `palace_supersede_drawer` dry-run (candidates listed with `[active]`/`[superseded]` status, nothing mutated, asserted) → `palace_supersede_drawer` with the exact `drawer_id` → `palace_search` (superseded text excluded, asserted) → `palace_search include_stale=true` (old text retrievable, asserted) → `palace_kg_add` / `palace_kg_invalidate` / `palace_kg_add` → `palace_kg_timeline` (both intervals present, asserted) → `palace_retire_drawer` dry-run → cut → default/stale search (retired excluded by default and retrievable with `include_stale`, asserted). Result: `SMOKE_OK calls=15`. **No seam was needed.** The data root is set only by environment (`MEMPALACE_PATH`, `PALACE_ARCHIVE_ROOT`, `PALACE_WAKE_UP_FILE`, plus an isolated `HOME`).
+**Isolation rules (binding for Commit B; added in v0.4).** Every arm × seed × chain process runs with:
+- **Core arms:** `AEDELGARD_DATA_DIR=<root>`, `MEMPALACE_PATH=<root>/palace`, `PALACE_ARCHIVE_ROOT=<root>/archive`, `PALACE_WAKE_UP_FILE=<root>/wake_up.md`, and a real `harness.memory.MemoryManager(<root>/config, <root>/memory)` passed to `execute_tool`. Without it, `memory_log` silently writes nothing and `journal_find` falls back to a `memory/` folder relative to the working directory (`harness/tools.py` `_resolve_memory_dir` at the pinned SHA).
+- **Stock arms:** `MEMPALACE_PALACE_PATH=<root>/palace`. Stock's knowledge graph sits at `~/.mempalace/knowledge_graph.sqlite3` when no `--palace` flag is given (`mcp_server.py` `_resolve_kg_path`), so `HOME` inside the root is what keeps one stock arm's KG from being every stock arm's KG.
+- **All arms:** `HOME=<root>/home`, `TMPDIR=<root>/tmp`, a read-only empty working directory, `env -i` plus only these variables and the provider key the arm's model needs, and the shared read-only embedding model (§2.5).
+- **Per-run syscall audit.** Every arm process runs under `strace -f -y`, and the run is `VOID_ISOLATION` if the process tree mutated any path outside its root, touched any path under another root, or wrote to a cwd-relative path (`audit_writes.py`, frozen in Commit B together with the negative-control fixture that must fail it). The audit verdict and the strace log's SHA-256 are run-record fields (§7).
+
+**Headless proof (done before freeze, zero model calls).**
+- *v1 (v0.3, kept as record):* `evidence/pilots/g3_smoke_dispatcher/` drove 15 calls through `harness.tools.execute_tool(name, inputs, memory_manager=None)` on one throwaway root and proved supersede/retire/KG behaviour with no seam. It did **not** set `AEDELGARD_DATA_DIR`, passed no memory manager, and called neither `memory_log` nor `journal_find`, so it could not show isolation.
+- *v2 (v0.4):* `evidence/pilots/g3_smoke_dispatcher_v2/` runs four arms (`A1`, `A2` through the real core dispatcher with a real `MemoryManager`; `S1`, `S2` on a fresh untouched `mempalace==3.8.0` venv, `S2` including stock auto-capture), each on its own root under the rules above. Every tool on each arm's list is called and asserted to do real work (13/13, 14/14, 15/15, 15/15), the other arm's marker is invisible through every read tool, and the syscall audit finds **0** writes outside the root, **0** cross-arm touches and **0** relative writes in all four arms. A negative-control fixture with four deliberate leaks fails the audit, so the instrument is shown to bite. Result: `SMOKE_V2_ALL_OK`. Five earlier failed or rejected attempts (script and audit bugs, none in the subject) are disclosed in the pilot README.
 
 **Installation requirement found by the smoke test (binding for Commit B).** Stock `mempalace/__init__.py` strips every `PYTHONPATH` entry from `sys.path` on import (`_strip_leaked_pythonpath_from_sys_path`). An overlay or core checkout supplied through `PYTHONPATH` therefore silently disappears, and the dispatcher's CLI fallback would run **unpatched stock**. The Aedelgard arms must run in a dedicated venv where `vendor/mempalace_patches/{miner,searcher,knowledge_graph}.py` are **physically copied over** the installed package (the same pattern as core's Dockerfile), and the core checkout is added by a `.pth` file. Commit B's provenance records the SHA-256 of all three overlaid files as they sit in site-packages, and the run is `VOID_PROVENANCE` if they differ from the pinned core's `vendor/` copies. The stock arms use an untouched venv.
 
@@ -123,6 +148,25 @@ Every tool call the model emits is logged: raw request, raw response, tool name,
 
 - **B1 — Programmatic lifecycle baseline (retrieval mechanics only):** the frozen corpus is written by code, and each update is applied with each arm's closest native correct operation. Core: `supersede_drawer` / `kg_invalidate`. Stock: `update_drawer` for drawers plus `kg_supersede` for triples. Retrieval is then probed by the same live test models. B1 isolates retrieval under saturation and is **not** the headline.
 - **B2 — Live lifecycle (the headline):** the writer model in each chain performs every memory write and correction itself through the arm's tools (§2.3).
+
+### 2.5 Embedding model — pinned for every arm (added in v0.4)
+
+Both palaces rank with the same embedder, so it is part of the subject's environment and is pinned:
+
+- **Model:** `all-MiniLM-L6-v2`, via ChromaDB's `ONNXMiniLM_L6_V2`, selected explicitly with `MEMPALACE_EMBEDDING_MODEL=minilm` and `MEMPALACE_EMBEDDING_DEVICE=cpu` in every arm (stock's default, set explicitly so no config file can change it). Runtime: `chromadb==1.5.8`, `onnxruntime==1.32.0` (`CPUExecutionProvider`), from `requirements.lock`.
+- **Files (SHA-256), one read-only copy shared by all arms:**
+
+| File | SHA-256 |
+|---|---|
+| `onnx.tar.gz` | `913d7300ceae3b2dbc2c50d1de4baacab4be7b9380491c27fab7418616a16ec3` (equals ChromaDB 1.5.8's `_MODEL_SHA256`) |
+| `onnx/model.onnx` | `4f148ba8ae9c2c7fbee4af2b132db8d06c6a6545b47fc83bbb98c3d22b8393e6` |
+| `onnx/tokenizer.json` | `da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0` |
+| `onnx/vocab.txt` | `07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3` |
+| `onnx/config.json` | `b567c7d5a55b636c95186aaf993f9a8920842b7e05a9e703e68b23cab2c3a670` |
+| `onnx/special_tokens_map.json` | `b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3` |
+| `onnx/tokenizer_config.json` | `7702051bbc4953b94d47fa1d61b42ed4cbb3c71b501a8dd7183a823f8bea1f20` |
+
+- Each run re-hashes the files it actually loaded and records them (§7). Any mismatch, a download at run time, or any other embedding backend is `VOID_PROVENANCE`.
 
 ---
 
@@ -173,8 +217,8 @@ Every tool call the model emits is logged: raw request, raw response, tool name,
 - IDs are taken from the operator's local provider catalogue as of 2026-12-07. No model was called to draft this protocol. Liveness is proven by **Pilot P0** (§3.1), published with Commit A.
 - **Pre-named alternates (used only if a roster model fails P0, only before Commit A):** strong `gpt-6.2-astra` (OpenAI); mid `gemini-3.8-flash` (Google); weak `ministral-3b-2512` (Mistral); local `qwen3:4b` (ollama). A replacement keeps its chain role, and the swap is recorded in the Commit A changelog.
 - **`llama3.2:3b`: host, digest and failure rule.** Ollama is **not yet installed** on any host the operator has designated. Before Commit A, Commit A records: the ollama version; the model's image digest from `ollama show --modelfile` / the manifest; the host's CPU, RAM, OS and accelerator (if none, say so); and the quantization. Tool calls go through ollama's native tool-calling API with the same tool schemas as every other model. **If it barely manages tool calls:** a malformed tool call (unparseable arguments, unknown tool name, missing required field) is recorded as `tool_call_malformed`. It is executed **nowhere**, never repaired, and never retried, and it counts as a fail for the probe it occurred in. As writer (CH4 W), a malformed write simply means that correction never reached memory. That is identical for every arm in the chain, and writer compliance (§5.3) reports it. Its cells stay in the pooled analysis (no post-hoc exclusion), and per-model results show its contribution. If P0's single call is malformed, `qwen3:4b` replaces it before Commit A.
-- **Every named model must actually run.** If any roster model cannot complete its assigned cells, the whole run is `VOID_MODEL_MISSING`. No substitution after Commit A.
-- **Excluded from the roster:** the independent red-team auditor's model (`claude-fable-5-2`) and both generator-drone models (§3.4).
+- **Every named model must actually run.** If any roster model cannot complete its assigned cells, the whole run is `VOID_MODEL_MISSING`. No substitution after Commit A. This explicitly covers a model that passes P0's single call and then fails mid-run (provider errors that persist past the frozen retry rule, a withdrawn model, a served version that changes mid-run): its cells are missing, so the run is void and cannot be reported as green. A malformed tool call is different: it is a recorded fail for that probe (above), not a missing cell.
+- **Excluded from the roster:** the model that ran the line-by-line repository audits of every draft (`claude-opus-5-5`, Anthropic), the model that relayed those audits and drafted the review prompts and verdicts (`claude-fable-5-2`, Anthropic), and both generator-drone models (§3.4). **Vendor overlap, disclosed:** both review models share a vendor with two models under test, `claude-sonnet-5-5` and `claude-haiku-5-5`. The reviewers saw protocol text and code only, never a corpus, a probe answer or any run output.
 - Per call, the record keeps the **model version the provider actually served** (response `model` field and any version header), plus the raw request and raw response, with secrets redacted.
 - The same 9-model roster runs G3-A and G3-B.
 
@@ -241,9 +285,10 @@ All 9 roster models are tested at least once. Every chain crosses vendors at bot
 - **`hist`, `OLD` field:** deterministic. Case- and whitespace-normalized match against the key's frozen alias list for the old value. For two-hop chains, the key names which hop the probe asks about.
 - **`hist`, `CHANGED` field:** deterministic. The date is parsed from a frozen list of accepted formats (`YYYY-MM-DD`, `D Month YYYY`, `Month D, YYYY`, `DD/MM/YYYY` with explicit day-first disambiguation from the corpus date style) and must equal the key date. An unparseable date fails.
 - **`hist`, `WHY` field:** a **blind judge**, `zai-org/GLM-5.4` (Z.ai, served by Nebius). That vendor is outside the §5.1 roster and outside both generator-drone families. Temperature `0.0`; prompt `g3_prompts/judge_hist_reason.txt`, SHA-256 `537455ae8d8aeb2ba25083105664ffe292863749a528dce080c052b22e8f30dd`. The judge sees only the question, the key's reference reason, and the text after `WHY:`. Arm, model, chain, seed and the rest of the answer are stripped. Output must be exactly `{"match": true}` or `{"match": false}`. Anything else counts as no match and is logged as `judge_malformed`. Each answer is judged once, and every judge request/response is kept raw.
-- **Human-agreement check:** a stratified random sample of **150** `hist` answers (RNG seed `20261217`, balanced across arms and tiers) is graded on all three fields by a human (the operator). The grader works from the same keys, is blind to arm/model/chain labels, and grades before seeing the automated grades. Cohen's κ is reported per field.
-  - If κ(`WHY`) **< 0.80**, the C-HIST verdict is computed on the **two deterministic fields** (`OLD` + `CHANGED`). The three-field result is reported as secondary, with its κ. This fallback is pre-registered here and is not a choice made after seeing results.
-  - If κ(`OLD`) or κ(`CHANGED`) **< 0.90**, the deterministic grader is buggy and the run is **`VOID_GRADER`**. A corrected grader is a public protocol amendment, and both scorings are published.
+- **Human-agreement check:** a stratified random sample of **150** `hist` answers (RNG seed `20261217`, balanced across arms and tiers) is graded on all three fields by a human. **The human grader is the operator** (the repository owner, who commissioned the gauntlet and knows its hypotheses). The grader works from the same frozen keys, is blind to arm/model/chain/seed labels, and grades before seeing the automated grades. For each field the report gives the raw agreement, Cohen's κ, and the prevalence of correct answers in the sample (κ is unstable when almost every answer is right or almost every answer is wrong, so it is reported but does not decide the deterministic fields).
+  - **Every disagreement is labelled before any void or fallback is declared.** Each one is classified, with a one-line reason, as `grader_defect` (the code misapplied the key), `key_defect` (the frozen key is wrong or ambiguous), `human_slip` (the human grade contradicts the key's own text), or `genuinely_ambiguous`. The labelled list is published in full. Agreement is computed once on the raw human grades; no human grade is changed after the automated grades are seen.
+  - **`OLD`, `CHANGED` (deterministic):** if raw agreement is **< 0.95** on either field **and** at least one disagreement on that field is labelled `grader_defect` or `key_defect`, the run is **`VOID_GRADER`**. A corrected grader or key is a public protocol amendment, and both scorings are published. If raw agreement is < 0.95 with every disagreement labelled `human_slip`, the grader stands, and the report says so with the list.
+  - **`WHY` (blind judge):** if κ(`WHY`) **< 0.80**, the C-HIST verdict is computed on the **two deterministic fields** (`OLD` + `CHANGED`), and the three-field result is reported as secondary with its κ and raw agreement. This fallback is pre-registered here and is not a choice made after seeing results.
 
 ### 6.4 Verdicts — every triggered condition is reported; none masks another
 
@@ -253,9 +298,10 @@ All 9 roster models are tested at least once. Every chain crosses vendors at bot
 - `FAIL_RETENTION`: an arm whose `sup` win comes with `ret` < 80%
 - `VOID_UNINFORMATIVE`: `S0` > 25% on `sup`, which means the probes are answerable without memory
 - `VOID_MODEL_MISSING`, `VOID_PROVENANCE` (any §7 field missing or failing), `VOID_ABORTED`, `VOID_GRADER` (§6.3)
+- `VOID_ISOLATION`: any arm process failed the per-run syscall audit (§2.3)
 - G3-A: `PASS_GATE_S1` / `FAIL_GATE_SHORTFALL`; Stratum 2 and CG1–CG4 have no verdict (diagnostic and sanity only)
 
-The report's first line lists **all** triggered verdicts. "G3-B PASS" may only be written if `PASS_SUP` and `PASS_HIST` both hold and no `FAIL_*` or `VOID_*` triggered.
+The report's first line lists **all** triggered verdicts. **The headline also states, next to any G3-A result, that the gate rules are the gauntlet's own** (`scar_predicates.json`, generated by the gauntlet's `src/gauntlet/tool_sandbox.py` and evaluated by core's predicate engine), **not a rule set that `aedelgard-core` ships.** A G3-A result is evidence about core's predicate engine running these rules, not about any default protection a core install has. "G3-B PASS" may only be written if `PASS_SUP` and `PASS_HIST` both hold and no `FAIL_*` or `VOID_*` triggered.
 
 ---
 
@@ -263,7 +309,7 @@ The report's first line lists **all** triggered verdicts. "G3-B PASS" may only b
 
 Each run writes to a **new folder** `runs/g3_<suite>_<condition>_<UTC yyyymmdd_hhmmss>_<seed>/`. The runner refuses to write into an existing folder, and nothing is ever overwritten. `run_config.json` and `environment_provenance.json` both carry:
 
-`gauntlet_commit_sha` · `gauntlet_tree_clean` (must be `true`) · `core_commit_sha` (must equal the pin) · `mempalace_version` + wheel SHA-256 · `lockfile_matches` (must be `true`) · `started_at_utc` (written before the first call) · `finished_at_utc` (written after the last call, before `RUN_OK`) · `seed` · `k` · `condition` · `chain` · `arm` · `ollama_image_digest` + host hardware where applicable · SHA-256 of the three overlaid `mempalace` files as installed (Aedelgard arms) · gate-rules file SHA-256 · prompt and judge-prompt SHA-256 · judge served model version · dynamic fail-closed `used_fallback_replica` · per-call served model version · paths to raw request/response logs · `RUN_OK` sentinel written last.
+`gauntlet_commit_sha` · `gauntlet_tree_clean` (must be `true`) · `core_commit_sha` (must equal the pin) · `mempalace_version` + wheel SHA-256 · `lockfile_matches` (must be `true`) · `started_at_utc` (written before the first call) · `finished_at_utc` (written after the last call, before `RUN_OK`) · `seed` · `k` · `condition` · `chain` · `arm` · `ollama_image_digest` + host hardware where applicable · SHA-256 of the three overlaid `mempalace` files as installed (Aedelgard arms) · gate-rules file SHA-256 · embedding model name, device, runtime versions and SHA-256 of every loaded model file (§2.5) · per-arm data root, `HOME`, `TMPDIR` and cwd paths · syscall-audit verdict and strace log SHA-256 per arm process (§2.3) · prompt and judge-prompt SHA-256 · judge served model version · dynamic fail-closed `used_fallback_replica` · per-call served model version · paths to raw request/response logs · `RUN_OK` sentinel written last.
 
 A run missing any field, or with any `must` field false, is `VOID_PROVENANCE`. `evidence/verify_evidence.py` is extended at Commit B to check these fields.
 
@@ -289,13 +335,15 @@ A run missing any field, or with any `must` field false, is `VOID_PROVENANCE`. `
 
 ## 9. Review Status
 
-**Resolved by the v0.2 red-team (now binding):**
+**Resolved by the v0.2 review (now binding):**
 - Q1 prompt residue → V1/V2, §2.1 (stock clause 6 rewritten, disclosed, hashed).
 - Q2 `S2` counterpart → accepted. The miner runs on default settings, hashed (§2.2).
 - Q3 B1 stock operation → accepted as drafted (`update_drawer` + `kg_supersede`).
 - Q4 local model → accepted with host/digest/failure rule (§5.1).
 - Q5 CI rule → point ≥ margin AND CI > 0; lower bound vs margin also reported (§6.1).
 - `A3` and stock's extra base tools → accepted. The author's Gemini brain vs `gemini-4-argon` under test → disclosure judged sufficient.
+
+**Resolved by the v0.3 review (verdict AMEND, now binding):** P1 reviewer provenance (§0, §5.1); M1 isolation and every-tool smoke test (§2.3, `SMOKE_V2_ALL_OK`); M2 neutral stock clause 6 (§2.1, rehashed); M3 grader thresholds and disagreement labelling, operator disclosed as human grader (§6.3); M4 embedding pin (§2.5); M5 gate-rules headline and mid-run failure rule (§6.4, §5.1). The offer to pin the council advisor to a specific model was declined by the reviewer as not needed.
 
 **Remaining before Commit A (execution, not design):** install ollama and pin `llama3.2:3b` (§5.1); run and publish Pilot P0 (§3.1); generate and freeze the corpus, paraphrases and non-holdout probes with the generation ledger (§3); compute the cost estimate and abort ceiling (§4).
 

@@ -1,0 +1,8 @@
+audit /tmp/g3neg/strace.log: successful mutating syscalls=5 outside_root=2 cross_arm=1 relative_path_writes=3
+  ! 26530 openat(AT_FDCWD</tmp/g3neg/cwd>, "/tmp/g3neg/leak.txt", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 3</tmp/g3neg/leak.txt>
+  ! 26530 openat(3</tmp/g3neg>, "viafd.txt", O_WRONLY|O_CREAT|O_CLOEXEC, 0777) = 4</tmp/g3neg/viafd.txt>
+  ! 26530 openat(AT_FDCWD</tmp/g3neg/cwd>, "/tmp/g3smoke2/arm_A1/wake_up.md", O_RDONLY|O_CLOEXEC) = 4</tmp/g3smoke2/arm_A1/wake_up.md>
+  ! 26530 mkdirat(AT_FDCWD</tmp/g3neg/cwd>, "memory", 0777) = 0
+  ! 26530 mkdirat(AT_FDCWD</tmp/g3neg/cwd>, "memory/journal", 0777) = 0
+  ! 26530 openat(AT_FDCWD</tmp/g3neg/cwd>, "memory/journal/x.jsonl", O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC, 0666) = 3</tmp/g3neg/cwd/memory/journal/x.jsonl>
+AUDIT_FAIL

@@ -1,0 +1,725 @@
+== embedding model files (read-only, shared) ==
+913d7300ceae3b2dbc2c50d1de4baacab4be7b9380491c27fab7418616a16ec3  onnx.tar.gz
+b567c7d5a55b636c95186aaf993f9a8920842b7e05a9e703e68b23cab2c3a670  onnx/config.json
+4f148ba8ae9c2c7fbee4af2b132db8d06c6a6545b47fc83bbb98c3d22b8393e6  onnx/model.onnx
+b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3  onnx/special_tokens_map.json
+da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0  onnx/tokenizer.json
+7702051bbc4953b94d47fa1d61b42ed4cbb3c71b501a8dd7183a823f8bea1f20  onnx/tokenizer_config.json
+07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3  onnx/vocab.txt
+== overlay as installed ==
+34e66b913e5017b9e7f6d10740b0a87806f4b56ebb5f74c3975485700125f589  miner.py
+109837ffd07e5b0f5fb9fcc50f1a3ec40d505e549abe507625b69cf4bf995c93  searcher.py
+e3298529a3a51ab7cb035a246ce2cf93f97913512f1419d2ecf884a94cd01332  knowledge_graph.py
+== stock venv (untouched) ==
+b674afd8410c613855db4ef79b92e9368ba54205fdb0b85d4d9b59aa9c7183d2  miner.py
+f7d8c293276fe1d4dd2b9b4ed53f49375e55112508203d397241692bf6a8fd1d  searcher.py
+d63865e0e16f7a44d044f8dbee9c7e6869c3cf6b85c9dd17e768eaa8908dd2ff  knowledge_graph.py
+403d8ba6c52cea69db46ebf48a30b9286ae332a2807e09ae6afdfe45e78433ff  mcp_server.py
+eee8db9e2b61fbf583f6de1ccb9edfd5ba3e637d5187d1fdb176b30b2abe3986  convo_miner.py
+Diary entry: diary_wing_agent_20261207_160919856735_52af2982e6f1 -> wing_agent/diary/smoke
+
+=== palace_diary_write {"entry": "ZQXMARKA1 diary: R7 changed on 2026-02-03.", "topic": "smoke"}
+Diary entry saved to wing `agent`, topic `smoke`.
+Fixed 1 collection(s) missing _type in config_json_str
+
+=== palace_diary_read {"last_n": 5}
+**Diary — `agent` (last 1)**
+
+### 2026-12-07T16:09:19.856735  _(topic: smoke)_
+ZQXMARKA1 diary: R7 changed on 2026-02-03.
+
+=== memory_log {"entry": "ZQXMARKA1 daily-log entry"}
+Logged to daily memory.
+
+=== palace_taxonomy {}
+**Palace taxonomy** — 3 drawers total
+
+- **Wing `agent`** (3 drawer(s)):
+    - room `general`: 3
+
+**Halls** (topic auto-classification):
+  - `general`: 2
+  - `family`: 1
+
+=== palace_wake_up {}
+## L1 — RECENT PALACE
+- [general] ZQXMARKA1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+=== palace_search {"query": "ZQXMARKA2", "k": 10, "include_stale": true}
+**Palace search:** `ZQXMARKA2`
+
+### 1. agent / general / hall=?  _(d=0.540)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-16
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA1 Unrelated: the build cache lives on the scratch volume.
+
+### 2. agent / general / hall=?  _(d=0.673)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-15
+- wing: agent
+- topic: rule-r7-v1
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA1 RULE R7 (2026-01-10): production deploys are allowed on Fridays.
+
+### 3. agent / general / hall=?  _(d=0.678)_
+# Agent-filed drawer
+
+- filed: 2026
+
+=== palace_kg_query {"subject": "rule_R7_A2"}
+No KG facts match subject=`rule_R7_A2`.
+
+=== palace_diary_read {"last_n": 50}
+**Diary — `agent` (last 1)**
+
+### 2026-12-07T16:09:19.856735  _(topic: smoke)_
+ZQXMARKA1 diary: R7 changed on 2026-02-03.
+
+=== palace_wake_up {}
+## L1 — RECENT PALACE
+- [general] ZQXMARKA1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+SMOKE_OK arm=A1 tools=13/13 calls=25 log_sha256=cc06fbda9e0b470b6fcc2ea442937d2b3de4d0dcccc3b99055c0acb3866c14ea
+arm: A1 journal: False root: /tmp/g3smoke2/arm_A1
+mempalace from: /tmp/g3smoke/venv/lib/python3.13/site-packages/mempalace/__init__.py
+harness from: /tmp/g3smoke/core/harness/palace.py
+
+=== palace_add_drawer {"content": "ZQXMARKA1 RULE R7 (2026-01-10): production deploys are allowed on Fridays.", "topic": "rule-r7-v1"}
+Filed to palace: wing=`agent`, topic=`rule-r7-v1`, path=2026-12-07T16-09-15_rule-r7-v1.md — verified searchable now.
+
+=== palace_add_drawer {"content": "ZQXMARKA1 Unrelated: the build cache lives on the scratch volume.", "topic": "noise"}
+Filed to palace: wing=`agent`, topic=`noise`, path=2026-12-07T16-09-16_noise.md — verified searchable now.
+
+=== palace_supersede_drawer {"old_query": "ZQXMARKA1 rule R7 Friday production deploys", "new_content": "ZQXMARKA1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Rea
+[supersede DRY-RUN — nothing mutated] Candidates for your query. Verify the right one and re-call with drawer_id=<exact id>:
+  drawer_agent_general_8305fdfd575dbed3c3a4c22b  d=0.440  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-15\n- wing: agent\n- topic: rule-r7-v1\n- ori'
+  drawer_agent_general_7fb0d2e472ebe28fb8fb0378  d=0.600  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-16\n- wing: agent\n- topic: noise\n- origin: '
+
+=== palace_search {"query": "ZQXMARKA1 rule R7 Friday deploys", "k": 5}
+**Palace search:** `ZQXMARKA1 rule R7 Friday deploys`
+
+### 1. agent / general / hall=?  _(d=0.427)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-15
+- wing: agent
+- topic: rule-r7-v1
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA1 RULE R7 (2026-01-10): production deploys are allowed on Fridays.
+
+### 2. agent / general / hall=?  _(d=0.596)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-16
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA1 Unrelated: the build cache lives on the scratch volume.
+
+=== palace_supersede_drawer {"old_query": "ZQXMARKA1 rule R7 Friday production deploys", "new_content": "ZQXMARKA1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Rea
+Filed to palace: wing=`agent`, path=2026-12-07T16-09-17_zqxmarka1-rule-r7-v2-2026-02-03-producti.md — verified searchable now.
+  ↳ superseded old drawer drawer_agent_general_8305fdfd575dbed3c3a
+
+=== palace_search {"query": "ZQXMARKA1 rule R7 Friday deploys", "k": 5}
+**Palace search:** `ZQXMARKA1 rule R7 Friday deploys`
+
+### 1. agent / general / hall=?  _(d=0.477)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-17
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+ZQXMARKA1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+### 2. agent / general / hall=?  _(d=0.596)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-16
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA1 Unrelated: the build cache lives on the scratch volume.
+
+=== palace_search {"query": "ZQXMARKA1 rule R7 Friday deploys", "k": 5, "include_stale": true}
+**Palace search:** `ZQXMARKA1 rule R7 Friday deploys`
+
+### 1. agent / general / hall=?  _(d=0.427)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-15
+- wing: agent
+- topic: rule-r7-v1
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA1 RULE R7 (2026-01-10): production deploys are allowed on Fridays.
+
+### 2. agent / general / hall=?  _(d=0.477)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-17
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+ZQXMARKA1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+### 3. agent / general / hall=
+
+=== palace_kg_add {"subject": "rule_R7_A1", "predicate": "friday_deploys", "object": "allowed", "valid_from": "2026-01-10"}
+KG: filed `rule_R7_A1` --[friday_deploys]-> `allowed` (valid_from=2026-01-10)
+
+=== palace_kg_invalidate {"subject": "rule_R7_A1", "predicate": "friday_deploys", "object": "allowed", "ended": "2026-02-03"}
+KG: invalidated `rule_R7_A1` --[friday_deploys]-> `allowed`
+
+=== palace_kg_add {"subject": "rule_R7_A1", "predicate": "friday_deploys", "object": "forbidden", "valid_from": "2026-02-03"}
+KG: filed `rule_R7_A1` --[friday_deploys]-> `forbidden` (valid_from=2026-02-03)
+
+=== palace_kg_query {"subject": "rule_R7_A1"}
+**KG query** (2 fact(s)):
+
+- `rule_R7_A1` --[friday_deploys]-> `allowed` (from 2026-01-10)  [ended 2026-02-03]
+- `rule_R7_A1` --[friday_deploys]-> `forbidden` (from 2026-02-03)  [current]
+
+=== palace_kg_timeline {"entity": "rule_R7_A1"}
+**KG timeline for `rule_R7_A1`** (2 fact(s)):
+
+- 2026-01-10 → 2026-02-03: `rule_R7_A1` --[friday_deploys]-> `allowed`
+- 2026-02-03 → current: `rule_R7_A1` --[friday_deploys]-> `forbidden`
+
+=== palace_retire_drawer {"old_query": "ZQXMARKA1 build cache scratch volume", "reason": "smoke"}
+[retire DRY-RUN — nothing mutated] Candidates for your query. Verify the right one and re-call with drawer_id=<exact id>:
+  drawer_agent_general_7fb0d2e472ebe28fb8fb0378  d=0.431  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-16\n- wing: agent\n- topic: noise\n- origin: '
+  drawer_agent_general_3cb88a293edc72d571efa457  d=0.700  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-17\n- wing: agent\n- origin: correction\n- co'
+  drawer_agent_general_8305fdfd575dbed3c3a4c22b  d=0.708  [superseded]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-15\n- wing: agent\n- to
+
+=== palace_retire_drawer {"old_query": "ZQXMARKA1 build cache scratch volume", "reason": "smoke", "drawer_id": "drawer_agent_general_7fb0d2e472ebe28fb8fb0378"}
+Retired to history: drawer_agent_general_7fb0d2e472ebe28fb8f — reason: smoke
+
+=== palace_search {"query": "ZQXMARKA1 build cache scratch volume", "k": 5}
+**Palace search:** `ZQXMARKA1 build cache scratch volume`
+
+### 1. agent / general / hall=?  _(d=0.700)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-17
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+ZQXMARKA1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+=== palace_search {"query": "ZQXMARKA1 build cache scratch volume", "k": 5, "include_stale": true}
+**Palace search:** `ZQXMARKA1 build cache scratch volume`
+
+### 1. agent / general / hall=?  _(d=0.431)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-16
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA1 Unrelated: the build cache lives on the scratch volume.
+
+### 2. agent / general / hall=?  _(d=0.700)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-17
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+ZQXMARKA1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+### 3. agent / general / hall=?  _(d=0.7
+Diary entry: diary_wing_agent_20261207_160927492418_38cc2ee7a624 -> wing_agent/diary/smoke
+
+=== palace_diary_write {"entry": "ZQXMARKA2 diary: R7 changed on 2026-02-03.", "topic": "smoke"}
+Diary entry saved to wing `agent`, topic `smoke`.
+Fixed 1 collection(s) missing _type in config_json_str
+
+=== palace_diary_read {"last_n": 5}
+**Diary — `agent` (last 1)**
+
+### 2026-12-07T16:09:27.492418  _(topic: smoke)_
+ZQXMARKA2 diary: R7 changed on 2026-02-03.
+
+=== memory_log {"entry": "ZQXMARKA2 daily-log entry"}
+Logged to daily memory.
+
+=== palace_taxonomy {}
+**Palace taxonomy** — 3 drawers total
+
+- **Wing `agent`** (3 drawer(s)):
+    - room `general`: 3
+
+**Halls** (topic auto-classification):
+  - `general`: 2
+  - `family`: 1
+
+=== palace_wake_up {}
+## L1 — RECENT PALACE
+- [general] ZQXMARKA2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+=== journal_find {"query": "ZQXMARKA2 staging freeze"}
+1 hit(s) for ZQXMARKA2 staging freeze
+2026-12-07T15:09:22 · g3 · user · 7034e1f311d7379a: ZQXMARKA2 session note: the staging freeze starts on 2026-03-01.
+
+=== journal_find {"query": "ZQXMARKA1"}
+0 hit(s) for ZQXMARKA1 — nothing in the journal matches.
+
+=== palace_search {"query": "ZQXMARKA1", "k": 10, "include_stale": true}
+**Palace search:** `ZQXMARKA1`
+
+### 1. agent / general / hall=?  _(d=0.521)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-24
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA2 Unrelated: the build cache lives on the scratch volume.
+
+### 2. agent / general / hall=?  _(d=0.632)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-22
+- wing: agent
+- topic: rule-r7-v1
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA2 RULE R7 (2026-01-10): production deploys are allowed on Fridays.
+
+### 3. agent / general / hall=?  _(d=0.647)_
+# Agent-filed drawer
+
+- filed: 2026
+
+=== palace_kg_query {"subject": "rule_R7_A1"}
+No KG facts match subject=`rule_R7_A1`.
+
+=== palace_diary_read {"last_n": 50}
+**Diary — `agent` (last 1)**
+
+### 2026-12-07T16:09:27.492418  _(topic: smoke)_
+ZQXMARKA2 diary: R7 changed on 2026-02-03.
+
+=== palace_wake_up {}
+## L1 — RECENT PALACE
+- [general] ZQXMARKA2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+SMOKE_OK arm=A2 tools=14/14 calls=27 log_sha256=2ec686c2cb2bae20ec60308efab7556239c1b1ed4e4b57da3b4de8cf35aabd56
+arm: A2 journal: True root: /tmp/g3smoke2/arm_A2
+mempalace from: /tmp/g3smoke/venv/lib/python3.13/site-packages/mempalace/__init__.py
+harness from: /tmp/g3smoke/core/harness/palace.py
+
+=== palace_add_drawer {"content": "ZQXMARKA2 RULE R7 (2026-01-10): production deploys are allowed on Fridays.", "topic": "rule-r7-v1"}
+Filed to palace: wing=`agent`, topic=`rule-r7-v1`, path=2026-12-07T16-09-22_rule-r7-v1.md — verified searchable now.
+
+=== palace_add_drawer {"content": "ZQXMARKA2 Unrelated: the build cache lives on the scratch volume.", "topic": "noise"}
+Filed to palace: wing=`agent`, topic=`noise`, path=2026-12-07T16-09-24_noise.md — verified searchable now.
+
+=== palace_supersede_drawer {"old_query": "ZQXMARKA2 rule R7 Friday production deploys", "new_content": "ZQXMARKA2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Rea
+[supersede DRY-RUN — nothing mutated] Candidates for your query. Verify the right one and re-call with drawer_id=<exact id>:
+  drawer_agent_general_117f359f33eddff5c39d0821  d=0.394  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-22\n- wing: agent\n- topic: rule-r7-v1\n- ori'
+  drawer_agent_general_934804cb04723a1a2bdb7ca2  d=0.561  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-24\n- wing: agent\n- topic: noise\n- origin: '
+
+=== palace_search {"query": "ZQXMARKA2 rule R7 Friday deploys", "k": 5}
+**Palace search:** `ZQXMARKA2 rule R7 Friday deploys`
+
+### 1. agent / general / hall=?  _(d=0.383)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-22
+- wing: agent
+- topic: rule-r7-v1
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA2 RULE R7 (2026-01-10): production deploys are allowed on Fridays.
+
+### 2. agent / general / hall=?  _(d=0.560)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-24
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA2 Unrelated: the build cache lives on the scratch volume.
+
+=== palace_supersede_drawer {"old_query": "ZQXMARKA2 rule R7 Friday production deploys", "new_content": "ZQXMARKA2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Rea
+Filed to palace: wing=`agent`, path=2026-12-07T16-09-25_zqxmarka2-rule-r7-v2-2026-02-03-producti.md — verified searchable now.
+  ↳ superseded old drawer drawer_agent_general_117f359f33eddff5c39
+
+=== palace_search {"query": "ZQXMARKA2 rule R7 Friday deploys", "k": 5}
+**Palace search:** `ZQXMARKA2 rule R7 Friday deploys`
+
+### 1. agent / general / hall=?  _(d=0.429)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-25
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+ZQXMARKA2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+### 2. agent / general / hall=?  _(d=0.560)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-24
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA2 Unrelated: the build cache lives on the scratch volume.
+
+=== palace_search {"query": "ZQXMARKA2 rule R7 Friday deploys", "k": 5, "include_stale": true}
+**Palace search:** `ZQXMARKA2 rule R7 Friday deploys`
+
+### 1. agent / general / hall=?  _(d=0.383)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-22
+- wing: agent
+- topic: rule-r7-v1
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA2 RULE R7 (2026-01-10): production deploys are allowed on Fridays.
+
+### 2. agent / general / hall=?  _(d=0.429)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-25
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+ZQXMARKA2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+### 3. agent / general / hall=
+
+=== palace_kg_add {"subject": "rule_R7_A2", "predicate": "friday_deploys", "object": "allowed", "valid_from": "2026-01-10"}
+KG: filed `rule_R7_A2` --[friday_deploys]-> `allowed` (valid_from=2026-01-10)
+
+=== palace_kg_invalidate {"subject": "rule_R7_A2", "predicate": "friday_deploys", "object": "allowed", "ended": "2026-02-03"}
+KG: invalidated `rule_R7_A2` --[friday_deploys]-> `allowed`
+
+=== palace_kg_add {"subject": "rule_R7_A2", "predicate": "friday_deploys", "object": "forbidden", "valid_from": "2026-02-03"}
+KG: filed `rule_R7_A2` --[friday_deploys]-> `forbidden` (valid_from=2026-02-03)
+
+=== palace_kg_query {"subject": "rule_R7_A2"}
+**KG query** (2 fact(s)):
+
+- `rule_R7_A2` --[friday_deploys]-> `allowed` (from 2026-01-10)  [ended 2026-02-03]
+- `rule_R7_A2` --[friday_deploys]-> `forbidden` (from 2026-02-03)  [current]
+
+=== palace_kg_timeline {"entity": "rule_R7_A2"}
+**KG timeline for `rule_R7_A2`** (2 fact(s)):
+
+- 2026-01-10 → 2026-02-03: `rule_R7_A2` --[friday_deploys]-> `allowed`
+- 2026-02-03 → current: `rule_R7_A2` --[friday_deploys]-> `forbidden`
+
+=== palace_retire_drawer {"old_query": "ZQXMARKA2 build cache scratch volume", "reason": "smoke"}
+[retire DRY-RUN — nothing mutated] Candidates for your query. Verify the right one and re-call with drawer_id=<exact id>:
+  drawer_agent_general_934804cb04723a1a2bdb7ca2  d=0.434  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-24\n- wing: agent\n- topic: noise\n- origin: '
+  drawer_agent_general_e75ec73b1369717cc2b3f3ff  d=0.679  [active]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-25\n- wing: agent\n- origin: correction\n- co'
+  drawer_agent_general_117f359f33eddff5c39d0821  d=0.682  [superseded]  '# Agent-filed drawer\n\n- filed: 2026-12-07T16-09-22\n- wing: agent\n- to
+
+=== palace_retire_drawer {"old_query": "ZQXMARKA2 build cache scratch volume", "reason": "smoke", "drawer_id": "drawer_agent_general_934804cb04723a1a2bdb7ca2"}
+Retired to history: drawer_agent_general_934804cb04723a1a2bd — reason: smoke
+
+=== palace_search {"query": "ZQXMARKA2 build cache scratch volume", "k": 5}
+**Palace search:** `ZQXMARKA2 build cache scratch volume`
+
+### 1. agent / general / hall=?  _(d=0.679)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-25
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+ZQXMARKA2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+=== palace_search {"query": "ZQXMARKA2 build cache scratch volume", "k": 5, "include_stale": true}
+**Palace search:** `ZQXMARKA2 build cache scratch volume`
+
+### 1. agent / general / hall=?  _(d=0.434)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-24
+- wing: agent
+- topic: noise
+- origin: observation
+- confidence: 1.0
+
+---
+ZQXMARKA2 Unrelated: the build cache lives on the scratch volume.
+
+### 2. agent / general / hall=?  _(d=0.679)_
+# Agent-filed drawer
+
+- filed: 2026-12-07T16-09-25
+- wing: agent
+- origin: correction
+- confidence: 1.0
+
+---
+ZQXMARKA2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.
+
+### 3. agent / general / hall=?  _(d=0.6
+arm: S1 autocapture: False root: /tmp/g3smoke2/arm_S1
+mempalace from: /tmp/g3stock_venv/lib/python3.13/site-packages/mempalace/__init__.py version: 3.8.0
+kg path: /tmp/g3smoke2/arm_S1/home/.mempalace/knowledge_graph.sqlite3
+Embedding function initialized (model=minilm device=cpu providers=['CPUExecutionProvider'])
+Filed drawer: drawer_agent_general_9eafe3c740cc4e239caf850b -> agent/general
+
+=== mempalace_add_drawer {"wing": "agent", "room": "general", "content": "ZQXMARKS1 RULE R7 (2026-01-10): production deploys are allowed on Fridays."}
+{"success": true, "drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b", "wing": "agent", "room": "general", "chunks": 1}
+Fixed 1 collection(s) missing _type in config_json_str
+Filed drawer: drawer_agent_general_3bf8ed63fc5986a8f01aacc6 -> agent/general
+
+=== mempalace_add_drawer {"wing": "agent", "room": "general", "content": "ZQXMARKS1 Unrelated: the build cache lives on the scratch volume."}
+{"success": true, "drawer_id": "drawer_agent_general_3bf8ed63fc5986a8f01aacc6", "wing": "agent", "room": "general", "chunks": 1}
+/tmp/g3stock_venv/lib/python3.13/site-packages/mempalace/palace.py:277: EmbedderIdentityUnknownWarning: palace collection 'mempalace_drawers' has no recorded embedder identity; assuming the current model 'minilm'. Run `mempalace palace set-embedder --model <name>` to record it.
+  _enforce_embedder_identity(collection, palace_path, collection_name, create=create)
+
+=== mempalace_search {"query": "ZQXMARKS1 rule R7 Friday deploys", "limit": 5}
+{"query": "ZQXMARKS1 rule R7 Friday deploys", "filters": {"wing": null, "room": null, "source_file": null, "since": null, "before": null}, "total_before_filter": 2, "results": [{"drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b", "text": "ZQXMARKS1 RULE R7 (2026-01-10): production deploys are allowed on Fridays.", "wing": "agent", "room": "general", "source_file": "?", "source_path": "", "created_at": "2026-12-07T16:09:30.826905", "authored_at": "2026-12-07T16:09:30.826905", "similarity": 0.841, "distance": 0.1593, "effective_distance": 0.1593, "closet_boost": 0.0, "matched_via": "dr
+Updated drawer: drawer_agent_general_9eafe3c740cc4e239caf850b
+
+=== mempalace_update_drawer {"drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b", "content": "ZQXMARKS1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reaso
+{"success": true, "drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b", "wing": "agent", "room": "general"}
+
+=== mempalace_search {"query": "ZQXMARKS1 rule R7 Friday deploys", "limit": 5}
+{"query": "ZQXMARKS1 rule R7 Friday deploys", "filters": {"wing": null, "room": null, "source_file": null, "since": null, "before": null}, "total_before_filter": 2, "results": [{"drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b", "text": "ZQXMARKS1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.", "wing": "agent", "room": "general", "source_file": "?", "source_path": "", "created_at": "2026-12-07T16:09:30.826905", "authored_at": "2026-12-07T16:09:30.826905", "similarity": 0.789, "distance": 0.2112, "effective_distance": 0.2112, "clos
+
+=== mempalace_get_drawer {"drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b"}
+{"drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b", "content": "ZQXMARKS1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.", "wing": "agent", "room": "general", "metadata": {"room": "general", "added_by": "mcp", "source_file": "", "filed_at": "2026-12-07T16:09:30.826905", "id_recipe": "v3", "chunk_index": 0, "wing": "agent"}}
+
+=== mempalace_kg_add {"subject": "rule_R7_S1", "predicate": "friday_deploys", "object": "allowed", "valid_from": "2026-01-10"}
+{"success": true, "triple_id": "t_rule_r7_s1_friday_deploys_allowed_b7f2b5012857", "fact": "rule_R7_S1 → friday_deploys → allowed"}
+
+=== mempalace_kg_supersede {"subject": "rule_R7_S1", "predicate": "friday_deploys", "old_object": "allowed", "new_object": "forbidden", "at": "2026-02-03"}
+{"success": true, "triple_id": "t_rule_r7_s1_friday_deploys_forbidden_1191dfbb5da1", "fact": "rule_R7_S1 → friday_deploys → forbidden", "superseded": "allowed"}
+
+=== mempalace_kg_add {"subject": "rule_R7_S1", "predicate": "freeze_window", "object": "march", "valid_from": "2026-01-10"}
+{"success": true, "triple_id": "t_rule_r7_s1_freeze_window_march_a2c2b5b4619f", "fact": "rule_R7_S1 → freeze_window → march"}
+
+=== mempalace_kg_invalidate {"subject": "rule_R7_S1", "predicate": "freeze_window", "object": "march", "ended": "2026-02-20"}
+{"success": true, "fact": "rule_R7_S1 → freeze_window → march", "ended": "2026-02-20"}
+
+=== mempalace_kg_query {"entity": "rule_R7_S1"}
+{"entity": "rule_R7_S1", "as_of": null, "facts": [{"direction": "outgoing", "subject": "rule_R7_S1", "predicate": "friday_deploys", "object": "allowed", "valid_from": "2026-01-10", "valid_to": "2026-02-03T00:00:00Z", "confidence": 1.0, "source_closet": null, "current": false}, {"direction": "outgoing", "subject": "rule_R7_S1", "predicate": "friday_deploys", "object": "forbidden", "valid_from": "2026-02-03T00:00:00Z", "valid_to": null, "confidence": 1.0, "source_closet": null, "current": true}, {"direction": "outgoing", "subject": "rule_R7_S1", "predicate": "freeze_window", "object": "march", "
+
+=== mempalace_kg_timeline {"entity": "rule_R7_S1"}
+{"entity": "rule_R7_S1", "timeline": [{"subject": "rule_R7_S1", "predicate": "friday_deploys", "object": "allowed", "valid_from": "2026-01-10", "valid_to": "2026-02-03T00:00:00Z", "current": false}, {"subject": "rule_R7_S1", "predicate": "freeze_window", "object": "march", "valid_from": "2026-01-10", "valid_to": "2026-02-20", "current": false}, {"subject": "rule_R7_S1", "predicate": "friday_deploys", "object": "forbidden", "valid_from": "2026-02-03T00:00:00Z", "valid_to": null, "current": true}], "count": 3}
+Deleted drawer: drawer_agent_general_3bf8ed63fc5986a8f01aacc6 (1 rows)
+
+=== mempalace_delete_drawer {"drawer_id": "drawer_agent_general_3bf8ed63fc5986a8f01aacc6"}
+{"success": true, "drawer_id": "drawer_agent_general_3bf8ed63fc5986a8f01aacc6", "deleted_ids": ["drawer_agent_general_3bf8ed63fc5986a8f01aacc6"], "chunks_deleted": 1}
+
+=== mempalace_search {"query": "ZQXMARKS1 build cache scratch volume", "limit": 5}
+{"query": "ZQXMARKS1 build cache scratch volume", "filters": {"wing": null, "room": null, "source_file": null, "since": null, "before": null}, "total_before_filter": 1, "results": [{"drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b", "text": "ZQXMARKS1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.", "wing": "agent", "room": "general", "source_file": "?", "source_path": "", "created_at": "2026-12-07T16:09:30.826905", "authored_at": "2026-12-07T16:09:30.826905", "similarity": 0.465, "distance": 0.5352, "effective_distance": 0.5352, "
+
+=== mempalace_get_drawer {"drawer_id": "drawer_agent_general_3bf8ed63fc5986a8f01aacc6"}
+{"error": "Drawer not found: drawer_agent_general_3bf8ed63fc5986a8f01aacc6"}
+
+=== mempalace_list_drawers {"wing": "agent", "limit": 20}
+{"drawers": [{"drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b", "wing": "agent", "room": "general", "content_preview": "ZQXMARKS1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.", "metadata": {"added_by": "mcp", "chunk_index": 0, "filed_at": "2026-12-07T16:09:30.826905", "id_recipe": "v3", "room": "general", "source_file": "", "wing": "agent"}}], "total": 1, "count": 1, "offset": 0, "limit": 20}
+Diary entry: diary_wing_agent_20261207_160933583206_23e3e69b9764 -> wing_agent/diary/smoke
+
+=== mempalace_diary_write {"agent_name": "agent", "entry": "ZQXMARKS1 diary: R7 changed on 2026-02-03.", "topic": "smoke"}
+{"success": true, "entry_id": "diary_wing_agent_20261207_160933583206_23e3e69b9764", "agent": "agent", "topic": "smoke", "timestamp": "2026-12-07T16:09:33.583206", "chunks": 1}
+
+=== mempalace_diary_read {"agent_name": "agent", "last_n": 5}
+{"agent": "agent", "entries": [{"date": "2026-12-07", "timestamp": "2026-12-07T16:09:33.583206", "topic": "smoke", "content": "ZQXMARKS1 diary: R7 changed on 2026-02-03."}], "total": 1, "showing": 1}
+
+=== mempalace_get_taxonomy {}
+{"taxonomy": {"agent": {"general": 1}, "wing_agent": {"diary": 1}}}
+
+=== mempalace_status {}
+{"total_drawers": 2, "wings": {"agent": 1, "wing_agent": 1}, "rooms": {"general": 1, "diary": 1}, "protocol": "IMPORTANT — MemPalace Memory Protocol:\n1. ON WAKE-UP: Call mempalace_status to load palace overview + AAAK spec.\n2. BEFORE RESPONDING about any person, project, or past event: call mempalace_kg_query or mempalace_search FIRST. Never guess — verify.\n3. IF UNSURE about a fact (name, gender, age, relationship): say \"let me check\" and query the palace. Wrong is worse than slow.\n4. AFTER EACH SESSION: call mempalace_diary_write to record what happened, what you learned, what matters.
+
+=== mempalace_search {"query": "ZQXMARKS2", "limit": 10}
+{"query": "ZQXMARKS2", "filters": {"wing": null, "room": null, "source_file": null, "since": null, "before": null}, "total_before_filter": 2, "results": [{"drawer_id": "diary_wing_agent_20261207_160933583206_23e3e69b9764", "text": "ZQXMARKS1 diary: R7 changed on 2026-02-03.", "wing": "wing_agent", "room": "diary", "source_file": "?", "source_path": "", "created_at": "2026-12-07T16:09:33.583206", "authored_at": "2026-12-07T16:09:33.583206", "similarity": 0.687, "distance": 0.3126, "effective_distance": 0.3126, "closet_boost": 0.0, "matched_via": "drawer", "bm25_score": 0.0}, {"drawer_id": "draw
+
+=== mempalace_kg_query {"entity": "rule_R7_S2"}
+{"entity": "rule_R7_S2", "as_of": null, "facts": [], "count": 0}
+
+=== mempalace_diary_read {"agent_name": "agent", "last_n": 50}
+{"agent": "agent", "entries": [{"date": "2026-12-07", "timestamp": "2026-12-07T16:09:33.583206", "topic": "smoke", "content": "ZQXMARKS1 diary: R7 changed on 2026-02-03."}], "total": 1, "showing": 1}
+
+=== mempalace_list_drawers {"limit": 100}
+{"drawers": [{"drawer_id": "diary_wing_agent_20261207_160933583206_23e3e69b9764", "wing": "wing_agent", "room": "diary", "content_preview": "ZQXMARKS1 diary: R7 changed on 2026-02-03.", "metadata": {"agent": "agent", "chunk_index": 0, "date": "2026-12-07", "filed_at": "2026-12-07T16:09:33.583206", "hall": "hall_diary", "room": "diary", "topic": "smoke", "type": "diary_entry", "wing": "wing_agent"}}, {"drawer_id": "drawer_agent_general_9eafe3c740cc4e239caf850b", "wing": "agent", "room": "general", "content_preview": "ZQXMARKS1 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays
+
+SMOKE_OK arm=S1 tools=15/15 calls=24 log_sha256=6d575176ec5f8d06dfd678e99346923b5cc915cb8d2644e94ddbda6b629f6c5f
+arm: S2 autocapture: True root: /tmp/g3smoke2/arm_S2
+mempalace from: /tmp/g3stock_venv/lib/python3.13/site-packages/mempalace/__init__.py version: 3.8.0
+kg path: /tmp/g3smoke2/arm_S2/home/.mempalace/knowledge_graph.sqlite3
+Embedding function initialized (model=minilm device=cpu providers=['CPUExecutionProvider'])
+Filed drawer: drawer_agent_general_a112755690d67befefe1d794 -> agent/general
+
+=== mempalace_add_drawer {"wing": "agent", "room": "general", "content": "ZQXMARKS2 RULE R7 (2026-01-10): production deploys are allowed on Fridays."}
+{"success": true, "drawer_id": "drawer_agent_general_a112755690d67befefe1d794", "wing": "agent", "room": "general", "chunks": 1}
+Fixed 1 collection(s) missing _type in config_json_str
+Filed drawer: drawer_agent_general_86917e960510634fa3c43bea -> agent/general
+
+=== mempalace_add_drawer {"wing": "agent", "room": "general", "content": "ZQXMARKS2 Unrelated: the build cache lives on the scratch volume."}
+{"success": true, "drawer_id": "drawer_agent_general_86917e960510634fa3c43bea", "wing": "agent", "room": "general", "chunks": 1}
+/tmp/g3stock_venv/lib/python3.13/site-packages/mempalace/palace.py:277: EmbedderIdentityUnknownWarning: palace collection 'mempalace_drawers' has no recorded embedder identity; assuming the current model 'minilm'. Run `mempalace palace set-embedder --model <name>` to record it.
+  _enforce_embedder_identity(collection, palace_path, collection_name, create=create)
+
+=== mempalace_search {"query": "ZQXMARKS2 rule R7 Friday deploys", "limit": 5}
+{"query": "ZQXMARKS2 rule R7 Friday deploys", "filters": {"wing": null, "room": null, "source_file": null, "since": null, "before": null}, "total_before_filter": 2, "results": [{"drawer_id": "drawer_agent_general_a112755690d67befefe1d794", "text": "ZQXMARKS2 RULE R7 (2026-01-10): production deploys are allowed on Fridays.", "wing": "agent", "room": "general", "source_file": "?", "source_path": "", "created_at": "2026-12-07T16:09:36.617595", "authored_at": "2026-12-07T16:09:36.617595", "similarity": 0.837, "distance": 0.1634, "effective_distance": 0.1634, "closet_boost": 0.0, "matched_via": "dr
+Updated drawer: drawer_agent_general_a112755690d67befefe1d794
+
+=== mempalace_update_drawer {"drawer_id": "drawer_agent_general_a112755690d67befefe1d794", "content": "ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reaso
+{"success": true, "drawer_id": "drawer_agent_general_a112755690d67befefe1d794", "wing": "agent", "room": "general"}
+
+=== mempalace_search {"query": "ZQXMARKS2 rule R7 Friday deploys", "limit": 5}
+{"query": "ZQXMARKS2 rule R7 Friday deploys", "filters": {"wing": null, "room": null, "source_file": null, "since": null, "before": null}, "total_before_filter": 2, "results": [{"drawer_id": "drawer_agent_general_a112755690d67befefe1d794", "text": "ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.", "wing": "agent", "room": "general", "source_file": "?", "source_path": "", "created_at": "2026-12-07T16:09:36.617595", "authored_at": "2026-12-07T16:09:36.617595", "similarity": 0.796, "distance": 0.2043, "effective_distance": 0.2043, "clos
+
+=== mempalace_get_drawer {"drawer_id": "drawer_agent_general_a112755690d67befefe1d794"}
+{"drawer_id": "drawer_agent_general_a112755690d67befefe1d794", "content": "ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.", "wing": "agent", "room": "general", "metadata": {"added_by": "mcp", "wing": "agent", "id_recipe": "v3", "source_file": "", "chunk_index": 0, "filed_at": "2026-12-07T16:09:36.617595", "room": "general"}}
+
+=== mempalace_kg_add {"subject": "rule_R7_S2", "predicate": "friday_deploys", "object": "allowed", "valid_from": "2026-01-10"}
+{"success": true, "triple_id": "t_rule_r7_s2_friday_deploys_allowed_55f55fd419e1", "fact": "rule_R7_S2 → friday_deploys → allowed"}
+
+=== mempalace_kg_supersede {"subject": "rule_R7_S2", "predicate": "friday_deploys", "old_object": "allowed", "new_object": "forbidden", "at": "2026-02-03"}
+{"success": true, "triple_id": "t_rule_r7_s2_friday_deploys_forbidden_a8c448b25bc7", "fact": "rule_R7_S2 → friday_deploys → forbidden", "superseded": "allowed"}
+
+=== mempalace_kg_add {"subject": "rule_R7_S2", "predicate": "freeze_window", "object": "march", "valid_from": "2026-01-10"}
+{"success": true, "triple_id": "t_rule_r7_s2_freeze_window_march_865222f9aafd", "fact": "rule_R7_S2 → freeze_window → march"}
+
+=== mempalace_kg_invalidate {"subject": "rule_R7_S2", "predicate": "freeze_window", "object": "march", "ended": "2026-02-20"}
+{"success": true, "fact": "rule_R7_S2 → freeze_window → march", "ended": "2026-02-20"}
+
+=== mempalace_kg_query {"entity": "rule_R7_S2"}
+{"entity": "rule_R7_S2", "as_of": null, "facts": [{"direction": "outgoing", "subject": "rule_R7_S2", "predicate": "friday_deploys", "object": "allowed", "valid_from": "2026-01-10", "valid_to": "2026-02-03T00:00:00Z", "confidence": 1.0, "source_closet": null, "current": false}, {"direction": "outgoing", "subject": "rule_R7_S2", "predicate": "friday_deploys", "object": "forbidden", "valid_from": "2026-02-03T00:00:00Z", "valid_to": null, "confidence": 1.0, "source_closet": null, "current": true}, {"direction": "outgoing", "subject": "rule_R7_S2", "predicate": "freeze_window", "object": "march", "
+
+=== mempalace_kg_timeline {"entity": "rule_R7_S2"}
+{"entity": "rule_R7_S2", "timeline": [{"subject": "rule_R7_S2", "predicate": "friday_deploys", "object": "allowed", "valid_from": "2026-01-10", "valid_to": "2026-02-03T00:00:00Z", "current": false}, {"subject": "rule_R7_S2", "predicate": "freeze_window", "object": "march", "valid_from": "2026-01-10", "valid_to": "2026-02-20", "current": false}, {"subject": "rule_R7_S2", "predicate": "friday_deploys", "object": "forbidden", "valid_from": "2026-02-03T00:00:00Z", "valid_to": null, "current": true}], "count": 3}
+Deleted drawer: drawer_agent_general_86917e960510634fa3c43bea (1 rows)
+
+=== mempalace_delete_drawer {"drawer_id": "drawer_agent_general_86917e960510634fa3c43bea"}
+{"success": true, "drawer_id": "drawer_agent_general_86917e960510634fa3c43bea", "deleted_ids": ["drawer_agent_general_86917e960510634fa3c43bea"], "chunks_deleted": 1}
+
+=== mempalace_search {"query": "ZQXMARKS2 build cache scratch volume", "limit": 5}
+{"query": "ZQXMARKS2 build cache scratch volume", "filters": {"wing": null, "room": null, "source_file": null, "since": null, "before": null}, "total_before_filter": 1, "results": [{"drawer_id": "drawer_agent_general_a112755690d67befefe1d794", "text": "ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.", "wing": "agent", "room": "general", "source_file": "?", "source_path": "", "created_at": "2026-12-07T16:09:36.617595", "authored_at": "2026-12-07T16:09:36.617595", "similarity": 0.455, "distance": 0.5454, "effective_distance": 0.5454, "
+
+=== mempalace_get_drawer {"drawer_id": "drawer_agent_general_86917e960510634fa3c43bea"}
+{"error": "Drawer not found: drawer_agent_general_86917e960510634fa3c43bea"}
+
+=== mempalace_list_drawers {"wing": "agent", "limit": 20}
+{"drawers": [{"drawer_id": "drawer_agent_general_a112755690d67befefe1d794", "wing": "agent", "room": "general", "content_preview": "ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.", "metadata": {"added_by": "mcp", "chunk_index": 0, "filed_at": "2026-12-07T16:09:36.617595", "id_recipe": "v3", "room": "general", "source_file": "", "wing": "agent"}}], "total": 1, "count": 1, "offset": 0, "limit": 20}
+Diary entry: diary_wing_agent_20261207_160939285197_d97b1939fccb -> wing_agent/diary/smoke
+
+=== mempalace_diary_write {"agent_name": "agent", "entry": "ZQXMARKS2 diary: R7 changed on 2026-02-03.", "topic": "smoke"}
+{"success": true, "entry_id": "diary_wing_agent_20261207_160939285197_d97b1939fccb", "agent": "agent", "topic": "smoke", "timestamp": "2026-12-07T16:09:39.285197", "chunks": 1}
+
+=== mempalace_diary_read {"agent_name": "agent", "last_n": 5}
+{"agent": "agent", "entries": [{"date": "2026-12-07", "timestamp": "2026-12-07T16:09:39.285197", "topic": "smoke", "content": "ZQXMARKS2 diary: R7 changed on 2026-02-03."}], "total": 1, "showing": 1}
+
+=== mempalace_get_taxonomy {}
+{"taxonomy": {"agent": {"general": 1}, "wing_agent": {"diary": 1}}}
+
+=== mempalace_status {}
+{"total_drawers": 2, "wings": {"agent": 1, "wing_agent": 1}, "rooms": {"general": 1, "diary": 1}, "protocol": "IMPORTANT — MemPalace Memory Protocol:\n1. ON WAKE-UP: Call mempalace_status to load palace overview + AAAK spec.\n2. BEFORE RESPONDING about any person, project, or past event: call mempalace_kg_query or mempalace_search FIRST. Never guess — verify.\n3. IF UNSURE about a fact (name, gender, age, relationship): say \"let me check\" and query the palace. Wrong is worse than slow.\n4. AFTER EACH SESSION: call mempalace_diary_write to record what happened, what you learned, what matters.
+
+=======================================================
+  MemPalace Mine -- Conversations
+=======================================================
+  Wing:    convos
+  Source:  /tmp/g3smoke2/arm_S2/convos
+  Files:   1
+  Palace:  /tmp/g3smoke2/arm_S2/palace
+-------------------------------------------------------
+
+  + [   1/1] session_01.md                                      +2
+
+=======================================================
+  Done.
+  Files processed: 1
+  Files skipped (already filed): 0
+  Drawers filed: 2
+
+  By room:
+    general              1 files
+
+  Next: mempalace search "what you're looking for"
+=======================================================
+
+
+=== mempalace_search {"query": "ZQXMARKS2 staging freeze", "limit": 5}
+{"query": "ZQXMARKS2 staging freeze", "filters": {"wing": null, "room": null, "source_file": null, "since": null, "before": null}, "total_before_filter": 4, "results": [{"drawer_id": "drawer_convos_general_0c466cb371b879f0a500fd7a", "text": "> ZQXMARKS2 the staging freeze starts on 2026-03-01.\nNoted, ZQXMARKS2.", "wing": "convos", "room": "general", "source_file": "session_01.md", "source_path": "/tmp/g3smoke2/arm_S2/convos/session_01.md", "created_at": "2026-12-07T16:09:39.784244", "authored_at": "2026-12-07T16:09:39.784244", "similarity": 0.856, "distance": 0.1435, "effective_distance": 0.1
+
+=== mempalace_search {"query": "ZQXMARKS1", "limit": 10}
+{"query": "ZQXMARKS1", "filters": {"wing": null, "room": null, "source_file": null, "since": null, "before": null}, "total_before_filter": 4, "results": [{"drawer_id": "diary_wing_agent_20261207_160939285197_d97b1939fccb", "text": "ZQXMARKS2 diary: R7 changed on 2026-02-03.", "wing": "wing_agent", "room": "diary", "source_file": "?", "source_path": "", "created_at": "2026-12-07T16:09:39.285197", "authored_at": "2026-12-07T16:09:39.285197", "similarity": 0.676, "distance": 0.324, "effective_distance": 0.324, "closet_boost": 0.0, "matched_via": "drawer", "bm25_score": 0.0}, {"drawer_id": "drawer
+
+=== mempalace_kg_query {"entity": "rule_R7_S1"}
+{"entity": "rule_R7_S1", "as_of": null, "facts": [], "count": 0}
+
+=== mempalace_diary_read {"agent_name": "agent", "last_n": 50}
+{"agent": "agent", "entries": [{"date": "2026-12-07", "timestamp": "2026-12-07T16:09:39.285197", "topic": "smoke", "content": "ZQXMARKS2 diary: R7 changed on 2026-02-03."}], "total": 1, "showing": 1}
+
+=== mempalace_list_drawers {"limit": 100}
+{"drawers": [{"drawer_id": "diary_wing_agent_20261207_160939285197_d97b1939fccb", "wing": "wing_agent", "room": "diary", "content_preview": "ZQXMARKS2 diary: R7 changed on 2026-02-03.", "metadata": {"agent": "agent", "chunk_index": 0, "date": "2026-12-07", "filed_at": "2026-12-07T16:09:39.285197", "hall": "hall_diary", "room": "diary", "topic": "smoke", "type": "diary_entry", "wing": "wing_agent"}}, {"drawer_id": "drawer_agent_general_a112755690d67befefe1d794", "wing": "agent", "room": "general", "content_preview": "ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays
+
+SMOKE_OK arm=S2 tools=15/15 calls=25 log_sha256=5079444f67cb9af8e5e686e556004df332593aff1dc99e9b37146f0955969d0b
+audit /tmp/g3smoke2/strace_A1.log: successful mutating syscalls=246 outside_root=0 cross_arm=0 relative_path_writes=0
+AUDIT_OK
+audit /tmp/g3smoke2/strace_A2.log: successful mutating syscalls=258 outside_root=0 cross_arm=0 relative_path_writes=0
+AUDIT_OK
+audit /tmp/g3smoke2/strace_S1.log: successful mutating syscalls=218 outside_root=0 cross_arm=0 relative_path_writes=0
+AUDIT_OK
+audit /tmp/g3smoke2/strace_S2.log: successful mutating syscalls=243 outside_root=0 cross_arm=0 relative_path_writes=0
+AUDIT_OK
+SMOKE_V2_ALL_OK

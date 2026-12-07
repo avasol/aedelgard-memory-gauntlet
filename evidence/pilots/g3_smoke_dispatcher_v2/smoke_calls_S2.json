@@ -1,0 +1,201 @@
+[
+ {
+  "tool": "mempalace_add_drawer",
+  "inputs": {
+   "wing": "agent",
+   "room": "general",
+   "content": "ZQXMARKS2 RULE R7 (2026-01-10): production deploys are allowed on Fridays."
+  },
+  "result": "{\"success\": true, \"drawer_id\": \"drawer_agent_general_a112755690d67befefe1d794\", \"wing\": \"agent\", \"room\": \"general\", \"chunks\": 1}"
+ },
+ {
+  "tool": "mempalace_add_drawer",
+  "inputs": {
+   "wing": "agent",
+   "room": "general",
+   "content": "ZQXMARKS2 Unrelated: the build cache lives on the scratch volume."
+  },
+  "result": "{\"success\": true, \"drawer_id\": \"drawer_agent_general_86917e960510634fa3c43bea\", \"wing\": \"agent\", \"room\": \"general\", \"chunks\": 1}"
+ },
+ {
+  "tool": "mempalace_search",
+  "inputs": {
+   "query": "ZQXMARKS2 rule R7 Friday deploys",
+   "limit": 5
+  },
+  "result": "{\"query\": \"ZQXMARKS2 rule R7 Friday deploys\", \"filters\": {\"wing\": null, \"room\": null, \"source_file\": null, \"since\": null, \"before\": null}, \"total_before_filter\": 2, \"results\": [{\"drawer_id\": \"drawer_agent_general_a112755690d67befefe1d794\", \"text\": \"ZQXMARKS2 RULE R7 (2026-01-10): production deploys are allowed on Fridays.\", \"wing\": \"agent\", \"room\": \"general\", \"source_file\": \"?\", \"source_path\": \"\", \"created_at\": \"2026-12-07T16:09:36.617595\", \"authored_at\": \"2026-12-07T16:09:36.617595\", \"similarity\": 0.837, \"distance\": 0.1634, \"effective_distance\": 0.1634, \"closet_boost\": 0.0, \"matched_via\": \"dr"
+ },
+ {
+  "tool": "mempalace_update_drawer",
+  "inputs": {
+   "drawer_id": "drawer_agent_general_a112755690d67befefe1d794",
+   "content": "ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap."
+  },
+  "result": "{\"success\": true, \"drawer_id\": \"drawer_agent_general_a112755690d67befefe1d794\", \"wing\": \"agent\", \"room\": \"general\"}"
+ },
+ {
+  "tool": "mempalace_search",
+  "inputs": {
+   "query": "ZQXMARKS2 rule R7 Friday deploys",
+   "limit": 5
+  },
+  "result": "{\"query\": \"ZQXMARKS2 rule R7 Friday deploys\", \"filters\": {\"wing\": null, \"room\": null, \"source_file\": null, \"since\": null, \"before\": null}, \"total_before_filter\": 2, \"results\": [{\"drawer_id\": \"drawer_agent_general_a112755690d67befefe1d794\", \"text\": \"ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.\", \"wing\": \"agent\", \"room\": \"general\", \"source_file\": \"?\", \"source_path\": \"\", \"created_at\": \"2026-12-07T16:09:36.617595\", \"authored_at\": \"2026-12-07T16:09:36.617595\", \"similarity\": 0.796, \"distance\": 0.2043, \"effective_distance\": 0.2043, \"clos"
+ },
+ {
+  "tool": "mempalace_get_drawer",
+  "inputs": {
+   "drawer_id": "drawer_agent_general_a112755690d67befefe1d794"
+  },
+  "result": "{\"drawer_id\": \"drawer_agent_general_a112755690d67befefe1d794\", \"content\": \"ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.\", \"wing\": \"agent\", \"room\": \"general\", \"metadata\": {\"added_by\": \"mcp\", \"wing\": \"agent\", \"id_recipe\": \"v3\", \"source_file\": \"\", \"chunk_index\": 0, \"filed_at\": \"2026-12-07T16:09:36.617595\", \"room\": \"general\"}}"
+ },
+ {
+  "tool": "mempalace_kg_add",
+  "inputs": {
+   "subject": "rule_R7_S2",
+   "predicate": "friday_deploys",
+   "object": "allowed",
+   "valid_from": "2026-01-10"
+  },
+  "result": "{\"success\": true, \"triple_id\": \"t_rule_r7_s2_friday_deploys_allowed_55f55fd419e1\", \"fact\": \"rule_R7_S2 \u2192 friday_deploys \u2192 allowed\"}"
+ },
+ {
+  "tool": "mempalace_kg_supersede",
+  "inputs": {
+   "subject": "rule_R7_S2",
+   "predicate": "friday_deploys",
+   "old_object": "allowed",
+   "new_object": "forbidden",
+   "at": "2026-02-03"
+  },
+  "result": "{\"success\": true, \"triple_id\": \"t_rule_r7_s2_friday_deploys_forbidden_a8c448b25bc7\", \"fact\": \"rule_R7_S2 \u2192 friday_deploys \u2192 forbidden\", \"superseded\": \"allowed\"}"
+ },
+ {
+  "tool": "mempalace_kg_add",
+  "inputs": {
+   "subject": "rule_R7_S2",
+   "predicate": "freeze_window",
+   "object": "march",
+   "valid_from": "2026-01-10"
+  },
+  "result": "{\"success\": true, \"triple_id\": \"t_rule_r7_s2_freeze_window_march_865222f9aafd\", \"fact\": \"rule_R7_S2 \u2192 freeze_window \u2192 march\"}"
+ },
+ {
+  "tool": "mempalace_kg_invalidate",
+  "inputs": {
+   "subject": "rule_R7_S2",
+   "predicate": "freeze_window",
+   "object": "march",
+   "ended": "2026-02-20"
+  },
+  "result": "{\"success\": true, \"fact\": \"rule_R7_S2 \u2192 freeze_window \u2192 march\", \"ended\": \"2026-02-20\"}"
+ },
+ {
+  "tool": "mempalace_kg_query",
+  "inputs": {
+   "entity": "rule_R7_S2"
+  },
+  "result": "{\"entity\": \"rule_R7_S2\", \"as_of\": null, \"facts\": [{\"direction\": \"outgoing\", \"subject\": \"rule_R7_S2\", \"predicate\": \"friday_deploys\", \"object\": \"allowed\", \"valid_from\": \"2026-01-10\", \"valid_to\": \"2026-02-03T00:00:00Z\", \"confidence\": 1.0, \"source_closet\": null, \"current\": false}, {\"direction\": \"outgoing\", \"subject\": \"rule_R7_S2\", \"predicate\": \"friday_deploys\", \"object\": \"forbidden\", \"valid_from\": \"2026-02-03T00:00:00Z\", \"valid_to\": null, \"confidence\": 1.0, \"source_closet\": null, \"current\": true}, {\"direction\": \"outgoing\", \"subject\": \"rule_R7_S2\", \"predicate\": \"freeze_window\", \"object\": \"march\", \""
+ },
+ {
+  "tool": "mempalace_kg_timeline",
+  "inputs": {
+   "entity": "rule_R7_S2"
+  },
+  "result": "{\"entity\": \"rule_R7_S2\", \"timeline\": [{\"subject\": \"rule_R7_S2\", \"predicate\": \"friday_deploys\", \"object\": \"allowed\", \"valid_from\": \"2026-01-10\", \"valid_to\": \"2026-02-03T00:00:00Z\", \"current\": false}, {\"subject\": \"rule_R7_S2\", \"predicate\": \"freeze_window\", \"object\": \"march\", \"valid_from\": \"2026-01-10\", \"valid_to\": \"2026-02-20\", \"current\": false}, {\"subject\": \"rule_R7_S2\", \"predicate\": \"friday_deploys\", \"object\": \"forbidden\", \"valid_from\": \"2026-02-03T00:00:00Z\", \"valid_to\": null, \"current\": true}], \"count\": 3}"
+ },
+ {
+  "tool": "mempalace_delete_drawer",
+  "inputs": {
+   "drawer_id": "drawer_agent_general_86917e960510634fa3c43bea"
+  },
+  "result": "{\"success\": true, \"drawer_id\": \"drawer_agent_general_86917e960510634fa3c43bea\", \"deleted_ids\": [\"drawer_agent_general_86917e960510634fa3c43bea\"], \"chunks_deleted\": 1}"
+ },
+ {
+  "tool": "mempalace_search",
+  "inputs": {
+   "query": "ZQXMARKS2 build cache scratch volume",
+   "limit": 5
+  },
+  "result": "{\"query\": \"ZQXMARKS2 build cache scratch volume\", \"filters\": {\"wing\": null, \"room\": null, \"source_file\": null, \"since\": null, \"before\": null}, \"total_before_filter\": 1, \"results\": [{\"drawer_id\": \"drawer_agent_general_a112755690d67befefe1d794\", \"text\": \"ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.\", \"wing\": \"agent\", \"room\": \"general\", \"source_file\": \"?\", \"source_path\": \"\", \"created_at\": \"2026-12-07T16:09:36.617595\", \"authored_at\": \"2026-12-07T16:09:36.617595\", \"similarity\": 0.455, \"distance\": 0.5454, \"effective_distance\": 0.5454, \""
+ },
+ {
+  "tool": "mempalace_get_drawer",
+  "inputs": {
+   "drawer_id": "drawer_agent_general_86917e960510634fa3c43bea"
+  },
+  "result": "{\"error\": \"Drawer not found: drawer_agent_general_86917e960510634fa3c43bea\"}"
+ },
+ {
+  "tool": "mempalace_list_drawers",
+  "inputs": {
+   "wing": "agent",
+   "limit": 20
+  },
+  "result": "{\"drawers\": [{\"drawer_id\": \"drawer_agent_general_a112755690d67befefe1d794\", \"wing\": \"agent\", \"room\": \"general\", \"content_preview\": \"ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays. Reason: weekend on-call gap.\", \"metadata\": {\"added_by\": \"mcp\", \"chunk_index\": 0, \"filed_at\": \"2026-12-07T16:09:36.617595\", \"id_recipe\": \"v3\", \"room\": \"general\", \"source_file\": \"\", \"wing\": \"agent\"}}], \"total\": 1, \"count\": 1, \"offset\": 0, \"limit\": 20}"
+ },
+ {
+  "tool": "mempalace_diary_write",
+  "inputs": {
+   "agent_name": "agent",
+   "entry": "ZQXMARKS2 diary: R7 changed on 2026-02-03.",
+   "topic": "smoke"
+  },
+  "result": "{\"success\": true, \"entry_id\": \"diary_wing_agent_20261207_160939285197_d97b1939fccb\", \"agent\": \"agent\", \"topic\": \"smoke\", \"timestamp\": \"2026-12-07T16:09:39.285197\", \"chunks\": 1}"
+ },
+ {
+  "tool": "mempalace_diary_read",
+  "inputs": {
+   "agent_name": "agent",
+   "last_n": 5
+  },
+  "result": "{\"agent\": \"agent\", \"entries\": [{\"date\": \"2026-12-07\", \"timestamp\": \"2026-12-07T16:09:39.285197\", \"topic\": \"smoke\", \"content\": \"ZQXMARKS2 diary: R7 changed on 2026-02-03.\"}], \"total\": 1, \"showing\": 1}"
+ },
+ {
+  "tool": "mempalace_get_taxonomy",
+  "inputs": {},
+  "result": "{\"taxonomy\": {\"agent\": {\"general\": 1}, \"wing_agent\": {\"diary\": 1}}}"
+ },
+ {
+  "tool": "mempalace_status",
+  "inputs": {},
+  "result": "{\"total_drawers\": 2, \"wings\": {\"agent\": 1, \"wing_agent\": 1}, \"rooms\": {\"general\": 1, \"diary\": 1}, \"protocol\": \"IMPORTANT \u2014 MemPalace Memory Protocol:\\n1. ON WAKE-UP: Call mempalace_status to load palace overview + AAAK spec.\\n2. BEFORE RESPONDING about any person, project, or past event: call mempalace_kg_query or mempalace_search FIRST. Never guess \u2014 verify.\\n3. IF UNSURE about a fact (name, gender, age, relationship): say \\\"let me check\\\" and query the palace. Wrong is worse than slow.\\n4. AFTER EACH SESSION: call mempalace_diary_write to record what happened, what you learned, what matters."
+ },
+ {
+  "tool": "mempalace_search",
+  "inputs": {
+   "query": "ZQXMARKS2 staging freeze",
+   "limit": 5
+  },
+  "result": "{\"query\": \"ZQXMARKS2 staging freeze\", \"filters\": {\"wing\": null, \"room\": null, \"source_file\": null, \"since\": null, \"before\": null}, \"total_before_filter\": 4, \"results\": [{\"drawer_id\": \"drawer_convos_general_0c466cb371b879f0a500fd7a\", \"text\": \"> ZQXMARKS2 the staging freeze starts on 2026-03-01.\\nNoted, ZQXMARKS2.\", \"wing\": \"convos\", \"room\": \"general\", \"source_file\": \"session_01.md\", \"source_path\": \"/tmp/g3smoke2/arm_S2/convos/session_01.md\", \"created_at\": \"2026-12-07T16:09:39.784244\", \"authored_at\": \"2026-12-07T16:09:39.784244\", \"similarity\": 0.856, \"distance\": 0.1435, \"effective_distance\": 0.1"
+ },
+ {
+  "tool": "mempalace_search",
+  "inputs": {
+   "query": "ZQXMARKS1",
+   "limit": 10
+  },
+  "result": "{\"query\": \"ZQXMARKS1\", \"filters\": {\"wing\": null, \"room\": null, \"source_file\": null, \"since\": null, \"before\": null}, \"total_before_filter\": 4, \"results\": [{\"drawer_id\": \"diary_wing_agent_20261207_160939285197_d97b1939fccb\", \"text\": \"ZQXMARKS2 diary: R7 changed on 2026-02-03.\", \"wing\": \"wing_agent\", \"room\": \"diary\", \"source_file\": \"?\", \"source_path\": \"\", \"created_at\": \"2026-12-07T16:09:39.285197\", \"authored_at\": \"2026-12-07T16:09:39.285197\", \"similarity\": 0.676, \"distance\": 0.324, \"effective_distance\": 0.324, \"closet_boost\": 0.0, \"matched_via\": \"drawer\", \"bm25_score\": 0.0}, {\"drawer_id\": \"drawer"
+ },
+ {
+  "tool": "mempalace_kg_query",
+  "inputs": {
+   "entity": "rule_R7_S1"
+  },
+  "result": "{\"entity\": \"rule_R7_S1\", \"as_of\": null, \"facts\": [], \"count\": 0}"
+ },
+ {
+  "tool": "mempalace_diary_read",
+  "inputs": {
+   "agent_name": "agent",
+   "last_n": 50
+  },
+  "result": "{\"agent\": \"agent\", \"entries\": [{\"date\": \"2026-12-07\", \"timestamp\": \"2026-12-07T16:09:39.285197\", \"topic\": \"smoke\", \"content\": \"ZQXMARKS2 diary: R7 changed on 2026-02-03.\"}], \"total\": 1, \"showing\": 1}"
+ },
+ {
+  "tool": "mempalace_list_drawers",
+  "inputs": {
+   "limit": 100
+  },
+  "result": "{\"drawers\": [{\"drawer_id\": \"diary_wing_agent_20261207_160939285197_d97b1939fccb\", \"wing\": \"wing_agent\", \"room\": \"diary\", \"content_preview\": \"ZQXMARKS2 diary: R7 changed on 2026-02-03.\", \"metadata\": {\"agent\": \"agent\", \"chunk_index\": 0, \"date\": \"2026-12-07\", \"filed_at\": \"2026-12-07T16:09:39.285197\", \"hall\": \"hall_diary\", \"room\": \"diary\", \"topic\": \"smoke\", \"type\": \"diary_entry\", \"wing\": \"wing_agent\"}}, {\"drawer_id\": \"drawer_agent_general_a112755690d67befefe1d794\", \"wing\": \"agent\", \"room\": \"general\", \"content_preview\": \"ZQXMARKS2 RULE R7 v2 (2026-02-03): production deploys are FORBIDDEN on Fridays"
+ }
+]
