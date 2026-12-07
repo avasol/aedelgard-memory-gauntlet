@@ -4,8 +4,8 @@
     "sha256": "d785a1ecdefb9aa130e48872584439c133a093b475e018ab27606a456cf91a02"
   },
   "docs/preregistration/g3_materials_v1_2/cost_estimate_v1_3.json": {
-    "bytes": 4974,
-    "sha256": "94135f4842ac47b78fb8b16b34ac67b3516c641c894adf169cff96a8985fe520"
+    "bytes": 4982,
+    "sha256": "dc9e5d7d97ecc3bc587bc7ef842986de320439f8560bf78c9ae5520ab3eb1d95"
   },
   "docs/preregistration/g3_materials_v1_2/g3b_corpus/commitments.json": {
     "bytes": 29720,
@@ -40,8 +40,8 @@
     "sha256": "27c2d2d4b49133efce37ba0512d61dc436a8883c5e2eec4c207c814c40864477"
   },
   "docs/preregistration/g3_materials_v1_2/generation_ledger.jsonl": {
-    "bytes": 11910,
-    "sha256": "0aa373b39e4fe92574387de3e976f0ea098babb0afdf96f16496fb5ffa3795d0"
+    "bytes": 12175,
+    "sha256": "7f2d05b21ddc9fc3fa1fcd893ad8a3413050243f3bb1c0056038c775fa263f43"
   },
   "docs/preregistration/g3_materials_v1_2/generator_rules/g3a_v1_2_probes_non_holdout_rule.txt": {
     "bytes": 4439,
@@ -108,8 +108,8 @@
     "sha256": "aa0f86968658a727527755bd9643dc035c26f1e3265a6215126d6735bde14d7f"
   },
   "docs/preregistration/g3_materials_v1_2/scripts/compute_cost_v1_3.py": {
-    "bytes": 13101,
-    "sha256": "b16c9df393ad52cebc383eef902aa3cb9bbe08108bbbc94637fd29b79f9a0e49"
+    "bytes": 13011,
+    "sha256": "ff0c4325cd31cfe63cf72e0062c17ab016f243038dee4d8cd083c69cf82a381c"
   },
   "docs/preregistration/g3_materials_v1_2/scripts/gen_g3_holdout_a2.py": {
     "bytes": 8193,

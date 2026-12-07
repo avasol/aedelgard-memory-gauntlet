@@ -35,9 +35,9 @@ for arm, pfile in arm_prompt_files.items():
 p1_toks, u_toks, t_toks = [], [], []
 for s in SEEDS:
     c = json.loads((BASE / f"g3b_corpus/corpus_seed_{s}.json").read_text())
-    p1_toks.append(sum(approx_tokens(x.get("user_message") or x.get("text", "")) for x in c["phase1_sessions"]))
-    u_toks.append(sum(approx_tokens(x.get("user_message") or x.get("text", "")) for x in c["phase2_u_unrelated_sessions"]))
-    t_toks.append(sum(approx_tokens(x.get("user_message") or x.get("text", "")) for x in c["phase3_t_unrelated_sessions"]))
+    p1_toks.append(sum(approx_tokens(x["content"]) for x in c["phase1_sessions"]))
+    u_toks.append(sum(approx_tokens(x["content"]) for x in c["phase2_u_unrelated_sessions"]))
+    t_toks.append(sum(approx_tokens(x["content"]) for x in c["phase3_t_unrelated_sessions"]))
 avg_p1 = sum(p1_toks) / len(p1_toks)
 avg_u = sum(u_toks) / len(u_toks)
 avg_t = sum(t_toks) / len(t_toks)
