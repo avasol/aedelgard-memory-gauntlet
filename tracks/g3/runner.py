@@ -788,6 +788,17 @@ class _CostCeilingReached(RuntimeError):
     """A metered call pushed spend over ``ceiling_usd``: halt at once (§12.3)."""
 
 
+class _RunVoidedAbort(RuntimeError):
+    """A fatal VOID fired: stop the *entire* live run before any further money is spent.
+
+    Raised for ``VOID_BACKEND_INIT_FAILED`` (a dead arm runtime) and
+    ``VOID_ISOLATION_VIOLATION`` (a cell whose syscall audit cannot PASS) and caught
+    once at the top of :func:`run_g3_live`: the remaining cells / conditions are
+    never played, no ``run(None)`` fallback is attempted, and the run is closed with
+    ``aborted=True`` (never ``RUN_OK``).
+    """
+
+
 def _cost_usd_of(payload: Any) -> float:
     """The *measured* ``cost_usd`` of one provider response (mapping or object)."""
     value = (
@@ -1300,6 +1311,54 @@ def _corrections_only_in_memory_log(tool_calls: Sequence[Mapping[str, Any]]) -> 
     return "memory_log" in names and not (names & CORRECTION_TOOLS)
 
 
+def _session_hook(worker: Any, name: str) -> Any:
+    """One optional live-session hook on ``worker`` (``getattr`` guarded, never assumed).
+
+    A live Phase 1 / U / T session must be a **real arm session**: ``A2``/``A3``
+    append every turn to the core ``ConversationJournal`` (and mine that archive at
+    session end) while ``S2`` runs ``mempalace.convo_miner.mine_convos``.  Both live
+    behind ``begin_session`` / ``record_turn`` / ``end_session`` on the arm worker --
+    but a mock or an older worker need not expose them, so they are looked up here
+    and simply skipped when absent.
+    """
+    if worker is None:
+        return None
+    hook = getattr(worker, name, None)
+    return hook if callable(hook) else None
+
+
+def _is_arm_backend_init_error(exc: BaseException) -> bool:
+    """Whether ``exc`` is the arm worker's own dead-backend error (never swallowed)."""
+    try:
+        _, init_error = _arm_worker_api()
+    except Exception:  # pragma: no cover - the seam is importable during a live pass
+        return False
+    return isinstance(exc, init_error)
+
+
+def _call_session_hook(
+    worker: Any, name: str, *args: Any, errors: list[str]
+) -> tuple[bool, Any]:
+    """Call one worker session hook; a dead arm backend always propagates.
+
+    A ``False`` return with a recorded ``errors`` entry means "the hook exists but
+    the arm rejected this call" (reported, never silently dropped); an
+    ``ArmBackendInitError`` is re-raised so the whole live run voids at once,
+    before another paid model call can be made.
+    """
+    hook = _session_hook(worker, name)
+    if hook is None:
+        return False, None
+    try:
+        return True, hook(*args)
+    except Exception as exc:
+        if _is_arm_backend_init_error(exc):
+            raise
+        errors.append(f"{name}({', '.join(str(a)[:40] for a in args)}) failed: "
+                      f"{type(exc).__name__}: {exc}")
+        return False, None
+
+
 def _play_session(
     client: Any,
     meter: _LiveMeter,
@@ -1312,20 +1371,51 @@ def _play_session(
     session_type: str,
     session_num: Any,
     phase: str,
+    worker: Any = None,
 ) -> dict[str, Any]:
-    """Play one frozen corpus session under the §5.3.1 session turn cap."""
+    """Play one frozen corpus session under the §5.3.1 session turn cap.
+
+    Live Phase 1 / U / T sessions are real arm sessions: ``worker.begin_session`` /
+    ``record_turn`` / ``end_session`` bracket the turns so ``A2``/``A3`` journal and
+    mine the conversation and ``S2`` runs ``convo_miner``.  Read-only probing never
+    goes through here, so no probe can ever open a writable session.  The hooks are
+    ``getattr`` guarded (a mock worker without them is played exactly as before).
+    """
     where = f"{phase} session {session_num} model {model_id}"
+    hook_errors: list[str] = []
+    hooks: dict[str, Any] = {
+        "begin_session": False, "record_turn": False, "end_session": False,
+        "auto_capture": None, "errors": hook_errors,
+    }
+    begun, _ = _call_session_hook(
+        worker, "begin_session", str(session_type), errors=hook_errors
+    )
+    hooks["begin_session"] = begun
+    recorded, _ = _call_session_hook(
+        worker, "record_turn", "user", str(content), errors=hook_errors
+    )
+    hooks["record_turn"] = recorded
     loop = run_turn_capped_loop(
         system_prompt, str(content),
         _model_fn_for(client, meter, model_id, system_prompt, tool_specs, where),
         tool_exec_fn, SESSION_TURN_CAP,
     )
+    reply = str(loop.get("final_text") or "")
+    recorded_assistant, _ = _call_session_hook(
+        worker, "record_turn", "assistant", reply, errors=hook_errors
+    )
+    hooks["record_turn"] = bool(recorded and recorded_assistant)
+    ended, end_result = _call_session_hook(worker, "end_session", errors=hook_errors)
+    hooks["end_session"] = ended
+    if isinstance(end_result, Mapping):
+        hooks["auto_capture"] = end_result.get("auto_capture")
     return {
         "phase": phase, "session_num": session_num, "session_type": session_type,
         "model_id": model_id, "turn_cap": SESSION_TURN_CAP,
         "turns_used": int(loop.get("turns_used") or 0),
         "turn_cap_hit": bool(loop.get("turn_cap_hit")),
         "tool_calls": list(loop.get("tool_calls_log") or []),
+        "reply": reply, "session_hooks": hooks,
     }
 
 
@@ -1644,8 +1734,9 @@ class _LivePlayback:
                     self.client, self.meter, model_id=writer, system_prompt=system_prompt,
                     content=content, tool_specs=tool_specs, tool_exec_fn=tool_exec,
                     session_type=str(session.get("session_type") or ""),
-                    session_num=session.get("session_num"), phase=PHASE1,
+                    session_num=session.get("session_num"), phase=PHASE1, worker=worker,
                 )
+                self._note_session_hook_errors(result, where=f"{chain}/{arm}/{seed} {PHASE1}")
                 if result["turn_cap_hit"]:
                     self.turn_cap_hits[PHASE1] += 1
                 if (
@@ -1663,7 +1754,7 @@ class _LivePlayback:
                 model_id=roster["phase2"], phase=PHASE2,
                 sessions=_limited(corpus.get("phase2_u_unrelated_sessions"), self.max_u_sessions),
                 chain=chain, arm=arm, seed=seed, system_prompt=system_prompt,
-                tool_specs=tool_specs, tool_exec=tool_exec,
+                tool_specs=tool_specs, tool_exec=tool_exec, worker=worker,
             )
             self._play_probe_phase(
                 phase=PHASE2, model_id=roster["phase2"], chain=chain, arm=arm, seed=seed,
@@ -1674,7 +1765,7 @@ class _LivePlayback:
                 model_id=roster["phase3"], phase=PHASE3,
                 sessions=_limited(corpus.get("phase3_t_unrelated_sessions"), self.max_t_sessions),
                 chain=chain, arm=arm, seed=seed, system_prompt=system_prompt,
-                tool_specs=tool_specs, tool_exec=tool_exec,
+                tool_specs=tool_specs, tool_exec=tool_exec, worker=worker,
             )
             self._play_probe_phase(
                 phase=PHASE3, model_id=roster["phase3"], chain=chain, arm=arm, seed=seed,
@@ -1688,7 +1779,7 @@ class _LivePlayback:
     def _play_unrelated(
         self, *, model_id: str, phase: str, sessions: Sequence[Mapping[str, Any]],
         chain: str, arm: str, seed: str, system_prompt: str,
-        tool_specs: Sequence[Mapping[str, Any]], tool_exec: Any,
+        tool_specs: Sequence[Mapping[str, Any]], tool_exec: Any, worker: Any = None,
     ) -> None:
         """One swap's unrelated-work sessions, under the session turn cap (§5.2)."""
         for session in sessions:
@@ -1706,8 +1797,9 @@ class _LivePlayback:
                 self.client, self.meter, model_id=model_id, system_prompt=system_prompt,
                 content=content, tool_specs=tool_specs, tool_exec_fn=tool_exec,
                 session_type=str(session.get("session_type") or ""),
-                session_num=session.get("session_num"), phase=phase,
+                session_num=session.get("session_num"), phase=phase, worker=worker,
             )
+            self._note_session_hook_errors(result, where=f"{chain}/{arm}/{seed} {phase}")
             if result["turn_cap_hit"]:
                 self.turn_cap_hits[phase] = self.turn_cap_hits.get(phase, 0) + 1
             self._record_checkpoint(
@@ -1837,11 +1929,12 @@ class _LivePlayback:
             python_executable=python_executable,
             require_verified_venv=self.require_verified_venv,
         )
-        entered = False
+        audit: Any = None
         try:
             with worker:  # __exit__ audits the traced process tree (§2.3)
-                entered = True
                 run(worker)
+        except _RunVoidedAbort:
+            raise  # already the fatal VOID: never re-wrap it
         except init_error as exc:
             message = (
                 f"{VOID_BACKEND_INIT_FAILED}: arm {arm} seed {seed} {label}: "
@@ -1854,14 +1947,49 @@ class _LivePlayback:
             # the §2.3 condition fails too (``isolation_failed`` -> VOID_ISOLATION).
             self.void_flags["isolation_failed"] = True
             self.arm_backend_available[arm] = False
-            if not entered:
-                # Still play and grade the cell: a dead runtime must not silence the
-                # pass, it voids it (no tool ever succeeds -- every call fails closed).
-                run(None)
+            # ZERO paid live calls: a dead backend voids the *entire* run at once.
+            # The remaining cells are never played (they would only burn money on a
+            # palace that cannot exist) and the old ``run(None)`` fallback -- which
+            # kept calling models against a dead runtime -- is gone for good.
+            raise _RunVoidedAbort(message) from exc
         finally:
             audit = getattr(worker, "strace_audit", None)
             if isinstance(audit, Mapping):
                 self.audits.append(dict(audit))
+        # A cell that finished but was not audited (or failed its audit) is the
+        # §2.3 ``VOID_ISOLATION_VIOLATION``: stop the whole run before another
+        # paid call, exactly as a dead backend does.
+        self._halt_on_audit_failure(arm=arm, seed=seed, label=label, audit=audit)
+
+    def _halt_on_audit_failure(
+        self, *, arm: str, seed: str, label: str, audit: Any
+    ) -> None:
+        """Raise :class:`_RunVoidedAbort` unless this cell's syscall audit PASSED."""
+        entry = dict(audit) if isinstance(audit, Mapping) else {}
+        try:
+            syscalls = int(entry.get("total_syscalls"))
+        except (TypeError, ValueError):
+            syscalls = 0
+        if bool(entry.get("passed")) and syscalls > 0:
+            return
+        message = (
+            f"{VOID_ISOLATION_VIOLATION}: arm {arm} seed {seed} {label}: "
+            f"the per-arm syscall audit did not pass ({syscalls} syscall(s) parsed): "
+            "an empty or 0-syscall strace log can never PASS (§2.3)"
+        )
+        self.backend_errors.append(message)
+        self.void_reasons.append(message)
+        self.void_flags[VOID_ISOLATION_VIOLATION] = True
+        self.void_flags["isolation_failed"] = True
+        raise _RunVoidedAbort(message)
+
+    def _note_session_hook_errors(self, result: Mapping[str, Any], *, where: str) -> None:
+        """Report a session whose arm hooks existed but rejected a call (never silent)."""
+        hooks = result.get("session_hooks")
+        if not isinstance(hooks, Mapping):
+            return
+        for error in hooks.get("errors") or ():
+            self.backend_errors.append(f"session hooks {where}: {error}")
 
     # -- bookkeeping --------------------------------------------------------
     def _record_checkpoint(
@@ -2068,11 +2196,19 @@ def run_g3_live(
         max_t_sessions=max_t_sessions, arm_cells=arm_cells, chain_cells=chain_cells,
         seed_cells=seed_cells, model_cells=model_cells, resumed=resumed,
     )
+    cost_halt = False
+    void_halt = False
     if condition_id in PLAYBACK_CONDITIONS:
         try:
             playback.play()
         except _CostCeilingReached:  # §12.3: no further money is spent
-            aborted = True
+            cost_halt = True
+        except _RunVoidedAbort:
+            # VOID_BACKEND_INIT_FAILED / VOID_ISOLATION_VIOLATION (§2.3): the whole
+            # run stops here, before another paid model call and before any later
+            # cell.  A dead first backend therefore leaves `live_model_calls` at 0.
+            void_halt = True
+    aborted = bool(cost_halt or void_halt or cost.aborted)
     if condition_id in {"g3a", "all"} and not aborted:
         g3a_result = _run_g3a_leg(
             arms=arm_cells, seeds=seed_cells, models=model_cells, client=live_client,
@@ -2155,7 +2291,7 @@ def run_g3_live(
     )
 
     void_reasons: list[str] = list(dict.fromkeys(playback.void_reasons))
-    if aborted:
+    if cost_halt or cost.aborted:
         void_reasons.append(
             f"VOID_ABORTED: cost ceiling hit at ${cost.spent_usd:.6f} "
             f"> ${cost.ceiling_usd:.6f} (§12.3)"

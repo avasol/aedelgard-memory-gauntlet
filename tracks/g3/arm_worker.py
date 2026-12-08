@@ -27,9 +27,12 @@ Fail-closed guarantees
 
 from __future__ import annotations
 
+import base64
 import contextlib
+import csv
 import hashlib
 import importlib.util
+import io
 import json
 import os
 import queue
@@ -61,6 +64,11 @@ __all__ = ["ArmBackendInitError", "ArmSubprocessClient", "main"]
 WORKER_CONFIG_ENV = "G3_ARM_WORKER_CONFIG"
 FORCE_INIT_FAIL_ENV = "G3_FORCE_BACKEND_INIT_FAIL"
 OVERLAY_FILES: tuple[str, ...] = ("miner.py", "searcher.py", "knowledge_graph.py")
+#: The installed ``mempalace`` files a stock arm proves against ``dist-info/RECORD``.
+RECORD_FILES: tuple[str, ...] = OVERLAY_FILES
+#: ``verification_method`` values reported by :func:`_verify_verified_venv`.
+VERIFICATION_METHOD_WHEEL_RECORD = "wheel_record"
+VERIFICATION_METHOD_OVERLAY = "overlay_sha256"
 
 _TRUTHY = frozenset({"1", "true", "yes", "on"})
 _SECRET_ENV_RE = re.compile(
@@ -168,23 +176,132 @@ def _is_within(path: Path | str, root: Path | str) -> bool:
     return resolved_path == resolved_root or resolved_root in resolved_path.parents
 
 
+def _sha256_b64url_nopad(data: bytes) -> str:
+    """``sha256`` of ``data`` as the urlsafe base64 (no padding) ``RECORD`` uses."""
+
+    digest = hashlib.sha256(data).digest()
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+
+
+def _sha256_file_b64url(path: Path) -> str:
+    """Streaming ``sha256`` of one file, encoded exactly like ``dist-info/RECORD``."""
+
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return base64.urlsafe_b64encode(digest.digest()).rstrip(b"=").decode("ascii")
+
+
+def _mempalace_distribution() -> Any | None:
+    """The installed ``mempalace`` distribution (``None`` when it is not installed)."""
+
+    try:
+        from importlib import metadata  # noqa: PLC0415 - stdlib, imported on demand
+    except ImportError:  # pragma: no cover - stdlib is always present on 3.13
+        return None
+    try:
+        return metadata.distribution("mempalace")
+    except metadata.PackageNotFoundError:
+        return None
+    except Exception:  # pragma: no cover - a corrupt install cannot be verified
+        return None
+
+
+def _distribution_record_path(dist: Any) -> Path | None:
+    """On-disk ``dist-info/RECORD`` of one distribution, if it is readable."""
+
+    dist_path = getattr(dist, "_path", None)
+    if dist_path is not None and Path(dist_path).is_dir():
+        candidate = Path(dist_path) / "RECORD"
+        if candidate.is_file():
+            return candidate
+    for entry in getattr(dist, "files", None) or ():
+        text = str(entry).replace("\\", "/")
+        if text == "RECORD" or text.endswith("/RECORD"):
+            with contextlib.suppress(Exception):
+                candidate = Path(dist.locate_file(entry))
+                if candidate.is_file():
+                    return candidate
+    return None
+
+
+def _record_digests(dist: Any) -> tuple[dict[str, str], str | None]:
+    """``{path: sha256 urlsafe-b64 nopad}`` straight out of the wheel's ``RECORD``.
+
+    Each ``RECORD`` line is CSV: ``path,sha256=<b64url_nopad>,<size>``.  Lines
+    without a ``sha256`` digest (``RECORD`` itself, directories) are skipped.  When
+    the file cannot be read the distribution's own parsed entries are used, so the
+    comparison is still made against the wheel's recorded digests.
+    """
+
+    digests: dict[str, str] = {}
+    record_path = _distribution_record_path(dist)
+    if record_path is not None:
+        try:
+            text = record_path.read_text(encoding="utf-8", errors="replace")
+        except OSError:  # pragma: no cover - unreadable install
+            text = ""
+        for row in csv.reader(io.StringIO(text)):
+            if len(row) < 2:
+                continue
+            relative = str(row[0]).replace("\\", "/")
+            algorithm, _, value = str(row[1]).partition("=")
+            if algorithm.strip().lower() != "sha256" or not value.strip():
+                continue
+            digests[relative] = value.strip()
+    if digests:
+        return digests, str(record_path)
+    for entry in getattr(dist, "files", None) or ():
+        hashed = getattr(entry, "hash", None)
+        mode = str(getattr(hashed, "mode", "") or "").lower()
+        value = str(getattr(hashed, "value", "") or "")
+        if mode == "sha256" and value:
+            digests[str(entry).replace("\\", "/")] = value
+    return digests, str(record_path) if record_path is not None else None
+
+
+def _record_digest_for(digests: Mapping[str, str], name: str) -> tuple[str | None, str | None]:
+    """The ``RECORD`` path and digest of ``mempalace/<name>`` (contract match rule)."""
+
+    wanted = f"mempalace/{name}"
+    if wanted in digests:
+        return wanted, digests[wanted]
+    for path, value in digests.items():
+        if path == wanted or path.endswith(f"/{wanted}") or path.endswith(wanted):
+            return path, value
+    return None, None
+
+
 def _verify_verified_venv(arm: str, core_root: Path | None) -> dict[str, Any]:
     """Check that this interpreter's ``mempalace`` is the contracted install.
 
-    Aedelgard arms must have the core checkout's ``vendor/mempalace_patches/``
-    files physically copied over ``site-packages``; stock arms must run the
-    untouched wheel (and never import ``mempalace`` from a core checkout).
+    Aedelgard arms (``A1``/``A2``/``A3``) must have the core checkout's
+    ``vendor/mempalace_patches/`` files physically copied over ``site-packages``;
+    stock arms (``S1``/``S2``) must run the **untouched wheel**, which is proven
+    directly against the wheel's own ``dist-info/RECORD`` SHA-256 digests (urlsafe
+    base64 without padding) -- no core checkout, and therefore no
+    ``AEDELGARD_CORE_ROOT``, is needed to verify a stock venv.
+
+    The report always carries ``verified`` (the verdict), ``verification_method``
+    (``"wheel_record"`` for stock arms, ``"overlay_sha256"`` for core arms),
+    ``record_checked_files`` (the stock files proven against ``RECORD``) and
+    ``errors`` (every reason ``verified`` is ``False``).
     """
 
     report: dict[str, Any] = {
-        "arm": arm, "required": True, "checked": False, "package_dir": None,
-        "core_root": str(core_root) if core_root else None, "overlay_sha256": {},
+        "arm": arm, "required": True, "checked": False, "verified": False,
+        "verification_method": None, "package_dir": None, "package_version": None,
+        "core_root": str(core_root) if core_root else None,
+        "overlay_sha256": {}, "overlay_checked_files": [],
+        "record_path": None, "record_sha256": {}, "record_checked_files": [],
         "errors": [],
     }
+    errors: list[str] = report["errors"]
     spec = importlib.util.find_spec("mempalace")
     locations = list(getattr(spec, "submodule_search_locations", None) or [])
     if spec is None or not locations:
-        report["errors"].append("mempalace is not importable; the arm venv cannot be verified")
+        errors.append("mempalace is not importable; the arm venv cannot be verified")
         return report
     package_dir = Path(locations[0])
     report["package_dir"] = str(package_dir)
@@ -196,26 +313,80 @@ def _verify_verified_venv(arm: str, core_root: Path | None) -> dict[str, Any]:
             if source.is_file():
                 expected[name] = _sha256_file(source)
     report["overlay_sha256"] = dict(expected)
-    errors: list[str] = report["errors"]
+
     if _is_core_arm(arm):
+        # -- Aedelgard arms: the core overlay must be physically in place ------
+        report["verification_method"] = VERIFICATION_METHOD_OVERLAY
         if not expected:
             errors.append("core checkout has no vendor/mempalace_patches; overlay unverifiable")
+        checked: list[str] = []
         for name, digest in expected.items():
             installed = package_dir / name
             if not installed.is_file():
                 errors.append(f"mempalace/{name} is missing from {package_dir}")
             elif _sha256_file(installed) != digest:
                 errors.append(f"overlay not applied: {installed} != core vendor/{name}")
+            else:
+                checked.append(name)
+        report["overlay_checked_files"] = checked
+        verified = bool(checked) and set(checked) == set(expected) and not errors
     else:
-        if os.environ.get("AEDELGARD_CORE_ROOT", "").strip():
-            errors.append("stock arm inherited AEDELGARD_CORE_ROOT; the stock venv must be untouched")
+        # -- Stock arms: prove the untouched wheel from its own RECORD --------
+        report["verification_method"] = VERIFICATION_METHOD_WHEEL_RECORD
         if core_root is not None and _is_within(package_dir, Path(core_root)):
             errors.append(f"stock arm resolved mempalace from the core checkout: {package_dir}")
+        distribution = _mempalace_distribution()
+        if distribution is None:
+            errors.append(
+                "no installed 'mempalace' distribution metadata: the stock wheel's "
+                "dist-info/RECORD is unavailable, so the untouched wheel cannot be proven"
+            )
+            digests: dict[str, str] = {}
+        else:
+            report["package_version"] = str(
+                getattr(distribution, "version", "") or ""
+            ) or None
+            digests, record_path = _record_digests(distribution)
+            report["record_path"] = record_path
+            if not digests:
+                errors.append(
+                    "mempalace dist-info/RECORD lists no sha256 digests; the stock "
+                    "wheel cannot be verified"
+                )
+        record_sha256: dict[str, str] = {}
+        checked = []
+        for name in RECORD_FILES:
+            record_entry, expected_digest = _record_digest_for(digests, name)
+            if expected_digest is None:
+                errors.append(
+                    f"mempalace dist-info/RECORD lists no mempalace/{name}: "
+                    "the stock wheel cannot be verified"
+                )
+                continue
+            record_sha256[name] = expected_digest
+            installed = package_dir / name
+            if not installed.is_file():
+                errors.append(f"mempalace/{name} is missing from {package_dir}")
+                continue
+            if _sha256_file_b64url(installed) != expected_digest:
+                errors.append(
+                    f"stock arm's mempalace/{name} does not match the wheel RECORD digest "
+                    f"({record_entry}): the stock venv is not the untouched wheel"
+                )
+                continue
+            checked.append(name)
+        report["record_sha256"] = record_sha256
+        report["record_checked_files"] = checked
+        # A stock venv that carries the core overlay is never a stock arm, even if
+        # some other file happened to match: the core's own digests catch it too.
         for name, digest in expected.items():
             installed = package_dir / name
             if installed.is_file() and _sha256_file(installed) == digest:
                 errors.append(f"stock arm's mempalace/{name} carries the Aedelgard overlay")
+        verified = not errors and set(checked) == set(RECORD_FILES)
+
     report["checked"] = not errors
+    report["verified"] = bool(verified)
     return report
 
 
@@ -265,10 +436,11 @@ class _ArmWorker:
         if self.require_verified_venv:
             self.venv_report = _verify_verified_venv(self.arm, dispatcher.core_root)
             errors = list(self.venv_report.get("errors") or [])
-            if errors:
+            if errors or not self.venv_report.get("verified"):
                 raise ArmBackendInitError(
-                    f"verified-venv overlay check failed for arm {self.arm}: "
-                    + "; ".join(errors)
+                    f"verified-venv check failed for arm {self.arm} "
+                    f"({self.venv_report.get('verification_method')}): "
+                    + ("; ".join(errors) or "the arm venv is not the contracted install")
                 )
         self.dispatcher = dispatcher
         try:
@@ -301,6 +473,16 @@ class _ArmWorker:
                 reply.update(self._snapshot_now())
             elif command == "rollback":
                 reply.update(self._rollback())
+            elif command == "begin_session":
+                self._require_dispatcher().begin_session(str(message.get("session_type") or ""))
+                reply.update({"ok": True})
+            elif command == "record_turn":
+                self._require_dispatcher().record_turn(
+                    str(message.get("role") or ""), str(message.get("content") or "")
+                )
+                reply.update({"ok": True})
+            elif command == "end_session":
+                reply.update({"ok": True, "record": self._require_dispatcher().end_session()})
             elif command == "shutdown":
                 self._stopping = True
                 reply.update({"ok": True, "event": "bye"})
@@ -707,6 +889,31 @@ class ArmSubprocessClient:
         """Leave probing mode and verify/restore the pre-probe snapshot."""
 
         return self._request("rollback")
+
+    # -- live session lifecycle (§2.2 auto-capture runs inside the arm) ------
+    def _session_request(self, command: str, **payload: Any) -> dict[str, Any]:
+        reply = self._request(command, **payload)
+        if not reply.get("ok"):
+            raise RuntimeError(
+                f"arm {self.arm} {command} refused: {reply.get('error') or reply}"
+            )
+        return reply
+
+    def begin_session(self, session_type: str) -> None:
+        """Open one live session in the arm's runtime (journal / miner bookkeeping)."""
+
+        self._session_request("begin_session", session_type=str(session_type or ""))
+
+    def record_turn(self, role: str, content: str) -> None:
+        """Record one turn: ``A2``/``A3`` append it to the core ConversationJournal."""
+
+        self._session_request("record_turn", role=str(role), content=str(content))
+
+    def end_session(self) -> dict[str, Any]:
+        """Close the session; ``A2``/``A3`` mine the journal, ``S2`` runs convo_miner."""
+
+        record = self._session_request("end_session").get("record")
+        return dict(record) if isinstance(record, Mapping) else {}
 
     def shutdown(self) -> None:
         """Ask the worker to exit (idempotent, best effort)."""
