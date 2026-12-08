@@ -567,3 +567,24 @@ To replace the earlier 2-turn estimate with a true cap-enforced worst-case bound
 
 **Next in order:** independent review sign-off on Commit A.2 + all 4 pre-Commit-B settlements → Commit B (runner code freeze, reviewed before any run) → live runs.
 
+---
+
+## 13. Commit B.2 — Frozen Runner Code Record (2026-12-08)
+
+_Added before any live model call or trial run, per independent review of Commit B (`da38e49`), Commit B.1 (`466b7c1`, `d673f6d`), and Commit B.1b (`fa52b4f`). Zero trial runs have executed._
+
+- **Actual frozen runner code commit:** **`696510936945d34052fe35e463e44f91f8f44d67`** (paired with red-first test commit `57f1e35ad62146f21f444f746246d49fa346eeb6`).
+- **Pre-run code-freeze chain (zero live runs across all commits):**
+  - `da38e49` (Commit B, 2026-12-07): initial `tracks/g3/` dry-run scaffold + unit contracts (`a1b6fed`).
+  - `d673f6d` (Commit B.1, 2026-12-08): multi-vendor clients, `g3a_runner.py`, live runner scaffold + tests (`466b7c1`).
+  - `fa52b4f` (Commit B.1b, 2026-12-08): strace syscall filter (`-qq -e trace=%file,close,dup,dup3,fchdir`), fail-closed `_audit_traced_run`, host palace/XDG env scrubbing.
+  - **`6965109` (Commit B.2, 2026-12-08 — FROZEN CODE COMMIT):** closes all six B.1/B.1b review blockers before any live run:
+    1. **Full B2 corpus playback & swap phases (`tracks/g3/runner.py`):** plays `phase1_sessions` (writer from `CHAIN_ROSTER`, 8-turn cap, `corrections_only_in_memory_log` & `turn_cap_hits["phase1"]`), `phase2_u_unrelated_sessions` + Phase 2 read-only probes (`CHAIN_ROSTER[chain]["phase2"]` only), and `phase3_t_unrelated_sessions` + Phase 3 read-only probes (`CHAIN_ROSTER[chain]["phase3"]` only).
+    2. **Programmatic B1 condition (`tracks/g3/b1_writer.py`, `tracks/g3/runner.py`):** deterministic code-driven Phase 1/U/T writes directly through each arm's real tool surface (`palace_supersede_drawer`/`palace_retire_drawer` on core; `mempalace_update_drawer`/`mempalace_add_drawer` + KG supersede on stock) for the 3 matched B1 models (`gemini-4-argon`, `mistral-medium-3.5`, `llama3.2:3b`).
+    3. **Fail-closed strace isolation (`tracks/g3/audit_writes.py`, `tracks/g3/arm_worker.py`):** `audit_strace_log` fails closed on empty/0-syscall logs (`passed=False`, `empty_or_unparsed_strace_log`); live runner executes every arm inside a real `strace`-wrapped `ArmSubprocessClient` subprocess and records `strace_audits.json` (`VOID_ISOLATION_VIOLATION` on any missing/empty/failed trace).
+    4. **Separate processes, separate venvs, and per-cell data roots (`tracks/g3/arm_worker.py`, `tracks/g3/runner.py`):** core arms (`A1`, `A2`, `A3`) run in the core-overlaid venv (`--core-python`) and stock arms (`S1`, `S2`) run in a distinct untouched `mempalace==3.8.0` venv (`--stock-python`) with startup hash verification; every `(condition, arm, seed, chain)` gets its own fresh `arm_data/<condition>/<arm>/<seed>/<chain>/` root; live runner refuses to run as root (`os.geteuid() == 0`).
+    5. **Dead backend fails closed (`tracks/g3/arm_worker.py`, `tracks/g3/runner.py`):** any backend init error raises `ArmBackendInitError` and immediately flags `VOID_BACKEND_INIT_FAILED` (no silent-zero probing).
+    6. **Defaults, single analysis entrypoint & zero-model-call real-tool integration (`tracks/g3/runner.py`, `tracks/g3/analyze.py`, `tests/test_g3_commit_b2.py`):** default live arms include `A1, A2, A3, S1, S2`; `tracks/g3/analyze.py` turns graded probes + provenance + `strace_audits.json` into `PASS_SUP`, `PASS_HIST`, matched 3-model `FAIL_LIVE_LIFECYCLE_GAP`, and all `VOID_*`/`FAIL_*` verdicts in `analysis.json`; scripted zero-model-call integration tests drive real core `execute_tool` and real stock `mempalace==3.8.0` tools under real `strace`.
+- **Protocol, materials, holdout seal, pass marks, margins, thresholds, seeds, and probe counts:** **unchanged** from Commit A.2 (`934a409`) and `a1b6fed`.
+
+
