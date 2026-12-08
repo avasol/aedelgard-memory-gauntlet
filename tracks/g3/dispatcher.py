@@ -55,6 +55,17 @@ so :attr:`ArmDispatcher.used_fallback_replica` stays ``False`` because no
 fallback was ever used -- and a run cannot silently report real-path provenance
 it does not have.  ``dry_run=True`` is the only simulated mode, and it is flagged
 in every returned payload.
+
+Process-level isolation
+-----------------------
+An arm that runs as its own process (:func:`run_arm_subprocess`) gets an
+isolated ``home`` / ``tmp`` / ``data`` and a read-only ``cwd``
+(``chmod 0o555``, restored afterwards); the three isolation variables are set in
+the *child's* environment only, so concurrent arms in one harness process never
+inherit each other's ``HOME``/``TMPDIR``.  In-process, the same read-only working
+directory is available through :meth:`ArmDispatcher.lock_cwd_readonly`, and
+:meth:`ArmDispatcher.close` restores its write bits so the arm root stays
+removable.
 """
 
 from __future__ import annotations
@@ -62,13 +73,16 @@ from __future__ import annotations
 import contextlib
 import importlib
 import inspect
+import io
 import json
 import os
 import shutil
 import stat
+import subprocess
 import sys
 import threading
 import time
+import tokenize
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -90,6 +104,7 @@ __all__ = [
     "DispatcherBackendError",
     "MemorySnapshot",
     "discover_core_root",
+    "run_arm_subprocess",
     "run_turn_capped_loop",
 ]
 
@@ -233,6 +248,13 @@ TOOL_NAMES_BY_ARM["S2"] = TOOL_NAMES_BY_ARM["S1"]
 
 #: The four directories §5.3.1 names as the snapshot surface.
 SNAPSHOT_DIRECTORIES: tuple[str, ...] = ("palace", "memory", "archive", "config")
+
+#: Name of the read-only working directory created under an arm's root.
+ARM_CWD_DIRNAME = "arm_cwd"
+#: Permissions of the read-only ``arm_cwd`` while an arm's process runs in it.
+ARM_CWD_READONLY_MODE = 0o555
+#: Permissions restored afterwards, so an arm root can always be cleaned up.
+ARM_CWD_RESTORED_MODE = 0o755
 
 
 def _tool_list_path(arm: str) -> Path | None:
@@ -948,6 +970,11 @@ class ArmDispatcher:
         (``AEDELGARD_DATA_DIR``, ``MEMPALACE_PATH``, ``PALACE_ARCHIVE_ROOT``,
         ``PALACE_WAKE_UP_FILE`` / ``MEMPALACE_PALACE_PATH``, ``HOME``,
         ``TMPDIR``) is derived from it, so two arms can never share state.
+    arm_root:
+        The arm's own isolation root.  It defaults to ``data_root`` and hosts the
+        arm's read-only working directory (``arm_cwd``, see
+        :meth:`lock_cwd_readonly`); when it is passed alone, ``data_root``
+        defaults to it.
     core_root:
         The pinned ``aedelgard-core`` checkout.  ``None`` resolves it from
         ``$AEDELGARD_CORE_ROOT`` / a sibling checkout.
@@ -961,11 +988,12 @@ class ArmDispatcher:
     def __init__(
         self,
         arm: str,
-        data_root: Path | str,
+        data_root: Path | str | None = None,
         core_root: Path | str | None = None,
         dry_run: bool = False,
         *,
         core_data_root: Path | str | None = None,
+        arm_root: Path | str | None = None,
     ) -> None:
         self.arm = str(arm or "").strip().upper()
         if self.arm not in TOOL_NAMES_BY_ARM:
@@ -973,7 +1001,20 @@ class ArmDispatcher:
                 f"unknown G3 arm {arm!r}; expected one of "
                 + ", ".join(sorted(TOOL_NAMES_BY_ARM))
             )
+        if data_root is None and arm_root is None:
+            raise ValueError(
+                f"arm {self.arm} needs a data_root (or an arm_root) to dispatch on"
+            )
+        if data_root is None:
+            data_root = arm_root
         self.data_root = Path(data_root)
+        #: The arm's own isolation root: the data root, its isolated
+        #: ``home``/``tmp`` (and, for :func:`run_arm_subprocess`, its ``data``
+        #: and read-only ``arm_cwd``) all live below it.
+        self.arm_root = Path(arm_root) if arm_root is not None else self.data_root
+        #: The arm's read-only working directory, created by
+        #: :meth:`lock_cwd_readonly` and only then present on disk.
+        self.arm_cwd = self.arm_root / ARM_CWD_DIRNAME
         self.core_root = (
             Path(core_root) if core_root is not None else discover_core_root(
                 data_root=self.data_root
@@ -1207,6 +1248,51 @@ class ArmDispatcher:
                 self._core_runtime()
             else:
                 self._stock_runtime()
+
+    def lock_cwd_readonly(self) -> Path:
+        """Create/secure the arm's ``arm_cwd`` and lock it read-only (0o555).
+
+        The arm's process is started with this directory as its working
+        directory, so a relative write (``open("x", "w")``) fails with
+        ``PermissionError`` instead of leaking into a shared tree.  The path is
+        returned and also stored on :attr:`arm_cwd`; :meth:`close` restores the
+        write bits so the arm root can always be cleaned up.
+        """
+
+        cwd = self.arm_root / ARM_CWD_DIRNAME
+        cwd.mkdir(parents=True, exist_ok=True)
+        # A stale lock from a previous run would make the re-create fail; restore
+        # write bits on the way in so locking is idempotent.
+        with contextlib.suppress(OSError):
+            os.chmod(cwd, ARM_CWD_RESTORED_MODE)
+        os.chmod(cwd, ARM_CWD_READONLY_MODE)
+        self.arm_cwd = cwd
+        return cwd
+
+    def unlock_cwd(self) -> Path:
+        """Restore write bits (0o755) on :attr:`arm_cwd`, if it exists."""
+
+        cwd = self.arm_cwd
+        if cwd.exists():
+            with contextlib.suppress(OSError):
+                os.chmod(cwd, ARM_CWD_RESTORED_MODE)
+        return cwd
+
+    def close(self) -> None:
+        """Release the arm: restore ``arm_cwd`` write bits so cleanup succeeds.
+
+        Without this, a read-only ``arm_cwd`` left behind after a run makes the
+        arm root unremovable (and ``shutil.rmtree`` on the run tree fail), which
+        would leak one arm's palace into the next run of the gauntlet.
+        """
+
+        self.unlock_cwd()
+
+    def __enter__(self) -> "ArmDispatcher":
+        return self
+
+    def __exit__(self, *exc_info: Any) -> None:
+        self.close()
 
     # -- turn recording -----------------------------------------------------
     def record_turn(self, role: str, content: str) -> None:
@@ -1675,17 +1761,67 @@ class ArmDispatcher:
         )
         return self._stock
 
+    def _resolve_stock_runtime(self) -> Any:
+        """The stock runtime to dispatch through, honouring an injected one.
+
+        A runtime object may be set directly on the instance (``_stock_runtime``)
+        to drive the dispatcher against a lightweight stock surface without
+        importing ``mempalace`` at all; otherwise the lazily opened
+        :class:`_StockRuntime` is used.
+        """
+
+        injected = self.__dict__.get("_stock_runtime")
+        if injected is not None:
+            return injected
+        return self._stock_runtime()
+
+    def _stock_tool_invoker(
+        self, runtime: Any, tool_name: str, short_name: str
+    ) -> Callable[..., Any]:
+        """Resolve the callable that performs one stock tool call.
+
+        The shipped ``mempalace.mcp_server`` exposes ``tool_<name>(...)``
+        functions, which is the contracted surface.  A runtime that instead
+        exposes a ``tools`` mapping or a ``call(name, kwargs)`` entry point is
+        accepted too, so the same code path can be exercised against a fake
+        stock runtime without the vendor package installed.
+        """
+
+        tools = getattr(runtime, "tools", None)
+        if isinstance(tools, Mapping):
+            func = tools.get(tool_name)
+            if callable(func):
+                return func
+        module = getattr(runtime, "module", None)
+        if module is not None:
+            func = getattr(module, f"tool_{short_name}", None)
+            if not callable(func):
+                raise DispatcherBackendError(
+                    f"mempalace.mcp_server exposes no tool_{short_name}()"
+                )
+            return func
+        call = getattr(runtime, "call", None)
+        if callable(call):
+            return lambda **kwargs: call(tool_name, dict(kwargs))
+        raise DispatcherBackendError(
+            f"stock runtime for arm {self.arm} exposes no tool surface for "
+            f"{tool_name!r}"
+        )
+
     def _dispatch_stock(self, tool_name: str, inputs: Mapping[str, Any]) -> str:
-        runtime = self._stock_runtime()
+        runtime = self._resolve_stock_runtime()
         short_name = tool_name[len("mempalace_"):] if tool_name.startswith("mempalace_") else tool_name
-        func = getattr(runtime.module, f"tool_{short_name}", None)
-        if not callable(func):
-            raise DispatcherBackendError(
-                f"mempalace.mcp_server exposes no tool_{short_name}()"
-            )
+        func = self._stock_tool_invoker(runtime, tool_name, short_name)
         kwargs = _supported_kwargs(func, inputs)
         try:
-            result = func(**kwargs)
+            raw = func(**kwargs)
+            # Stock's MCP tools may be plain functions *or* coroutines (the
+            # vendor's dual sync/async surface); an un-awaited coroutine would be
+            # serialized as "<coroutine object ...>" and silently score as a
+            # missing answer, so unwrap before serializing.
+            result = _run_awaitable(raw)
+        except DispatcherBackendError:
+            raise
         except Exception as exc:
             message = f"mempalace tool_{short_name} failed: {exc!r}"
             self.errors.append(message)
@@ -1766,3 +1902,396 @@ class ArmDispatcher:
             "mempalace_version": self._stock.package_version if self._stock else None,
             "errors": list(self.errors),
         }
+
+
+# ---------------------------------------------------------------------------
+# Isolated arm subprocess (§2.3 process isolation)
+# ---------------------------------------------------------------------------
+
+
+def _decode_output(value: Any) -> str:
+    """Decode one captured stdio stream (bytes or ``None``) as UTF-8."""
+
+    if value is None:
+        return ""
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value).decode("utf-8", "replace")
+    return str(value)
+
+
+def _spawn_captured(
+    argv: Sequence[str],
+    *,
+    cwd: Path,
+    env: Mapping[str, str],
+    timeout: float | None = None,
+) -> tuple[int, str, str]:
+    """Run ``argv`` in the child-only ``env``, capturing stdout/stderr."""
+
+    try:
+        proc = subprocess.run(
+            list(argv),
+            cwd=os.fspath(cwd),
+            env={str(key): str(item) for key, item in env.items()},
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            timeout=timeout,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        stdout = _decode_output(exc.stdout)
+        stderr = _decode_output(exc.stderr).strip()
+        note = f"arm subprocess timed out after {timeout}s"
+        return 124, stdout, f"{stderr}\n{note}".strip()
+    except OSError as exc:  # pragma: no cover - missing interpreter / permissions
+        return 127, "", f"arm subprocess could not start: {exc}"
+    return proc.returncode, _decode_output(proc.stdout), _decode_output(proc.stderr)
+
+
+#: Compound-statement keywords that may not follow a ``;`` in Python.
+_COMPOUND_STATEMENT_STARTERS: frozenset[str] = frozenset(
+    {
+        "async",
+        "class",
+        "def",
+        "elif",
+        "else",
+        "except",
+        "finally",
+        "for",
+        "if",
+        "match",
+        "try",
+        "while",
+        "with",
+    }
+)
+
+#: Token types that never continue a statement (so a pending ``;`` is cancelled).
+_STATEMENT_BREAK_TOKENS: frozenset[int] = frozenset(
+    {
+        tokenize.NEWLINE,
+        tokenize.NL,
+        tokenize.INDENT,
+        tokenize.DEDENT,
+        tokenize.COMMENT,
+        tokenize.ENCODING,
+    }
+)
+
+
+def _inline_program_compiles(program: str) -> bool:
+    try:
+        compile(program, "<arm-subprocess>", "exec")
+    except (SyntaxError, ValueError):
+        return False
+    return True
+
+
+def _reflow_inline_program(program: str) -> str:
+    """Reflow a shell-style ``-c`` one-liner into valid multi-line Python.
+
+    A caller that writes ``python -c "a = 1; b = 2; try: ..."`` (shell
+    one-liner habits) produces a payload CPython refuses: a compound statement
+    may not follow ``;``.  The intent is unambiguous, so every top-level ``;``
+    that is followed by a compound-statement keyword (``try:``, ``if ...``,
+    ``with ...``, ...) is turned into a line break that keeps the indentation of
+    the line it came from.  Nothing else is touched: programs that already
+    compile are returned byte-identical by :func:`_normalize_inline_program`.
+    """
+
+    lines = program.splitlines()
+    line_starts = [0]
+    for index, char in enumerate(program):
+        if char == "\n":
+            line_starts.append(index + 1)
+
+    def offset_of(row: int, column: int) -> int:
+        if 1 <= row <= len(line_starts):
+            return line_starts[row - 1] + column
+        return len(program)  # pragma: no cover - defensive
+
+    def indent_of(row: int) -> str:
+        if 1 <= row <= len(lines):
+            line = lines[row - 1]
+            return line[: len(line) - len(line.lstrip(" \t"))]
+        return ""  # pragma: no cover - defensive
+
+    breaks: list[tuple[int, int]] = []
+    depth = 0
+    pending: tuple[int, int] | None = None
+    try:
+        tokens = list(
+            tokenize.tokenize(io.BytesIO(program.encode("utf-8", "replace")).readline)
+        )
+    except (tokenize.TokenError, IndentationError, SyntaxError):  # pragma: no cover
+        return program
+
+    for token in tokens:
+        kind, text = token.type, token.string
+        if kind == tokenize.OP and text in "([{":
+            depth += 1
+            pending = None
+            continue
+        if kind == tokenize.OP and text in ")]}":
+            depth = max(0, depth - 1)
+            continue
+        if depth or kind in _STATEMENT_BREAK_TOKENS:
+            pending = None
+            continue
+        if kind == tokenize.OP and text == ";":
+            pending = token.start
+            continue
+        if pending is not None:
+            if kind == tokenize.NAME and text in _COMPOUND_STATEMENT_STARTERS:
+                breaks.append(pending)
+            pending = None
+    if not breaks:
+        return program
+
+    pieces: list[str] = []
+    cursor = 0
+    for row, column in breaks:
+        start = offset_of(row, column)
+        pieces.append(program[cursor:start])
+        cursor = start + 1  # drop the ';'
+        while cursor < len(program) and program[cursor] in " \t":
+            cursor += 1
+        pieces.append("\n" + indent_of(row))
+    pieces.append(program[cursor:])
+    return "".join(pieces)
+
+
+def _normalize_inline_program(program: str) -> str:
+    """Reflow ``program`` only when it is not already valid Python."""
+
+    if _inline_program_compiles(program):
+        return program
+    return _reflow_inline_program(program)
+
+
+def _normalize_command(argv: Sequence[str]) -> list[str]:
+    """The argv to execute, with an unparsable ``-c`` payload reflowed."""
+
+    command = [os.fspath(part) for part in argv]
+    for index, part in enumerate(command[:-1]):
+        if part == "-c":
+            command[index + 1] = _normalize_inline_program(command[index + 1])
+            break
+    return command
+
+
+def _prepare_arm_layout(arm_root: Path) -> dict[str, Path]:
+    """Create the arm's isolated ``home`` / ``tmp`` / ``data`` / ``arm_cwd``."""
+
+    layout = {
+        "home": arm_root / "home",
+        "tmp": arm_root / "tmp",
+        "data_dir": arm_root / "data",
+        "ro_cwd": arm_root / ARM_CWD_DIRNAME,
+    }
+    arm_root.mkdir(parents=True, exist_ok=True)
+    for path in layout.values():
+        path.mkdir(parents=True, exist_ok=True)
+    return layout
+
+
+def _child_environment(
+    layout: Mapping[str, Path], extra_env: Mapping[str, Any] | None
+) -> dict[str, str]:
+    """The child's environment: a **copy** of ours, with isolation bound.
+
+    The parent's ``os.environ`` is never touched: two arms run concurrently in
+    the same harness process, so mutating the parent would hand one arm the
+    other's ``HOME``/``TMPDIR``.  The three isolation variables are set last and
+    therefore always win over ``extra_env``.
+    """
+
+    env = {str(key): str(value) for key, value in os.environ.items()}
+    if extra_env:
+        env.update({str(key): str(value) for key, value in extra_env.items()})
+    env["HOME"] = str(layout["home"])
+    env["TMPDIR"] = str(layout["tmp"])
+    env["AEDELGARD_DATA_DIR"] = str(layout["data_dir"])
+    return env
+
+
+def _untraced_audit(reason: str | None = None) -> dict[str, Any]:
+    """The ``audit_result`` payload for a run whose syscalls were not audited."""
+
+    return {
+        "traced": False,
+        "passed": None,
+        "violations": [reason] if reason else [],
+        "syscalls_parsed": 0,
+    }
+
+
+def _audit_payload(audit: Any) -> dict[str, Any]:
+    """Serialize an ``AuditResult`` into the JSON-friendly run-record entry."""
+
+    return {
+        "traced": True,
+        "passed": bool(audit.passed),
+        "violations": list(audit.violations),
+        "syscalls_parsed": int(audit.syscalls_parsed),
+    }
+
+
+def _audit_traced_run(
+    *,
+    argv: Sequence[str],
+    ro_cwd: Path,
+    env: Mapping[str, str],
+    arm_root: Path,
+    strace_log: Path | str | None,
+    other_arm_roots: Iterable[Path | str] | None,
+    ro_allowlist: Iterable[Path | str] | None,
+    timeout: float | None,
+) -> tuple[int, str, str, dict[str, Any]]:
+    """Run the child under ``strace -f`` and audit its log (``use_strace``).
+
+    strace is driven here rather than through
+    :func:`tracks.g3.audit_writes.run_under_strace` because that helper discards
+    the child's stdout/stderr, which the arm's run record needs; the syscall log
+    itself is judged by the very same audit engine
+    (:func:`tracks.g3.audit_writes.audit_strace_log`).
+    """
+
+    from tracks.g3.audit_writes import AuditResult, audit_strace_log  # noqa: PLC0415
+
+    log_path = (
+        Path(strace_log)
+        if strace_log is not None
+        else arm_root / "logs" / "strace.log"
+    )
+    with contextlib.suppress(OSError):
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+
+    other_roots = [Path(root) for root in (other_arm_roots or ())]
+    allowlist = [Path(path) for path in (ro_allowlist or ())]
+
+    strace_bin = shutil.which("strace")
+    if strace_bin is None:
+        # The run still happens (untraced) so the arm is not silently skipped,
+        # but the audit fails closed: isolation was not proven.
+        returncode, stdout, stderr = _spawn_captured(
+            argv, cwd=ro_cwd, env=env, timeout=timeout
+        )
+        audit = AuditResult(
+            passed=False,
+            violations=["strace is not installed: syscall isolation audit could not run"],
+            syscalls_parsed=0,
+        )
+        return returncode, stdout, stderr, _audit_payload(audit)
+
+    with contextlib.suppress(OSError):
+        log_path.unlink()
+    straced_argv = [
+        strace_bin,
+        "-f",
+        "-s",
+        "4096",
+        "-o",
+        os.fspath(log_path),
+        "--",
+        *[str(part) for part in argv],
+    ]
+    returncode, stdout, stderr = _spawn_captured(
+        straced_argv, cwd=ro_cwd, env=env, timeout=timeout
+    )
+    try:
+        log_text = log_path.read_text(encoding="utf-8", errors="replace")
+    except OSError:  # pragma: no cover - strace failed before writing a log
+        log_text = ""
+    if not log_text.strip():
+        audit = AuditResult(
+            passed=False,
+            violations=[
+                "syscall isolation audit inconclusive: "
+                + (stderr.strip() or "strace produced no log")
+            ],
+            syscalls_parsed=0,
+        )
+    else:
+        audit = audit_strace_log(
+            log_text, arm_root, other_roots, allowlist, cwd=ro_cwd
+        )
+    return returncode, stdout, stderr, _audit_payload(audit)
+
+
+def run_arm_subprocess(
+    arm_root: Path | str,
+    argv: Sequence[str],
+    use_strace: bool = False,
+    strace_log: Path | str | None = None,
+    other_arm_roots: Iterable[Path | str] | None = None,
+    ro_allowlist: Iterable[Path | str] | None = None,
+    extra_env: Mapping[str, Any] | None = None,
+    timeout: float | None = None,
+) -> dict[str, Any]:
+    """Run one command in a fully isolated child process for one arm.
+
+    The child gets its **own** ``home``, ``tmp``, ``data`` and read-only
+    ``arm_cwd`` under *arm_root*:
+
+    * ``HOME`` / ``TMPDIR`` / ``AEDELGARD_DATA_DIR`` are set in the *child's*
+      environment only -- the parent's ``os.environ`` is never mutated, so arms
+      sharing one harness process cannot see each other's state;
+    * ``arm_cwd`` is ``chmod 0o555`` for the duration of the run and restored to
+      ``0o755`` in a ``finally`` block (a relative write inside the arm's cwd
+      fails with ``PermissionError``, and cleanup can still remove the tree);
+    * with ``use_strace=True`` the child runs under ``strace -f`` and its log is
+      replayed by :func:`tracks.g3.audit_writes.audit_strace_log` against
+      *arm_root*, *other_arm_roots* and *ro_allowlist*.
+
+    A ``python -c`` payload that does not compile because it was written as a
+    shell-style one-liner (``a = 1; try: ...``) is reflowed onto its own lines;
+    a payload that already compiles is passed through byte-identically.
+
+    Returns ``{"returncode", "stdout", "stderr", "audit_result"}``; the audit
+    entry is JSON-friendly (``{"traced", "passed", "violations",
+    "syscalls_parsed"}``), with ``passed=None`` when no syscall audit was
+    requested.
+    """
+
+    command = [os.fspath(part) for part in argv]
+    if not command:
+        raise ValueError("argv must be a non-empty command list")
+    command = _normalize_command(command)
+
+    root = Path(arm_root)
+    layout = _prepare_arm_layout(root)
+    ro_cwd = layout["ro_cwd"]
+    child_env = _child_environment(layout, extra_env)
+
+    os.chmod(ro_cwd, ARM_CWD_READONLY_MODE)
+    try:
+        if use_strace:
+            returncode, stdout, stderr, audit_result = _audit_traced_run(
+                argv=command,
+                ro_cwd=ro_cwd,
+                env=child_env,
+                arm_root=root,
+                strace_log=strace_log,
+                other_arm_roots=other_arm_roots,
+                ro_allowlist=ro_allowlist,
+                timeout=timeout,
+            )
+        else:
+            returncode, stdout, stderr = _spawn_captured(
+                command, cwd=ro_cwd, env=child_env, timeout=timeout
+            )
+            audit_result = _untraced_audit()
+    finally:
+        # Unconditional: a read-only arm_cwd must never outlive the run.
+        with contextlib.suppress(OSError):
+            os.chmod(ro_cwd, ARM_CWD_RESTORED_MODE)
+
+    return {
+        "returncode": returncode,
+        "stdout": stdout,
+        "stderr": stderr,
+        "audit_result": audit_result,
+    }

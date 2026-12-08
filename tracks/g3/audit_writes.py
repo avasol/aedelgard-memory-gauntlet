@@ -608,21 +608,14 @@ def run_under_strace(
 
     strace_bin = shutil.which("strace")
     if strace_bin is None:
+        # Fail closed: without ``strace`` the child would run unaudited, so we
+        # refuse to execute it at all rather than producing a bogus verdict.
         log_path.write_text("", encoding="utf-8")
-        try:
-            subprocess.run(
-                list(cmd),
-                cwd=os.fspath(run_cwd),
-                env=run_env,
-                check=False,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-            )
-        except OSError:  # pragma: no cover - defensive
-            pass
         return AuditResult(
             passed=False,
-            violations=["strace is not installed: syscall isolation audit could not run"],
+            violations=[
+                "strace is not installed: refusing to run the command unaudited"
+            ],
             syscalls_parsed=0,
         )
 
