@@ -23,6 +23,8 @@ from typing import Any
 
 import pytest
 
+from tests._g3_core_palace_mock import CorePalaceMock
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 CORE_VENV_PY = Path(
     os.environ.get("G3_CORE_PYTHON", str(Path.home() / ".g3_venvs" / "core_venv" / "bin" / "python"))
@@ -229,7 +231,9 @@ def test_b1_core_writer_uses_kg_add_and_kg_invalidate_alongside_drawers() -> Non
     from tracks.g3.b1_writer import apply_b1_corpus
 
     corpus, commitments = _mini_corpus_and_commitments()
-    worker = _RecordingWorker("A1")
+    # B.4: real core reply shapes (tests/_g3_core_palace_mock.py) instead of the
+    # JSON candidate list core never emits.
+    worker = CorePalaceMock("A1")
     apply_b1_corpus(worker, arm="A1", corpus=corpus, commitments=commitments)
 
     called_names = [name for name, _ in worker.calls]

@@ -10,6 +10,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from tests._g3_core_palace_mock import CorePalaceMock
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MATERIALS_DIR = REPO_ROOT / "docs" / "preregistration" / "g3_materials_v1_2"
 CORPUS_SEED_1 = MATERIALS_DIR / "g3b_corpus" / "corpus_seed_20261211.json"
@@ -61,7 +63,9 @@ def test_b1_writer_unit_core_and_stock_and_s0() -> None:
     }
 
     # Core arm A1: uses palace_add_drawer + two-step palace_supersede_drawer / palace_retire_drawer
-    w_a1 = _FakeWorker("A1")
+    # B.4: the core arm is exercised against the REAL core reply shapes
+    # (tests/_g3_core_palace_mock.py); _FakeWorker modelled replies core never emits.
+    w_a1 = CorePalaceMock("A1")
     res_a1 = apply_b1_corpus(
         arm="A1",
         worker=w_a1,
