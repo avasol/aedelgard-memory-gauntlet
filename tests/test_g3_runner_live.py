@@ -131,6 +131,16 @@ class _FakeLiveClient:
         }
 
 
+# Commit B.3: a dead arm backend now halts the run with zero paid calls, so this
+# metering test must run A3 on a real, verified arm runtime (the overlaid host
+# core_venv) -- never on an unverified interpreter whose backend init fails.
+_CORE_VENV_PY = Path.home() / ".g3_venvs" / "core_venv" / "bin" / "python"
+_ARM_RUNTIME: dict[str, Any] = (
+    {"core_python": str(_CORE_VENV_PY)} if _CORE_VENV_PY.is_file()
+    else {"require_verified_venv": False}
+)
+
+
 def test_run_g3_live_meters_cost_checkpoints_resumes_and_aborts(tmp_path: Path) -> None:
     client = _FakeLiveClient(cost_per_call=0.02)
     out = run_g3_live(
@@ -143,6 +153,7 @@ def test_run_g3_live_meters_cost_checkpoints_resumes_and_aborts(tmp_path: Path) 
         cost_ceiling_usd=50.0,
         max_probes_per_class=1,
         allow_dirty=True,
+        **_ARM_RUNTIME,
     )
     run_dir = Path(out["run_dir"])
     assert out["live_model_calls"] > 0
@@ -163,6 +174,7 @@ def test_run_g3_live_meters_cost_checkpoints_resumes_and_aborts(tmp_path: Path) 
         max_probes_per_class=1,
         resume_dir=run_dir,
         allow_dirty=True,
+        **_ARM_RUNTIME,
     )
     assert client.turn_calls == first_calls
     assert out_resumed["resumed_items"] > 0
@@ -179,6 +191,7 @@ def test_run_g3_live_meters_cost_checkpoints_resumes_and_aborts(tmp_path: Path) 
         cost_ceiling_usd=1.0,
         max_probes_per_class=1,
         allow_dirty=True,
+        **_ARM_RUNTIME,
     )
     assert out_abort["aborted"] is True
     assert out_abort["status"] == "VOID_ABORTED"
