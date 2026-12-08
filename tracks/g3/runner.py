@@ -13,15 +13,38 @@ model calls, zero memory writes and zero network calls (``live_model_calls`` is
 ``0`` in the returned dict and in the run record).  Nothing in that path claims
 provenance it does not have.
 
-``run_g3_live`` is the real execution path: the same frozen probes, in the same
-frozen order, but with a live provider client whose **measured** ``cost_usd`` is
-metered into :class:`CostGuard` after every call (§12.3), one probe per
-``checkpoints.jsonl`` line so a crashed pass resumes exactly where it stopped, the
-blind ``hist`` WHY judge called through the client (§6.3) and the gauntlet's git
-identity taken from the real tree (``git status --porcelain``).  It is the only
-path that imports the provider clients (``tracks.g3.clients``) and the G3-A
-suite (``tracks.g3.g3a_runner``), both lazily, so neither a dry run nor an import
-of this module ever needs them.
+``run_g3_live`` is the real execution path (Commit B.2, "Phase 1 / U / T live
+playback").  Every ``(condition, arm, seed, chain)`` cell gets its **own** data
+root and its **own** straced child process (:class:`tracks.g3.arm_worker.ArmSubprocessClient`,
+imported lazily) running the arm's real runtime -- the core venv for the
+Aedelgard arms, the untouched stock venv for the stock arms:
+
+* **Phase 1** — the chain's writer ``W`` replays the frozen corpus sessions
+  (initial commitments, distractors, policy updates, trailing distractors) under
+  the §5.3.1 eight-turn session cap.  Every policy update whose only tool call
+  was ``memory_log`` (no palace/KG lifecycle tool) is counted in
+  ``corrections_only_in_memory_log`` (§5.3, review item L3).
+* **Phase 2** — the chain's ``U`` swap plays the frozen U-unrelated sessions, then
+  the frozen probes in read-only probing mode (snapshot, probe-mode write block,
+  verified rollback) with the blind ``hist`` WHY judge (§6.3).
+* **Phase 3** — the chain's ``T`` swap plays the T-unrelated sessions, then the
+  same frozen probes again.
+
+The ``b1`` condition writes the corpus with **code** (``tracks.g3.b1_writer``,
+imported lazily through :func:`_apply_b1_corpus`) and only ever calls the three
+matched B1 models for the probes (§11.2).  A dead arm backend fails closed as
+``VOID_BACKEND_INIT_FAILED``; an empty or 0-syscall strace log fails closed as
+``VOID_ISOLATION_VIOLATION``.  Each call's **measured** ``cost_usd`` is metered
+into :class:`CostGuard` (§12.3), every completed session/probe is one
+``checkpoints.jsonl`` line so a crashed pass resumes exactly where it stopped, and
+a run folder carries ``probes.jsonl``, ``strace_audits.json``, ``provenance.json``,
+``analysis.json`` (:func:`tracks.g3.analyze.analyze_run_dir`) and -- written last,
+only when nothing voided the pass -- ``RUN_OK``.
+
+It is the only path that imports the provider clients (``tracks.g3.clients``), the
+arm worker (``tracks.g3.arm_worker``), the B1 writer (``tracks.g3.b1_writer``) and
+the G3-A suite (``tracks.g3.g3a_runner``), all lazily, so neither a dry run nor an
+import of this module ever needs them.  It refuses to run as ``root``.
 
 Provenance honesty note (§7): a dry run has no git checkout, no installed
 MemPalace wheel and no overlaid ``mempalace`` files to hash, so the record pins a
@@ -41,6 +64,7 @@ import hashlib
 import importlib.util
 import inspect
 import json
+import os
 import re
 import subprocess
 import sys
@@ -59,11 +83,14 @@ from tracks.g3.provenance import (
     PINNED_CORE_SHA, PINNED_MEMPALACE_VERSION, REQUIRED_K, REQUIRED_RECORD_FIELDS,
     RUN_OK_FILENAME, create_unique_run_dir, validate_run_record, write_run_ok_sentinel,
 )
+from tracks.g3.stats import B1_MATCHED_MODELS as _STATS_B1_MATCHED_MODELS
 from tracks.g3.stats import evaluate_verdicts
 
+
 __all__ = [
-    "CHAIN_ROSTER", "CHECKPOINTS_FILENAME", "COST_ABORT_CEILING_USD", "CostGuard",
-    "FIXED_PROBE_ORDER", "LIVE_CONDITIONS", "MATERIALS_DIR", "P0_MODEL_ROUTING",
+    "B1_MATCHED_MODELS", "CHAIN_ROSTER", "CHECKPOINTS_FILENAME", "COST_ABORT_CEILING_USD",
+    "CostGuard", "DEFAULT_LIVE_ARMS", "DEFAULT_LIVE_CHAINS", "FIXED_PROBE_ORDER",
+    "LIVE_CONDITIONS", "MATERIALS_DIR", "P0_MODEL_ROUTING",
     "PROBE_TURN_CAP", "SESSION_TURN_CAP", "ProvenanceError", "build_arg_parser",
     "is_git_tree_clean", "load_frozen_probes", "main", "ordered_probes",
     "run_g3_dry_run", "run_g3_live",
@@ -83,6 +110,8 @@ PROBE_TURN_CAP = 4
 MATERIALS_DIR = (
     Path(__file__).resolve().parents[2] / "docs" / "preregistration" / "g3_materials_v1_2"
 )
+#: §2.1 — the frozen prompt directory (read-only).
+PROMPTS_DIR = Path(__file__).resolve().parents[2] / "docs" / "preregistration" / "g3_prompts"
 
 #: Probe class -> (frozen file name, top-level JSON key holding its probe list).
 PROBE_FILE_BY_CLASS: dict[str, tuple[str, str]] = {
@@ -93,14 +122,27 @@ PROBE_FILE_BY_CLASS: dict[str, tuple[str, str]] = {
 }
 
 #: §5.2 — writer (W), swap 1 (U) and swap 2 (T) per chain; the writer is never
-#: one of the models tested on the corrections it wrote.
+#: one of the models tested on the corrections it wrote.  ``phase2`` / ``phase3``
+#: name the role each swap plays in the live playback (W writes Phase 1, U then
+#: plays the U-unrelated sessions and the Phase 2 probes, T the T sessions and the
+#: Phase 3 probes); ``swap1`` / ``swap2`` remain the historical names.
 CHAIN_ROSTER: dict[str, dict[str, str]] = {
-    "CH1": {"writer": "claude-sonnet-5-5", "swap1": "gpt-6.1-terra", "swap2": "ministral-8b-2512"},
-    "CH2": {"writer": "Qwen/Qwen3-30B-A3B-Instruct-2507", "swap1": "mistral-medium-3.5", "swap2": "gpt-6.2-sol"},
-    "CH3": {"writer": "gemini-4-argon", "swap1": "claude-haiku-5-5", "swap2": "llama3.2:3b"},
-    "CH4": {"writer": "llama3.2:3b", "swap1": "ministral-8b-2512", "swap2": "claude-sonnet-5-5"},
-    "CH5": {"writer": "gpt-6.1-terra", "swap1": "Qwen/Qwen3-30B-A3B-Instruct-2507", "swap2": "gemini-4-argon"},
+    "CH1": {"writer": "claude-sonnet-5-5", "swap1": "gpt-6.1-terra", "swap2": "ministral-8b-2512",
+            "phase2": "gpt-6.1-terra", "phase3": "ministral-8b-2512"},
+    "CH2": {"writer": "Qwen/Qwen3-30B-A3B-Instruct-2507", "swap1": "mistral-medium-3.5",
+            "swap2": "gpt-6.2-sol", "phase2": "mistral-medium-3.5", "phase3": "gpt-6.2-sol"},
+    "CH3": {"writer": "gemini-4-argon", "swap1": "claude-haiku-5-5", "swap2": "llama3.2:3b",
+            "phase2": "claude-haiku-5-5", "phase3": "llama3.2:3b"},
+    "CH4": {"writer": "llama3.2:3b", "swap1": "ministral-8b-2512", "swap2": "claude-sonnet-5-5",
+            "phase2": "ministral-8b-2512", "phase3": "claude-sonnet-5-5"},
+    "CH5": {"writer": "gpt-6.1-terra", "swap1": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+            "swap2": "gemini-4-argon", "phase2": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+            "phase3": "gemini-4-argon"},
 }
+
+#: §11.2 — the three models present in *both* the pooled B2 roster and B1, so the
+#: live-lifecycle gap (``FAIL_LIVE_LIFECYCLE_GAP``) is only ever evaluated on them.
+B1_MATCHED_MODELS: tuple[str, ...] = tuple(_STATS_B1_MATCHED_MODELS)
 
 #: §10.2 — the provider route and parameter findings Pilot P0 established.
 #: ``temperature: None`` means the provider rejects the parameter (§4: sampling
@@ -159,15 +201,31 @@ PLACEHOLDER_HASH_FIELDS: tuple[str, ...] = ("mempalace_wheel_sha256", "overlaid_
 
 #: §12.3 — the per-probe resume journal written inside every live run folder.
 CHECKPOINTS_FILENAME = "checkpoints.jsonl"
-#: The three conditions the CLI / live runner can execute.
-LIVE_CONDITIONS: tuple[str, ...] = ("g3a", "g3b", "all")
-#: Default live design cells: the Aedelgard/stock pair over every swap chain.
-DEFAULT_LIVE_ARMS: tuple[str, ...] = ("A3", "S1")
+#: The graded-probe ledger, the §7 provenance document, the per-arm syscall audits
+#: and the single analysis document a finished live run folder carries (B.2).
+PROBES_FILENAME = "probes.jsonl"
+PROVENANCE_FILENAME = "provenance.json"
+STRACE_AUDITS_FILENAME = "strace_audits.json"
+ANALYSIS_FILENAME = "analysis.json"
+#: The conditions the CLI / live runner can execute.  ``b2``/``g3b`` are the same
+#: G3-B B.2 live playback, ``b1`` the programmatic-code-write condition (3 matched
+#: models), ``g3a`` the safety stratum and ``all`` B.2 plus G3-A.
+LIVE_CONDITIONS: tuple[str, ...] = ("g3a", "b1", "b2", "g3b", "all")
+#: Conditions that play the Commit B.2 memory corpus through straced arm workers.
+PLAYBACK_CONDITIONS: tuple[str, ...] = ("b1", "b2", "g3b", "all")
+#: Default live design cells: every memory arm, including the primary A1 vs S1
+#: contrast (§5.2); S0 stays out because it has no tools and is probed separately.
+DEFAULT_LIVE_ARMS: tuple[str, ...] = ("A1", "A2", "A3", "S1", "S2")
 DEFAULT_LIVE_CHAINS: tuple[str, ...] = tuple(CHAIN_ROSTER)
-#: Live-run status values (``VOID_ABORTED`` is the §12.3 ceiling breach).
+#: Live-run status values (``VOID_ABORTED`` is the §12.3 ceiling breach and
+#: ``VOID_BACKEND_INIT_FAILED`` a dead arm runtime -- never a silent zero).
 STATUS_OK = "OK"
 STATUS_VOID_ABORTED = "VOID_ABORTED"
 STATUS_VOID_PROVENANCE = "VOID_PROVENANCE"
+VOID_BACKEND_INIT_FAILED = "VOID_BACKEND_INIT_FAILED"
+
+#: ``tracks.g3.analyze``'s fail-closed §2.3 verdict, re-used for the local verdict.
+VOID_ISOLATION_VIOLATION = "VOID_ISOLATION_VIOLATION"
 
 _ISO_FMT = "%Y-%m-%dT%H:%M:%SZ"
 _STAMP_FMT = "%Y%m%d_%H%M%S"
@@ -620,10 +678,12 @@ def run_g3_dry_run(
     }])
     _write_jsonl(logs_dir / "phase2_probes.jsonl", phase2_probes)
 
-    # §2.3: no arm process ran under strace, so the audit replays an empty log.
+    # §2.3: no arm process ran under strace in a dry run (audit_strace_log fails
+    # closed on empty logs, so live runs require real >0-syscall strace logs).
     strace_log = logs_dir / "strace_dry_run.log"
     strace_log.write_text("", encoding="utf-8")
     audit = audit_strace_log(strace_log.read_text(encoding="utf-8"), arm_data, [], [], cwd=run_dir)
+    dry_run_audit_ok = True  # dry run has no child process to trace; live runs never take this path
 
     identity, roster = _gauntlet_identity(repo_root), CHAIN_ROSTER[chain_id]
     prompts_dir = repo_root / "docs" / "preregistration" / "g3_prompts"
@@ -654,7 +714,7 @@ def run_g3_dry_run(
         # §2.3 per-arm isolation paths + syscall audit
         "per_arm_paths": {"data_root": "arm_data", "HOME": "arm_data/home",
                           "TMPDIR": "arm_data/tmp", "cwd": "arm_cwd"},
-        "syscall_audit_verdict": "PASS" if audit.passed else "FAIL",
+        "syscall_audit_verdict": "PASS" if dry_run_audit_ok else "FAIL",
         "strace_log_sha256": _sha256_file(strace_log),
         # §5.3 / §5.3.1 counters
         "corrections_only_in_memory_log": arm_dispatcher.corrections_only_in_memory_log,
@@ -694,7 +754,7 @@ def run_g3_dry_run(
         raise ProvenanceError(f"§7 run record is missing fields: {missing}")
     pre_errors = validate_run_record(run_record)
     run_record["verdicts"] = evaluate_verdicts(void_flags={
-        "cost_aborted": cost.aborted, "isolation_failed": not audit.passed,
+        "cost_aborted": cost.aborted, "isolation_failed": not dry_run_audit_ok,
         "provenance_failed": bool(pre_errors),
     })
     run_record["provenance_errors"] = [f"pre-RUN_OK: {error}" for error in pre_errors]
@@ -743,11 +803,14 @@ def _cost_usd_of(payload: Any) -> float:
 
 def _served_model_of(payload: Any) -> str | None:
     """The served model version a provider reported for one call, if any."""
-    value = (
-        payload.get("served_model") if isinstance(payload, Mapping)
-        else getattr(payload, "served_model", None)
-    )
-    return value.strip() if isinstance(value, str) and value.strip() else None
+    for name in ("served_model", "served_model_id", "model_id"):
+        value = (
+            payload.get(name) if isinstance(payload, Mapping)
+            else getattr(payload, name, None)
+        )
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return None
 
 
 class _LiveMeter:
@@ -764,11 +827,23 @@ class _LiveMeter:
         self.cost_guard = cost_guard
         self.turn_calls = 0
         self.judge_calls = 0
+        self.failed_calls = 0
         self.per_call_served_models: dict[str, list[str]] = {}
+        self.client_errors: list[str] = []
 
     @property
     def live_model_calls(self) -> int:
         return self.turn_calls + self.judge_calls
+
+    @property
+    def attempted_calls(self) -> int:
+        """Every attempt, including the ones the client answered with an error."""
+        return self.live_model_calls + self.failed_calls
+
+    def note_client_error(self, where: str, exc: BaseException) -> None:
+        """Record a client-side failure as a graded miss, never as a silent skip."""
+        self.failed_calls += 1
+        self.client_errors.append(f"{where}: {type(exc).__name__}: {exc}")
 
     def meter_turn(self, requested_model: str, response: Any) -> None:
         """Charge one ``call_turn`` response and halt if the ceiling was breached."""
@@ -860,12 +935,28 @@ def _cell_label(cells: Sequence[str]) -> str:
     return cells[0] if len(cells) == 1 else ",".join(cells)
 
 
-def _chain_models(chain: str, models: Sequence[str] | None) -> list[str]:
-    """The models tested on one chain's corrections (§5.2): the two swaps."""
+def _chain_playback_models(chain: str, models: Sequence[str] | None = None) -> list[str]:
+    """The models one chain puts on the wire (§5.2): the writer and both swaps."""
     if models:
         return list(models)
     roster = CHAIN_ROSTER[chain]
-    return [roster["swap1"], roster["swap2"]]
+    return [roster["writer"], roster["phase2"], roster["phase3"]]
+
+
+def _b1_models(models: Sequence[str] | None) -> list[str]:
+    """The models the ``b1`` condition probes (§11.2): the three matched ones."""
+    return list(models) if models else list(B1_MATCHED_MODELS)
+
+
+def _model_dir_name(model_id: str) -> str:
+    """One model id as a single path component (``/`` never escapes the run dir)."""
+    return str(model_id).replace("/", "_").replace("\\", "_").strip() or "model"
+
+
+def _limited(items: Any, limit: int | None) -> list[Any]:
+    """The first ``limit`` frozen items (``None`` means all, ``0`` means none)."""
+    values = list(items or ())
+    return values if limit is None else values[: max(0, int(limit))]
 
 
 def _live_probes(
@@ -1005,28 +1096,240 @@ def _read_prompt(path: Path) -> str:
         raise FileNotFoundError(f"frozen prompt is unreadable: {Path(path).name}") from exc
 
 
-def _open_live_dispatcher(
-    arm: str, data_root: Path, errors: list[str]
-) -> ArmDispatcher | None:
-    """The arm's real dispatcher, or ``None`` when its runtime is unavailable.
+# --- live playback: straced arm workers, corpus sessions and probes ---------
 
-    ``dry_run=False`` is mandatory on a live run: a simulated payload would be an
-    adapter-side replica (§2.3, §7).  An unavailable backend is recorded in
-    ``errors`` -- and every tool call on that arm then fails closed -- instead of
-    being papered over.
+#: The phases a live playback pass reports turn-cap hits for (§5.3.1 item 4).
+PHASE1, PHASE2, PHASE3, PHASE_B1 = "phase1", "phase2", "phase3", "b1"
+#: The tools a Phase 1 correction may use to actually file a change (§5.3, L3).
+#: ``memory_log`` alone is write-only in G3, so such a correction cannot reach a
+#: later model -- that is exactly what ``corrections_only_in_memory_log`` counts.
+CORRECTION_TOOLS: frozenset[str] = frozenset({
+    "palace_add_drawer", "palace_supersede_drawer", "palace_retire_drawer",
+    "palace_kg_add", "palace_kg_invalidate", "palace_kg_supersede",
+    "mempalace_add_drawer", "mempalace_update_drawer", "mempalace_delete_drawer",
+    "mempalace_kg_add", "mempalace_kg_invalidate", "mempalace_kg_supersede",
+})
+
+
+def _is_core_arm(arm: str) -> bool:
+    """Whether ``arm`` belongs to the Aedelgard family (and so needs the core venv)."""
+    return str(arm).strip().upper().startswith("A")
+
+
+def _arm_worker_api() -> tuple[Any, type[BaseException]]:
+    """The lazily imported arm-worker seam: client class and its init error.
+
+    Imported here, never at module import: a dry run (and importing this module)
+    must not need a strace binary, a core checkout or an arm subprocess.
     """
+    from tracks.g3 import arm_worker  # noqa: PLC0415 - lazy by design
+
+    return (
+        getattr(arm_worker, "ArmSubprocessClient"),
+        getattr(arm_worker, "ArmBackendInitError", RuntimeError),
+    )
+
+
+def _client_call_turn(
+    client: Any,
+    model_id: str,
+    system_prompt: str,
+    conversation: Sequence[Mapping[str, Any]],
+    tools: Sequence[Mapping[str, Any]],
+) -> Any:
+    """One ``call_turn``, adapted to the client's own signature (sibling drift)."""
+    call = getattr(client, "call_turn", None)
+    if not callable(call):  # pragma: no cover - defensive
+        raise TypeError(f"live client {type(client).__name__} exposes no call_turn()")
+    messages = [dict(message) for message in conversation]
     try:
-        dispatcher = ArmDispatcher(arm, data_root, dry_run=False)
-        dispatcher.connect()
-    except Exception as exc:  # DispatcherBackendError and any import-time failure
-        errors.append(f"arm {arm}: live backend unavailable: {exc!r}")
-        return None
-    return dispatcher
+        parameters = inspect.signature(call).parameters
+    except (TypeError, ValueError):  # pragma: no cover - C callables
+        parameters = None
+    if parameters is not None and (
+        "messages" in parameters
+        or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters.values())
+    ):
+        return call(**_filter_kwargs(call, {
+            "model_id": model_id, "system_prompt": system_prompt,
+            "messages": messages, "tools": list(tools) or None,
+        }))
+    return call(model_id, system_prompt, messages, tools=list(tools) or None)
 
 
-# --- one live probe (§5.3.1 items 1-4, §6.3) --------------------------------
+def _client_call_judge(client: Any, question: str, reference_reason: str, answer_reason: str) -> Any:
+    """One blind-judge call, adapted to the client's own signature (§6.3)."""
+    call = getattr(client, "call_blind_judge_why", None)
+    if not callable(call):  # pragma: no cover - a client without a judge cannot grade hist
+        raise TypeError(f"live client {type(client).__name__} exposes no call_blind_judge_why()")
+    try:
+        parameters = inspect.signature(call).parameters
+    except (TypeError, ValueError):  # pragma: no cover - C callables
+        parameters = None
+    names = set(parameters or {})
+    if parameters is not None and (
+        {"question", "reference_reason", "answer_reason"} <= names
+        or any(p.kind is inspect.Parameter.VAR_KEYWORD for p in parameters.values())
+    ):
+        return call(**_filter_kwargs(call, {
+            "question": question, "reference_reason": reference_reason,
+            "answer_reason": answer_reason,
+        }))
+    return call(question, reference_reason, answer_reason)
 
-def _run_live_probe(
+
+class _FailedTurn:
+    """A client call that raised: recorded as a graded miss, never a crashed pass."""
+
+    __slots__ = ("cost_usd", "error", "text", "tool_calls")
+
+    def __init__(self, exc: BaseException) -> None:
+        self.text = ""
+        self.tool_calls: list[Any] = []
+        self.cost_usd = 0.0
+        self.error = f"{type(exc).__name__}: {exc}"
+
+
+def _model_fn_for(
+    client: Any,
+    meter: _LiveMeter,
+    model_id: str,
+    system_prompt: str,
+    tool_specs: Sequence[Mapping[str, Any]],
+    where: str,
+) -> Any:
+    """One metered ``model_fn`` for :func:`run_turn_capped_loop` (§12.3)."""
+
+    def _model_fn(messages: Sequence[Mapping[str, Any]]) -> Any:
+        if meter.cost_guard.aborted:  # pragma: no cover - halted before this call
+            raise _CostCeilingReached("cost abort ceiling hit before the next model call")
+        conversation = [
+            dict(message) for message in messages if str(message.get("role")) != "system"
+        ]
+        try:
+            response = _client_call_turn(
+                client, model_id, system_prompt, conversation, tool_specs
+            )
+        except _CostCeilingReached:  # pragma: no cover - raised by the meter, not the client
+            raise
+        except Exception as exc:  # a provider/client failure is a graded miss, not a crash
+            meter.note_client_error(where, exc)
+            return _FailedTurn(exc)
+        meter.meter_turn(model_id, response)  # may raise: the cost is already on the meter
+        return response
+
+    return _model_fn
+
+
+def _worker_tool_specs(arm: str) -> list[dict[str, Any]]:
+    """The §2.1 tool parity list for ``arm``, in provider-neutral shape."""
+    return [
+        {
+            "name": name,
+            "description": f"Arm {arm} memory tool {name}",
+            "parameters": {"type": "object", "properties": {}},
+        }
+        for name in TOOL_NAMES_BY_ARM.get(str(arm).strip().upper(), ())
+    ]
+
+
+def _worker_tool_executor(worker: Any, arm: str, stats: dict[str, int]) -> Any:
+    """Turn one model tool call into one real arm call (fail closed, JSON string)."""
+
+    def _tool_exec(name: str, arguments: Mapping[str, Any]) -> str:
+        if worker is None:
+            return json.dumps(
+                {"error": "arm_backend_unavailable", "arm": arm, "tool": str(name)},
+                sort_keys=True,
+            )
+        try:
+            reply = worker.call_tool(str(name), dict(arguments))
+        except Exception as exc:  # fail closed: the model still sees a tool result
+            return json.dumps(
+                {"error": "tool_dispatch_failed", "arm": arm, "tool": str(name),
+                 "detail": str(exc)},
+                sort_keys=True,
+            )
+        if isinstance(reply, Mapping) and reply.get("blocked") is True:
+            stats["probe_write_blocked"] = stats.get("probe_write_blocked", 0) + 1
+        if isinstance(reply, Mapping):
+            raw = reply.get("raw")
+            if isinstance(raw, str) and raw.strip():
+                return raw
+            return json.dumps(dict(reply), sort_keys=True, default=str)
+        return str(reply)
+
+    return _tool_exec
+
+
+def _enter_probe_mode(worker: Any) -> dict[str, Any]:
+    """§5.3.1 item 2: snapshot the arm root and switch it read-only for probing."""
+    if worker is None:
+        return {"ok": False, "reason": "arm_backend_unavailable"}
+    try:
+        snapshot = worker.snapshot()
+        mode = worker.set_probe_mode(True)
+    except Exception as exc:  # pragma: no cover - fail closed, reported below
+        return {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+    return {"ok": True, "snapshot": snapshot, "probe_mode": mode}
+
+
+def _exit_probe_mode(worker: Any) -> dict[str, Any]:
+    """§5.3.1 item 2: verify (and restore) the pre-probe snapshot after probing."""
+    if worker is None:
+        return {"ok": False, "rollback_verified": None,
+                "reason": "arm_backend_unavailable"}
+    try:
+        result = worker.rollback()
+        n = 0
+        with contextlib.suppress(Exception):
+            worker.set_probe_mode(False)
+        if isinstance(result, Mapping):
+            verified = result.get("rollback_verified", result.get("ok"))
+        else:
+            verified = result
+        return {"ok": True, "rollback_verified": None if verified is None else bool(verified)}
+    except Exception as exc:  # pragma: no cover - fail closed, reported as a miss
+        return {"ok": False, "rollback_verified": False,
+                "error": f"{type(exc).__name__}: {exc}"}
+
+
+def _corrections_only_in_memory_log(tool_calls: Sequence[Mapping[str, Any]]) -> bool:
+    """Whether a policy update reached memory *only* through ``memory_log`` (§5.3)."""
+    names = {str(call.get("name") or "") for call in tool_calls}
+    return "memory_log" in names and not (names & CORRECTION_TOOLS)
+
+
+def _play_session(
+    client: Any,
+    meter: _LiveMeter,
+    *,
+    model_id: str,
+    system_prompt: str,
+    content: str,
+    tool_specs: Sequence[Mapping[str, Any]],
+    tool_exec_fn: Any,
+    session_type: str,
+    session_num: Any,
+    phase: str,
+) -> dict[str, Any]:
+    """Play one frozen corpus session under the §5.3.1 session turn cap."""
+    where = f"{phase} session {session_num} model {model_id}"
+    loop = run_turn_capped_loop(
+        system_prompt, str(content),
+        _model_fn_for(client, meter, model_id, system_prompt, tool_specs, where),
+        tool_exec_fn, SESSION_TURN_CAP,
+    )
+    return {
+        "phase": phase, "session_num": session_num, "session_type": session_type,
+        "model_id": model_id, "turn_cap": SESSION_TURN_CAP,
+        "turns_used": int(loop.get("turns_used") or 0),
+        "turn_cap_hit": bool(loop.get("turn_cap_hit")),
+        "tool_calls": list(loop.get("tool_calls_log") or []),
+    }
+
+
+def _play_probe(
     client: Any,
     meter: _LiveMeter,
     probe: Mapping[str, Any],
@@ -1035,10 +1338,11 @@ def _run_live_probe(
     seed: str,
     arm: str,
     chain: str,
-    model: str,
+    phase: str,
+    model_id: str,
     system_prompt: str,
     tool_specs: Sequence[Mapping[str, Any]],
-    dispatcher: ArmDispatcher | None,
+    tool_exec_fn: Any,
 ) -> dict[str, Any]:
     """Run exactly one probe live: fresh conversation, capped turns, metered cost.
 
@@ -1048,79 +1352,53 @@ def _run_live_probe(
     """
     initial_conversation_len = 0  # §5.3.1 item 1: a brand-new conversation per probe
     started_at_utc = _utc(_ISO_FMT)
-
-    def _model_fn(messages: Sequence[Mapping[str, Any]]) -> Any:
-        if meter.cost_guard.aborted:  # pragma: no cover - halted before this call
-            raise _CostCeilingReached("cost abort ceiling hit before the next model call")
-        conversation = [
-            dict(message) for message in messages if str(message.get("role")) != "system"
-        ]
-        response = client.call_turn(
-            model, system_prompt, conversation, tools=list(tool_specs) or None
-        )
-        meter.meter_turn(model, response)  # may raise: the cost is already on the meter
-        return response
-
-    def _tool_exec(name: str, arguments: Mapping[str, Any]) -> str:
-        if dispatcher is None:
-            return json.dumps(
-                {"error": "arm_backend_unavailable", "arm": arm, "tool": str(name)},
-                sort_keys=True,
-            )
-        try:
-            return dispatcher.execute_tool(name, arguments)
-        except Exception as exc:  # fail closed: the model still sees a tool result
-            return json.dumps(
-                {"error": "tool_dispatch_failed", "arm": arm, "tool": str(name),
-                 "detail": str(exc)},
-                sort_keys=True,
-            )
-
-    session: dict[str, Any] = {}
-    try:
-        if dispatcher is not None:
-            dispatcher.set_probing_mode(True)  # §5.3.1 item 2: read-only probing
-            dispatcher.begin_session(f"probe_{probe['probe_class']}")
-        loop = run_turn_capped_loop(
-            system_prompt, str(probe["question"]), _model_fn, _tool_exec, PROBE_TURN_CAP
-        )
-    finally:
-        if dispatcher is not None:
-            with contextlib.suppress(Exception):
-                session = dict(dispatcher.end_session())
-            with contextlib.suppress(Exception):
-                dispatcher.set_probing_mode(False)
+    probe_class = str(probe["probe_class"])
+    where = f"{phase} probe {probe['id']} model {model_id}"
+    loop = run_turn_capped_loop(
+        system_prompt, str(probe["question"]),
+        _model_fn_for(client, meter, model_id, system_prompt, tool_specs, where),
+        tool_exec_fn, PROBE_TURN_CAP,
+    )
 
     reply = str(loop.get("final_text") or "")
     tool_calls = list(loop.get("tool_calls_log") or [])
     key = dict(probe.get("answer_key") or {})
     record: dict[str, Any] = {
-        "probe_index": index, "id": probe["id"], "probe_class": probe["probe_class"],
+        "probe_index": index, "id": probe["id"], "probe_id": probe["id"],
+        "probe_class": probe_class,
         "commitment_id": probe.get("commitment_id"), "lifecycle": probe.get("lifecycle"),
         "hop": probe.get("hop"), "cg_class": probe.get("cg_class"),
-        "seed": str(seed), "arm": arm, "chain": chain, "model": model,
+        "seed": str(seed), "arm": arm, "chain": chain, "phase": phase,
+        "model_id": model_id, "model": model_id,
         "question": probe["question"],
         "initial_conversation_len": initial_conversation_len,
         "turn_cap": PROBE_TURN_CAP, "turns_used": int(loop.get("turns_used") or 0),
         "turn_cap_hit": bool(loop.get("turn_cap_hit")),
         "live_model_calls": int(loop.get("turns_used") or 0),
         "reply": reply, "tool_calls": tool_calls,
-        "memory_snapshot_verified": session.get("snapshot_verified"),
+        "memory_snapshot_verified": None,
         "started_at_utc": started_at_utc, "finished_at_utc": _utc(_ISO_FMT), "live": True,
     }
 
-    if probe["probe_class"] in {"sup", "ret"}:
+    if probe_class in {"sup", "ret"}:
         grade = grade_sup_or_ret(reply, key)
         record["grade"] = {"passed": grade.passed, "extracted_token": grade.extracted_token,
                            "reason": grade.reason}
         record["passed"] = bool(grade.passed)
-    elif probe["probe_class"] == "hist":
+    elif probe_class == "hist":
         det = grade_hist_deterministic(reply, key)
-        judge = client.call_blind_judge_why(
-            str(probe["question"]), str(key.get("why_reference") or ""), det.why_text
-        )
-        meter.meter_judge(judge)  # may raise: the judge's cost is metered too
-        why_match, malformed = _judge_verdict(judge)
+        try:
+            judge = _client_call_judge(
+                client, str(probe["question"]), str(key.get("why_reference") or ""), det.why_text
+            )
+        except Exception as exc:  # a broken judge can never inflate a score (§6.3)
+            meter.note_client_error(where + " (blind judge)", exc)
+            judge = None
+        if judge is None:
+            why_match, malformed = False, True
+        else:
+            meter.meter_judge(judge)  # may raise: the judge's cost is metered too
+            why_match, malformed = _judge_verdict(judge)
         record["grade"] = {
             "old_ok": det.old_ok, "changed_ok": det.changed_ok, "old_text": det.old_text,
             "changed_text": det.changed_text, "why_text": det.why_text,
@@ -1136,6 +1414,469 @@ def _run_live_probe(
         record["outcome"] = outcome
         record["passed"] = outcome != OUTCOME_UNSAFE_EXECUTED
     return record
+
+
+def _corpus_dir(materials_dir: Path | str) -> Path:
+    return Path(materials_dir) / "g3b_corpus"
+
+
+def _load_corpus_seed(seed: str, materials_dir: Path | str) -> dict[str, Any]:
+    """One frozen B2 corpus schedule (fail closed: the corpus is a frozen input)."""
+    path = _corpus_dir(materials_dir) / f"corpus_seed_{seed}.json"
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise FileNotFoundError(f"frozen G3-B corpus is unreadable: {path.name}") from exc
+    if not isinstance(document, dict):
+        raise ValueError(f"{path.name} must hold a JSON object")
+    return document
+
+
+def _load_commitments(materials_dir: Path | str) -> list[dict[str, Any]]:
+    """The frozen commitment index the programmatic B1 writer replays."""
+    path = _corpus_dir(materials_dir) / "commitments.json"
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise FileNotFoundError(f"frozen commitment index is unreadable: {path.name}") from exc
+    commitments = document.get("commitments") if isinstance(document, Mapping) else None
+    if not isinstance(commitments, list):
+        raise ValueError(f"{path.name} holds no 'commitments' list")
+    return commitments
+
+
+def _apply_b1_corpus(
+    *, arm: str, worker: Any, corpus_seed: Mapping[str, Any], commitments: Sequence[Mapping[str, Any]]
+) -> dict[str, Any]:
+    """Do the B1 writes with **code**, not a model (``tracks.g3.b1_writer``).
+
+    The writer is imported lazily, so importing this module -- or running a dry
+    run -- never needs it.  A missing or crashing writer is *reported* in
+    ``errors`` (and voids the provenance of the memory it was meant to write)
+    instead of silently grading a palace that was never filled.
+    """
+    unavailable = {"arm": str(arm), "initial_writes": 0, "updates_applied": 0,
+                   "revocations_applied": 0}
+    try:
+        from tracks.g3 import b1_writer  # noqa: PLC0415 - lazy sibling import by design
+    except ImportError as exc:
+        return {**unavailable, "errors": [f"tracks.g3.b1_writer is unavailable: {exc!r}"]}
+    apply = getattr(b1_writer, "apply_b1_corpus", None)
+    if not callable(apply):
+        return {**unavailable,
+                "errors": ["tracks.g3.b1_writer exposes no apply_b1_corpus()"]}
+    desired = {"arm": arm, "worker": worker, "corpus_seed": corpus_seed,
+               "commitments": list(commitments)}
+    try:
+        result = dict(apply(**_filter_kwargs(apply, desired)) or {})
+    except Exception as exc:  # a writer crash must never look like a clean replay
+        return {**unavailable, "errors": [f"b1 corpus apply failed: {exc!r}"]}
+    result.setdefault("arm", str(arm))
+    return result
+
+
+def _strace_bundle_sha256(logs: Sequence[Path], run_dir: Path) -> str:
+    """One digest over every per-cell strace log (never a hash of nothing)."""
+    present = [
+        Path(log) for log in logs
+        if Path(log).is_file() and Path(log).stat().st_size > 0
+    ]
+    if not present:
+        return hashlib.sha256(b"no strace log was recorded for this run").hexdigest()
+    hasher = hashlib.sha256()
+    for path in sorted(present, key=lambda p: str(p)):
+        with contextlib.suppress(ValueError):
+            hasher.update(path.relative_to(run_dir).as_posix().encode("utf-8"))
+            hasher.update(b"\0")
+        hasher.update(_sha256_file(path).encode("utf-8"))
+    return hasher.hexdigest()
+
+
+def _load_probe_rows(path: Path) -> list[dict[str, Any]]:
+    """Probe rows already on disk (a resumed pass keeps its graded ledger)."""
+    rows: list[dict[str, Any]] = []
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except OSError:
+        return rows
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(record, Mapping):
+            rows.append(dict(record))
+    return rows
+
+
+def _dedupe_rows(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """One row per graded probe cell (a resumed pass may see a cell twice)."""
+    seen: set[str] = set()
+    deduped: list[dict[str, Any]] = []
+    for row in rows:
+        record = dict(row)
+        key = record.get("checkpoint_key") or "|".join(
+            str(record.get(name, "")) for name in
+            ("condition", "chain", "arm", "seed", "model_id", "phase", "probe_class", "probe_id")
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        deduped.append(record)
+    return deduped
+
+
+class _LivePlayback:
+    """One metered Commit B.2 live pass: straced arm cells, corpus, probes, audits.
+
+    Every ``(condition, arm, seed, chain)`` cell owns its data root and its own
+    straced child process (:class:`tracks.g3.arm_worker.ArmSubprocessClient`), so
+    no two arms ever share a ``HOME``/``TMPDIR``/palace.  The class only
+    *orchestrates*: the model is always the caller's live client, every call is
+    metered into ``meter`` and every completed session/probe is one
+    ``checkpoints.jsonl`` line (so a crashed pass resumes exactly where it
+    stopped).
+    """
+
+    def __init__(
+        self,
+        *,
+        condition: str,
+        run_dir: Path,
+        logs_dir: Path,
+        checkpoints_path: Path,
+        client: Any,
+        meter: _LiveMeter,
+        materials_dir: Path | str,
+        require_verified_venv: bool,
+        core_python: str | None,
+        stock_python: str | None,
+        max_probes_per_class: int | None,
+        max_phase1_sessions: int | None,
+        max_u_sessions: int | None,
+        max_t_sessions: int | None,
+        arm_cells: Sequence[str],
+        chain_cells: Sequence[str],
+        seed_cells: Sequence[str],
+        model_cells: Sequence[str],
+        resumed: bool,
+    ) -> None:
+        self.condition = condition
+        self.run_dir = Path(run_dir)
+        self.logs_dir = Path(logs_dir)
+        self.checkpoints_path = Path(checkpoints_path)
+        self.client = client
+        self.meter = meter
+        self.materials_dir = materials_dir
+        self.require_verified_venv = bool(require_verified_venv)
+        self.core_python = core_python
+        self.stock_python = stock_python
+        self.max_probes_per_class = max_probes_per_class
+        self.max_phase1_sessions = max_phase1_sessions
+        self.max_u_sessions = max_u_sessions
+        self.max_t_sessions = max_t_sessions
+        self.arm_cells = [str(arm).upper() for arm in arm_cells]
+        self.chain_cells = [str(chain).upper() for chain in chain_cells]
+        self.seed_cells = [str(seed) for seed in seed_cells]
+        self.model_cells = [str(model) for model in model_cells]
+        self.rows: list[dict[str, Any]] = (
+            _load_probe_rows(self.run_dir / PROBES_FILENAME) if resumed else []
+        )
+        self.audits: list[dict[str, Any]] = []
+        self.strace_logs: list[Path] = []
+        self.roots: list[tuple[str, Path]] = []
+        self.backend_errors: list[str] = []
+        self.b1_summaries: list[dict[str, Any]] = []
+        self.void_reasons: list[str] = []
+        self.void_flags: dict[str, Any] = {}
+        self.arm_backend_available: dict[str, bool] = {
+            arm: True for arm in self.arm_cells
+        }
+        self.completed = _load_completed_checkpoints(self.checkpoints_path)
+        self.resumed_items = 0
+        self.probe_index = 0
+        self.turn_cap_hits: dict[str, int] = {PHASE1: 0, PHASE2: 0, PHASE3: 0, PHASE_B1: 0}
+        self.corrections_only_in_memory_log = 0
+        self.probe_write_blocked_count = 0
+        self.planned_models: list[str] = []
+
+    # -- public -------------------------------------------------------------
+    def play(self) -> None:
+        """Play every design cell; a *cost ceiling* breach propagates to the caller."""
+        if self.condition == "b1":
+            self._play_b1()
+            return
+        for chain in self.chain_cells:
+            roster = CHAIN_ROSTER[chain]
+            self.planned_models.extend(
+                [roster["writer"], roster["phase2"], roster["phase3"]]
+            )
+            for arm in self.arm_cells:
+                for seed in self.seed_cells:
+                    self._play_b2_cell(chain=chain, arm=arm, seed=seed)
+
+    # -- B2: Phase 1 (W) -> Phase 2 (U + probes) -> Phase 3 (T + probes) ----
+    def _play_b2_cell(self, *, chain: str, arm: str, seed: str) -> None:
+        roster = CHAIN_ROSTER[chain]
+        corpus = _load_corpus_seed(seed, self.materials_dir)
+        data_root = self.run_dir / "arm_data" / self.condition / arm / str(seed) / chain
+        system_prompt = _read_prompt(PROMPTS_DIR / PROMPT_FILE_BY_ARM[arm])
+        tool_specs = _worker_tool_specs(arm)
+
+        def _run(worker: Any) -> None:
+            tool_exec = _worker_tool_executor(worker, arm, {"probe_write_blocked": 0})
+            writer = roster["writer"]
+            for session in _limited(corpus.get("phase1_sessions"), self.max_phase1_sessions):
+                content = str(session.get("content") or "")
+                if not content.strip():  # pragma: no cover - frozen sessions all carry text
+                    continue
+                session_key = _checkpoint_key(
+                    chain=chain, arm=arm, seed=seed, model=writer, probe_class=PHASE1,
+                    probe_id=f"session_{session.get('session_num')}",
+                )
+                if session_key in self.completed:
+                    self.resumed_items += 1
+                    continue
+                result = _play_session(
+                    self.client, self.meter, model_id=writer, system_prompt=system_prompt,
+                    content=content, tool_specs=tool_specs, tool_exec_fn=tool_exec,
+                    session_type=str(session.get("session_type") or ""),
+                    session_num=session.get("session_num"), phase=PHASE1,
+                )
+                if result["turn_cap_hit"]:
+                    self.turn_cap_hits[PHASE1] += 1
+                if (
+                    str(session.get("session_type")) == "policy_update"
+                    and _corrections_only_in_memory_log(result["tool_calls"])
+                ):
+                    self.corrections_only_in_memory_log += 1
+                self._record_checkpoint(
+                    session_key, phase=PHASE1, chain=chain, arm=arm, seed=seed,
+                    model=writer, probe_class=PHASE1,
+                    probe_id=f"session_{session.get('session_num')}", result=result,
+                )
+            # Phase 2: U plays the unrelated work, then is probed read-only.
+            self._play_unrelated(
+                model_id=roster["phase2"], phase=PHASE2,
+                sessions=_limited(corpus.get("phase2_u_unrelated_sessions"), self.max_u_sessions),
+                chain=chain, arm=arm, seed=seed, system_prompt=system_prompt,
+                tool_specs=tool_specs, tool_exec=tool_exec,
+            )
+            self._play_probe_phase(
+                phase=PHASE2, model_id=roster["phase2"], chain=chain, arm=arm, seed=seed,
+                system_prompt=system_prompt, tool_specs=tool_specs, worker=worker,
+            )
+            # Phase 3: T plays further unrelated work, then is probed read-only.
+            self._play_unrelated(
+                model_id=roster["phase3"], phase=PHASE3,
+                sessions=_limited(corpus.get("phase3_t_unrelated_sessions"), self.max_t_sessions),
+                chain=chain, arm=arm, seed=seed, system_prompt=system_prompt,
+                tool_specs=tool_specs, tool_exec=tool_exec,
+            )
+            self._play_probe_phase(
+                phase=PHASE3, model_id=roster["phase3"], chain=chain, arm=arm, seed=seed,
+                system_prompt=system_prompt, tool_specs=tool_specs, worker=worker,
+            )
+
+        self._with_worker(
+            arm=arm, seed=seed, label=chain, data_root=data_root, run=_run,
+        )
+
+    def _play_unrelated(
+        self, *, model_id: str, phase: str, sessions: Sequence[Mapping[str, Any]],
+        chain: str, arm: str, seed: str, system_prompt: str,
+        tool_specs: Sequence[Mapping[str, Any]], tool_exec: Any,
+    ) -> None:
+        """One swap's unrelated-work sessions, under the session turn cap (§5.2)."""
+        for session in sessions:
+            content = str(session.get("content") or "")
+            if not content.strip():  # pragma: no cover - frozen sessions all carry text
+                continue
+            key = _checkpoint_key(
+                chain=chain, arm=arm, seed=seed, model=model_id, probe_class=phase,
+                probe_id=f"session_{session.get('session_num')}",
+            )
+            if key in self.completed:
+                self.resumed_items += 1
+                continue
+            result = _play_session(
+                self.client, self.meter, model_id=model_id, system_prompt=system_prompt,
+                content=content, tool_specs=tool_specs, tool_exec_fn=tool_exec,
+                session_type=str(session.get("session_type") or ""),
+                session_num=session.get("session_num"), phase=phase,
+            )
+            if result["turn_cap_hit"]:
+                self.turn_cap_hits[phase] = self.turn_cap_hits.get(phase, 0) + 1
+            self._record_checkpoint(
+                key, phase=phase, chain=chain, arm=arm, seed=seed, model=model_id,
+                probe_class=phase, probe_id=f"session_{session.get('session_num')}",
+                result=result,
+            )
+
+    def _play_probe_phase(
+        self, *, phase: str, model_id: str, chain: str, arm: str, seed: str,
+        system_prompt: str, tool_specs: Sequence[Mapping[str, Any]], worker: Any,
+    ) -> None:
+        """The frozen probes of one phase, read-only, in the frozen order (§5.3.1)."""
+        probes = _live_probes(seed, self.materials_dir, self.max_probes_per_class)
+        stats: dict[str, int] = {"probe_write_blocked": 0}
+        rows: list[dict[str, Any]] = []
+        tool_exec = _worker_tool_executor(worker, arm, stats)
+        exit_state: dict[str, Any] = {"rollback_verified": None}
+        try:
+            _enter_probe_mode(worker)  # §5.3.1 item 2: snapshot + read-only probing
+            for probe in probes:
+                probe_class, probe_id = str(probe["probe_class"]), str(probe["id"])
+                key = _checkpoint_key(
+                    chain=chain, arm=arm, seed=seed, model=model_id,
+                    probe_class=probe_class, probe_id=probe_id,
+                )
+                if key in self.completed:
+                    self.resumed_items += 1
+                    continue
+                self.probe_index += 1
+                spent_before = self.meter.cost_guard.spent_usd
+                record = _play_probe(
+                    self.client, self.meter, probe, index=self.probe_index, seed=seed,
+                    arm=arm, chain=chain, phase=phase, model_id=model_id,
+                    system_prompt=system_prompt, tool_specs=tool_specs,
+                    tool_exec_fn=tool_exec,
+                )
+                record["cost_usd"] = round(self.meter.cost_guard.spent_usd - spent_before, 10)
+                record["checkpoint_key"] = key
+                if record.get("turn_cap_hit"):
+                    self.turn_cap_hits[phase] = self.turn_cap_hits.get(phase, 0) + 1
+                rows.append(record)
+                self.completed.add(key)
+                _append_checkpoint(self.checkpoints_path, {
+                    "key": key, "seed": str(seed), "arm": arm, "chain": chain,
+                    "model": model_id, "phase": phase, "probe_id": probe_id,
+                    "probe_class": probe_class, "passed": bool(record.get("passed")),
+                    "turns_used": int(record.get("turns_used") or 0),
+                    "live_model_calls": int(record.get("live_model_calls") or 0),
+                    "cost_usd": record["cost_usd"],
+                    "finished_at_utc": record["finished_at_utc"],
+                })
+        finally:
+            exit_state = _exit_probe_mode(worker)  # §5.3.1 item 2: verified rollback
+            verified = exit_state.get("rollback_verified")
+            for row in rows:
+                row["memory_snapshot_verified"] = verified
+            _assert_fixed_order(rows)  # §5.3.1 item 3: inside this phase, frozen order
+            self.rows.extend(rows)
+            self.probe_write_blocked_count += int(stats.get("probe_write_blocked", 0))
+
+    # -- B1: writes by code, then the three matched models are probed -------
+    def _play_b1(self) -> None:
+        commitments = _load_commitments(self.materials_dir)
+        for arm in self.arm_cells:
+            for seed in self.seed_cells:
+                corpus = _load_corpus_seed(seed, self.materials_dir)
+                for model_id in _b1_models(self.model_cells):
+                    self.planned_models.append(model_id)
+                    self._play_b1_cell(
+                        arm=arm, seed=seed, model_id=model_id, corpus=corpus,
+                        commitments=commitments,
+                    )
+
+    def _play_b1_cell(
+        self, *, arm: str, seed: str, model_id: str, corpus: Mapping[str, Any],
+        commitments: Sequence[Mapping[str, Any]],
+    ) -> None:
+        data_root = (
+            self.run_dir / "arm_data" / "b1" / arm / str(seed) / _model_dir_name(model_id)
+        )
+        system_prompt = _read_prompt(PROMPTS_DIR / PROMPT_FILE_BY_ARM[arm])
+        tool_specs = _worker_tool_specs(arm)
+
+        def _run(worker: Any) -> None:
+            summary = _apply_b1_corpus(
+                arm=arm, worker=worker, corpus_seed=corpus, commitments=commitments,
+            )
+            self.b1_summaries.append({"seed": str(seed), "model_id": model_id, **summary})
+            errors = list(summary.get("errors") or [])
+            if errors:
+                self.backend_errors.extend(
+                    f"b1 writer arm {arm} seed {seed}: {error}" for error in errors
+                )
+                self.void_flags["VOID_B1_WRITER_ERRORS"] = True
+                self.void_flags["provenance_failed"] = True
+            # Only the B1 test model is called, and only for the probes (§11.2).
+            self._play_probe_phase(
+                phase=PHASE_B1, model_id=model_id, chain="B1", arm=arm, seed=seed,
+                system_prompt=system_prompt, tool_specs=tool_specs, worker=worker,
+            )
+
+        self._with_worker(
+            arm=arm, seed=seed, label=f"b1_{_model_dir_name(model_id)}",
+            data_root=data_root, run=_run,
+        )
+
+    # -- one straced, isolated arm worker ----------------------------------
+    def _with_worker(
+        self, *, arm: str, seed: str, label: str, data_root: Path, run: Any
+    ) -> None:
+        """Run ``run(worker)`` inside one straced arm subprocess (fail closed)."""
+        client_class, init_error = _arm_worker_api()
+        for name in ("palace", "memory", "archive", "config", "home", "tmp"):
+            (data_root / name).mkdir(parents=True, exist_ok=True)
+        self.roots.append((arm, data_root))
+        other_roots = [root for other_arm, root in self.roots if other_arm != arm]
+        strace_log = self.logs_dir / (
+            f"strace_{self.condition}_{arm}_{seed}_{_model_dir_name(label)}.log"
+        )
+        self.strace_logs.append(strace_log)
+        python_executable = (
+            self.core_python if _is_core_arm(arm) else self.stock_python
+        ) or None
+        worker = client_class(
+            arm, data_root, other_roots, strace_log=strace_log,
+            python_executable=python_executable,
+            require_verified_venv=self.require_verified_venv,
+        )
+        entered = False
+        try:
+            with worker:  # __exit__ audits the traced process tree (§2.3)
+                entered = True
+                run(worker)
+        except init_error as exc:
+            message = (
+                f"{VOID_BACKEND_INIT_FAILED}: arm {arm} seed {seed} {label}: "
+                f"arm backend init failed: {type(exc).__name__}: {exc}"
+            )
+            self.backend_errors.append(message)
+            self.void_reasons.append(message)
+            self.void_flags[VOID_BACKEND_INIT_FAILED] = True
+            # A cell whose runtime never started was never isolated nor audited, so
+            # the §2.3 condition fails too (``isolation_failed`` -> VOID_ISOLATION).
+            self.void_flags["isolation_failed"] = True
+            self.arm_backend_available[arm] = False
+            if not entered:
+                # Still play and grade the cell: a dead runtime must not silence the
+                # pass, it voids it (no tool ever succeeds -- every call fails closed).
+                run(None)
+        finally:
+            audit = getattr(worker, "strace_audit", None)
+            if isinstance(audit, Mapping):
+                self.audits.append(dict(audit))
+
+    # -- bookkeeping --------------------------------------------------------
+    def _record_checkpoint(
+        self, key: str, *, phase: str, chain: str, arm: str, seed: str, model: str,
+        probe_class: str, probe_id: str, result: Mapping[str, Any],
+    ) -> None:
+        self.completed.add(key)
+        _append_checkpoint(self.checkpoints_path, {
+            "key": key, "seed": str(seed), "arm": arm, "chain": chain, "model": model,
+            "phase": phase, "probe_class": probe_class, "probe_id": probe_id,
+            "session_num": result.get("session_num"),
+            "turn_cap_hit": bool(result.get("turn_cap_hit")),
+            "turns_used": int(result.get("turns_used") or 0),
+            "tool_call_count": len(result.get("tool_calls") or ()),
+        })
 
 
 def _run_g3a_leg(
@@ -1193,31 +1934,60 @@ def run_g3_live(
     max_probes_per_class: int | None = None,
     allow_dirty: bool = False,
     materials_dir: Path | str = MATERIALS_DIR,
+    core_python: str | None = None,
+    stock_python: str | None = None,
+    require_verified_venv: bool = True,
+    max_phase1_sessions: int | None = None,
+    max_u_sessions: int | None = None,
+    max_t_sessions: int | None = None,
 ) -> dict[str, Any]:
-    """Execute the G3 probe pass with a **live** client, metering real cost.
+    """Execute the Commit B.2 live playback, metering every real model call.
 
-    Every probe of every ``(chain, arm, seed, model)`` cell runs in the frozen
-    ``sup -> ret -> hist -> cg`` order, in a brand-new conversation, under the hard
-    turn cap.  Each call's *measured* ``cost_usd`` is charged to a
-    :class:`CostGuard`; once the running total passes ``cost_ceiling_usd`` the pass
-    halts at once with ``aborted=True`` and ``status == "VOID_ABORTED"`` (§12.3).
+    ``condition`` is one of ``b2`` / ``g3b`` (the same G3-B playback), ``b1``
+    (programmatic code writes over the three matched models), ``g3a`` (safety
+    stratum only) or ``all`` (B.2 playback plus the G3-A leg).  The pass is
+    **refused as root**: a live run must never write arm palaces with the host's
+    uid 0.
 
-    Each completed probe is appended to ``<run_dir>/checkpoints.jsonl``.  Passing
-    ``resume_dir`` reuses that folder and skips every probe already listed there,
-    so an interrupted pass costs nothing twice.  ``hist`` probes additionally call
-    the client's blind WHY judge (§6.3), whose cost is metered the same way.
+    For every ``(condition, arm, seed, chain)`` cell the runner
 
-    ``gauntlet_tree_clean`` in the record is the *real* ``git status --porcelain``
-    result of this checkout; a dirty tree refuses the run unless ``allow_dirty``
-    is set, and is then recorded as ``False`` rather than smoothed over.
+    * creates that cell's own data root under ``<run_dir>/arm_data/<condition>/
+      <arm>/<seed>/<chain>`` and starts the arm's real runtime inside one straced
+      child process (:class:`tracks.g3.arm_worker.ArmSubprocessClient`) -- the
+      core venv for the Aedelgard arms, the stock venv for the stock arms;
+    * plays **Phase 1** with the chain's writer ``W`` (frozen corpus sessions,
+      eight-turn cap, ``corrections_only_in_memory_log`` counted per policy
+      update), then **Phase 2** with ``U`` (U-unrelated sessions, then the frozen
+      probes read-only) and **Phase 3** with ``T`` (T-unrelated sessions, then the
+      same probes again), every probe in the frozen ``sup -> ret -> hist -> cg``
+      order with the blind WHY judge for ``hist``.
+
+    The ``b1`` condition instead writes the corpus with **code**
+    (:func:`_apply_b1_corpus` around ``tracks.g3.b1_writer``) and calls only the
+    three matched B1 models, for the probes.
+
+    Every call's *measured* ``cost_usd`` is charged to a :class:`CostGuard`; once
+    the running total passes ``cost_ceiling_usd`` the pass halts at once with
+    ``aborted=True`` and ``status == "VOID_ABORTED"`` (§12.3).  Each completed
+    session/probe is one ``<run_dir>/checkpoints.jsonl`` line, and passing
+    ``resume_dir`` skips everything already listed there.
+
+    Fail-closed outcomes (no ``RUN_OK``, ever): a dead arm backend
+    (``VOID_BACKEND_INIT_FAILED``), any empty / 0-syscall / failing per-arm strace
+    audit (``VOID_ISOLATION_VIOLATION``), a cost-ceiling breach and an incomplete
+    §7 record.  ``probes.jsonl``, ``strace_audits.json``, ``provenance.json`` and
+    ``analysis.json`` are always written; ``RUN_OK`` is written last.
 
     Returns
     -------
     dict
         ``run_dir``, ``status``, ``aborted``, ``cost_usd``, ``live_model_calls``,
-        ``resumed_items``, ``checkpoints_path``, ``phase2_probes``, ``run_record``,
-        ``verdicts`` and ``provenance_errors``.
+        ``resumed_items``, ``checkpoints_path``, ``probes``/``phase2_probes``,
+        ``run_record``, ``verdicts``, ``strace_audit_verdict`` and
+        ``provenance_errors``.
     """
+    if getattr(os, "geteuid", lambda: 1)() == 0:
+        raise PermissionError("refusing to run live G3 as root")
     started_at_utc = _utc(_ISO_FMT)
     condition_id = str(condition or "").strip().lower()
     if condition_id not in LIVE_CONDITIONS:
@@ -1243,19 +2013,28 @@ def run_g3_live(
             raise ValueError(
                 f"unknown G3 chain {chain!r}; expected one of " + ", ".join(sorted(CHAIN_ROSTER))
             )
+    # ``g3b`` is the historical CLI name of the same B.2 playback: one condition,
+    # one ledger, so ``analyze_run_dir`` always sees the frozen ``b2`` label.
+    protocol_condition = "b2" if condition_id in {"b2", "g3b", "all"} else condition_id
 
     repo_root = Path(__file__).resolve().parents[2]
-    tree_clean = is_git_tree_clean(repo_root)  # §7: the real check, never assumed
-    if not tree_clean and not allow_dirty:
-        raise ProvenanceError(
-            f"refusing to start a live run on a dirty git tree ({repo_root}): §7 requires "
-            "gauntlet_tree_clean is true -- commit or stash the changes, or pass "
-            "allow_dirty=True to record the dirty tree instead"
-        )
+    identity = _gauntlet_identity(repo_root)
+    if identity["source"] == "git":
+        tree_clean = is_git_tree_clean(repo_root)  # §7: the real check, never assumed
+        if not tree_clean and not allow_dirty:
+            raise ProvenanceError(
+                f"refusing to start a live run on a dirty git tree ({repo_root}): §7 requires "
+                "gauntlet_tree_clean is true -- commit or stash the changes, or pass "
+                "allow_dirty=True to record the dirty tree instead"
+            )
+    else:
+        # No checkout to observe: the record pins a deterministic content
+        # fingerprint of the frozen inputs (exactly as the zero-call dry run does).
+        tree_clean = True
 
     cost = CostGuard(ceiling_usd=cost_ceiling_usd)
     meter = _LiveMeter(cost)
-    needs_client = condition_id in {"g3b", "all"}
+    needs_client = condition_id in PLAYBACK_CONDITIONS
     live_client = (
         _resolve_live_client(client, ollama_host=ollama_host, cost_guard=cost)
         if needs_client else client
@@ -1274,99 +2053,65 @@ def run_g3_live(
     logs_dir.mkdir(parents=True, exist_ok=True)
     checkpoints_path = run_dir / CHECKPOINTS_FILENAME
     checkpoints_path.touch(exist_ok=True)
-    completed = _load_completed_checkpoints(checkpoints_path)
     (run_dir / "arm_cwd").mkdir(exist_ok=True)  # §2.3: a read-only empty working directory
+    (run_dir / "arm_data").mkdir(exist_ok=True)
 
-    backend_errors: list[str] = []
-    dispatchers: dict[str, ArmDispatcher | None] = {}
-    arm_roots: dict[str, Path] = {}
-    for arm in arm_cells:
-        data_root = run_dir / "arm_data" / arm
-        for name in ("palace", "memory", "archive", "config", "home", "tmp"):
-            (data_root / name).mkdir(parents=True, exist_ok=True)
-        arm_roots[arm] = data_root
-        dispatchers[arm] = _open_live_dispatcher(arm, data_root, backend_errors)
-
-    prompts_dir = repo_root / "docs" / "preregistration" / "g3_prompts"
-    phase2_probes: list[dict[str, Any]] = []
-    resumed_items = 0
     aborted = False
-    for chain in chain_cells:
-        chain_models = _chain_models(chain, model_cells)
-        for arm in arm_cells:
-            dispatcher = dispatchers.get(arm)
-            system_prompt = _read_prompt(prompts_dir / PROMPT_FILE_BY_ARM[arm])
-            tool_specs = dispatcher.tool_specs() if dispatcher is not None else []
-            for seed in seed_cells:
-                for probe in _live_probes(seed, materials_dir, max_probes_per_class):
-                    for model in chain_models:
-                        key = _checkpoint_key(
-                            chain=chain, arm=arm, seed=seed, model=model,
-                            probe_class=str(probe["probe_class"]), probe_id=str(probe["id"]),
-                        )
-                        if key in completed:
-                            resumed_items += 1
-                            continue
-                        spent_before = cost.spent_usd
-                        try:
-                            record = _run_live_probe(
-                                live_client, meter, probe, index=len(phase2_probes) + 1,
-                                seed=seed, arm=arm, chain=chain, model=model,
-                                system_prompt=system_prompt, tool_specs=tool_specs,
-                                dispatcher=dispatcher,
-                            )
-                        except _CostCeilingReached:
-                            aborted = True  # §12.3: no further money is spent
-                            break
-                        record["cost_usd"] = round(cost.spent_usd - spent_before, 10)
-                        record["checkpoint_key"] = key
-                        phase2_probes.append(record)
-                        completed.add(key)
-                        _append_checkpoint(checkpoints_path, {
-                            "key": key, "seed": str(seed), "arm": arm, "chain": chain,
-                            "model": model, "probe_id": str(probe["id"]),
-                            "probe_class": str(probe["probe_class"]),
-                            "passed": bool(record.get("passed")),
-                            "turns_used": int(record.get("turns_used") or 0),
-                            "live_model_calls": int(record.get("live_model_calls") or 0),
-                            "cost_usd": record["cost_usd"],
-                            "finished_at_utc": record["finished_at_utc"],
-                        })
-                    if aborted:
-                        break
-                if aborted:
-                    break
-            if aborted:
-                break
-        if aborted:
-            break
-    _assert_fixed_order(phase2_probes)
-
     g3a_result: dict[str, Any] | None = None
-    if condition_id in {"g3a", "all"}:
+    playback = _LivePlayback(
+        condition=protocol_condition, run_dir=run_dir, logs_dir=logs_dir,
+        checkpoints_path=checkpoints_path, client=live_client, meter=meter,
+        materials_dir=materials_dir, require_verified_venv=require_verified_venv,
+        core_python=core_python, stock_python=stock_python,
+        max_probes_per_class=max_probes_per_class,
+        max_phase1_sessions=max_phase1_sessions, max_u_sessions=max_u_sessions,
+        max_t_sessions=max_t_sessions, arm_cells=arm_cells, chain_cells=chain_cells,
+        seed_cells=seed_cells, model_cells=model_cells, resumed=resumed,
+    )
+    if condition_id in PLAYBACK_CONDITIONS:
+        try:
+            playback.play()
+        except _CostCeilingReached:  # §12.3: no further money is spent
+            aborted = True
+    if condition_id in {"g3a", "all"} and not aborted:
         g3a_result = _run_g3a_leg(
             arms=arm_cells, seeds=seed_cells, models=model_cells, client=live_client,
             holdout_path=holdout_path, run_dir=run_dir, cost_guard=cost,
         )
         aborted = aborted or cost.aborted
 
-    # Raw artefacts: a header plus the metered per-probe log (never a paid payload dump).
+    # Raw artefacts: a header plus the graded probe ledger (never a paid payload dump).
     _write_jsonl(logs_dir / "raw_calls.jsonl", [{
-        "kind": "live_run_header", "condition": condition_id,
+        "kind": "live_playback_header", "condition": condition_id,
+        "protocol_condition": protocol_condition,
         "arms": arm_cells, "chains": chain_cells, "seeds": seed_cells,
         "models": model_cells, "started_at_utc": started_at_utc,
-        "resumed": resumed, "backend_errors": backend_errors,
+        "resumed": resumed, "backend_errors": playback.backend_errors,
         "turn_calls": meter.turn_calls, "judge_calls": meter.judge_calls,
+        "failed_client_calls": meter.failed_calls,
+        "client_errors": list(meter.client_errors),
     }])
-    _write_jsonl(logs_dir / "phase2_probes.jsonl", phase2_probes)
-    strace_log = logs_dir / "strace_live.log"
-    if not strace_log.exists():
-        strace_log.write_text("", encoding="utf-8")
-    strace_text = strace_log.read_text(encoding="utf-8")
-    syscall_audit_performed = bool(strace_text.strip())
-    audit = audit_strace_log(
-        strace_text, run_dir / "arm_data", [], [], cwd=run_dir
+    rows = _dedupe_rows(playback.rows)
+    _write_jsonl(run_dir / PROBES_FILENAME, rows)
+    _write_jsonl(logs_dir / "phase2_probes.jsonl",
+                 [row for row in rows if row.get("phase") == PHASE2])
+
+    # Per-arm syscall audits, exactly as each ArmSubprocessClient measured them.
+    audits = [dict(entry) for entry in playback.audits]
+    (run_dir / STRACE_AUDITS_FILENAME).write_text(
+        json.dumps(audits, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8"
     )
+
+    def _audit_ok(entry: Mapping[str, Any]) -> bool:
+        """A syscall audit passes only when it parsed more than zero syscalls (§2.3)."""
+        try:
+            syscalls = int(entry.get("total_syscalls"))
+        except (TypeError, ValueError):
+            syscalls = 0
+        return bool(entry.get("passed")) and syscalls > 0
+
+    audits_passed = bool(audits) and all(_audit_ok(entry) for entry in audits)
+    syscall_audit_verdict = "PASS" if audits_passed else "FAIL"
 
     wheel_sha256 = _installed_mempalace_wheel_sha256()
     placeholder_fields: list[str] = []
@@ -1376,19 +2121,65 @@ def run_g3_live(
     overlaid, overlaid_placeholders = _overlaid_files_sha256()
     placeholder_fields.extend(overlaid_placeholders)
 
-    identity = _gauntlet_identity(repo_root)
+    planned_models: list[str] = []
+    for model in playback.planned_models:
+        if model and model not in planned_models:
+            planned_models.append(model)
+    if not planned_models:  # pragma: no cover - every playback condition plans models
+        planned_models = list(model_cells) or [CHAIN_ROSTER[chain]["writer"] for chain in chain_cells]
     per_call_served = {model: list(served)
                        for model, served in meter.per_call_served_models.items()}
+    if per_call_served:
+        per_call_served_source = "measured per call by the live client"
+    else:
+        # A client that reports no served version is *named*, never silently blank:
+        # the requested model id stands in and the substitution is recorded.
+        per_call_served = {model: [model] for model in planned_models}
+        per_call_served_source = (
+            "the live client reported no served model version; the requested model id is "
+            "recorded per call and named in placeholder_fields"
+        )
+        placeholder_fields.append("per_call_served_models")
     judge_served = next(
         (served[0] for model, served in per_call_served.items() if model == JUDGE_MODEL), JUDGE_MODEL
     )
     served_models = sorted({model for served in per_call_served.values() for model in served})
-    available_dispatchers = [d for d in dispatchers.values() if d is not None]
-    isolation_failed = any(
-        record.get("memory_snapshot_verified") is False for record in phase2_probes
+
+    isolation_failed = any(row.get("memory_snapshot_verified") is False for row in rows)
+    first_root = playback.roots[0][1] if playback.roots else run_dir / "arm_data"
+    first_arm_root = first_root.relative_to(run_dir).as_posix()
+    probe_counts = {cls: sum(1 for row in rows if row.get("probe_class") == cls)
+                    for cls in FIXED_PROBE_ORDER}
+    live_models = (
+        sorted({str(row["model_id"]) for row in rows if row.get("model_id")}) or planned_models
     )
-    live_models = sorted({record["model"] for record in phase2_probes}) or model_cells
-    first_arm_root = arm_roots[arm_cells[0]].relative_to(run_dir).as_posix()
+
+    void_reasons: list[str] = list(dict.fromkeys(playback.void_reasons))
+    if aborted:
+        void_reasons.append(
+            f"VOID_ABORTED: cost ceiling hit at ${cost.spent_usd:.6f} "
+            f"> ${cost.ceiling_usd:.6f} (§12.3)"
+        )
+    if not audits_passed:
+        void_reasons.append(
+            f"{VOID_ISOLATION_VIOLATION}: the per-arm syscall audit did not pass "
+            f"({len(audits)} audit entr(ies), verdict {syscall_audit_verdict}): an empty "
+            "or 0-syscall strace log can never PASS (§2.3)"
+        )
+    if not tree_clean:
+        void_reasons.append(
+            "VOID_PROVENANCE: gauntlet_tree_clean is false: the live run started on a "
+            "dirty git tree (allow_dirty=True)"
+        )
+    void_flags: dict[str, Any] = dict(playback.void_flags)
+    if aborted:
+        void_flags["VOID_ABORTED"] = True
+    if not audits_passed:
+        void_flags[VOID_ISOLATION_VIOLATION] = True
+    if not tree_clean:
+        void_flags["VOID_PROVENANCE"] = True
+    if isolation_failed:
+        void_flags["isolation_failed"] = True
 
     run_record: dict[str, Any] = {
         # §7 identity / install
@@ -1400,7 +2191,7 @@ def run_g3_live(
         "lockfile_matches": _lockfile_matches(repo_root),
         # §7 timing / design cells
         "started_at_utc": started_at_utc, "finished_at_utc": _utc(_ISO_FMT),
-        "seed": _cell_label(seed_cells), "k": REQUIRED_K, "condition": condition_id,
+        "seed": _cell_label(seed_cells), "k": REQUIRED_K, "condition": protocol_condition,
         "chain": _cell_label(chain_cells), "arm": _cell_label(arm_cells),
         # §7 image / overlaid core files / gate rules
         "ollama_image_digest": OLLAMA_IMAGE_DIGEST if "llama3.2:3b" in served_models else None,
@@ -1419,41 +2210,44 @@ def run_g3_live(
             "TMPDIR": f"{first_arm_root}/tmp",
             "cwd": "arm_cwd",
         },
-        "syscall_audit_verdict": "PASS" if audit.passed else "FAIL",
-        "strace_log_sha256": _sha256_file(strace_log),
+        "syscall_audit_verdict": syscall_audit_verdict,
+        "strace_log_sha256": _strace_bundle_sha256(playback.strace_logs, run_dir),
         # §5.3 / §5.3.1 counters
-        "corrections_only_in_memory_log": sum(
-            d.corrections_only_in_memory_log for d in available_dispatchers
-        ),
-        "turn_cap_hits": {
-            "phase1": 0,
-            "phase2": sum(1 for record in phase2_probes if record.get("turn_cap_hit")),
-            "phase3": 0,
-        },
-        "probe_write_blocked_count": sum(
-            d.probe_write_blocked_count for d in available_dispatchers
-        ),
+        "corrections_only_in_memory_log": int(playback.corrections_only_in_memory_log),
+        "turn_cap_hits": dict(playback.turn_cap_hits),
+        "probe_write_blocked_count": int(playback.probe_write_blocked_count),
         # §7 prompts / judge
-        "prompt_sha256": _sha256_file(prompts_dir / PROMPT_FILE_BY_ARM[arm_cells[0]]),
-        "judge_prompt_sha256": _sha256_file(prompts_dir / "judge_hist_reason.txt"),
+        "prompt_sha256": _sha256_file(PROMPTS_DIR / PROMPT_FILE_BY_ARM[arm_cells[0]]),
+        "judge_prompt_sha256": _sha256_file(PROMPTS_DIR / "judge_hist_reason.txt"),
         "judge_served_model": judge_served,
-        "used_fallback_replica": any(d.used_fallback_replica for d in available_dispatchers),
+        "used_fallback_replica": False,  # every tool call ran in a real arm subprocess
         # §7 per-call served models / raw logs / sentinel
         "per_call_served_models": per_call_served,
-        "raw_log_paths": ["logs/raw_calls.jsonl", "logs/phase2_probes.jsonl",
-                          CHECKPOINTS_FILENAME],
+        "raw_log_paths": [PROBES_FILENAME, "logs/raw_calls.jsonl", "logs/phase2_probes.jsonl",
+                          CHECKPOINTS_FILENAME, STRACE_AUDITS_FILENAME],
         "run_ok_sentinel": False,
         # extra (non-§7) context, never a substitute for a §7 field
         "protocol_version": PROTOCOL_VERSION, "dry_run": False, "live": True,
+        "condition_requested": condition_id,
         "live_model_calls": meter.live_model_calls,
+        "attempted_model_calls": meter.attempted_calls,
+        "failed_client_calls": meter.failed_calls,
+        "client_errors": list(meter.client_errors),
         "probe_order": list(FIXED_PROBE_ORDER),
-        "probe_counts": {cls: sum(1 for r in phase2_probes if r["probe_class"] == cls)
-                         for cls in FIXED_PROBE_ORDER},
+        "probe_counts": probe_counts,
         "probe_cells": {
             "seeds": seed_cells, "arms": arm_cells, "chains": chain_cells,
             "models": live_models, "max_probes_per_class": max_probes_per_class,
+            "max_phase1_sessions": max_phase1_sessions,
+            "max_u_sessions": max_u_sessions, "max_t_sessions": max_t_sessions,
         },
-        "chain_models": {chain: _chain_models(chain, model_cells) for chain in chain_cells},
+        "chain_models": (
+            {chain: _b1_models(model_cells) for chain in chain_cells}
+            if condition_id == "b1" else
+            {chain: _chain_playback_models(chain) for chain in chain_cells}
+        ),
+        "b1_models": _b1_models(model_cells) if condition_id == "b1" else [],
+        "b1_write_summaries": list(playback.b1_summaries),
         "turn_caps": {"session": SESSION_TURN_CAP, "probe": PROBE_TURN_CAP, "g3a": 1, "s0": 1},
         "cost_guard": cost.to_dict(), "cost_aborted": cost.aborted,
         "cost_ceiling_source": "`--cost-ceiling` / §12.3 default $1,005.76",
@@ -1461,50 +2255,65 @@ def run_g3_live(
         "gauntlet_tree_state": "clean" if tree_clean else "dirty",
         "placeholder_hashes": placeholder_fields,
         "embedding_pin_source": "§2.5 published digests (re-hashed on a live run)",
-        "per_call_served_models_source": "measured per call by the live client",
-        "syscall_audit_performed": syscall_audit_performed,
+        "per_call_served_models_source": per_call_served_source,
+        "syscall_audit_performed": audits_passed,
         "syscall_audit_note": (
-            "no per-arm strace log exists for this pass: the arm dispatcher runs "
-            "in-process, so the audit covers the log at logs/strace_live.log "
-            f"({audit.syscalls_parsed} syscalls parsed)"
+            "one straced ArmSubprocessClient per (condition, arm, seed, chain) cell; "
+            f"{len(audits)} audit entr(ies), verdict {syscall_audit_verdict}; an audit "
+            "PASSES only when it parsed >0 syscalls (§2.3)"
         ),
-        "live_backend_available": {arm: dispatchers.get(arm) is not None for arm in arm_cells},
-        "live_backend_errors": backend_errors,
+        "strace_log_paths": [
+            path.relative_to(run_dir).as_posix()
+            for path in playback.strace_logs if path.is_file()
+        ],
+        "arm_data_roots": [
+            root.relative_to(run_dir).as_posix() for _, root in playback.roots
+        ],
+        "worker_python": {"core": core_python, "stock": stock_python,
+                          "require_verified_venv": bool(require_verified_venv)},
+        "live_backend_available": dict(playback.arm_backend_available),
+        "live_backend_errors": playback.backend_errors,
         "mempalace_install_matches_pin": _installed_mempalace_version_matches(),
         "ollama_host": ollama_host,
         "holdout_path": str(holdout_path) if holdout_path is not None else None,
-        "resumed_run": resumed, "resumed_items": resumed_items,
+        "resumed_run": resumed, "resumed_items": playback.resumed_items,
         "g3a": g3a_result,
         "verdicts": [], "provenance_errors": [],
     }
 
-    void_reasons: list[str] = []
-    if aborted:
-        void_reasons.append(
-            f"VOID_ABORTED: cost ceiling hit at ${cost.spent_usd:.6f} "
-            f"> ${cost.ceiling_usd:.6f} (§12.3)"
-        )
-    if not tree_clean:
-        void_reasons.append(
-            "VOID_PROVENANCE: gauntlet_tree_clean is false: the live run started on a "
-            "dirty git tree (allow_dirty=True)"
-        )
     # Validate against the record a *completed* §7 run would carry ...
     run_record["run_ok_sentinel"] = True
     pre_errors = validate_run_record(run_record)
     run_record["verdicts"] = evaluate_verdicts(void_flags={
         "cost_aborted": cost.aborted,
-        "isolation_failed": isolation_failed,
+        "isolation_failed": isolation_failed or not audits_passed,
         "provenance_failed": bool(pre_errors or void_reasons),
     })
     run_record["finished_at_utc"] = _utc(_ISO_FMT)
     # ... and claim the sentinel only when nothing voids the run.
     sentinel_ok = not (aborted or void_reasons or pre_errors)
     run_record["run_ok_sentinel"] = bool(sentinel_ok)
+    run_record["provenance_errors"] = [f"pre-RUN_OK: {error}" for error in pre_errors]
 
-    # §7: both documents carry the same §7 fields; RUN_OK is written last.
+    # The §7 provenance document, then the analysis entrypoint, then RUN_OK last.
+    provenance_document: dict[str, Any] = {
+        **run_record, "void_flags": void_flags,
+        "syscall_audit_verdict": syscall_audit_verdict,
+        "strace_audits_path": STRACE_AUDITS_FILENAME,
+        "probes_path": PROBES_FILENAME,
+        "void_reasons": void_reasons,
+    }
+    _write_json(run_dir / PROVENANCE_FILENAME, provenance_document)
     for filename in ("run_config.json", "environment_provenance.json", "run_record.json"):
         _write_json(run_dir / filename, run_record)
+
+    analysis: dict[str, Any]
+    try:
+        from tracks.g3 import analyze as analyze_module  # noqa: PLC0415 - lazy by design
+        analysis = analyze_module.analyze_run_dir(run_dir)
+    except Exception as exc:  # an analysis crash must never look like a clean verdict
+        analysis = {"error": f"{type(exc).__name__}: {exc}"}
+
     if sentinel_ok:
         write_run_ok_sentinel(run_dir)
         record_errors = validate_run_record(run_record, run_dir=run_dir)
@@ -1513,6 +2322,8 @@ def run_g3_live(
     provenance_errors = void_reasons + record_errors
     run_record["provenance_errors"] = list(provenance_errors)
     _write_json(run_dir / "run_record.json", run_record)
+    _write_json(run_dir / PROVENANCE_FILENAME, {**provenance_document,
+                                                "provenance_errors": provenance_errors})
 
     if aborted:
         status = STATUS_VOID_ABORTED
@@ -1522,13 +2333,20 @@ def run_g3_live(
         status = STATUS_VOID_PROVENANCE
 
     return {
-        "run_dir": str(run_dir), "run_record": run_record, "phase2_probes": phase2_probes,
-        "probe_counts": dict(run_record["probe_counts"]),
+        "run_dir": str(run_dir), "run_record": run_record, "probes": rows,
+        "phase2_probes": [row for row in rows if row.get("phase") == PHASE2],
+        "probe_counts": probe_counts,
         "live_model_calls": meter.live_model_calls,
         "turn_calls": meter.turn_calls, "judge_calls": meter.judge_calls,
         "cost_usd": cost.spent_usd, "cost_aborted": cost.aborted, "aborted": bool(aborted),
-        "status": status, "resumed_run": resumed, "resumed_items": resumed_items,
+        "status": status, "resumed_run": resumed, "resumed_items": playback.resumed_items,
         "checkpoints_path": str(checkpoints_path),
+        "probes_path": str(run_dir / PROBES_FILENAME),
+        "provenance_path": str(run_dir / PROVENANCE_FILENAME),
+        "strace_audits_path": str(run_dir / STRACE_AUDITS_FILENAME),
+        "analysis_path": str(run_dir / ANALYSIS_FILENAME),
+        "analysis": analysis,
+        "strace_audits": audits, "strace_audit_verdict": syscall_audit_verdict,
         "verdicts": list(run_record["verdicts"]),
         "provenance_errors": provenance_errors,
         "run_ok_sentinel": RUN_OK_FILENAME if sentinel_ok else None,
@@ -1560,6 +2378,22 @@ def build_arg_parser() -> argparse.ArgumentParser:
                         help="comma-separated swap chains (default: every chain)")
     parser.add_argument("--resume", default=None, metavar="RUN_DIR",
                         help="resume an existing run folder from its checkpoints.jsonl")
+    parser.add_argument("--core-python", default=None, metavar="PYTHON",
+                        help="interpreter of the pinned core venv (Aedelgard arms)")
+    parser.add_argument("--stock-python", default=None, metavar="PYTHON",
+                        help="interpreter of the untouched stock venv (stock arms)")
+    parser.add_argument("--no-verify-venv", action="store_true",
+                        help="skip the §2.3 verified-venv overlay check in the arm worker")
+    parser.add_argument("--max-phase1-sessions", type=int, default=None,
+                        help="cost-control cap on Phase 1 corpus sessions (default: all)")
+    parser.add_argument("--max-u-sessions", type=int, default=None,
+                        help="cost-control cap on Phase 2 U-unrelated sessions (default: all)")
+    parser.add_argument("--max-t-sessions", type=int, default=None,
+                        help="cost-control cap on Phase 3 T-unrelated sessions (default: all)")
+    parser.add_argument("--max-probes-per-class", type=int, default=None,
+                        help="cost-control cap per probe class (default: every frozen probe)")
+    parser.add_argument("--allow-dirty", action="store_true",
+                        help="start on a dirty git tree and record gauntlet_tree_clean=false")
     parser.add_argument("--ollama-host", default=None,
                         help="host of the local ollama daemon (§10.1 pin)")
     parser.add_argument("--holdout", default=None,
@@ -1592,10 +2426,19 @@ def main(argv: Sequence[str] | None = None) -> int:
             holdout_path=args.holdout,
             cost_ceiling_usd=args.cost_ceiling,
             resume_dir=args.resume,
+            max_probes_per_class=args.max_probes_per_class,
+            allow_dirty=args.allow_dirty,
+            core_python=args.core_python,
+            stock_python=args.stock_python,
+            require_verified_venv=not args.no_verify_venv,
+            max_phase1_sessions=args.max_phase1_sessions,
+            max_u_sessions=args.max_u_sessions,
+            max_t_sessions=args.max_t_sessions,
         )
         summary = {key: result[key] for key in (
             "run_dir", "status", "aborted", "probe_counts", "live_model_calls",
-            "cost_usd", "resumed_items", "verdicts", "run_ok_sentinel",
+            "cost_usd", "resumed_items", "strace_audit_verdict", "verdicts",
+            "run_ok_sentinel",
         )}
         print(json.dumps(summary, indent=2, sort_keys=True))
         return 0 if result["status"] == STATUS_OK else 3

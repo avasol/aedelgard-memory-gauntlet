@@ -125,7 +125,9 @@ class AuditResult:
     """Outcome of one strace-log audit.
 
     ``passed``
-        ``True`` only when the log was replayed and no violation was found.
+        ``True`` only when a non-empty log was replayed with at least one parsed
+        file / fd syscall and no violation was found.  It is never ``True`` for an
+        empty or unparsed log (fail closed).
     ``violations``
         Human readable violation records (empty when ``passed``); each names the
         offending pid, syscall and the resolved absolute path, so a cross-arm
@@ -561,11 +563,30 @@ def audit_strace_log(
     cwd:
         Optional starting working directory (defaults to "unknown", so relative
         paths are only resolved once a ``chdir``/``fchdir`` is observed).
+
+    The audit **fails closed**: an empty log — or one in which not a single
+    file / fd syscall could be parsed — never passes, because a log that proves
+    nothing must not be read as proof of isolation.
     """
     auditor = _Auditor(arm_root, other_arm_roots, ro_allowlist, default_cwd=cwd)
-    for line in log_text.splitlines():
+    text = log_text or ""
+    for line in text.splitlines():
         auditor.feed(line)
-    return auditor.result()
+    result = auditor.result()
+    if result.syscalls_parsed == 0:
+        # Fail closed: an empty / unparsed log proves nothing about the arm's
+        # isolation, so it must never yield a PASS verdict (Commit B.2 finding 1).
+        reason = (
+            "strace log is empty (no bytes to audit)"
+            if not text.strip()
+            else "strace log contained no parseable file/fd syscalls (unparsed log)"
+        )
+        return AuditResult(
+            passed=False,
+            violations=[f"syscall isolation audit inconclusive: {reason}"],
+            syscalls_parsed=0,
+        )
+    return result
 
 
 def _strace_argv(strace_bin: str, log_path: Path, cmd: list[str], annotate_fds: bool) -> list[str]:
