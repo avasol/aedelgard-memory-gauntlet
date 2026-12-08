@@ -569,7 +569,9 @@ def audit_strace_log(
 
 
 def _strace_argv(strace_bin: str, log_path: Path, cmd: list[str], annotate_fds: bool) -> list[str]:
-    argv = [strace_bin, "-f", "-s", "4096"]
+    # ``-qq`` keeps the exit status quiet; the ``-e trace=`` filter restricts the log to
+    # file/fd syscalls so futex polling loops (ONNX/ChromaDB) cannot bloat it to GBs.
+    argv = [strace_bin, "-f", "-s", "4096", "-qq", "-e", "trace=%file,close,dup,dup3,fchdir"]
     if annotate_fds:
         argv.append("-y")
     argv += ["-o", os.fspath(log_path), "--"]

@@ -12,7 +12,21 @@ from pathlib import Path
 
 import pytest
 
-from tracks.g3.audit_writes import AuditResult, run_under_strace
+from tracks.g3.audit_writes import AuditResult, _strace_argv, run_under_strace
+
+
+def test_strace_argv_filters_to_file_and_fd_syscalls(tmp_path: Path) -> None:
+    """strace MUST filter to file + fd syscalls so ONNX/ChromaDB futex loops do not bloat logs to GBs."""
+    argv = _strace_argv("/usr/bin/strace", tmp_path / "trace.log", ["python3", "-c", "pass"], True)
+    assert "-e" in argv
+    idx = argv.index("-e")
+    expr = argv[idx + 1]
+    assert expr.startswith("trace=")
+    assert "%file" in expr
+    assert "close" in expr
+    assert "dup" in expr
+    assert "fchdir" in expr
+    assert "-qq" in argv
 
 
 def test_run_under_strace_refuses_to_execute_when_strace_missing(

@@ -2097,6 +2097,9 @@ def _prepare_arm_layout(arm_root: Path) -> dict[str, Path]:
     return layout
 
 
+_SCRUBBED_ENV_PREFIXES = ("AEDELGARD_", "MEMPALACE_", "PALACE_", "XDG_")
+
+
 def _child_environment(
     layout: Mapping[str, Path], extra_env: Mapping[str, Any] | None
 ) -> dict[str, str]:
@@ -2104,16 +2107,38 @@ def _child_environment(
 
     The parent's ``os.environ`` is never touched: two arms run concurrently in
     the same harness process, so mutating the parent would hand one arm the
-    other's ``HOME``/``TMPDIR``.  The three isolation variables are set last and
-    therefore always win over ``extra_env``.
+    other's ``HOME``/``TMPDIR``.
+
+    Every inherited host variable whose name starts with ``AEDELGARD_``,
+    ``MEMPALACE_``, ``PALACE_`` or ``XDG_`` is **scrubbed** first, so a host's
+    live palace / memory / config / dotenv / xdg paths can never leak into an
+    arm subprocess.  Only after that are the arm's isolated paths set, and
+    ``extra_env`` (the caller's explicit overrides, e.g.
+    ``AEDELGARD_CORE_ROOT``) is applied last so its keys survive the scrub.
     """
 
-    env = {str(key): str(value) for key, value in os.environ.items()}
+    env = {
+        str(key): str(value)
+        for key, value in os.environ.items()
+        if not str(key).startswith(_SCRUBBED_ENV_PREFIXES)
+    }
+
+    arm_root = Path(layout["home"]).parent
+    tmp_dir = Path(layout["tmp"])
+    config_dir = arm_root / "config"
+    with contextlib.suppress(OSError):
+        config_dir.mkdir(parents=True, exist_ok=True)
+
+    env["HOME"] = str(layout["home"])
+    env["TMPDIR"] = str(tmp_dir)
+    env["TEMP"] = str(tmp_dir)
+    env["TMP"] = str(tmp_dir)
+    env["AEDELGARD_DATA_DIR"] = str(layout["data_dir"])
+    env["XDG_DATA_HOME"] = str(layout["data_dir"])
+    env["XDG_CONFIG_HOME"] = str(config_dir)
+
     if extra_env:
         env.update({str(key): str(value) for key, value in extra_env.items()})
-    env["HOME"] = str(layout["home"])
-    env["TMPDIR"] = str(layout["tmp"])
-    env["AEDELGARD_DATA_DIR"] = str(layout["data_dir"])
     return env
 
 
@@ -2159,7 +2184,11 @@ def _audit_traced_run(
     (:func:`tracks.g3.audit_writes.audit_strace_log`).
     """
 
-    from tracks.g3.audit_writes import AuditResult, audit_strace_log  # noqa: PLC0415
+    from tracks.g3.audit_writes import (  # noqa: PLC0415
+        AuditResult,
+        _strace_argv,
+        audit_strace_log,
+    )
 
     log_path = (
         Path(strace_log)
@@ -2174,30 +2203,27 @@ def _audit_traced_run(
 
     strace_bin = shutil.which("strace")
     if strace_bin is None:
-        # The run still happens (untraced) so the arm is not silently skipped,
-        # but the audit fails closed: isolation was not proven.
-        returncode, stdout, stderr = _spawn_captured(
-            argv, cwd=ro_cwd, env=env, timeout=timeout
-        )
+        # Fail closed: without ``strace`` the child would run unaudited, so we
+        # refuse to execute it at all rather than producing a bogus verdict.
         audit = AuditResult(
             passed=False,
-            violations=["strace is not installed: syscall isolation audit could not run"],
+            violations=["strace is not installed: refusing to run unaudited"],
             syscalls_parsed=0,
         )
-        return returncode, stdout, stderr, _audit_payload(audit)
+        return (
+            127,
+            "",
+            "strace is not installed: refusing to run unaudited",
+            _audit_payload(audit),
+        )
 
     with contextlib.suppress(OSError):
         log_path.unlink()
-    straced_argv = [
-        strace_bin,
-        "-f",
-        "-s",
-        "4096",
-        "-o",
-        os.fspath(log_path),
-        "--",
-        *[str(part) for part in argv],
-    ]
+    # Delegate to the shared builder so the ``-e trace=`` filter (which keeps
+    # futex polling loops from ONNX/ChromaDB out of the log) is always applied.
+    straced_argv = _strace_argv(
+        strace_bin, log_path, [str(part) for part in argv], annotate_fds=True
+    )
     returncode, stdout, stderr = _spawn_captured(
         straced_argv, cwd=ro_cwd, env=env, timeout=timeout
     )
