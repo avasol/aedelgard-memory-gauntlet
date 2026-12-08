@@ -588,3 +588,18 @@ _Added before any live model call or trial run, per independent review of Commit
 - **Protocol, materials, holdout seal, pass marks, margins, thresholds, seeds, and probe counts:** **unchanged** from Commit A.2 (`934a409`) and `a1b6fed`.
 
 
+
+---
+
+## 14. Commit B.3 — Frozen Runner Code Record (2026-12-08)
+
+_Added before any live model call or trial run, per independent cold-read review of Commit B.2 (`6965109`). Zero trial runs have executed. This section supersedes §13's frozen-code pointer._
+
+- **Actual frozen runner code commit:** **`946b94dc64d3075422dacc917ebf861f8c26b937`** (paired with red-first test commit `22585ee8b09e598982df506636e79b2ff1d6d020`).
+- **Correction to §13 item 2:** §13 described the stock B1 writer as using `mempalace_update_drawer` + KG supersede. At `6965109` it did not: stock B1 re-filed corrections with `mempalace_add_drawer` only, and core B1 wrote no KG triples. §13 recorded the contract, not the code. The statement is corrected here rather than edited in place.
+- **Blockers closed in B.3:**
+  1. **§2.4 B1 parity (`tracks/g3/b1_writer.py`):** stock — `mempalace_add_drawer` + `mempalace_kg_add`; v2/v3 `mempalace_update_drawer` on the tracked `drawer_id` + `mempalace_kg_supersede`; revocation `mempalace_update_drawer` (`REVOKED`) + `mempalace_kg_invalidate`. Core — `palace_add_drawer` + `palace_kg_add`; two-step `palace_supersede_drawer` + `palace_kg_invalidate`/`palace_kg_add`; two-step `palace_retire_drawer` + `palace_kg_invalidate`.
+  2. **Stock venv proof (`tracks/g3/arm_worker.py`):** stock arms verify `mempalace/{miner,searcher,knowledge_graph}.py` against the wheel's own `dist-info/RECORD` SHA-256, independent of any core checkout; fails on the overlaid core venv.
+  3. **Dead backend halts the run (`tracks/g3/runner.py`):** the first `VOID_BACKEND_INIT_FAILED`, or any failed / empty / 0-syscall per-cell strace audit, stops the entire run with zero further paid calls; the `run(None)` fallback is removed.
+  4. **Real sessions (`tracks/g3/arm_worker.py`, `tracks/g3/runner.py`, `tracks/g3/b1_writer.py`):** Phase 1/U/T sessions and B1 replay are wrapped in `begin_session`/`record_turn`/`end_session` inside the arm process, so A2/A3 auto-journal (retrievable via `journal_find`) and S2 runs `convo_miner` (retrievable via `mempalace_search`), verified under real strace.
+- **Protocol, materials, holdout seal, pass marks, margins, thresholds, seeds, and probe counts:** **unchanged** from Commit A.2 (`934a409`).
