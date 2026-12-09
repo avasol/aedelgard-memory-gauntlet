@@ -93,7 +93,7 @@ __all__ = [
     "LIVE_CONDITIONS", "MATERIALS_DIR", "P0_MODEL_ROUTING",
     "PROBE_TURN_CAP", "SESSION_TURN_CAP", "ProvenanceError", "VOID_AUTO_STORAGE_FAILED",
     "build_arg_parser", "is_git_tree_clean", "load_frozen_probes", "main",
-    "ordered_probes", "run_g3_dry_run", "run_g3_live",
+    "ordered_probes", "run_g3_dry_run", "run_g3_live", "verify_core_lockfile",
 ]
 
 # --- frozen protocol constants (§4, §5.2, §5.3.1, §10.2, §12.3) -------------
@@ -509,6 +509,36 @@ def _lockfile_matches(
     if check_installed and not _installed_mempalace_version_matches():
         return False
     return True
+
+
+def verify_core_lockfile(
+    repo_root: Path | str | None = None,
+    *,
+    expected_sha256: str | None = None,
+    check_installed: bool = False,
+) -> dict[str, Any]:
+    """The §7 ``lockfile_matches`` check, with the lockfile's own digest reported.
+
+    Returns ``{"ok", "matches", "sha256", "path"}``: ``matches`` is exactly what
+    :func:`_lockfile_matches` proves (the pinned ``mempalace==<version>`` line, an
+    optional expected digest and -- opt-in -- the installed distribution), and
+    ``sha256`` is the *measured* digest of the lockfile (``None`` when it is
+    unreadable, never an invented value).
+    """
+    root = (
+        Path(repo_root) if repo_root is not None
+        else Path(__file__).resolve().parents[2]
+    )
+    path = root / "requirements.lock"
+    sha256: str | None = None
+    try:
+        sha256 = hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        sha256 = None
+    matches = _lockfile_matches(
+        root, expected_sha256=expected_sha256, check_installed=check_installed
+    )
+    return {"ok": matches, "matches": matches, "sha256": sha256, "path": str(path)}
 
 
 # --- frozen probes (§5.3.1 item 3) ------------------------------------------
@@ -1239,16 +1269,90 @@ def _model_fn_for(
     return _model_fn
 
 
+#: §2.1 — the frozen tool descriptions and JSON parameter schemas, one bucket per
+#: runtime family (``core`` for the Aedelgard arms, ``stock`` for the stock arms).
+TOOL_SCHEMAS_FILENAME = "tool_schemas.json"
+#: The schemas are a frozen read-only input next to this module; parsed once.
+_TOOL_SCHEMA_CACHE: dict[str, Any] = {}
+
+
+def _tool_schemas_path() -> Path:
+    """The frozen ``tool_schemas.json`` shipped beside this module."""
+    return Path(__file__).resolve().parent / TOOL_SCHEMAS_FILENAME
+
+
+def _tool_schema_bucket(arm: str) -> str:
+    """Which runtime family's schemas ``arm`` uses: ``core`` (A*) or ``stock`` (S*)."""
+    return "core" if _is_core_arm(arm) else "stock"
+
+
+def _load_tool_schemas() -> dict[str, Any]:
+    """Parse the frozen tool schemas once (fail closed when unreadable)."""
+    cached = _TOOL_SCHEMA_CACHE.get("document")
+    if isinstance(cached, dict):
+        return cached
+    path = _tool_schemas_path()
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise RuntimeError(
+            f"the frozen tool schemas are unreadable: {path.name} ({exc!r})"
+        ) from exc
+    if not isinstance(document, dict):
+        raise RuntimeError(f"{path.name} must hold a JSON object")
+    _TOOL_SCHEMA_CACHE["document"] = document
+    return document
+
+
 def _worker_tool_specs(arm: str) -> list[dict[str, Any]]:
-    """The §2.1 tool parity list for ``arm``, in provider-neutral shape."""
-    return [
-        {
+    """The §2.1 tool parity list for ``arm``, in provider-neutral shape.
+
+    Every spec carries the **real** description and JSON parameter schema frozen in
+    ``tool_schemas.json`` (the ``core`` bucket for the Aedelgard arms, the ``stock``
+    bucket for the stock arms), in the frozen ``TOOL_NAMES_BY_ARM`` order so the
+    model is offered exactly the arm's contracted tool list.  A tool the arm must
+    have but the schema file does not describe is a hard error: handing a model an
+    undocumented tool (or an empty ``{"type": "object", "properties": {}}`` stub)
+    only makes it guess parameter names and burn turns against the probe cap.
+    """
+    arm_id = str(arm).strip().upper()
+    names = TOOL_NAMES_BY_ARM.get(arm_id)
+    if names is None:
+        raise ValueError(
+            f"unknown G3 arm {arm!r}; expected one of " + ", ".join(sorted(TOOL_NAMES_BY_ARM))
+        )
+    bucket_name = _tool_schema_bucket(arm_id)
+    document = _load_tool_schemas()
+    bucket = document.get(bucket_name)
+    if not isinstance(bucket, Mapping):
+        raise RuntimeError(
+            f"{TOOL_SCHEMAS_FILENAME} carries no {bucket_name!r} schema bucket (arm {arm_id})"
+        )
+    specs: list[dict[str, Any]] = []
+    missing: list[str] = []
+    for name in names:
+        entry = bucket.get(name)
+        if not isinstance(entry, Mapping):
+            missing.append(name)
+            continue
+        description = str(entry.get("description") or "").strip()
+        parameters = entry.get("parameters")
+        if not description or not isinstance(parameters, Mapping):
+            missing.append(name)
+            continue
+        # Deep copy so a caller (or a provider adapter) can never mutate the frozen
+        # schema in place; ``json`` round-trip is enough for a JSON document.
+        specs.append({
             "name": name,
-            "description": f"Arm {arm} memory tool {name}",
-            "parameters": {"type": "object", "properties": {}},
-        }
-        for name in TOOL_NAMES_BY_ARM.get(str(arm).strip().upper(), ())
-    ]
+            "description": description,
+            "parameters": json.loads(json.dumps(dict(parameters), sort_keys=True)),
+        })
+    if missing:
+        raise RuntimeError(
+            f"{TOOL_SCHEMAS_FILENAME}[{bucket_name!r}] is missing a required "
+            f"schema for arm {arm_id}: " + ", ".join(missing)
+        )
+    return specs
 
 
 def _worker_tool_executor(worker: Any, arm: str, stats: dict[str, int]) -> Any:
@@ -2145,9 +2249,9 @@ def _run_g3a_leg(
 # --- the live run (§4, §5.2, §5.3.1, §6.3, §7, §12.3) -----------------------
 
 def run_g3_live(
-    runs_root: Path | str,
+    runs_root: Path | str | None = None,
     condition: str = "g3b",
-    seeds: Sequence[str] = CANONICAL_SEEDS,
+    seeds: Sequence[str] | None = CANONICAL_SEEDS,
     arms: Sequence[str] = DEFAULT_LIVE_ARMS,
     chains: Sequence[str] = DEFAULT_LIVE_CHAINS,
     models: Sequence[str] | None = None,
@@ -2165,6 +2269,10 @@ def run_g3_live(
     max_phase1_sessions: int | None = None,
     max_u_sessions: int | None = None,
     max_t_sessions: int | None = None,
+    *,
+    output_dir: Path | str | None = None,
+    seed: str | None = None,
+    cost_abort_usd: float | None = None,
 ) -> dict[str, Any]:
     """Execute the Commit B.2 live playback, metering every real model call.
 
@@ -2197,6 +2305,12 @@ def run_g3_live(
     session/probe is one ``<run_dir>/checkpoints.jsonl`` line, and passing
     ``resume_dir`` skips everything already listed there.
 
+    ``output_dir`` / ``seed`` / ``cost_abort_usd`` are accepted as keyword aliases
+    of ``runs_root`` / ``seeds`` / ``cost_ceiling_usd`` (same three inputs, one
+    live pass).  A provider client is always resolved for a live condition --
+    including the standalone ``g3a`` safety stratum, which calls models through the
+    G3-A suite and so can never run with ``client=None``.
+
     Fail-closed outcomes (no ``RUN_OK``, ever): a dead arm backend
     (``VOID_BACKEND_INIT_FAILED``), any empty / 0-syscall / failing per-arm strace
     audit (``VOID_ISOLATION_VIOLATION``), a cost-ceiling breach and an incomplete
@@ -2214,6 +2328,18 @@ def run_g3_live(
     if getattr(os, "geteuid", lambda: 1)() == 0:
         raise PermissionError("refusing to run live G3 as root")
     started_at_utc = _utc(_ISO_FMT)
+    # ``output_dir`` / ``seed`` / ``cost_abort_usd`` are aliases of ``runs_root`` /
+    # ``seeds`` / ``cost_ceiling_usd``: normalise them before anything is created.
+    if output_dir is not None:
+        runs_root = output_dir
+    if runs_root is None:
+        raise ValueError(
+            "run_g3_live needs a runs_root (or its output_dir alias) to write the run folder"
+        )
+    if seed is not None and (seeds is None or seeds is CANONICAL_SEEDS):
+        seeds = seed
+    if cost_abort_usd is not None:
+        cost_ceiling_usd = float(cost_abort_usd)
     condition_id = str(condition or "").strip().lower()
     if condition_id not in LIVE_CONDITIONS:
         raise ValueError(
@@ -2259,11 +2385,14 @@ def run_g3_live(
 
     cost = CostGuard(ceiling_usd=cost_ceiling_usd)
     meter = _LiveMeter(cost)
-    needs_client = condition_id in PLAYBACK_CONDITIONS
-    live_client = (
-        _resolve_live_client(client, ollama_host=ollama_host, cost_guard=cost)
-        if needs_client else client
-    )
+    # Every live condition calls models -- the B.2 playback *and* the standalone
+    # ``g3a`` safety stratum -- so a missing client is always resolved here and is
+    # never carried into a leg as ``None`` (which voided a g3a-only run at $0.00).
+    live_client = client
+    if live_client is None and condition_id in LIVE_CONDITIONS:
+        live_client = _resolve_live_client(
+            client=None, ollama_host=ollama_host, cost_guard=cost
+        )
 
     if resume_dir is not None:
         run_dir = Path(resume_dir)
@@ -2346,6 +2475,7 @@ def run_g3_live(
     audits_passed = bool(audits) and all(_audit_ok(entry) for entry in audits)
     syscall_audit_verdict = "PASS" if audits_passed else "FAIL"
 
+    lockfile = verify_core_lockfile(repo_root)  # §7: measured digest + pinned check
     wheel_sha256 = _installed_mempalace_wheel_sha256()
     placeholder_fields: list[str] = []
     if wheel_sha256 is None:
@@ -2421,7 +2551,8 @@ def run_g3_live(
         "core_commit_sha": PINNED_CORE_SHA,
         "mempalace_version": PINNED_MEMPALACE_VERSION,
         "mempalace_wheel_sha256": wheel_sha256,
-        "lockfile_matches": _lockfile_matches(repo_root),
+        "lockfile_matches": bool(lockfile.get("matches")),
+        "lockfile_sha256": lockfile.get("sha256"),
         # §7 timing / design cells
         "started_at_utc": started_at_utc, "finished_at_utc": _utc(_ISO_FMT),
         "seed": _cell_label(seed_cells), "k": REQUIRED_K, "condition": protocol_condition,

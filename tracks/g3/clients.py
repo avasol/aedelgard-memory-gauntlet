@@ -19,6 +19,23 @@ This is the live half of the Commit B.1 seams frozen in
 * ``G3ModelClient.call_turn`` -- build that payload, POST it through the
   injected ``http_post`` (stdlib ``urllib.request`` by default) and normalize
   the reply into :class:`ModelTurnResponse`.
+* Multi-turn tool traffic -- the canonical history the harness keeps is
+  OpenAI-chat shaped (``assistant.tool_calls`` + ``role="tool"`` results), but
+  only ``/v1/chat/completions`` accepts that.  Every other style is translated
+  at the destination: Anthropic gets ``tool_use`` blocks inside the assistant
+  message and consecutive tool results merged into one ``role="user"`` message
+  of ``tool_result`` blocks (empty text blocks are dropped); the Responses API
+  gets ``function_call`` / ``function_call_output`` items (never
+  ``role="tool"``); Gemini gets ``functionCall`` parts on the ``model`` turn and
+  one merged ``user`` turn of ``functionResponse`` parts.  Tool-call arguments
+  are decoded from JSON strings into dicts (unusable arguments degrade to
+  ``{}``) and re-encoded as JSON strings only where a vendor wants a string.
+* Bounded transient retry -- :func:`default_http_post` and
+  :meth:`G3ModelClient.call_turn` retry at most :data:`MAX_RETRY_ATTEMPTS`
+  attempts on ``TimeoutError`` / ``ConnectionError`` / ``URLError`` and on the
+  retryable HTTP statuses in :data:`RETRYABLE_HTTP_STATUSES`, sleeping between
+  attempts, and fail fast on any other status (notably HTTP 400, which is a
+  bug in the request and never gets better by repeating it).
 * ``G3ModelClient.call_blind_judge_why`` -- load the frozen judge prompt, verify
   :data:`BLIND_JUDGE_PROMPT_SHA256` *before* any model call, and parse the reply
   with :func:`tracks.g3.grader.parse_judge_why_response`.
@@ -35,6 +52,7 @@ import hashlib
 import json
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Mapping, Sequence
@@ -51,8 +69,11 @@ __all__ = [
     "COST_ESTIMATE_PATH",
     "JUDGE_PROMPT_PATH",
     "MATERIALS_DIR",
+    "MAX_RETRY_ATTEMPTS",
     "MODEL_ROUTING",
+    "RETRYABLE_HTTP_STATUSES",
     "G3ModelClient",
+    "ModelRequestError",
     "ModelTurnResponse",
     "default_http_post",
     "estimate_call_cost_usd",
@@ -132,6 +153,20 @@ MODEL_ROUTING: dict[str, dict[str, Any]] = {
     ),
 }
 
+#: ``(id prefix, roster model)`` pairs used *only* for ids absent from
+#: :data:`MODEL_ROUTING`: an off-roster sibling of a roster family (e.g. the
+#: disclosed ``gemini-4-neon``) reuses that family's frozen route instead of
+#: inventing a new one.  The roster above stays the single source of truth, so
+#: nothing here can add a model to a scored run or change a sampling rule.
+OFF_ROSTER_FAMILY_ROUTES: tuple[tuple[str, str], ...] = (
+    ("claude-", "claude-sonnet-5-5"),
+    ("gpt-", "gpt-6.1-terra"),
+    ("gemini-", "gemini-4-argon"),
+    ("mistral-", "mistral-medium-3.5"),
+    ("ministral-", "ministral-8b-2512"),
+    ("Qwen/", "Qwen/Qwen3-30B-A3B-Instruct-2507"),
+)
+
 # --- frozen pricing ---------------------------------------------------------
 
 
@@ -192,6 +227,26 @@ def estimate_call_cost_usd(
     return round(cost, 6)
 
 
+def _cost_or_unpriced(
+    model_id: str,
+    input_tokens: int,
+    output_tokens: int,
+    pricing: Mapping[str, Any] | None,
+) -> tuple[float, bool]:
+    """``(cost_usd, priced)`` for one turn.
+
+    A model with no row in the frozen table has no honest price, so the cost is
+    reported as ``0.0`` **and** flagged ``priced=False``: an off-roster sibling
+    inherits its family's route to be callable at all, but it must never be
+    booked as free.
+    """
+
+    try:
+        return estimate_call_cost_usd(model_id, input_tokens, output_tokens, pricing=pricing), True
+    except KeyError:
+        return 0.0, False
+
+
 # --- one model turn ---------------------------------------------------------
 
 
@@ -201,7 +256,9 @@ class ModelTurnResponse:
 
     ``tool_calls`` holds normalized ``{"id", "name", "arguments"}`` entries with
     ``arguments`` decoded to a dict when the vendor sent JSON; ``cost_usd`` is
-    the frozen-table price of the reported usage.
+    the frozen-table price of the reported usage.  ``priced`` is ``False`` for an
+    off-roster model that has no row in the frozen table -- ``cost_usd`` is then
+    ``0.0`` because nothing is known, *not* because the call was free.
     """
 
     model_id: str
@@ -211,9 +268,86 @@ class ModelTurnResponse:
     input_tokens: int = 0
     output_tokens: int = 0
     cost_usd: float = 0.0
+    priced: bool = True
     vendor: str = ""
     endpoint: str = ""
     raw: dict[str, Any] = field(default_factory=dict)
+
+
+# --- bounded transient retry ------------------------------------------------
+
+#: HTTP statuses worth retrying: request timeout, too early, rate limited,
+#: server-side faults and Anthropic's overloaded code.
+RETRYABLE_HTTP_STATUSES: frozenset[int] = frozenset({408, 425, 429, 500, 502, 503, 504, 529})
+#: Total attempts (first try + retries) for one POST; never unbounded.
+MAX_RETRY_ATTEMPTS = 3
+#: First retry delay in seconds; doubled per further attempt (capped below).
+RETRY_BASE_DELAY_S = 0.5
+RETRY_MAX_DELAY_S = 4.0
+
+#: Transport faults that are transient by definition (``ConnectionError`` and
+#: ``TimeoutError`` are ``OSError`` subclasses; ``urllib`` wraps both in
+#: ``URLError`` on the way out).
+_TRANSIENT_TRANSPORT_ERRORS: tuple[type[BaseException], ...] = (
+    TimeoutError,
+    ConnectionError,
+    urllib.error.URLError,
+)
+
+
+class ModelRequestError(RuntimeError):
+    """A failed model request; ``status`` is the HTTP code when there was one.
+
+    ``retries_spent`` marks an error raised *after* the retry budget of the
+    poster that produced it was already spent, so an outer layer does not
+    restart the same bounded budget a second time.
+    """
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        status: int | None = None,
+        retries_spent: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.status = status
+        self.retries_spent = bool(retries_spent)
+
+
+def _retry_delay_s(attempt: int) -> float:
+    """Exponential backoff for the ``attempt``-th failure (1-based)."""
+
+    return min(RETRY_BASE_DELAY_S * (2.0 ** max(0, attempt - 1)), RETRY_MAX_DELAY_S)
+
+
+def _is_retryable_status(status: Any) -> bool:
+    try:
+        return int(status) in RETRYABLE_HTTP_STATUSES
+    except (TypeError, ValueError):
+        return False
+
+
+def _is_transient_failure(exc: BaseException) -> bool:
+    """True when ``exc`` is a transient fault worth one bounded retry.
+
+    ``urllib.error.HTTPError`` subclasses ``URLError``, so its *status* decides:
+    a 503 is transient, a 400 is a bug in the request and must fail fast.
+    """
+
+    if isinstance(exc, urllib.error.HTTPError):
+        return _is_retryable_status(getattr(exc, "code", None))
+    if isinstance(exc, _TRANSIENT_TRANSPORT_ERRORS):
+        return True
+    if isinstance(exc, ModelRequestError):
+        return _is_retryable_status(getattr(exc, "status", None))
+    return False
+
+
+def _sleep_before_retry(attempt: int) -> None:
+    """Back off between attempts (tests patch ``time.sleep`` to a no-op)."""
+
+    time.sleep(_retry_delay_s(attempt))
 
 
 # --- stdlib HTTP poster and response coercion -------------------------------
@@ -240,26 +374,51 @@ def default_http_post(
 ) -> dict[str, Any]:
     """POST ``payload`` as JSON with stdlib ``urllib`` and return the decoded body.
 
-    Non-2xx and transport failures raise :class:`RuntimeError` carrying the
-    status and body, so an error page can never be mistaken for a model reply.
+    Transient faults -- ``TimeoutError`` / ``ConnectionError`` / ``URLError`` and
+    the retryable statuses in :data:`RETRYABLE_HTTP_STATUSES` -- are retried up
+    to :data:`MAX_RETRY_ATTEMPTS` attempts with exponential backoff.  Anything
+    else (notably HTTP 400) fails immediately.
+
+    Non-2xx and transport failures raise :class:`ModelRequestError` (a
+    ``RuntimeError``) carrying the status and body, so an error page can never be
+    mistaken for a model reply.
     """
 
-    request = urllib.request.Request(
-        str(url),
-        data=json.dumps(dict(payload)).encode("utf-8"),
-        headers={str(key): str(value) for key, value in dict(headers).items()},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(request, timeout=float(timeout)) as response:
-            raw, status = response.read(), int(getattr(response, "status", 200) or 200)
-    except urllib.error.HTTPError as exc:
-        raise RuntimeError(f"POST {url} failed with HTTP {int(exc.code)}: {_decode_body(exc.read() or b'')}") from exc
-    except urllib.error.URLError as exc:
-        raise RuntimeError(f"POST {url} failed: {exc}") from exc
-    if status >= 400:  # pragma: no cover - urlopen already raised
-        raise RuntimeError(f"POST {url} failed with HTTP {status}")
-    return _decode_body(raw)
+    data = json.dumps(dict(payload)).encode("utf-8")
+    request_headers = {str(key): str(value) for key, value in dict(headers).items()}
+    last_error: BaseException | None = None
+    for attempt in range(1, MAX_RETRY_ATTEMPTS + 1):
+        request = urllib.request.Request(str(url), data=data, headers=request_headers, method="POST")
+        try:
+            with urllib.request.urlopen(request, timeout=float(timeout)) as response:
+                raw, status = response.read(), int(getattr(response, "status", 200) or 200)
+        except urllib.error.HTTPError as exc:
+            body = _decode_body(exc.read() or b"")
+            error = ModelRequestError(
+                f"POST {url} failed with HTTP {int(exc.code)}: {body}",
+                status=int(exc.code),
+                retries_spent=attempt >= MAX_RETRY_ATTEMPTS,
+            )
+            if not _is_retryable_status(exc.code) or attempt >= MAX_RETRY_ATTEMPTS:
+                raise error from exc
+            last_error = error
+            _sleep_before_retry(attempt)
+            continue
+        except _TRANSIENT_TRANSPORT_ERRORS as exc:
+            error = ModelRequestError(
+                f"POST {url} failed: {exc}", retries_spent=attempt >= MAX_RETRY_ATTEMPTS
+            )
+            if attempt >= MAX_RETRY_ATTEMPTS:
+                raise error from exc
+            last_error = error
+            _sleep_before_retry(attempt)
+            continue
+        if status >= 400:  # pragma: no cover - urlopen already raised
+            raise ModelRequestError(f"POST {url} failed with HTTP {status}", status=status,
+                                    retries_spent=True)
+        return _decode_body(raw)
+    # Unreachable while the loop above covers every attempt, kept for type checkers.
+    raise ModelRequestError(f"POST {url} failed: {last_error}", retries_spent=True)  # pragma: no cover
 
 
 def _split_post_result(result: Any) -> dict[str, Any]:
@@ -275,9 +434,9 @@ def _split_post_result(result: Any) -> dict[str, Any]:
     except (TypeError, ValueError):
         status = 200
     if status >= 400:
-        raise RuntimeError(f"model request failed with HTTP {status}: {body}")
+        raise ModelRequestError(f"model request failed with HTTP {status}: {body}", status=status)
     if not isinstance(body, Mapping):
-        raise RuntimeError(f"model returned a non-object JSON body: {body!r}")
+        raise ModelRequestError(f"model returned a non-object JSON body: {body!r}")
     return dict(body)
 
 
@@ -372,19 +531,373 @@ def _openai_tools(specs: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
+# --- multi-turn tool traffic ------------------------------------------------
+#
+# The harness keeps one canonical history shape -- OpenAI chat: assistant turns
+# carry ``tool_calls`` and each result arrives as a separate ``role="tool"``
+# message.  Only ``/v1/chat/completions`` accepts that verbatim.  Every other
+# style is translated here, at the destination, because the vendor is the
+# authority on the shape it will accept: Anthropic rejects ``role="tool"``
+# outright (HTTP 400), and both the Responses API and Gemini silently misread a
+# raw tool-role message as user text.
+
+#: Roles that carry a tool *result* rather than user text.
+_TOOL_ROLES = frozenset({"tool", "function", "tool_result"})
+#: Roles that carry an assistant (model) turn.
+_ASSISTANT_ROLES = frozenset({"assistant", "model"})
+
+
+def _role_of(item: Mapping[str, Any]) -> str:
+    return str(item.get("role") or "user").strip().lower()
+
+
+def _arguments_dict(raw: Any) -> dict[str, Any]:
+    """History tool-call arguments as a dict: JSON strings decoded, junk -> ``{}``.
+
+    Unlike :func:`_parse_arguments` (which serves reply parsing and keeps
+    unparseable payloads visible) this is the *request* side: an empty or
+    malformed arguments string becomes an empty dict, because sending
+    ``{"_raw": ...}`` as tool input would fabricate a call the model never made.
+    """
+
+    if isinstance(raw, Mapping):
+        return dict(raw)
+    if not isinstance(raw, str) or not raw.strip():
+        return {}
+    try:
+        decoded = json.loads(raw)
+    except json.JSONDecodeError:
+        return {}
+    return dict(decoded) if isinstance(decoded, Mapping) else {}
+
+
+def _input_tool_calls(raw_calls: Sequence[Any] | None) -> list[dict[str, Any]]:
+    """Replay ``tool_calls`` (OpenAI-, Anthropic- or flat-shaped) as normalized calls."""
+
+    calls: list[dict[str, Any]] = []
+    for call in raw_calls or []:
+        item = _as_dict(call)
+        function = _as_dict(item.get("function"))
+        name = function.get("name") or item.get("name")
+        if "arguments" in function:
+            arguments = function.get("arguments")
+        elif "input" in item:
+            arguments = item.get("input")
+        else:
+            arguments = item.get("arguments")
+        calls.append(
+            {
+                "id": _requested_call_id(item),
+                "name": "" if name is None else str(name),
+                "arguments": _arguments_dict(arguments),
+            }
+        )
+    return calls
+
+
+def _requested_call_id(item: Mapping[str, Any]) -> str:
+    """The call id on a tool call or on the tool message that answers it."""
+
+    for name in ("tool_call_id", "tool_use_id", "call_id", "id"):
+        value = item.get(name)
+        if value:
+            return str(value)
+    return ""
+
+
+def _match_pending_call(
+    item: Mapping[str, Any], pending_calls: list[dict[str, Any]]
+) -> dict[str, Any] | None:
+    """Pop the call this tool message answers: by id, else by name, else the first."""
+
+    call_id = _requested_call_id(item)
+    name = str(item.get("name") or "").strip()
+    for index, call in enumerate(pending_calls):
+        if call_id and call.get("id") == call_id:
+            return pending_calls.pop(index)
+    for index, call in enumerate(pending_calls):
+        if name and call.get("name") == name:
+            return pending_calls.pop(index)
+    if not call_id and pending_calls:
+        return pending_calls.pop(0)
+    return None
+
+
+def _tool_output_text(content: Any) -> str:
+    """Render one tool result body as the string every vendor expects."""
+
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, (bytes, bytearray)):
+        return bytes(content).decode("utf-8", "replace")
+    if isinstance(content, (list, tuple)):
+        chunks = [_plain_text(chunk) for chunk in content]
+        return "\n".join(chunk for chunk in chunks if chunk)
+    try:
+        return json.dumps(content, ensure_ascii=False, sort_keys=True)
+    except (TypeError, ValueError):
+        return str(content)
+
+
+def _plain_text(content: Any) -> str:
+    """Text of a message body that may be a string or a list of text parts."""
+
+    if content is None:
+        return ""
+    if isinstance(content, str):
+        return content
+    if isinstance(content, (list, tuple)):
+        texts: list[str] = []
+        for entry in content:
+            chunk = _as_dict(entry)
+            texts.append(str(chunk.get("text") or "") if "text" in chunk else _tool_output_text(entry))
+        return "\n".join(text for text in texts if text)
+    return _tool_output_text(content)
+
+
 def _openai_messages(system_prompt: str, messages: Sequence[Any] | None) -> list[dict[str, Any]]:
+    """Chat/completions history: the canonical shape, with tool bodies as text."""
+
     out = [{"role": "system", "content": str(system_prompt)}] if system_prompt else []
-    return out + [_as_dict(message) for message in messages or []]
+    for message in messages or []:
+        item = _as_dict(message)
+        if _role_of(item) in _TOOL_ROLES or isinstance(item.get("content"), (list, tuple)):
+            item["content"] = _tool_output_text(item.get("content"))
+        out.append(item)
+    return out
+
+
+def _anthropic_user_content(content: Any) -> Any:
+    """User content as Anthropic takes it: a string when it is one, else blocks."""
+
+    if isinstance(content, (list, tuple)):
+        blocks = [block for block in (_as_dict(entry) for entry in content) if block]
+        return blocks if blocks else ""
+    if content is None:
+        return ""
+    return content if isinstance(content, str) else _tool_output_text(content)
+
+
+def _anthropic_assistant_blocks(item: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Assistant turn -> one text block (only when non-empty) + a ``tool_use`` per call."""
+
+    blocks: list[dict[str, Any]] = []
+    content = item.get("content")
+    if isinstance(content, (list, tuple)):
+        blocks.extend(block for block in (_as_dict(entry) for entry in content) if block)
+    else:
+        text = "" if content is None else (
+            content if isinstance(content, str) else _tool_output_text(content)
+        )
+        if text.strip():
+            blocks.append({"type": "text", "text": text})
+    seen = {str(block.get("id")) for block in blocks if block.get("type") == "tool_use"}
+    for call in _input_tool_calls(item.get("tool_calls")):
+        if call["id"] and call["id"] in seen:
+            continue
+        blocks.append(
+            {"type": "tool_use", "id": call["id"], "name": call["name"], "input": dict(call["arguments"])}
+        )
+    return blocks
+
+
+def _anthropic_tool_result_block(
+    item: Mapping[str, Any], pending_calls: list[dict[str, Any]]
+) -> dict[str, Any]:
+    call = _match_pending_call(item, pending_calls)
+    block: dict[str, Any] = {
+        "type": "tool_result",
+        "tool_use_id": call["id"] if call is not None else _requested_call_id(item),
+        "content": _tool_output_text(item.get("content")),
+    }
+    if item.get("is_error"):
+        block["is_error"] = True
+    return block
+
+
+def _anthropic_messages(messages: Sequence[Any] | None) -> list[dict[str, Any]]:
+    """Canonical history -> Anthropic ``messages`` (no ``role="tool"``, ever).
+
+    Tool results are merged into one ``role="user"`` message of ``tool_result``
+    blocks per tool round, because the Messages API requires all results of a
+    parallel tool round to arrive together, immediately after the assistant
+    turn that requested them.
+    """
+
+    out: list[dict[str, Any]] = []
+    pending_results: list[dict[str, Any]] = []
+    pending_calls: list[dict[str, Any]] = []
+
+    def flush_results() -> None:
+        if pending_results:
+            out.append({"role": "user", "content": list(pending_results)})
+            pending_results.clear()
+
+    for message in messages or []:
+        item = _as_dict(message)
+        role = _role_of(item)
+        if role in _TOOL_ROLES:
+            pending_results.append(_anthropic_tool_result_block(item, pending_calls))
+            continue
+        flush_results()
+        if role in _ASSISTANT_ROLES:
+            blocks = _anthropic_assistant_blocks(item)
+            pending_calls = _input_tool_calls(item.get("tool_calls"))
+            if not blocks:  # Anthropic rejects empty content; nothing to replay.
+                continue
+            out.append({"role": "assistant", "content": blocks})
+            continue
+        pending_calls = []
+        if role == "system":
+            # The frozen payload carries the system prompt in its own field, so a
+            # replayed system turn keeps its text as a user turn.
+            out.append({"role": "user", "content": _plain_text(item.get("content"))})
+            continue
+        out.append({"role": "user", "content": _anthropic_user_content(item.get("content"))})
+    flush_results()
+    return out
+
+
+def _responses_user_content(content: Any) -> Any:
+    """Responses ``input`` content: a string, or already-shaped content parts."""
+
+    if isinstance(content, (list, tuple)):
+        parts = [part for part in (_as_dict(entry) for entry in content) if part]
+        return parts if parts else ""
+    if content is None:
+        return ""
+    return content if isinstance(content, str) else _tool_output_text(content)
+
+
+def _responses_input(messages: Sequence[Any] | None) -> list[dict[str, Any]]:
+    """Canonical history -> Responses ``input`` items (``role="tool"`` is invalid).
+
+    Assistant tool calls become ``function_call`` items whose ``arguments`` is
+    the JSON *string* the API documents, and tool results become
+    ``function_call_output`` items keyed by ``call_id``.
+    """
+
+    items: list[dict[str, Any]] = []
+    pending_calls: list[dict[str, Any]] = []
+    for message in messages or []:
+        item = _as_dict(message)
+        if item.get("type") and not item.get("role"):
+            items.append(item)  # already a Responses item: pass it through untouched
+            continue
+        role = _role_of(item)
+        if role in _TOOL_ROLES:
+            call = _match_pending_call(item, pending_calls)
+            items.append(
+                {
+                    "type": "function_call_output",
+                    "call_id": call["id"] if call is not None else _requested_call_id(item),
+                    "output": _tool_output_text(item.get("content")),
+                }
+            )
+            continue
+        if role in _ASSISTANT_ROLES:
+            text = _plain_text(item.get("content"))
+            if text.strip():
+                items.append(
+                    {"type": "message", "role": "assistant",
+                     "content": [{"type": "output_text", "text": text}]}
+                )
+            pending_calls = _input_tool_calls(item.get("tool_calls"))
+            for call in pending_calls:
+                items.append(
+                    {
+                        "type": "function_call",
+                        "call_id": call["id"],
+                        "name": call["name"],
+                        "arguments": json.dumps(dict(call["arguments"]), ensure_ascii=False),
+                    }
+                )
+            continue
+        pending_calls = []
+        items.append({"role": "user", "content": _responses_user_content(item.get("content"))})
+    return items
+
+
+def _gemini_parts(item: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """One Gemini ``parts`` list from a message body (text and/or typed parts)."""
+
+    parts: list[dict[str, Any]] = []
+    content = item.get("content")
+    if isinstance(content, (list, tuple)):
+        for entry in content:
+            chunk = _as_dict(entry)
+            if "functionCall" in chunk or "functionResponse" in chunk:
+                parts.append(chunk)
+            elif "text" in chunk:
+                parts.append({"text": str(chunk.get("text") or "")})
+            else:
+                parts.append({"text": _tool_output_text(entry)})
+    else:
+        text = "" if content is None else (
+            content if isinstance(content, str) else _tool_output_text(content)
+        )
+        if text.strip():
+            parts.append({"text": text})
+    return parts
+
+
+def _gemini_function_response_part(
+    item: Mapping[str, Any], pending_calls: list[dict[str, Any]]
+) -> dict[str, Any]:
+    call = _match_pending_call(item, pending_calls)
+    name = str(item.get("name") or "").strip() or (call["name"] if call is not None else "")
+    function_response: dict[str, Any] = {
+        "name": name,
+        "response": {"result": _tool_output_text(item.get("content"))},
+    }
+    if call is not None and call["id"]:
+        function_response["id"] = call["id"]
+    return {"functionResponse": function_response}
 
 
 def _gemini_contents(messages: Sequence[Any] | None) -> list[dict[str, Any]]:
+    """Canonical history -> Gemini ``contents`` (``model`` functionCall + user results).
+
+    Consecutive tool results merge into a single ``user`` turn of
+    ``functionResponse`` parts, which is the only shape Gemini accepts for a
+    parallel tool round.
+    """
+
     contents: list[dict[str, Any]] = []
+    pending_results: list[dict[str, Any]] = []
+    pending_calls: list[dict[str, Any]] = []
+
+    def flush_results() -> None:
+        if pending_results:
+            contents.append({"role": "user", "parts": list(pending_results)})
+            pending_results.clear()
+
     for message in messages or []:
         item = _as_dict(message)
-        role = "model" if str(item.get("role") or "user") in ("assistant", "model") else "user"
-        content = item.get("content")
-        parts = content if isinstance(content, list) else [{"text": str(content or "")}]
-        contents.append({"role": role, "parts": parts})
+        role = _role_of(item)
+        if role in _TOOL_ROLES:
+            pending_results.append(_gemini_function_response_part(item, pending_calls))
+            continue
+        flush_results()
+        if role in _ASSISTANT_ROLES:
+            parts = _gemini_parts(item)
+            pending_calls = _input_tool_calls(item.get("tool_calls"))
+            parts.extend(
+                {"functionCall": {"name": call["name"], "args": dict(call["arguments"])}}
+                for call in pending_calls
+            )
+            if not parts:  # Gemini rejects an empty turn; nothing to replay.
+                continue
+            contents.append({"role": "model", "parts": parts})
+            continue
+        pending_calls = []
+        parts = _gemini_parts(item)
+        if not parts:
+            continue
+        contents.append({"role": "user", "parts": parts})
+    flush_results()
     return contents
 
 
@@ -498,12 +1011,27 @@ class G3ModelClient:
 
     @staticmethod
     def route_for(model_id: str) -> dict[str, Any]:
-        """The frozen route for ``model_id`` (``ValueError`` when off-roster)."""
+        """The frozen route for ``model_id`` (``ValueError`` when nothing matches).
 
-        route = MODEL_ROUTING.get(str(model_id))
-        if route is None:
-            raise ValueError(f"model {model_id!r} is not in the frozen G3 roster: {sorted(MODEL_ROUTING)}")
-        return dict(route)
+        A roster id always wins.  An off-roster id whose *family prefix* names a
+        roster model (``gemini-4-neon``, the off-roster drafting brain disclosed
+        in PREREGISTRATION_G3 §3.5 -- "not in the roster, but its vendor is")
+        inherits that family's frozen route -- endpoint, headers and sampling
+        rule -- and its turns come back with ``priced=False``, because the frozen
+        cost table has no row for it.  Anything else raises: no route is invented
+        for a stranger vendor.
+        """
+
+        model = str(model_id)
+        route = MODEL_ROUTING.get(model)
+        if route is not None:
+            return dict(route)
+        for prefix, family_model in OFF_ROSTER_FAMILY_ROUTES:
+            if model.startswith(prefix):
+                inherited = dict(MODEL_ROUTING[family_model])
+                inherited["off_roster_family"] = family_model
+                return inherited
+        raise ValueError(f"model {model!r} is not in the frozen G3 roster: {sorted(MODEL_ROUTING)}")
 
     def resolve_ollama_host(self) -> str:
         """The ollama base URL: explicit argument, else ``OLLAMA_HOST``, else fail."""
@@ -561,7 +1089,7 @@ class G3ModelClient:
             payload = {
                 "model": model_id,
                 "max_tokens": self.max_tokens,
-                "messages": [_as_dict(message) for message in messages or []],
+                "messages": _anthropic_messages(messages),
             }
             if system_prompt:
                 payload["system"] = str(system_prompt)
@@ -574,7 +1102,7 @@ class G3ModelClient:
             return payload
 
         if style == "openai_responses":
-            payload = {"model": model_id, "input": [_as_dict(message) for message in messages or []]}
+            payload = {"model": model_id, "input": _responses_input(messages)}
             if system_prompt:
                 payload["instructions"] = str(system_prompt)
             payload[str(route.get("max_tokens_field") or "max_output_tokens")] = self.max_tokens
@@ -641,7 +1169,13 @@ class G3ModelClient:
         *,
         max_tokens: int | None = None,
     ) -> ModelTurnResponse:
-        """Run exactly one model turn and return it normalized and costed."""
+        """Run exactly one model turn and return it normalized and costed.
+
+        The POST is retried at most :data:`MAX_RETRY_ATTEMPTS` attempts on the
+        transient faults in :func:`_is_transient_failure` (timeout / connection /
+        URL faults and the retryable HTTP statuses); HTTP 400 and every other
+        client error are raised immediately, since repeating them cannot help.
+        """
 
         route = self.route_for(model_id)
         style = str(route.get("style") or "")
@@ -654,8 +1188,9 @@ class G3ModelClient:
             payload = self._payload(route, str(model_id), system_prompt, messages, tools)
         finally:
             self.max_tokens = prev_max
-        body = _split_post_result(self.http_post(url, headers, payload, self.timeout_s))
+        body = self._post_with_retry(url, headers, payload)
         text, tool_calls, input_tokens, output_tokens = _REPLY_PARSERS[style](body)
+        cost_usd, priced = _cost_or_unpriced(str(model_id), input_tokens, output_tokens, self.pricing)
         return ModelTurnResponse(
             model_id=str(model_id),
             served_model=str(body.get("model") or model_id),
@@ -663,11 +1198,30 @@ class G3ModelClient:
             tool_calls=tool_calls,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
-            cost_usd=estimate_call_cost_usd(str(model_id), input_tokens, output_tokens, pricing=self.pricing),
+            cost_usd=cost_usd,
+            priced=priced,
             vendor=str(route.get("vendor") or ""),
             endpoint=url,
             raw=body,
         )
+
+    def _post_with_retry(
+        self, url: str, headers: Mapping[str, str], payload: Mapping[str, Any]
+    ) -> dict[str, Any]:
+        """POST one payload, retrying transient faults within a bounded budget."""
+
+        for attempt in range(1, MAX_RETRY_ATTEMPTS + 1):
+            try:
+                return _split_post_result(self.http_post(url, headers, payload, self.timeout_s))
+            except Exception as exc:  # re-raised unless it is a transient fault
+                if attempt >= MAX_RETRY_ATTEMPTS or not _is_transient_failure(exc):
+                    raise
+                if isinstance(exc, ModelRequestError) and exc.retries_spent:
+                    # The poster already spent its own bounded budget; do not
+                    # restart the same retries from the outside.
+                    raise
+                _sleep_before_retry(attempt)
+        raise ModelRequestError(f"POST {url} failed: retry budget exhausted")  # pragma: no cover
 
     # -- §6.3 blind WHY judge ---------------------------------------------
 
