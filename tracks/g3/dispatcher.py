@@ -442,15 +442,29 @@ def _is_within(path: Path | str, root: Path | str) -> bool:
 PALACE_DRAWER_COLLECTION = "mempalace_drawers"
 
 
+def _is_missing_collection_error(exc: BaseException) -> bool:
+    """Whether ``exc`` says the collection simply is not there (vs. broken I/O)."""
+
+    if "NotFound" in type(exc).__name__:
+        return True
+    message = str(exc).lower()
+    return "does not exist" in message or "not found" in message
+
+
 def _chroma_drawer_count(palace_path: Path | str) -> int:
     """Drawers in the ``mempalace_drawers`` collection at ``palace_path``.
 
-    Returns ``0`` when the palace, its collection or ``chromadb`` itself is
-    absent.  A caller that verifies a *positive* delta needs a number, and "no
-    palace on disk yet" is exactly zero drawers -- never an exception, which a
-    failed capture could otherwise hide behind.  An absent palace is answered
-    without opening a client at all: ``chromadb.PersistentClient`` *creates* the
-    directory it is given, so counting must not be the thing that writes.
+    Returns ``0`` only for the two legitimately-empty states: no palace on disk
+    yet, or a palace whose ``mempalace_drawers`` collection does not exist.  An
+    absent palace is answered without opening a client at all:
+    ``chromadb.PersistentClient`` *creates* the directory it is given, so
+    counting must not be the thing that writes.
+
+    Every other failure (missing ``chromadb``, an unopenable client, a SQLite
+    error while reading the collection, a failing ``count()``) raises
+    :class:`DispatcherBackendError` instead of returning ``0``: swallowing those
+    could turn a transient error into a fake "no drawers" baseline and hide a
+    failed capture.  Counting fails closed.
     """
 
     try:
@@ -461,23 +475,36 @@ def _chroma_drawer_count(palace_path: Path | str) -> int:
         return 0
     try:
         import chromadb  # noqa: PLC0415 - the store is only needed on this path
-    except Exception:  # pragma: no cover - chromadb is optional at import time
-        return 0
+    except Exception as exc:
+        raise DispatcherBackendError(
+            f"chromadb unavailable while counting palace drawers at {path}: {exc}"
+        ) from exc
     client_factory = getattr(chromadb, "PersistentClient", None)
-    if not callable(client_factory):  # pragma: no cover - vendor API drift
-        return 0
+    if not callable(client_factory):
+        raise DispatcherBackendError(
+            "chromadb exposes no PersistentClient; cannot count palace drawers"
+        )
     try:
         client = client_factory(path=str(path))
-    except Exception:  # pragma: no cover - client/system already open elsewhere
-        return 0
+    except Exception as exc:
+        raise DispatcherBackendError(
+            f"cannot open chroma palace at {path}: {exc}"
+        ) from exc
     try:
         collection = client.get_collection(PALACE_DRAWER_COLLECTION)
-    except Exception:
-        return 0
+    except Exception as exc:
+        if _is_missing_collection_error(exc):
+            return 0
+        raise DispatcherBackendError(
+            f"cannot read collection {PALACE_DRAWER_COLLECTION!r} "
+            f"at {path}: {exc}"
+        ) from exc
     try:
         return int(collection.count())
-    except Exception:  # pragma: no cover - defensive
-        return 0
+    except Exception as exc:
+        raise DispatcherBackendError(
+            f"cannot count drawers in {PALACE_DRAWER_COLLECTION!r} at {path}: {exc}"
+        ) from exc
 
 
 # ---------------------------------------------------------------------------

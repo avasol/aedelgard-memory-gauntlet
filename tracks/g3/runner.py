@@ -2057,14 +2057,51 @@ class _LivePlayback:
         probe_class: str, probe_id: str, result: Mapping[str, Any],
     ) -> None:
         self.completed.add(key)
-        _append_checkpoint(self.checkpoints_path, {
+        record: dict[str, Any] = {
             "key": key, "seed": str(seed), "arm": arm, "chain": chain, "model": model,
             "phase": phase, "probe_class": probe_class, "probe_id": probe_id,
             "session_num": result.get("session_num"),
             "turn_cap_hit": bool(result.get("turn_cap_hit")),
             "turns_used": int(result.get("turns_used") or 0),
             "tool_call_count": len(result.get("tool_calls") or ()),
-        })
+        }
+        self._record_auto_capture(record, result)
+        _append_checkpoint(self.checkpoints_path, record)
+
+    @staticmethod
+    def _record_auto_capture(record: dict[str, Any], result: Mapping[str, Any]) -> None:
+        """Persist ``auto_capture`` and hoist its integer drawer deltas (B.6b).
+
+        ``end_session()`` reports auto-storage as a JSON string (the hook layer
+        only carries strings), so the string is *verified at the destination*:
+        parsed into a dict when it is a valid JSON object, otherwise kept raw.
+        Any numeric ``drawers_before`` / ``drawers_after`` / ``drawers_added``
+        inside that mapping is hoisted as a top-level int so the checkpoint line
+        is directly auditable without re-parsing.  An absent or ``None``
+        ``auto_capture`` leaves the record untouched.
+        """
+        hooks = result.get("session_hooks")
+        if not isinstance(hooks, Mapping):
+            return
+        raw = hooks.get("auto_capture")
+        if raw is None:
+            return
+        capture: Any = raw
+        if isinstance(raw, str):
+            try:
+                parsed = json.loads(raw)
+            except (TypeError, ValueError):
+                parsed = None
+            if isinstance(parsed, dict):
+                capture = parsed
+        record["auto_capture"] = capture
+        if not isinstance(capture, Mapping):
+            return
+        for field in ("drawers_before", "drawers_after", "drawers_added"):
+            value = capture.get(field)
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                continue
+            record[field] = int(value)
 
 
 def _run_g3a_leg(
