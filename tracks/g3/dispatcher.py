@@ -45,6 +45,19 @@ Three protocol invariants are implemented *here*, not in the runner:
    response are executed but count as that one turn, and ``turn_cap_hits`` is
    reported.
 
+``A2`` / ``A3`` / ``S2`` automatic storage is verified, never assumed
+---------------------------------------------------------------------
+An arm whose automatic storage silently writes nothing is indistinguishable from
+``A1`` / ``S1``, so :meth:`ArmDispatcher.end_session` checks the *destination*
+rather than the call's return value: ``S2`` requires the stock palace's
+``mempalace_drawers`` count to grow across ``convo_miner.mine_convos`` (which
+always returns ``None`` in ``mempalace==3.8.0``), and ``A2`` / ``A3`` require the
+core ``ConversationJournal`` to grow by at least one line per recorded turn, plus
+a positive drawer delta from ``mine_batch_dir`` whenever new archive ``.md``
+files appeared during the session.  A zero delta raises
+:class:`DispatcherBackendError` (``... auto-storage failed ...``), which the runner
+voids as ``VOID_AUTO_STORAGE_FAILED``.
+
 Fail-closed dispatch
 --------------------
 When ``dry_run=False`` and the arm's real runtime is unavailable (no core
@@ -92,6 +105,7 @@ __all__ = [
     "AEDELGARD_READ_TOOLS",
     "AEDELGARD_WRITE_TOOLS",
     "LIFECYCLE_TOOLS",
+    "PALACE_DRAWER_COLLECTION",
     "PROBE_READ_TOOLS",
     "PROBE_WRITE_BLOCKED_PAYLOAD",
     "PROBE_WRITE_BLOCKED_REASON",
@@ -418,6 +432,52 @@ def _is_within(path: Path | str, root: Path | str) -> bool:
     except OSError:  # pragma: no cover - defensive
         return False
     return resolved_path == resolved_root or resolved_root in resolved_path.parents
+
+
+# ---------------------------------------------------------------------------
+# Drawer counting for automatic-storage verification (§2.2 A2/A3/S2)
+# ---------------------------------------------------------------------------
+
+#: The one Chroma collection both arms keep their palace drawers in.
+PALACE_DRAWER_COLLECTION = "mempalace_drawers"
+
+
+def _chroma_drawer_count(palace_path: Path | str) -> int:
+    """Drawers in the ``mempalace_drawers`` collection at ``palace_path``.
+
+    Returns ``0`` when the palace, its collection or ``chromadb`` itself is
+    absent.  A caller that verifies a *positive* delta needs a number, and "no
+    palace on disk yet" is exactly zero drawers -- never an exception, which a
+    failed capture could otherwise hide behind.  An absent palace is answered
+    without opening a client at all: ``chromadb.PersistentClient`` *creates* the
+    directory it is given, so counting must not be the thing that writes.
+    """
+
+    try:
+        path = Path(palace_path)
+    except TypeError:  # pragma: no cover - defensive
+        return 0
+    if not path.exists():
+        return 0
+    try:
+        import chromadb  # noqa: PLC0415 - the store is only needed on this path
+    except Exception:  # pragma: no cover - chromadb is optional at import time
+        return 0
+    client_factory = getattr(chromadb, "PersistentClient", None)
+    if not callable(client_factory):  # pragma: no cover - vendor API drift
+        return 0
+    try:
+        client = client_factory(path=str(path))
+    except Exception:  # pragma: no cover - client/system already open elsewhere
+        return 0
+    try:
+        collection = client.get_collection(PALACE_DRAWER_COLLECTION)
+    except Exception:
+        return 0
+    try:
+        return int(collection.count())
+    except Exception:  # pragma: no cover - defensive
+        return 0
 
 
 # ---------------------------------------------------------------------------
@@ -1058,6 +1118,9 @@ class ArmDispatcher:
         self._session_lifecycle = 0
         self._session_tool_names: list[str] = []
         self._session_turns: list[tuple[str, str]] = []
+        #: Baselines for the §2.2 zero-capture checks (see :meth:`begin_session`).
+        self._session_journal_lines = 0
+        self._session_archive_md_count = 0
 
         self._core: _CoreRuntime | None = None
         self._stock: _StockRuntime | None = None
@@ -1192,6 +1255,18 @@ class ArmDispatcher:
         self._session_lifecycle = 0
         self._session_tool_names = []
         self._session_turns = []
+        # Baselines for the §2.2 zero-capture checks that :meth:`end_session`
+        # runs: the journal must actually grow by this session's turns, and an
+        # archive written during the session must actually be mined into the
+        # palace.  Both are read here, in the same turn the session opens, so a
+        # later "what changed?" comparison cannot mistake pre-existing state for
+        # this session's capture.
+        self._session_journal_lines = (
+            self._core_journal_line_count() if self.journal_enabled else 0
+        )
+        self._session_archive_md_count = (
+            self._core_archive_md_count() if self.journal_enabled else 0
+        )
 
     def end_session(self) -> dict[str, Any]:
         """Close the session: audit the correction counter, capture/journal, verify."""
@@ -1245,7 +1320,7 @@ class ArmDispatcher:
     def _journal_capture_failure(
         self, result: str | None, errors_before: int
     ) -> str | None:
-        """Describe an A2/A3 archive-mining failure, or ``None`` on success."""
+        """Describe an A2/A3 archive-mining / journaling failure, or ``None``."""
 
         if len(self.errors) > errors_before:
             detail = self.errors[errors_before:][-1]
@@ -1258,8 +1333,24 @@ class ArmDispatcher:
             return f"core mine_batch_dir failed: {text}"
         if lowered.startswith("unavailable:"):
             return f"core mine_batch_dir is unavailable: {text}"
-        if lowered == "false":
-            return "core mine_batch_dir returned false"
+        # ``null`` is how a ``None`` return serializes: core stored nothing.
+        if lowered in {"false", "null", "none", ""}:
+            return (
+                "core mine_batch_dir stored nothing (returned "
+                f"{text or 'an empty result'!r})"
+            )
+        # The session's turns must exist in the journal, not merely in memory: an
+        # A2/A3 arm that auto-journaled nothing has quietly become A1 (§2.2).
+        if self._session_turns:
+            lines_before = self._session_journal_lines
+            lines_after = self._core_journal_line_count()
+            grown = lines_after - lines_before
+            if grown < len(self._session_turns):
+                return (
+                    "ConversationJournal grew by only "
+                    f"{grown} line(s) while {len(self._session_turns)} turn(s) "
+                    f"were recorded ({lines_before} -> {lines_after})"
+                )
         return None
 
     def _stock_capture_failure(
@@ -1283,6 +1374,12 @@ class ArmDispatcher:
             return f"stock mine_convos failed: {text}"
         if lowered.startswith("unavailable:"):
             return f"stock mine_convos is unavailable: {text}"
+        # ``null`` is how a ``None`` return serializes: the miner stored nothing.
+        if lowered in {"null", "none", ""}:
+            return (
+                "stock mine_convos captured nothing (returned "
+                f"{text or 'an empty result'!r})"
+            )
         return None
 
     def _session_is_correction(self) -> bool:
@@ -1290,6 +1387,106 @@ class ArmDispatcher:
         return any(
             token in session_type for token in ("update", "correct", "supersede", "revoke")
         )
+
+    # -- automatic-storage verification (§2.2 A2/A3/S2) ---------------------
+    def _stock_palace_drawer_count(self, palace_path: Path | str | None = None) -> int:
+        """Drawer count of the stock arm's own palace (``0`` when absent).
+
+        ``mine_convos`` always returns ``None`` in ``mempalace==3.8.0``, so the
+        only honest evidence that it stored anything is the palace's own
+        ``mempalace_drawers`` count going up (§2.2 S2).
+        """
+
+        path = self.data_root / "palace" if palace_path is None else palace_path
+        return _chroma_drawer_count(path)
+
+    def _core_palace_drawer_count(self) -> int:
+        """Drawer count of the core arm's own palace (``0`` when absent)."""
+
+        return _chroma_drawer_count(self.core_data_root / "palace")
+
+    def _core_journal_line_count(self) -> int:
+        """Lines the A2/A3 ``ConversationJournal`` has on disk right now.
+
+        Only a journal that is *already* open is inspected, plus whatever journal
+        file the core has written under ``memory/``.  Verifying a capture must
+        never be the thing that opens (or creates) a journal: that would let a
+        zero-growth journal masquerade as growth.
+        """
+
+        runtime = self._core
+        journal = getattr(runtime, "journal", None) if runtime is not None else None
+        candidates: list[Path] = []
+        for attribute in (
+            "path",
+            "journal_path",
+            "file_path",
+            "filepath",
+            "_path",
+            "_file_path",
+        ):
+            value = getattr(journal, attribute, None)
+            if isinstance(value, (str, os.PathLike)) and str(value):
+                candidates.append(Path(value))
+        # Core's journal is an append-only, content-hashed daily JSONL stream:
+        # find it by name wherever it sits under ``memory/`` (a flat
+        # ``journal.jsonl`` or a ``journal/<date>.jsonl`` tree).
+        memory_dir = self.core_data_root / "memory"
+        if memory_dir.is_dir():
+            with contextlib.suppress(OSError):
+                candidates.extend(
+                    sorted(path for path in memory_dir.rglob("*journal*") if path.is_file())
+                )
+            with contextlib.suppress(OSError):
+                for journal_dir in memory_dir.rglob("*journal*"):
+                    if not journal_dir.is_dir():
+                        continue
+                    candidates.extend(
+                        sorted(
+                            path
+                            for path in journal_dir.rglob("*.jsonl")
+                            if path.is_file()
+                        )
+                    )
+            if not candidates:
+                # A core revision that names its daily JSONL files by date only.
+                with contextlib.suppress(OSError):
+                    candidates.extend(
+                        sorted(path for path in memory_dir.glob("*.jsonl") if path.is_file())
+                    )
+        # A journal that reports a *directory* keeps its daily files inside it.
+        expanded: list[Path] = []
+        for candidate in candidates:
+            with contextlib.suppress(OSError):
+                if candidate.is_dir():
+                    expanded.extend(
+                        sorted(path for path in candidate.rglob("*") if path.is_file())
+                    )
+                    continue
+            expanded.append(candidate)
+        candidates = expanded
+        seen: set[Path] = set()
+        total = 0
+        for candidate in candidates:
+            with contextlib.suppress(OSError, ValueError):
+                resolved = candidate.resolve()
+                if resolved in seen or not resolved.is_file():
+                    continue
+                seen.add(resolved)
+                text = resolved.read_text(encoding="utf-8", errors="replace")
+                total += len(text.splitlines())
+        return total
+
+    def _core_archive_md_count(self) -> int:
+        """Number of archive ``.md`` files core has written for this arm."""
+
+        archive_root = self.core_data_root / "archive"
+        if not archive_root.exists():
+            return 0
+        try:
+            return sum(1 for path in archive_root.rglob("*.md") if path.is_file())
+        except OSError:  # pragma: no cover - unreadable archive tree
+            return 0
 
     # -- connection ---------------------------------------------------------
     def connect(self) -> None:
@@ -1761,6 +1958,10 @@ class ArmDispatcher:
                 return "unavailable: mine_batch_dir missing"
             archive_root = self.core_data_root / "archive"
             palace_path = self.core_data_root / "palace"
+            archive_files_before = self._session_archive_md_count
+            archive_files_after = self._core_archive_md_count()
+            new_archive_files = max(0, archive_files_after - archive_files_before)
+            drawers_before = self._core_palace_drawer_count()
             attempts: tuple[Callable[[], Any], ...] = (
                 lambda: miner(str(archive_root)),
                 lambda: miner(archive_root),
@@ -1774,7 +1975,39 @@ class ArmDispatcher:
                 except Exception as exc:  # pragma: no cover - broken core
                     self.errors.append(f"mine_batch_dir failed: {exc!r}")
                     return f"error: {exc!r}"
-                return self._stringify(raw)
+                mined = self._stringify(raw).strip()
+                if mined.lower() == "false":
+                    # core's miner reports failure by return value, not by raising.
+                    message = "mine_batch_dir reported failure (returned 'false')"
+                    self.errors.append(message)
+                    return f"error: {message}"
+                drawers_after = self._core_palace_drawer_count()
+                drawers_added = drawers_after - drawers_before
+                if new_archive_files > 0 and drawers_added <= 0:
+                    # New archive material appeared this session and the miner
+                    # still filed nothing: the session was silently not mined.
+                    message = (
+                        "mine_batch_dir added 0 drawers to the palace although "
+                        f"{new_archive_files} new archive .md file(s) appeared "
+                        f"during the session ({drawers_before} -> {drawers_after})"
+                    )
+                    self.errors.append(message)
+                    return f"error: {message}"
+                # A miner that returns ``None``/an empty value reports nothing
+                # either way (stock's ``mine_convos`` always does), so the
+                # drawer delta -- not the return value -- is what gets reported.
+                return json.dumps(
+                    {
+                        "mine_batch_dir": mined,
+                        "archive_md_before": archive_files_before,
+                        "archive_md_after": archive_files_after,
+                        "archive_md_added": new_archive_files,
+                        "drawers_before": drawers_before,
+                        "drawers_after": drawers_after,
+                        "drawers_added": drawers_added,
+                    },
+                    sort_keys=True,
+                )
         self.errors.append("mine_batch_dir rejected every known signature")
         return "unavailable: signature mismatch"
 
@@ -1913,16 +2146,39 @@ class ArmDispatcher:
             (convo_dir / f"session_{self._session_index:02d}.md").write_text(
                 transcript + "\n", encoding="utf-8"
             )
-            palace_path = str(self.data_root / "palace")
+            palace_path = self.data_root / "palace"
+            # ``mine_convos`` returns ``None`` in ``mempalace==3.8.0`` whatever it
+            # did, so its return value proves nothing: the drawer count is the
+            # only honest evidence that this session was stored (§2.2 S2).
+            drawers_before = self._stock_palace_drawer_count(palace_path)
             # Stock defaults: wing=None, agent="mempalace", limit=0, dry_run=False,
             # extract_mode="exchange", include_subagents=False (§2.2).
             try:
-                raw = _run_awaitable(miner(str(convo_dir), palace_path))
+                raw = _run_awaitable(miner(str(convo_dir), str(palace_path)))
             except Exception as exc:
                 message = f"mine_convos failed: {exc!r}"
                 self.errors.append(message)
                 return f"error: {exc!r}"
-        return self._stringify(raw)
+            drawers_after = self._stock_palace_drawer_count(palace_path)
+            drawers_added = drawers_after - drawers_before
+            if drawers_added <= 0:
+                # Recorded turns but no drawer: silently not captured.
+                message = (
+                    "mine_convos added 0 drawers to the palace although "
+                    f"{len(self._session_turns)} turn(s) were recorded "
+                    f"({drawers_before} -> {drawers_after})"
+                )
+                self.errors.append(message)
+                return f"error: {message}"
+            return json.dumps(
+                {
+                    "drawers_before": drawers_before,
+                    "drawers_after": drawers_after,
+                    "drawers_added": drawers_added,
+                    "mine_convos": self._stringify(raw),
+                },
+                sort_keys=True,
+            )
 
     # -- result serialization ----------------------------------------------
     @staticmethod
