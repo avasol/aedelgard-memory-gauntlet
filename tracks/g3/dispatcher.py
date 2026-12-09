@@ -1214,18 +1214,76 @@ class ArmDispatcher:
             "auto_capture": None,
         }
 
+        failure: str | None = None
         if self._probing:
             # Auto-journaling (A2/A3) and convo_miner (S2) are disabled while
             # probing, and the root must be byte-identical afterwards.
             record["snapshot_verified"] = self._verify_probe_isolation()
         elif self.journal_enabled:
-            record["auto_capture"] = self._mine_session_archive()
+            errors_before = len(self.errors)
+            mined = self._mine_session_archive()
+            record["auto_capture"] = mined
+            failure = self._journal_capture_failure(mined, errors_before)
         elif self.auto_capture_enabled:
-            record["auto_capture"] = self._stock_auto_capture()
+            errors_before = len(self.errors)
+            captured = self._stock_auto_capture()
+            record["auto_capture"] = captured
+            failure = self._stock_capture_failure(captured, errors_before)
 
+        # Audit the session *before* raising: a failed auto-storage step must
+        # never look like a clean session in the log (§2.2 A2/A3/S2).
         self.session_log.append(record)
         self._session_type = None
+
+        if failure is not None and not self.dry_run:
+            raise DispatcherBackendError(
+                f"arm {self.arm} auto-storage failed for session "
+                f"{record['session_index']} ({record['session_type']}): {failure}"
+            )
         return record
+
+    def _journal_capture_failure(
+        self, result: str | None, errors_before: int
+    ) -> str | None:
+        """Describe an A2/A3 archive-mining failure, or ``None`` on success."""
+
+        if len(self.errors) > errors_before:
+            detail = self.errors[errors_before:][-1]
+            return f"core mine_batch_dir reported an error ({detail})"
+        if result is None:
+            return "core mine_batch_dir returned no result"
+        text = str(result).strip()
+        lowered = text.lower()
+        if lowered.startswith("error:"):
+            return f"core mine_batch_dir failed: {text}"
+        if lowered.startswith("unavailable:"):
+            return f"core mine_batch_dir is unavailable: {text}"
+        if lowered == "false":
+            return "core mine_batch_dir returned false"
+        return None
+
+    def _stock_capture_failure(
+        self, result: str | None, errors_before: int
+    ) -> str | None:
+        """Describe an S2 convo_miner failure, or ``None`` on success."""
+
+        if len(self.errors) > errors_before:
+            detail = self.errors[errors_before:][-1]
+            return f"stock mine_convos reported an error ({detail})"
+        if result is None:
+            if self._session_turns:
+                return (
+                    "stock mine_convos captured nothing although "
+                    f"{len(self._session_turns)} turn(s) were recorded"
+                )
+            return None
+        text = str(result).strip()
+        lowered = text.lower()
+        if lowered.startswith("error:"):
+            return f"stock mine_convos failed: {text}"
+        if lowered.startswith("unavailable:"):
+            return f"stock mine_convos is unavailable: {text}"
+        return None
 
     def _session_is_correction(self) -> bool:
         session_type = (self._session_type or "").strip().lower()

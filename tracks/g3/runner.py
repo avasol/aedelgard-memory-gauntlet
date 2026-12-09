@@ -91,9 +91,9 @@ __all__ = [
     "B1_MATCHED_MODELS", "CHAIN_ROSTER", "CHECKPOINTS_FILENAME", "COST_ABORT_CEILING_USD",
     "CostGuard", "DEFAULT_LIVE_ARMS", "DEFAULT_LIVE_CHAINS", "FIXED_PROBE_ORDER",
     "LIVE_CONDITIONS", "MATERIALS_DIR", "P0_MODEL_ROUTING",
-    "PROBE_TURN_CAP", "SESSION_TURN_CAP", "ProvenanceError", "build_arg_parser",
-    "is_git_tree_clean", "load_frozen_probes", "main", "ordered_probes",
-    "run_g3_dry_run", "run_g3_live",
+    "PROBE_TURN_CAP", "SESSION_TURN_CAP", "ProvenanceError", "VOID_AUTO_STORAGE_FAILED",
+    "build_arg_parser", "is_git_tree_clean", "load_frozen_probes", "main",
+    "ordered_probes", "run_g3_dry_run", "run_g3_live",
 ]
 
 # --- frozen protocol constants (§4, §5.2, §5.3.1, §10.2, §12.3) -------------
@@ -223,6 +223,11 @@ STATUS_OK = "OK"
 STATUS_VOID_ABORTED = "VOID_ABORTED"
 STATUS_VOID_PROVENANCE = "VOID_PROVENANCE"
 VOID_BACKEND_INIT_FAILED = "VOID_BACKEND_INIT_FAILED"
+#: A2/A3 journal mining or S2 ``convo_miner`` auto-storage failed (or the arm
+#: worker exposing those hooks is missing entirely): void the *entire* run at the
+#: first failure, with no further paid model call (an arm that cannot auto-store
+#: would otherwise quietly behave like A1/S1).
+VOID_AUTO_STORAGE_FAILED = "VOID_AUTO_STORAGE_FAILED"
 
 #: ``tracks.g3.analyze``'s fail-closed §2.3 verdict, re-used for the local verdict.
 VOID_ISOLATION_VIOLATION = "VOID_ISOLATION_VIOLATION"
@@ -791,11 +796,13 @@ class _CostCeilingReached(RuntimeError):
 class _RunVoidedAbort(RuntimeError):
     """A fatal VOID fired: stop the *entire* live run before any further money is spent.
 
-    Raised for ``VOID_BACKEND_INIT_FAILED`` (a dead arm runtime) and
-    ``VOID_ISOLATION_VIOLATION`` (a cell whose syscall audit cannot PASS) and caught
-    once at the top of :func:`run_g3_live`: the remaining cells / conditions are
-    never played, no ``run(None)`` fallback is attempted, and the run is closed with
-    ``aborted=True`` (never ``RUN_OK``).
+    Raised for ``VOID_BACKEND_INIT_FAILED`` (a dead arm runtime),
+    ``VOID_ISOLATION_VIOLATION`` (a cell whose syscall audit cannot PASS),
+    ``VOID_AUTO_STORAGE_FAILED`` (A2/A3/S2 automatic storage failed or the worker
+    exposing it is missing) and ``VOID_B1_WRITER_ERRORS`` (the code-written B1
+    corpus is wrong) and caught once at the top of :func:`run_g3_live`: the
+    remaining cells / conditions are never played, no ``run(None)`` fallback is
+    attempted, and the run is closed with ``aborted=True`` (never ``RUN_OK``).
     """
 
 
@@ -1311,6 +1318,15 @@ def _corrections_only_in_memory_log(tool_calls: Sequence[Mapping[str, Any]]) -> 
     return "memory_log" in names and not (names & CORRECTION_TOOLS)
 
 
+#: The arms whose memory only fills up through automatic storage: A2/A3 mine their
+#: ``ConversationJournal`` at session end and S2 runs ``convo_miner.mine_convos``.
+#: A worker missing the session hooks cannot do that, so it must be voided.
+AUTO_STORAGE_ARMS: frozenset[str] = frozenset({"A2", "A3", "S2"})
+
+#: The three hooks one live arm session is bracketed with (``_play_session``).
+SESSION_HOOK_NAMES: tuple[str, ...] = ("begin_session", "record_turn", "end_session")
+
+
 def _session_hook(worker: Any, name: str) -> Any:
     """One optional live-session hook on ``worker`` (``getattr`` guarded, never assumed).
 
@@ -1325,6 +1341,11 @@ def _session_hook(worker: Any, name: str) -> Any:
         return None
     hook = getattr(worker, name, None)
     return hook if callable(hook) else None
+
+
+def _has_session_hooks(worker: Any) -> bool:
+    """Whether ``worker`` exposes *all* three live session hooks as callables."""
+    return all(_session_hook(worker, name) is not None for name in SESSION_HOOK_NAMES)
 
 
 def _is_arm_backend_init_error(exc: BaseException) -> bool:
@@ -1896,6 +1917,15 @@ class _LivePlayback:
                 )
                 self.void_flags["VOID_B1_WRITER_ERRORS"] = True
                 self.void_flags["provenance_failed"] = True
+                message = (
+                    f"VOID_B1_WRITER_ERRORS: b1 writer arm {arm} seed {seed} "
+                    f"{model_id}: {len(errors)} corpus write error(s): "
+                    + "; ".join(str(error) for error in errors)
+                )
+                self.void_reasons.append(message)
+                # The code-written corpus is not the frozen one, so no probe may be
+                # played (let alone paid for): stop the entire run right here.
+                raise _RunVoidedAbort(message)
             # Only the B1 test model is called, and only for the probes (§11.2).
             self._play_probe_phase(
                 phase=PHASE_B1, model_id=model_id, chain="B1", arm=arm, seed=seed,
@@ -1932,6 +1962,20 @@ class _LivePlayback:
         audit: Any = None
         try:
             with worker:  # __exit__ audits the traced process tree (§2.3)
+                # §5.3 / B.4: A2/A3 journal mining and S2 ``convo_miner`` only happen
+                # through the worker's session hooks.  A worker that does not expose
+                # all three of them cannot auto-store anything, so such an arm would
+                # quietly behave like A1/S1 -- void before the first paid call.
+                if str(arm).upper() in AUTO_STORAGE_ARMS and not _has_session_hooks(worker):
+                    message = (
+                        f"{VOID_AUTO_STORAGE_FAILED}: arm {arm} seed {seed} {label}: "
+                        "the arm worker exposes no callable begin_session/record_turn/"
+                        "end_session hooks, so automatic storage can never happen"
+                    )
+                    self.backend_errors.append(message)
+                    self.void_reasons.append(message)
+                    self.void_flags[VOID_AUTO_STORAGE_FAILED] = True
+                    raise _RunVoidedAbort(message)
                 run(worker)
         except _RunVoidedAbort:
             raise  # already the fatal VOID: never re-wrap it
@@ -1984,12 +2028,28 @@ class _LivePlayback:
         raise _RunVoidedAbort(message)
 
     def _note_session_hook_errors(self, result: Mapping[str, Any], *, where: str) -> None:
-        """Report a session whose arm hooks existed but rejected a call (never silent)."""
+        """Void the whole run when an arm's live session hooks rejected a call.
+
+        A2/A3 journal mining and S2 ``convo_miner`` auto-storage only happen through
+        these hooks, so a recorded hook error means the arm could not store what it
+        was supposed to.  That is a ``VOID_AUTO_STORAGE_FAILED``: the message is
+        reported, the flag is set and :class:`_RunVoidedAbort` stops the entire run
+        before another paid model call (never a logged-and-OK session).
+        """
         hooks = result.get("session_hooks")
         if not isinstance(hooks, Mapping):
             return
+        messages: list[str] = []
         for error in hooks.get("errors") or ():
-            self.backend_errors.append(f"session hooks {where}: {error}")
+            message = f"{VOID_AUTO_STORAGE_FAILED}: session hooks {where}: {error}"
+            self.backend_errors.append(message)
+            self.void_reasons.append(message)
+            messages.append(message)
+        if not messages:
+            return
+        self.void_flags[VOID_AUTO_STORAGE_FAILED] = True
+        # ZERO further paid calls: the first auto-storage failure voids the run.
+        raise _RunVoidedAbort(messages[0])
 
     # -- bookkeeping --------------------------------------------------------
     def _record_checkpoint(

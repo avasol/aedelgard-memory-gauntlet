@@ -473,6 +473,10 @@ class _ArmWorker:
                 reply.update(self._snapshot_now())
             elif command == "rollback":
                 reply.update(self._rollback())
+            elif command == "lookup_filed_drawer":
+                reply.update(self._lookup_filed_drawer(str(message.get("filename") or "")))
+            elif command == "drawer_status":
+                reply.update(self._drawer_status(str(message.get("drawer_id") or "")))
             elif command == "begin_session":
                 self._require_dispatcher().begin_session(str(message.get("session_type") or ""))
                 reply.update({"ok": True})
@@ -541,6 +545,77 @@ class _ArmWorker:
                 "rollback_verified": verified,
                 "mutated_paths": list(snapshot.mutated_paths) if snapshot else [],
                 "snapshot": snapshot.to_dict() if snapshot else None}
+
+    def _core_operation_error(self) -> dict[str, Any] | None:
+        """Refuse the exact-address lookup ops on anything but a core arm."""
+
+        if not _is_core_arm(self.arm):
+            return {"ok": False, "error": "core arms only"}
+        return None
+
+    def _drawers_collection(self) -> Any:
+        """The live core palace drawer collection for this arm's runtime."""
+
+        dispatcher = self._require_dispatcher()
+        runtime = getattr(dispatcher, "_core", None)
+        if runtime is None:
+            runtime = dispatcher._core_runtime()
+        palace_module = getattr(runtime, "palace_module", None)
+        if palace_module is None:
+            palace_module = getattr(dispatcher, "palace_module", None)
+        factory = getattr(palace_module, "_drawers_collection", None)
+        if not callable(factory):
+            raise ArmBackendInitError(
+                f"arm {self.arm} core palace exposes no _drawers_collection(); "
+                "exact drawer addressing is unavailable"
+            )
+        return factory()
+
+    @staticmethod
+    def _collection_field(result: Any, name: str) -> Any:
+        """Read ``ids`` / ``metadatas`` from either a dict or mempalace ``GetResult``."""
+
+        if isinstance(result, Mapping):
+            return result.get(name)
+        return getattr(result, name, None)
+
+    def _lookup_filed_drawer(self, filename: str) -> dict[str, Any]:
+        """Resolve every drawer whose ``source_file`` is one exact archived file."""
+
+        refused = self._core_operation_error()
+        if refused is not None:
+            return refused
+        dispatcher = self._require_dispatcher()
+        with dispatcher._arm_environment():
+            collection = self._drawers_collection()
+            archive_root = Path(dispatcher.core_data_root) / "archive"
+            drawer_ids: list[str] = []
+            if filename and archive_root.is_dir():
+                for path in archive_root.rglob("*"):
+                    if path.name != filename or not path.is_file():
+                        continue
+                    result = collection.get(where={"source_file": str(path)})
+                    for drawer_id in self._collection_field(result, "ids") or ():
+                        drawer_ids.append(str(drawer_id))
+            return {"ok": True, "drawer_ids": drawer_ids}
+
+    def _drawer_status(self, drawer_id: str) -> dict[str, Any]:
+        """Return one drawer's lifecycle status from the core palace collection."""
+
+        refused = self._core_operation_error()
+        if refused is not None:
+            return refused
+        dispatcher = self._require_dispatcher()
+        with dispatcher._arm_environment():
+            collection = self._drawers_collection()
+            result = collection.get(ids=[drawer_id], include=["metadatas"])
+            ids = self._collection_field(result, "ids") or ()
+            metadatas = self._collection_field(result, "metadatas") or ()
+            if not ids or not metadatas:
+                return {"ok": True, "found": False, "status": ""}
+            metadata = metadatas[0] if isinstance(metadatas[0], Mapping) else {}
+            status = str(metadata.get("lifecycle_status") or "active")
+            return {"ok": True, "found": True, "status": status}
 
     def _require_dispatcher(self) -> ArmDispatcher:
         if self.dispatcher is None:  # pragma: no cover - guarded by start()
@@ -889,6 +964,17 @@ class ArmSubprocessClient:
         """Leave probing mode and verify/restore the pre-probe snapshot."""
 
         return self._request("rollback")
+
+    # -- exact-address drawer lookup (core arms only) ------------------------
+    def lookup_filed_drawer(self, filename: str) -> dict[str, Any]:
+        """Resolve every core drawer filed from one exact archive file name."""
+
+        return self._session_request("lookup_filed_drawer", filename=str(filename))
+
+    def drawer_status(self, drawer_id: str) -> dict[str, Any]:
+        """Return one core drawer's lifecycle status (``active`` by default)."""
+
+        return self._session_request("drawer_status", drawer_id=str(drawer_id))
 
     # -- live session lifecycle (§2.2 auto-capture runs inside the arm) ------
     def _session_request(self, command: str, **payload: Any) -> dict[str, Any]:
