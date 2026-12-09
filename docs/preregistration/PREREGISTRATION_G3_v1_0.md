@@ -603,3 +603,18 @@ _Added before any live model call or trial run, per independent cold-read review
   3. **Dead backend halts the run (`tracks/g3/runner.py`):** the first `VOID_BACKEND_INIT_FAILED`, or any failed / empty / 0-syscall per-cell strace audit, stops the entire run with zero further paid calls; the `run(None)` fallback is removed.
   4. **Real sessions (`tracks/g3/arm_worker.py`, `tracks/g3/runner.py`, `tracks/g3/b1_writer.py`):** Phase 1/U/T sessions and B1 replay are wrapped in `begin_session`/`record_turn`/`end_session` inside the arm process, so A2/A3 auto-journal (retrievable via `journal_find`) and S2 runs `convo_miner` (retrievable via `mempalace_search`), verified under real strace.
 - **Protocol, materials, holdout seal, pass marks, margins, thresholds, seeds, and probe counts:** **unchanged** from Commit A.2 (`934a409`).
+
+
+
+---
+
+## 15. Commit B.4 — Frozen Runner Code Record (2026-12-09)
+
+_Added before any live model call or trial run, per independent `claude-opus-5-5` readback of Commit B.3 (`946b94d`). Zero trial runs have executed. This section supersedes §14's frozen-code pointer._
+
+- **Actual frozen runner code commit:** **`2fea2080f3ba0d122fcf138ec77dcc56d2d2a84d`** (paired with red-first test commit `39f56d0230f3aa63cc4d8115c9082569566e65b2`).
+- **Fixes closed in B.4:**
+  1. **Automatic-storage failure voids and halts the run (`tracks/g3/dispatcher.py`, `tracks/g3/runner.py`):** `ArmDispatcher.end_session` raises `DispatcherBackendError` whenever a live (non-probe, non-dry-run) A2/A3 journal-mining or S2 `convo_miner` step fails (`error:`, `unavailable:`, `false`, new `self.errors`, or empty capture after recorded turns). `runner.py` sets `VOID_AUTO_STORAGE_FAILED` and halts the entire run at the first session-hook failure, or before the first paid call if an `A2`/`A3`/`S2` worker does not expose callable `begin_session`/`record_turn`/`end_session` hooks. `VOID_B1_WRITER_ERRORS` likewise halts before any paid B1 probe call.
+  2. **Core B1 exact-drawer addressing (`tracks/g3/arm_worker.py`, `tracks/g3/b1_writer.py`):** adds core-only `lookup_filed_drawer(filename)` and `drawer_status(drawer_id)` worker ops (handling both `Mapping` and `mempalace.backends.chroma.GetResult` dataclass returns). Core B1 resolves the exact `drawer_id` of every filing from the `path=` printed by `palace_add_drawer` / `palace_supersede_drawer`, verifies `status == "active"` before cutting, aims every supersede/retire cut strictly at the tracked id (recording a warning—never redirecting the cut—when dry-run ranks another candidate first), and requires the cut reply to confirm the tracked id. Any resolution, status, or confirmation mismatch is a writer error that voids and halts the run.
+- **Test-mock amendment disclosure:** in `39f56d0`, the unit-test core mocks in `tests/test_g3_b1_writer_unit.py` and `tests/test_g3_commit_b3.py` were updated to `tests/_g3_core_palace_mock.py` (modeled directly on `aedelgard-core`'s `harness/palace.py`), because the earlier mocks returned synthetic reply shapes that real core never emits (such as a JSON list of dry-run candidates or a `drawer_id` directly in `palace_add_drawer`). A new real-environment test (`test_real_core_a1_b1_two_hop_supersedes_by_tracked_id`) verifies two-hop supersede and revocation end-to-end against real `core_venv` under real `strace`.
+- **Protocol, materials, holdout seal, pass marks, margins, thresholds, seeds, and probe counts:** **unchanged** from Commit A.2 (`934a409`).
