@@ -633,3 +633,18 @@ _Added before any live model call or trial run, per independent `claude-opus-5-5
   2. **§15 test commit SHA typo corrected:** `7ceabdf` cited `39f56d0230f3aa63cc4d8115c9082569566e65b2`; the true `git rev-parse 39f56d0` SHA is `39f56d0936f1d60a2e4e8181f39850af08b8b53e` (corrected above and logged here).
   3. **Published non-root real-environment preflight report (`docs/preregistration/g3_preflight_real_env_b5.json`):** generated directly on clean frozen commit `bfe6a5c2605cb7a52d1b56a50a3d3cfbcffdf63f` as non-root (`uid=1000`, `euid=1000`, `is_root=false`, `live_model_calls=0`) with real `core_venv` and real `stock_venv` under real `strace`: `37/37` passed (`0` skipped) across `test_g3_commit_b{2,3,4,5}.py`, `220/220` passed (`0` failed, `0` skipped) across the full `pytest` suite, and `evidence/verify_evidence.py` passed (`sha256: 40399699bbb83996c515b7c769e91be9fdbd9a72b7bbd3804762e7b6f68130e6`).
 - **Protocol, materials, holdout seal, pass marks, margins, thresholds, seeds, and probe counts:** **unchanged** from Commit A.2 (`934a409`).
+
+
+
+---
+
+## 17. Commit B.6 — Frozen Runner Code & Real-Env A2 Drawer-Filing Preflight Record (2026-12-09)
+
+_Added before any live model call or trial run, per independent `claude-opus-5-5` cold review of Commit B.5 (`c98c1a3`). Zero trial runs have executed. This section supersedes §16's frozen-code pointer._
+
+- **Actual frozen runner code commit:** **`afb55882f5c16439e3fad1fbbaebe81ff470c813`** (paired with red-first test commit `3aa6fb83e903928cd2ece127a44ca39f4dcea9ab`).
+- **Fixes closed in B.6:**
+  1. **B1 session-hook failures void the run (`tracks/g3/b1_writer.py`):** `_open_session` and `_close_session` now append `begin_session`, `record_turn`, and `end_session` exceptions to `self.errors` (never `self.warnings`), so `runner.py` immediately sets `VOID_B1_WRITER_ERRORS` and halts before any paid B1 probe call.
+  2. **A2/A3 whole-session drawer baseline (`tracks/g3/dispatcher.py`):** `begin_session()` now snapshots `self._session_drawers_before` alongside the journal and archive baselines, and `_mine_session_archive()` computes `drawers_added = drawers_after - self._session_drawers_before`. Drawers fast-drawn by `palace_add_drawer` during the session count toward the session delta instead of causing a false-positive `auto-storage failed` void, while truly unmined archive files (`drawers_added <= 0`) still void.
+  3. **Non-root real-environment preflight report (`docs/preregistration/g3_preflight_real_env_b6.json`):** generated on clean frozen commit `afb55882f5c16439e3fad1fbbaebe81ff470c813` (`uid=1000`, `is_root=false`, `live_model_calls=0`), including `test_real_a2_session_filing_a_drawer_does_not_void_under_strace` (real `core_venv` + real `strace` A2 session that records turns, calls `palace_add_drawer`, passes `end_session()`, and retrieves via both `journal_find` and `palace_search`): `46/46` passed (`0` skipped) across `test_g3_commit_b{2,3,4,5,6}.py`, `229/229` passed (`0` failed, `0` skipped) across the full `pytest` suite, and `evidence/verify_evidence.py` passed (`sha256: 61c6da60bb86ec9f630be989fa6ef473d980581a525c821886d57371f426d1e8`).
+- **Protocol, materials, holdout seal, pass marks, margins, thresholds, seeds, and probe counts:** **unchanged** from Commit A.2 (`934a409`).

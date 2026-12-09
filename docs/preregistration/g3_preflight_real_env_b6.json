@@ -1,0 +1,79 @@
+{
+  "schema_version": "g3_preflight_real_env_v1",
+  "generated_at_utc": "2026-12-09T11:37:40Z",
+  "frozen_code_commit": "afb55882f5c16439e3fad1fbbaebe81ff470c813",
+  "git_tree_clean_at_run": true,
+  "runner_process": {
+    "uid": 1000,
+    "euid": 1000,
+    "is_root": false,
+    "python_version": "3.12.3",
+    "os": "Linux",
+    "machine": "aarch64"
+  },
+  "live_model_calls": 0,
+  "real_env_venvs_present": {
+    "core_venv": true,
+    "stock_venv": true
+  },
+  "b2_b3_b4_b5_b6_suite": {
+    "exit_code": 0,
+    "summary": "======================== 46 passed in 128.30s (0:02:08) ========================",
+    "tests": [
+      "tests/test_g3_commit_b2.py::test_audit_strace_log_empty_fails_closed PASSED [  2%]",
+      "tests/test_g3_commit_b2.py::test_arm_worker_subprocess_real_core_and_stock_under_strace PASSED [  4%]",
+      "tests/test_g3_commit_b2.py::test_arm_worker_dead_backend_triggers_void PASSED [  6%]",
+      "tests/test_g3_commit_b2.py::test_b1_writer_replays_corpus_deterministically PASSED [  8%]",
+      "tests/test_g3_commit_b2.py::test_live_runner_defaults_and_refuses_root PASSED [ 10%]",
+      "tests/test_g3_commit_b2.py::test_live_runner_plays_b2_phase1_u_t_and_isolates_roots PASSED [ 13%]",
+      "tests/test_g3_commit_b2.py::test_live_runner_b1_condition_writes_by_code_and_probes_matched_models PASSED [ 15%]",
+      "tests/test_g3_commit_b2.py::test_analyze_run_dir_produces_pass_sup_pass_hist_and_verdicts PASSED [ 17%]",
+      "tests/test_g3_commit_b3.py::test_stock_venv_verified_against_wheel_record PASSED [ 19%]",
+      "tests/test_g3_commit_b3.py::test_stock_venv_record_check_fails_on_overlaid_core_venv PASSED [ 21%]",
+      "tests/test_g3_commit_b3.py::test_b1_stock_writer_uses_update_drawer_kg_supersede_and_kg_invalidate PASSED [ 23%]",
+      "tests/test_g3_commit_b3.py::test_b1_core_writer_uses_kg_add_and_kg_invalidate_alongside_drawers PASSED [ 26%]",
+      "tests/test_g3_commit_b3.py::test_dead_backend_halts_run_immediately_with_zero_model_calls PASSED [ 28%]",
+      "tests/test_g3_commit_b3.py::test_real_a2_journals_s2_mines_and_stock_b1_updates_under_strace PASSED [ 30%]",
+      "tests/test_g3_commit_b4.py::test_a2_end_session_raises_when_journal_mining_fails[error: RuntimeError('boom')] PASSED [ 32%]",
+      "tests/test_g3_commit_b4.py::test_a2_end_session_raises_when_journal_mining_fails[unavailable: mine_batch_dir missing] PASSED [ 34%]",
+      "tests/test_g3_commit_b4.py::test_a2_end_session_raises_when_journal_mining_fails[false] PASSED [ 36%]",
+      "tests/test_g3_commit_b4.py::test_s2_end_session_raises_when_convo_miner_fails PASSED [ 39%]",
+      "tests/test_g3_commit_b4.py::test_s2_end_session_raises_when_turns_recorded_but_nothing_captured PASSED [ 41%]",
+      "tests/test_g3_commit_b4.py::test_auto_storage_success_is_not_voided PASSED [ 43%]",
+      "tests/test_g3_commit_b4.py::test_auto_storage_failure_voids_and_halts_run PASSED [ 45%]",
+      "tests/test_g3_commit_b4.py::test_auto_storage_arm_without_session_hooks_voids_before_any_paid_call[A2] PASSED [ 47%]",
+      "tests/test_g3_commit_b4.py::test_auto_storage_arm_without_session_hooks_voids_before_any_paid_call[A3] PASSED [ 50%]",
+      "tests/test_g3_commit_b4.py::test_auto_storage_arm_without_session_hooks_voids_before_any_paid_call[S2] PASSED [ 52%]",
+      "tests/test_g3_commit_b4.py::test_a1_s1_without_session_hooks_still_run_ok PASSED [ 54%]",
+      "tests/test_g3_commit_b4.py::test_b1_writer_errors_halt_run_before_any_paid_probe PASSED [ 56%]",
+      "tests/test_g3_commit_b4.py::test_core_b1_cuts_the_tracked_drawer_not_the_first_dry_run_candidate PASSED [ 58%]",
+      "tests/test_g3_commit_b4.py::test_core_b1_without_resolvable_tracked_id_is_an_error_and_cuts_nothing PASSED [ 60%]",
+      "tests/test_g3_commit_b4.py::test_core_b1_tracked_drawer_not_active_is_a_mismatch_error PASSED [ 63%]",
+      "tests/test_g3_commit_b4.py::test_real_core_a1_b1_two_hop_supersedes_by_tracked_id PASSED [ 65%]",
+      "tests/test_g3_commit_b5.py::test_s2_mine_convos_returning_none_with_zero_drawers_added_raises PASSED [ 67%]",
+      "tests/test_g3_commit_b5.py::test_s2_mine_convos_returning_none_with_positive_drawer_delta_succeeds PASSED [ 69%]",
+      "tests/test_g3_commit_b5.py::test_s2_null_string_result_from_capture_raises PASSED [ 71%]",
+      "tests/test_g3_commit_b5.py::test_a2_recorded_turns_with_zero_journal_growth_raises PASSED [ 73%]",
+      "tests/test_g3_commit_b5.py::test_a2_new_archive_files_with_zero_drawers_mined_raises PASSED [ 76%]",
+      "tests/test_g3_commit_b5.py::test_a2_null_string_from_mine_session_archive_raises PASSED [ 78%]",
+      "tests/test_g3_commit_b5.py::test_real_s2_and_a2_auto_capture_positive_deltas_under_strace PASSED [ 80%]",
+      "tests/test_g3_commit_b6.py::test_b1_core_auto_storage_hook_failure_is_an_error_not_warning[A2-begin_session] PASSED [ 82%]",
+      "tests/test_g3_commit_b6.py::test_b1_core_auto_storage_hook_failure_is_an_error_not_warning[A2-record_turn] PASSED [ 84%]",
+      "tests/test_g3_commit_b6.py::test_b1_core_auto_storage_hook_failure_is_an_error_not_warning[A2-end_session] PASSED [ 86%]",
+      "tests/test_g3_commit_b6.py::test_b1_core_auto_storage_hook_failure_is_an_error_not_warning[A3-begin_session] PASSED [ 89%]",
+      "tests/test_g3_commit_b6.py::test_b1_core_auto_storage_hook_failure_is_an_error_not_warning[A3-record_turn] PASSED [ 91%]",
+      "tests/test_g3_commit_b6.py::test_b1_core_auto_storage_hook_failure_is_an_error_not_warning[A3-end_session] PASSED [ 93%]",
+      "tests/test_g3_commit_b6.py::test_b1_s2_end_session_failure_is_an_error_not_warning PASSED [ 95%]",
+      "tests/test_g3_commit_b6.py::test_a2_fast_drawn_drawer_during_session_does_not_falsely_void PASSED [ 97%]",
+      "tests/test_g3_commit_b6.py::test_real_a2_session_filing_a_drawer_does_not_void_under_strace PASSED [100%]"
+    ]
+  },
+  "full_pytest_suite": {
+    "exit_code": 0,
+    "summary": "229 passed, 318 warnings in 395.12s (0:06:35)"
+  },
+  "evidence_verify": {
+    "exit_code": 0,
+    "passed": true
+  }
+}
