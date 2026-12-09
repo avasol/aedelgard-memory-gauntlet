@@ -1121,6 +1121,7 @@ class ArmDispatcher:
         #: Baselines for the §2.2 zero-capture checks (see :meth:`begin_session`).
         self._session_journal_lines = 0
         self._session_archive_md_count = 0
+        self._session_drawers_before = 0
 
         self._core: _CoreRuntime | None = None
         self._stock: _StockRuntime | None = None
@@ -1266,6 +1267,15 @@ class ArmDispatcher:
         )
         self._session_archive_md_count = (
             self._core_archive_md_count() if self.journal_enabled else 0
+        )
+        # The palace drawer count is snapshotted here too: core's fast draw
+        # (``palace_add_drawer`` during the session) writes the archive ``.md``
+        # file *and* embeds the drawer immediately, so a drawer delta measured
+        # only around ``mine_batch_dir()`` would read 0 for a session that was
+        # in fact captured.  Measuring the whole-session delta lets fast-drawn
+        # drawers count while truly unmined archive files still fail.
+        self._session_drawers_before = (
+            self._core_palace_drawer_count() if self.journal_enabled else 0
         )
 
     def end_session(self) -> dict[str, Any]:
@@ -1961,7 +1971,10 @@ class ArmDispatcher:
             archive_files_before = self._session_archive_md_count
             archive_files_after = self._core_archive_md_count()
             new_archive_files = max(0, archive_files_after - archive_files_before)
-            drawers_before = self._core_palace_drawer_count()
+            # Whole-session baseline (snapshotted at :meth:`begin_session`), not
+            # a pre-mine reading: drawers fast-drawn during the session are part
+            # of this session's capture and must count toward the delta.
+            drawers_before = self._session_drawers_before
             attempts: tuple[Callable[[], Any], ...] = (
                 lambda: miner(str(archive_root)),
                 lambda: miner(archive_root),
@@ -1982,14 +1995,16 @@ class ArmDispatcher:
                     self.errors.append(message)
                     return f"error: {message}"
                 drawers_after = self._core_palace_drawer_count()
-                drawers_added = drawers_after - drawers_before
+                drawers_added = drawers_after - self._session_drawers_before
                 if new_archive_files > 0 and drawers_added <= 0:
                     # New archive material appeared this session and the miner
                     # still filed nothing: the session was silently not mined.
                     message = (
                         "mine_batch_dir added 0 drawers to the palace although "
                         f"{new_archive_files} new archive .md file(s) appeared "
-                        f"during the session ({drawers_before} -> {drawers_after})"
+                        "during the session (session drawer delta "
+                        f"{drawers_before} -> {drawers_after} = "
+                        f"{drawers_added})"
                     )
                     self.errors.append(message)
                     return f"error: {message}"

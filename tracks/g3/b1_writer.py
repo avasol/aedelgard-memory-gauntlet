@@ -60,6 +60,10 @@ For the auto-capturing arms (``A2``/``A3`` journal, ``S2`` ``convo_miner``) each
 replayed session is wrapped in the worker's own ``begin_session`` /
 ``record_turn`` / ``end_session`` when the worker exposes them, so the archive
 that arm's probes search is populated exactly as it would be in a live session.
+An exception from any of those three hooks is an ``errors`` entry (never a
+warning): the arm's auto-storage failed to capture a session the replay just
+performed, so the archive the probes would search is not the one the corpus
+describes and the caller voids the run (``VOID_B1_WRITER_ERRORS``).
 
 Determinism and failure handling
 --------------------------------
@@ -69,9 +73,12 @@ inputs issue the same tool calls in the same order.
 
 * ``errors`` records a refused, blocked or malformed **drawer-lifecycle** call
   (and the commitment it came from), an unresolvable tracked drawer id, a tracked
-  drawer that is not ``active`` at cut time, and a cut reply that does not confirm
-  the tracked id.  The replay then stops *that commitment* so one bad drawer can
-  never silently truncate a corpus, and the run is voided by the caller.
+  drawer that is not ``active`` at cut time, a cut reply that does not confirm
+  the tracked id, and an exception from a session hook (``begin_session`` /
+  ``record_turn`` / ``end_session``) on an auto-capturing arm, whose auto-storage
+  then did not capture the replayed session.  On a drawer-lifecycle error the
+  replay stops *that commitment* so one bad drawer can never silently truncate a
+  corpus; every ``errors`` entry voids the run at the caller.
 * ``warnings`` records a §2.4 **KG companion** call (``*_kg_add`` /
   ``*_kg_supersede`` / ``*_kg_invalidate`` / ``mempalace_update_drawer``) that
   this arm's runtime refused, a dry-run whose top candidate is not the tracked
@@ -85,7 +92,8 @@ inputs issue the same tool calls in the same order.
   currently lives in and the ids this replay cut, in cut order.
 
 ``errors`` is therefore empty exactly when every drawer-lifecycle step went
-through the arm's native lifecycle and addressed the drawer this writer filed;
+through the arm's native lifecycle and addressed the drawer this writer filed, and
+every session hook of an auto-capturing arm captured its replayed session;
 ``warnings`` is empty when both surfaces were written for every corpus step.
 """
 
@@ -946,28 +954,43 @@ class _CorpusReplay:
     def _open_session(
         self, session_type: str, session: Mapping[str, Any], session_num: Any
     ) -> None:
-        """Wrap one replayed session in the worker's own session lifecycle."""
+        """Wrap one replayed session in the worker's own session lifecycle.
+
+        A hook exception is recorded in ``errors`` (never ``warnings``): the arm's
+        auto-storage did not capture this session, so the archive its probes search
+        is not the one the corpus describes and the run must be voided.
+        """
         if not self._hooks:
             return
         try:
             self.worker.begin_session(session_type or "session")
-            content = _as_text(session.get("content"))
-            if content:
-                self.worker.record_turn("user", content)
-            self._session_open = True
-        except Exception as exc:  # auto-capture must never abort the replay
-            self.warnings.append(f"session {session_num}: begin_session failed: {exc!r}")
+        except Exception as exc:  # auto-capture failure voids the run
+            self.errors.append(f"session {session_num}: begin_session failed: {exc!r}")
             self._session_open = False
+            return
+        content = _as_text(session.get("content"))
+        if content:
+            try:
+                self.worker.record_turn("user", content)
+            except Exception as exc:  # auto-capture failure voids the run
+                self.errors.append(f"session {session_num}: record_turn failed: {exc!r}")
+                self._session_open = False
+                return
+        self._session_open = True
 
     def _close_session(self, session_num: Any) -> None:
-        """Close the open session (auto-journal / ``convo_miner`` runs here)."""
+        """Close the open session (auto-journal / ``convo_miner`` runs here).
+
+        An ``end_session`` exception is recorded in ``errors`` (never ``warnings``):
+        the arm's auto-storage failed to mine the session, so the run is voided.
+        """
         if not (self._hooks and self._session_open):
             return
         self._session_open = False
         try:
             self.worker.end_session()
-        except Exception as exc:  # auto-capture must never abort the replay
-            self.warnings.append(f"session {session_num}: end_session failed: {exc!r}")
+        except Exception as exc:  # auto-storage failure voids the run
+            self.errors.append(f"session {session_num}: end_session failed: {exc!r}")
 
     # -- plumbing -----------------------------------------------------------
 
@@ -1092,8 +1115,10 @@ def apply_b1_corpus(
         "tracked_drawer_ids": dict[str, str],
         "cut_drawer_ids": dict[str, list[str]]}``.
         ``errors`` is empty exactly when every drawer-lifecycle step went through
-        the arm's native lifecycle; ``warnings`` lists the §2.4 KG companion calls
-        this runtime refused (see the module docstring).  ``tracked_drawer_ids``
+        the arm's native lifecycle and every session hook of an auto-capturing arm
+        succeeded; ``warnings`` records the §2.4 KG companion calls
+        this runtime refused; any ``errors`` entry voids the run (see the module
+        docstring).  ``tracked_drawer_ids``
         maps each commitment to the exact id of the drawer it currently lives in,
         and ``cut_drawer_ids`` lists, in cut order, the ids this replay cut.
     """
