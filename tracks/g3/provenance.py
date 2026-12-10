@@ -7,7 +7,7 @@ anything absent, unexpected, or malformed produces at least one error string.
 
 Exports
 -------
-``PINNED_CORE_SHA``        the pinned ``aedelgard-core`` commit (``v1.28.171-mind``).
+``PINNED_CORE_SHA``        the pinned ``aedelgard-core`` commit (``v1.28.173-mind``).
 ``PINNED_MEMPALACE_VERSION`` the pinned MemPalace release (``3.8.0``).
 ``REQUIRED_RECORD_FIELDS`` the 33 §7 run-record fields.
 ``RUN_OK_FILENAME``        name of the sentinel written last.
@@ -24,8 +24,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-#: Pinned ``aedelgard-core`` commit (``v1.28.171-mind``, §0/§7/§19).
-PINNED_CORE_SHA = "66405897d438bc6264801035ca446cf80d8b887c"
+#: Pinned ``aedelgard-core`` commit (``v1.28.173-mind``, §0/§7/§20).
+PINNED_CORE_SHA = "6c3033db6e283e1a12f581e9b42eda5e148618af"
 
 #: Pinned MemPalace release (§2.1/§7).
 PINNED_MEMPALACE_VERSION = "3.8.0"
