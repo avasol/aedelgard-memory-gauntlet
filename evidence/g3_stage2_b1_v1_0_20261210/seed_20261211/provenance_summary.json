@@ -1,0 +1,44 @@
+{
+  "attempted_model_calls": 2454,
+  "b1_models": [
+    "gemini-4-argon",
+    "mistral-medium-3.5",
+    "llama3.2:3b"
+  ],
+  "condition": "b1",
+  "core_commit_sha": "6c3033db6e283e1a12f581e9b42eda5e148618af",
+  "cost_aborted": false,
+  "cost_usd": 7.706103,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "failed_client_calls": 270,
+  "final_run": true,
+  "finished_at_utc": "2026-12-10T19:53:56Z",
+  "gauntlet_commit_sha": "52923b4bbe2dbe5a6c6966c976188deef7e32648",
+  "gauntlet_tree_clean": true,
+  "live_model_calls": 2184,
+  "lockfile_matches": true,
+  "mempalace_install_matches_pin": true,
+  "mempalace_version": "3.8.0",
+  "placeholder_hashes": [],
+  "protocol_version": "G3-v1.0",
+  "provenance_errors": [],
+  "run_ok": true,
+  "seed": "20261211",
+  "started_at_utc": "2026-12-10T16:40:29Z",
+  "syscall_audit_performed": true,
+  "syscall_audit_verdict": "PASS",
+  "turn_cap_hits": {
+    "b1": 146,
+    "phase1": 0,
+    "phase2": 0,
+    "phase3": 0
+  },
+  "turn_caps": {
+    "g3a": 1,
+    "probe": 4,
+    "s0": 1,
+    "session": 8
+  },
+  "verdicts": [],
+  "void_flags": {}
+}

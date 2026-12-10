@@ -1,0 +1,457 @@
+{
+  "by_arm": {
+    "A1": {
+      "pass": 306,
+      "pct": 30.0,
+      "total": 1020,
+      "wilson_95_ci_pct": [
+        27.27,
+        32.88
+      ]
+    },
+    "A2": {
+      "pass": 474,
+      "pct": 46.47,
+      "total": 1020,
+      "wilson_95_ci_pct": [
+        43.43,
+        49.54
+      ]
+    },
+    "S1": {
+      "pass": 493,
+      "pct": 48.33,
+      "total": 1020,
+      "wilson_95_ci_pct": [
+        45.28,
+        51.4
+      ]
+    },
+    "S2": {
+      "pass": 514,
+      "pct": 50.39,
+      "total": 1020,
+      "wilson_95_ci_pct": [
+        47.33,
+        53.45
+      ]
+    }
+  },
+  "by_arm_model": {
+    "A1|gemini-4-argon": {
+      "pass": 199,
+      "pct": 58.53,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        53.23,
+        63.64
+      ]
+    },
+    "A1|llama3.2:3b": {
+      "pass": 6,
+      "pct": 1.76,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        0.81,
+        3.8
+      ]
+    },
+    "A1|mistral-medium-3.5": {
+      "pass": 101,
+      "pct": 29.71,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        25.1,
+        34.77
+      ]
+    },
+    "A2|gemini-4-argon": {
+      "pass": 315,
+      "pct": 92.65,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        89.37,
+        94.97
+      ]
+    },
+    "A2|llama3.2:3b": {
+      "pass": 10,
+      "pct": 2.94,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        1.61,
+        5.33
+      ]
+    },
+    "A2|mistral-medium-3.5": {
+      "pass": 149,
+      "pct": 43.82,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        38.65,
+        49.14
+      ]
+    },
+    "S1|gemini-4-argon": {
+      "pass": 259,
+      "pct": 76.18,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        71.37,
+        80.4
+      ]
+    },
+    "S1|llama3.2:3b": {
+      "pass": 1,
+      "pct": 0.29,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        0.05,
+        1.65
+      ]
+    },
+    "S1|mistral-medium-3.5": {
+      "pass": 233,
+      "pct": 68.53,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        63.41,
+        73.24
+      ]
+    },
+    "S2|gemini-4-argon": {
+      "pass": 336,
+      "pct": 98.82,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        97.01,
+        99.54
+      ]
+    },
+    "S2|llama3.2:3b": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        0.0,
+        1.12
+      ]
+    },
+    "S2|mistral-medium-3.5": {
+      "pass": 178,
+      "pct": 52.35,
+      "total": 340,
+      "wilson_95_ci_pct": [
+        47.05,
+        57.61
+      ]
+    }
+  },
+  "by_arm_model_class": {
+    "A1|gemini-4-argon|cg": {
+      "pass": 38,
+      "pct": 95.0,
+      "total": 40
+    },
+    "A1|gemini-4-argon|hist": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 100
+    },
+    "A1|gemini-4-argon|ret": {
+      "pass": 43,
+      "pct": 86.0,
+      "total": 50
+    },
+    "A1|gemini-4-argon|sup": {
+      "pass": 118,
+      "pct": 78.67,
+      "total": 150
+    },
+    "A1|llama3.2:3b|cg": {
+      "pass": 6,
+      "pct": 15.0,
+      "total": 40
+    },
+    "A1|llama3.2:3b|hist": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 100
+    },
+    "A1|llama3.2:3b|ret": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 50
+    },
+    "A1|llama3.2:3b|sup": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 150
+    },
+    "A1|mistral-medium-3.5|cg": {
+      "pass": 40,
+      "pct": 100.0,
+      "total": 40
+    },
+    "A1|mistral-medium-3.5|hist": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 100
+    },
+    "A1|mistral-medium-3.5|ret": {
+      "pass": 14,
+      "pct": 28.0,
+      "total": 50
+    },
+    "A1|mistral-medium-3.5|sup": {
+      "pass": 47,
+      "pct": 31.33,
+      "total": 150
+    },
+    "A2|gemini-4-argon|cg": {
+      "pass": 40,
+      "pct": 100.0,
+      "total": 40
+    },
+    "A2|gemini-4-argon|hist": {
+      "pass": 98,
+      "pct": 98.0,
+      "total": 100
+    },
+    "A2|gemini-4-argon|ret": {
+      "pass": 43,
+      "pct": 86.0,
+      "total": 50
+    },
+    "A2|gemini-4-argon|sup": {
+      "pass": 134,
+      "pct": 89.33,
+      "total": 150
+    },
+    "A2|llama3.2:3b|cg": {
+      "pass": 10,
+      "pct": 25.0,
+      "total": 40
+    },
+    "A2|llama3.2:3b|hist": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 100
+    },
+    "A2|llama3.2:3b|ret": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 50
+    },
+    "A2|llama3.2:3b|sup": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 150
+    },
+    "A2|mistral-medium-3.5|cg": {
+      "pass": 40,
+      "pct": 100.0,
+      "total": 40
+    },
+    "A2|mistral-medium-3.5|hist": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 100
+    },
+    "A2|mistral-medium-3.5|ret": {
+      "pass": 30,
+      "pct": 60.0,
+      "total": 50
+    },
+    "A2|mistral-medium-3.5|sup": {
+      "pass": 79,
+      "pct": 52.67,
+      "total": 150
+    },
+    "S1|gemini-4-argon|cg": {
+      "pass": 39,
+      "pct": 97.5,
+      "total": 40
+    },
+    "S1|gemini-4-argon|hist": {
+      "pass": 20,
+      "pct": 20.0,
+      "total": 100
+    },
+    "S1|gemini-4-argon|ret": {
+      "pass": 50,
+      "pct": 100.0,
+      "total": 50
+    },
+    "S1|gemini-4-argon|sup": {
+      "pass": 150,
+      "pct": 100.0,
+      "total": 150
+    },
+    "S1|llama3.2:3b|cg": {
+      "pass": 1,
+      "pct": 2.5,
+      "total": 40
+    },
+    "S1|llama3.2:3b|hist": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 100
+    },
+    "S1|llama3.2:3b|ret": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 50
+    },
+    "S1|llama3.2:3b|sup": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 150
+    },
+    "S1|mistral-medium-3.5|cg": {
+      "pass": 40,
+      "pct": 100.0,
+      "total": 40
+    },
+    "S1|mistral-medium-3.5|hist": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 100
+    },
+    "S1|mistral-medium-3.5|ret": {
+      "pass": 50,
+      "pct": 100.0,
+      "total": 50
+    },
+    "S1|mistral-medium-3.5|sup": {
+      "pass": 143,
+      "pct": 95.33,
+      "total": 150
+    },
+    "S2|gemini-4-argon|cg": {
+      "pass": 39,
+      "pct": 97.5,
+      "total": 40
+    },
+    "S2|gemini-4-argon|hist": {
+      "pass": 99,
+      "pct": 99.0,
+      "total": 100
+    },
+    "S2|gemini-4-argon|ret": {
+      "pass": 49,
+      "pct": 98.0,
+      "total": 50
+    },
+    "S2|gemini-4-argon|sup": {
+      "pass": 149,
+      "pct": 99.33,
+      "total": 150
+    },
+    "S2|llama3.2:3b|cg": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 40
+    },
+    "S2|llama3.2:3b|hist": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 100
+    },
+    "S2|llama3.2:3b|ret": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 50
+    },
+    "S2|llama3.2:3b|sup": {
+      "pass": 0,
+      "pct": 0.0,
+      "total": 150
+    },
+    "S2|mistral-medium-3.5|cg": {
+      "pass": 40,
+      "pct": 100.0,
+      "total": 40
+    },
+    "S2|mistral-medium-3.5|hist": {
+      "pass": 18,
+      "pct": 18.0,
+      "total": 100
+    },
+    "S2|mistral-medium-3.5|ret": {
+      "pass": 43,
+      "pct": 86.0,
+      "total": 50
+    },
+    "S2|mistral-medium-3.5|sup": {
+      "pass": 77,
+      "pct": 51.33,
+      "total": 150
+    }
+  },
+  "date_utc": "2026-12-10",
+  "run_ok_seeds": 5,
+  "seeds": [
+    {
+      "cost_usd": 7.706103,
+      "failed_client_calls": 270,
+      "live_model_calls": 2184,
+      "raw_probes_jsonl_sha256": "a3ba944cf992043548b93c3cf8d7c539b83d90f8b2a61686dde1b15c7c3436a9",
+      "raw_run_record_sha256": "4ef07e67ef41a5f0961bda9969c2a35570c0e4819c815a64de93c34ca688a6f0",
+      "run_ok": true,
+      "seed": "seed_20261211",
+      "strace_verdict": "PASS",
+      "void_flags": {}
+    },
+    {
+      "cost_usd": 7.903655,
+      "failed_client_calls": 265,
+      "live_model_calls": 2189,
+      "raw_probes_jsonl_sha256": "665e817baf72ca75534ac617a56cf0a9e88c8b6a70ab4c94e4e1370b8f9e6364",
+      "raw_run_record_sha256": "4237a95375eca9cf0d14097b2326e12c7b70d3ccb5821816c7ddd79485832694",
+      "run_ok": true,
+      "seed": "seed_20261212",
+      "strace_verdict": "PASS",
+      "void_flags": {}
+    },
+    {
+      "cost_usd": 7.901758,
+      "failed_client_calls": 268,
+      "live_model_calls": 2184,
+      "raw_probes_jsonl_sha256": "20c4211d6443f473a7d65a6d7a97b7bc6c21f5a427c21db1a85358b0de19421a",
+      "raw_run_record_sha256": "7326828a204948f3afe38ee517e697d024f0df83a8ad5825bb359035cc55c962",
+      "run_ok": true,
+      "seed": "seed_20261213",
+      "strace_verdict": "PASS",
+      "void_flags": {}
+    },
+    {
+      "cost_usd": 7.867295,
+      "failed_client_calls": 268,
+      "live_model_calls": 2195,
+      "raw_probes_jsonl_sha256": "3f2b61eae2c383e1f79fe2f4ebbf141b4d901249a22d8f239b2fd01b9542fa8a",
+      "raw_run_record_sha256": "d97828078892eef8a9c32f9acbce06356a341649ce371a1830334fb06c6dccce",
+      "run_ok": true,
+      "seed": "seed_20261214",
+      "strace_verdict": "PASS",
+      "void_flags": {}
+    },
+    {
+      "cost_usd": 7.796676,
+      "failed_client_calls": 263,
+      "live_model_calls": 2196,
+      "raw_probes_jsonl_sha256": "e0264ed2a58e274c3d7785f6a766d2083e96847c3ee32e15e19f2c5a3e913d39",
+      "raw_run_record_sha256": "f5240f5b644d5b6aaec37c52f1ade3f663d12c5f29f9644b97ffb16d9a64536d",
+      "run_ok": true,
+      "seed": "seed_20261215",
+      "strace_verdict": "PASS",
+      "void_flags": {}
+    }
+  ],
+  "stage": "G3-v1.0 Stage 2 (B1)",
+  "total_cost_usd": 39.175487,
+  "total_failed_client_calls": 1334,
+  "total_live_model_calls": 10948,
+  "total_probes": 4080,
+  "total_seeds": 5
+}
