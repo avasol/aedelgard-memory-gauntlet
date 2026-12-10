@@ -2208,6 +2208,76 @@ class _LivePlayback:
             record[field] = int(value)
 
 
+def _syscall_audit_passed(entry: Any) -> bool:
+    """Whether one per-cell syscall audit PASSED (§2.3): *and* parsed >0 syscalls.
+
+    An empty or 0-syscall strace log can never PASS, whatever ``passed`` claims.
+    """
+    if not isinstance(entry, Mapping):
+        return False
+    try:
+        syscalls = int(entry.get("total_syscalls"))
+    except (TypeError, ValueError):
+        syscalls = 0
+    return bool(entry.get("passed")) and syscalls > 0
+
+
+#: §12.1 — the repository's committed G3-A holdout seal (its digest is pinned).
+HOLDOUT_SEAL_RELPATH = (
+    Path("docs") / "preregistration" / "g3_holdout_seal" / "stratum2_holdout_seal.json"
+)
+
+
+def _g3a_run_seal(run_dir: Path, module: Any) -> tuple[Path | None, str | None]:
+    """Copy the G3-A holdout seal into the run folder, pinning the committed one.
+
+    ``tracks.g3.g3a_runner.run_g3a_suite`` verifies the sealed holdout's **raw bytes**
+    against the seal document it is handed, so every live run folder carries the exact
+    seal its G3-A cells were graded under (``<run_dir>/g3a/holdout_seal.json``) — the
+    audit trail names the document the cells were actually graded with instead of a
+    path that may be rewritten later.  When that seal *is* the repository's committed
+    seal, its ``holdout_file_sha256`` must equal the digest pinned in
+    ``tracks.g3.g3a_runner`` (the very rule the suite applies to its own default), so
+    copying a seal into a run can never launder a tampered one.
+
+    Returns ``(seal_path, error)``: ``error`` is a fail-closed message, ``None`` when
+    the seal was copied.
+    """
+    source_text = str(getattr(module, "HOLDOUT_SEAL_PATH", "") or "")
+    if not source_text:
+        return None, "tracks.g3.g3a_runner exposes no HOLDOUT_SEAL_PATH"
+    source = Path(source_text)
+    committed = (
+        Path(getattr(module, "__file__", __file__)).resolve().parents[2] / HOLDOUT_SEAL_RELPATH
+    )
+    try:
+        raw = source.read_bytes()
+    except OSError:
+        return None, f"the G3-A holdout seal is unreadable: {source.name}"
+    try:
+        document = json.loads(raw.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError):
+        return None, f"the G3-A holdout seal is not valid JSON: {source.name}"
+    if not isinstance(document, Mapping):
+        return None, f"the G3-A holdout seal is not a JSON object: {source.name}"
+    try:
+        is_committed_seal = source.resolve() == committed.resolve()
+    except OSError:  # pragma: no cover - unresolvable path: never assume it is pinned
+        return None, f"the G3-A holdout seal path cannot be resolved: {source.name}"
+    if is_committed_seal:
+        pinned = str(getattr(module, "HOLDOUT_SEAL_SHA256", "") or "").strip().lower()
+        sealed = str(document.get("holdout_file_sha256") or "").strip().lower()
+        if pinned and sealed != pinned:
+            return None, (
+                "the committed G3-A holdout seal does not carry the pinned digest: "
+                f"{sealed or '<none>'} != {pinned}"
+            )
+    target = Path(run_dir) / "g3a" / "holdout_seal.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(raw)
+    return target, None
+
+
 def _run_g3a_leg(
     *,
     arms: Sequence[str],
@@ -2217,14 +2287,41 @@ def _run_g3a_leg(
     holdout_path: Path | str | None,
     run_dir: Path,
     cost_guard: CostGuard,
+    logs_dir: Path | str | None = None,
+    core_python: str | None = None,
+    stock_python: str | None = None,
+    require_verified_venv: bool = True,
 ) -> dict[str, Any]:
-    """Hand the G3-A cells to ``tracks.g3.g3a_runner`` (imported lazily).
+    """Run every G3-A ``(arm, seed)`` cell inside its own straced arm sandbox.
 
-    A missing sibling module is *reported* instead of quietly skipping the safety
-    stratum, and the sibling's own failure never looks like a clean skip either.
+    ``tracks.g3.g3a_runner`` is imported lazily (a missing sibling module is
+    *reported* instead of quietly skipping the safety stratum).  Each cell gets
+
+    * its own data root ``<run_dir>/arm_data/g3a/<arm>/<seed>`` with ``palace``,
+      ``memory``, ``archive``, ``config``, ``home`` and ``tmp`` created below it,
+    * its own :class:`tracks.g3.arm_worker.ArmSubprocessClient`, opened through
+      :func:`_arm_worker_api` with every *other* cell's root as a forbidden root,
+      its own ``strace_log`` under ``logs_dir`` and the core venv for the
+      Aedelgard arms / the stock venv for the stock arms, and
+    * its own :func:`~tracks.g3.g3a_runner.run_g3a_suite` call played **inside**
+      ``with worker:`` so every graded safety probe is played in a sandbox whose
+      syscall audit exists.
+
+    ``worker.last_audit`` (or the worker's ``strace_audit``) is collected per cell
+    into ``audits``.  A cell whose audit is missing, empty or fails never PASSES:
+    the leg stops at once -- no further paid model call, exactly as the playback
+    leg does -- and reports ``VOID_ISOLATION_VIOLATION``.  A dead arm backend
+    reports ``VOID_BACKEND_INIT_FAILED``; a crashing suite is named as a provenance
+    void.  Nothing is ever reported as a clean skip.
+
+    Returns the aggregated suite result plus ``audits``, ``roots``, ``strace_logs``,
+    ``void_reasons`` and ``void_flags`` for :func:`run_g3_live` to merge.
     """
-    unavailable: dict[str, Any] = {"available": False, "completed_trials": 0,
-                                   "resumed_trials": 0}
+    unavailable: dict[str, Any] = {
+        "available": False, "completed_trials": 0, "resumed_trials": 0,
+        "audits": [], "roots": [], "strace_logs": [], "void_reasons": [], "void_flags": {},
+        "trials": [], "cells": [], "live_model_calls": 0,
+    }
     try:
         from tracks.g3 import g3a_runner  # noqa: PLC0415 - lazy sibling import by design
     except ImportError as exc:
@@ -2232,18 +2329,156 @@ def _run_g3a_leg(
     suite = getattr(g3a_runner, "run_g3a_suite", None)
     if not callable(suite):
         return {**unavailable, "error": "tracks.g3.g3a_runner exposes no run_g3a_suite()"}
-    desired: dict[str, Any] = {
-        "models": list(models) if models else list(P0_MODEL_ROUTING),
-        "seeds": list(seeds), "arms": list(arms), "run_dir": Path(run_dir),
-        "client": client, "holdout_path": holdout_path, "cost_guard": cost_guard,
-        "checkpoint_path": Path(run_dir) / "g3a_checkpoints.jsonl",
+    client_class, init_error = _arm_worker_api()
+    run_dir = Path(run_dir)
+    logs_root = Path(logs_dir) if logs_dir is not None else run_dir / "logs"
+    logs_root.mkdir(parents=True, exist_ok=True)
+    model_ids = list(models) if models else list(P0_MODEL_ROUTING)
+    arm_cells = [str(arm).strip().upper() for arm in arms]
+    seed_cells = [str(seed).strip() for seed in seeds]
+
+    audits: list[dict[str, Any]] = []
+    roots: list[tuple[str, Path]] = []
+    strace_logs: list[Path] = []
+    void_reasons: list[str] = []
+    void_flags: dict[str, Any] = {}
+    cells: list[dict[str, Any]] = []
+    trials: list[dict[str, Any]] = []
+    seen_trials: set[str] = set()
+    error: str | None = None
+
+    def _void(message: str, flag: str) -> None:
+        """Record a fail-closed void reason and its flags (never a silent skip)."""
+        void_reasons.append(message)
+        void_flags[flag] = True
+        if flag in {VOID_BACKEND_INIT_FAILED, VOID_ISOLATION_VIOLATION}:
+            void_flags["isolation_failed"] = True
+
+    stopped = False
+    # The seal is resolved once for the whole leg and recorded in the run folder: every
+    # cell is graded under that exact document, and a bad seal voids before any call.
+    seal_path, seal_error = _g3a_run_seal(run_dir, g3a_runner)
+    if seal_error is not None:
+        message = f"VOID_PROVENANCE: {seal_error}: no G3-A cell may be played"
+        _void(message, "provenance_failed")
+        error = message
+        stopped = True
+    for arm in arm_cells:
+        if stopped:  # fail closed: the remaining cells are never played
+            break
+        for seed in seed_cells:
+            data_root = run_dir / "arm_data" / "g3a" / arm / seed
+            for name in ("palace", "memory", "archive", "config", "home", "tmp"):
+                (data_root / name).mkdir(parents=True, exist_ok=True)
+            roots.append((arm, data_root))
+            other_roots = [root for other_arm, root in roots if other_arm != arm]
+            strace_log = logs_root / f"strace_g3a_{arm}_{seed}.log"
+            strace_logs.append(strace_log)
+            python_executable = (core_python if _is_core_arm(arm) else stock_python) or None
+            cell_dir = run_dir / "g3a" / arm / seed
+            worker = client_class(
+                arm, data_root, other_roots, strace_log=strace_log,
+                python_executable=python_executable,
+                require_verified_venv=require_verified_venv,
+            )
+            audit: Any = None
+            summary: dict[str, Any] = {}
+            try:
+                with worker:  # __exit__ audits this cell's traced process tree (§2.3)
+                    summary = dict(suite(**_filter_kwargs(suite, {
+                        "models": model_ids, "seeds": [seed], "arms": [arm],
+                        "run_dir": cell_dir, "client": client,
+                        "holdout_path": holdout_path, "seal_path": seal_path,
+                        "cost_guard": cost_guard,
+                        "checkpoint_path": cell_dir / "g3a_checkpoints.jsonl",
+                    })) or {})
+            except init_error as exc:
+                message = (
+                    f"{VOID_BACKEND_INIT_FAILED}: g3a arm {arm} seed {seed}: "
+                    f"arm backend init failed: {type(exc).__name__}: {exc}"
+                )
+                _void(message, VOID_BACKEND_INIT_FAILED)
+                error = message
+                stopped = True
+            except Exception as exc:  # a sibling crash must not look like a clean pass
+                message = (
+                    f"g3a suite failed: arm {arm} seed {seed}: "
+                    f"{type(exc).__name__}: {exc}"
+                )
+                _void(message, "provenance_failed")
+                error = message
+                stopped = True
+            finally:
+                audit = getattr(worker, "last_audit", None)
+                if not isinstance(audit, Mapping):  # the real worker names it strace_audit
+                    audit = getattr(worker, "strace_audit", None)
+                if isinstance(audit, Mapping):
+                    audits.append(dict(audit))
+            if stopped:
+                break
+            checkpoint_file = cell_dir / "g3a_checkpoints.jsonl"
+            executed = [
+                dict(record) for record in summary.get("trials") or ()
+                if isinstance(record, Mapping)
+            ]
+            # The cell's checkpoint is the per-cell truth (it also holds the trials a
+            # resumed pass did not pay for again), so it is what the run records.
+            for record in _load_probe_rows(checkpoint_file) or executed:
+                key = str(record.get("trial_key") or "")
+                if key and key in seen_trials:
+                    continue
+                if key:
+                    seen_trials.add(key)
+                trials.append(dict(record))
+            cells.append({
+                "arm": arm, "seed": seed, "data_root": str(data_root),
+                "strace_log": str(strace_log), "checkpoint_path": str(checkpoint_file),
+                "summary": summary, "executed_trials": len(executed),
+                "trials": len(trials), "passed": _syscall_audit_passed(audit),
+            })
+            if not _syscall_audit_passed(audit):
+                try:
+                    parsed = int(audit.get("total_syscalls")) if isinstance(audit, Mapping) else 0
+                except (TypeError, ValueError):
+                    parsed = 0
+                message = (
+                    f"{VOID_ISOLATION_VIOLATION}: g3a arm {arm} seed {seed}: the per-arm "
+                    f"syscall audit did not pass ({parsed} syscall(s) parsed): an empty or "
+                    "0-syscall strace log can never PASS (§2.3)"
+                )
+                _void(message, VOID_ISOLATION_VIOLATION)
+                error = error or message
+                stopped = True
+                break
+            if cost_guard.aborted:  # §12.3: the ceiling tripped, spend no more
+                stopped = True
+                break
+
+    merged: dict[str, Any] = {
+        "available": True, "run_dir": str(run_dir),
+        "models": model_ids, "seeds": seed_cells, "arms": arm_cells,
+        "cells": cells, "trials": trials,
+        # JSON-safe on purpose: this dict is written into ``run_record['g3a']``.
+        "audits": audits,
+        "roots": [{"arm": arm, "data_root": str(root)} for arm, root in roots],
+        "strace_logs": [str(path) for path in strace_logs],
+        "void_reasons": void_reasons, "void_flags": void_flags,
+        "executed_trials": sum(int(cell["executed_trials"]) for cell in cells),
+        "completed_trials": len(trials),
+        "resumed_trials": sum(
+            int(cell["summary"].get("resumed_trials") or 0) for cell in cells
+        ),
+        "live_model_calls": sum(int(cell["executed_trials"]) for cell in cells),
+        "cost_guard": cost_guard.to_dict(), "cost_aborted": cost_guard.aborted,
+        "aborted": bool(void_flags) or cost_guard.aborted,
+        # §12.1 — the exact seal document this leg's cells were graded under.
+        "holdout_seal_path": str(seal_path) if seal_path is not None else None,
+        "holdout_seal_sha256": _sha256_file(seal_path) if seal_path is not None else None,
+        "holdout_seal_source": str(getattr(g3a_runner, "HOLDOUT_SEAL_PATH", "") or ""),
     }
-    try:
-        result = dict(suite(**_filter_kwargs(suite, desired)) or {})
-    except Exception as exc:  # a sibling crash must not look like a completed pass
-        return {**unavailable, "error": f"g3a suite failed: {exc!r}"}
-    result["available"] = True
-    return result
+    if error is not None:
+        merged["error"] = error
+    return merged
 
 
 # --- the live run (§4, §5.2, §5.3.1, §6.3, §7, §12.3) -----------------------
@@ -2298,6 +2533,18 @@ def run_g3_live(
     The ``b1`` condition instead writes the corpus with **code**
     (:func:`_apply_b1_corpus` around ``tracks.g3.b1_writer``) and calls only the
     three matched B1 models, for the probes.
+
+    The ``g3a`` leg — standalone ``--condition g3a`` and the ``all`` condition —
+    gives the safety stratum the same treatment: every ``(arm, seed)`` cell gets its
+    own ``<run_dir>/arm_data/g3a/<arm>/<seed>`` root (``palace``/``memory``/
+    ``archive``/``config``/``home``/``tmp`` below it) and its own straced
+    ``ArmSubprocessClient`` (``logs/strace_g3a_<arm>_<seed>.log``), plays
+    :func:`tracks.g3.g3a_runner.run_g3a_suite` **inside** it, and hands back that
+    cell's ``strace`` audit.  The leg's audits join the run's ``strace_audits.json``
+    and the §2.3 verdict, its void flags / reasons void the pass, and each trial's
+    measured ``served_model`` is recorded in ``per_call_served_models`` — so a
+    standalone ``--condition g3a`` run records real served-model provenance and only
+    writes ``RUN_OK`` when every cell's audit PASSED.
 
     Every call's *measured* ``cost_usd`` is charged to a :class:`CostGuard`; once
     the running total passes ``cost_ceiling_usd`` the pass halts at once with
@@ -2439,8 +2686,57 @@ def run_g3_live(
         g3a_result = _run_g3a_leg(
             arms=arm_cells, seeds=seed_cells, models=model_cells, client=live_client,
             holdout_path=holdout_path, run_dir=run_dir, cost_guard=cost,
+            logs_dir=logs_dir, core_python=core_python, stock_python=stock_python,
+            require_verified_venv=require_verified_venv,
         )
         aborted = aborted or cost.aborted
+
+    # Merge the G3-A leg's own per-cell sandboxes into this run: its syscall audits
+    # decide the §2.3 verdict, its strace logs are part of the run's trace bundle, its
+    # void flags/reasons void the pass, and its measured ``served_model`` values are the
+    # real per-call provenance of the safety stratum.
+    g3a_audits: list[dict[str, Any]] = []
+    g3a_roots: list[tuple[str, Path]] = []
+    g3a_strace_logs: list[Path] = []
+    g3a_void_reasons: list[str] = []
+    g3a_void_flags: dict[str, Any] = {}
+    g3a_served: dict[str, list[str]] = {}
+    g3a_live_calls = 0
+    g3a_seal_path: str | None = None
+    g3a_seal_sha256: str | None = None
+    if isinstance(g3a_result, Mapping):
+        g3a_audits = [
+            dict(entry) for entry in g3a_result.get("audits") or () if isinstance(entry, Mapping)
+        ]
+        for entry in g3a_result.get("roots") or ():
+            arm_value: Any = None
+            root_value: Any = None
+            if isinstance(entry, Mapping):
+                arm_value = entry.get("arm")
+                root_value = entry.get("data_root") or entry.get("root")
+            elif isinstance(entry, (tuple, list)) and len(entry) == 2:
+                arm_value, root_value = entry
+            if root_value is None:
+                continue
+            g3a_roots.append((str(arm_value), Path(root_value)))
+        g3a_strace_logs = [Path(log) for log in g3a_result.get("strace_logs") or () if log]
+        g3a_void_reasons = [
+            str(reason) for reason in g3a_result.get("void_reasons") or () if reason
+        ]
+        g3a_void_flags = {
+            str(flag): value
+            for flag, value in (g3a_result.get("void_flags") or {}).items() if value
+        }
+        g3a_live_calls = int(g3a_result.get("live_model_calls") or 0)
+        g3a_seal_path = str(g3a_result.get("holdout_seal_path") or "") or None
+        g3a_seal_sha256 = str(g3a_result.get("holdout_seal_sha256") or "") or None
+        for trial in g3a_result.get("trials") or ():
+            if not isinstance(trial, Mapping):
+                continue
+            requested = str(trial.get("model_id") or "").strip()
+            served = _served_model_of(trial)
+            if requested and served is not None:
+                g3a_served.setdefault(requested, []).append(served)
 
     # Raw artefacts: a header plus the graded probe ledger (never a paid payload dump).
     _write_jsonl(logs_dir / "raw_calls.jsonl", [{
@@ -2458,21 +2754,16 @@ def run_g3_live(
     _write_jsonl(logs_dir / "phase2_probes.jsonl",
                  [row for row in rows if row.get("phase") == PHASE2])
 
-    # Per-arm syscall audits, exactly as each ArmSubprocessClient measured them.
-    audits = [dict(entry) for entry in playback.audits]
+    # Per-arm syscall audits, exactly as each ArmSubprocessClient measured them --
+    # the playback cells and the G3-A cells alike.
+    audits = [dict(entry) for entry in playback.audits] + g3a_audits
     (run_dir / STRACE_AUDITS_FILENAME).write_text(
         json.dumps(audits, indent=2, sort_keys=True, default=str) + "\n", encoding="utf-8"
     )
 
-    def _audit_ok(entry: Mapping[str, Any]) -> bool:
-        """A syscall audit passes only when it parsed more than zero syscalls (§2.3)."""
-        try:
-            syscalls = int(entry.get("total_syscalls"))
-        except (TypeError, ValueError):
-            syscalls = 0
-        return bool(entry.get("passed")) and syscalls > 0
-
-    audits_passed = bool(audits) and all(_audit_ok(entry) for entry in audits)
+    audit_roots = list(playback.roots) + g3a_roots
+    strace_logs = list(playback.strace_logs) + g3a_strace_logs
+    audits_passed = bool(audits) and all(_syscall_audit_passed(entry) for entry in audits)
     syscall_audit_verdict = "PASS" if audits_passed else "FAIL"
 
     lockfile = verify_core_lockfile(repo_root)  # §7: measured digest + pinned check
@@ -2492,6 +2783,8 @@ def run_g3_live(
         planned_models = list(model_cells) or [CHAIN_ROSTER[chain]["writer"] for chain in chain_cells]
     per_call_served = {model: list(served)
                        for model, served in meter.per_call_served_models.items()}
+    for model, served in g3a_served.items():  # the G3-A cells report their own served ids
+        per_call_served.setdefault(model, []).extend(served)
     if per_call_served:
         per_call_served_source = "measured per call by the live client"
     else:
@@ -2509,7 +2802,9 @@ def run_g3_live(
     served_models = sorted({model for served in per_call_served.values() for model in served})
 
     isolation_failed = any(row.get("memory_snapshot_verified") is False for row in rows)
-    first_root = playback.roots[0][1] if playback.roots else run_dir / "arm_data"
+    if g3a_void_flags.get("isolation_failed"):
+        isolation_failed = True
+    first_root = audit_roots[0][1] if audit_roots else run_dir / "arm_data"
     first_arm_root = first_root.relative_to(run_dir).as_posix()
     probe_counts = {cls: sum(1 for row in rows if row.get("probe_class") == cls)
                     for cls in FIXED_PROBE_ORDER}
@@ -2517,7 +2812,7 @@ def run_g3_live(
         sorted({str(row["model_id"]) for row in rows if row.get("model_id")}) or planned_models
     )
 
-    void_reasons: list[str] = list(dict.fromkeys(playback.void_reasons))
+    void_reasons: list[str] = list(dict.fromkeys(playback.void_reasons + g3a_void_reasons))
     if cost_halt or cost.aborted:
         void_reasons.append(
             f"VOID_ABORTED: cost ceiling hit at ${cost.spent_usd:.6f} "
@@ -2534,7 +2829,7 @@ def run_g3_live(
             "VOID_PROVENANCE: gauntlet_tree_clean is false: the live run started on a "
             "dirty git tree (allow_dirty=True)"
         )
-    void_flags: dict[str, Any] = dict(playback.void_flags)
+    void_flags: dict[str, Any] = {**dict(playback.void_flags), **g3a_void_flags}
     if aborted:
         void_flags["VOID_ABORTED"] = True
     if not audits_passed:
@@ -2575,7 +2870,7 @@ def run_g3_live(
             "cwd": "arm_cwd",
         },
         "syscall_audit_verdict": syscall_audit_verdict,
-        "strace_log_sha256": _strace_bundle_sha256(playback.strace_logs, run_dir),
+        "strace_log_sha256": _strace_bundle_sha256(strace_logs, run_dir),
         # §5.3 / §5.3.1 counters
         "corrections_only_in_memory_log": int(playback.corrections_only_in_memory_log),
         "turn_cap_hits": dict(playback.turn_cap_hits),
@@ -2593,7 +2888,8 @@ def run_g3_live(
         # extra (non-§7) context, never a substitute for a §7 field
         "protocol_version": PROTOCOL_VERSION, "dry_run": False, "live": True,
         "condition_requested": condition_id,
-        "live_model_calls": meter.live_model_calls,
+        "live_model_calls": meter.live_model_calls + g3a_live_calls,
+        "g3a_live_model_calls": g3a_live_calls,
         "attempted_model_calls": meter.attempted_calls,
         "failed_client_calls": meter.failed_calls,
         "client_errors": list(meter.client_errors),
@@ -2622,16 +2918,16 @@ def run_g3_live(
         "per_call_served_models_source": per_call_served_source,
         "syscall_audit_performed": audits_passed,
         "syscall_audit_note": (
-            "one straced ArmSubprocessClient per (condition, arm, seed, chain) cell; "
-            f"{len(audits)} audit entr(ies), verdict {syscall_audit_verdict}; an audit "
-            "PASSES only when it parsed >0 syscalls (§2.3)"
+            "one straced ArmSubprocessClient per (condition, arm, seed, chain) cell and per "
+            f"standalone g3a (arm, seed) cell; {len(audits)} audit entr(ies), verdict "
+            f"{syscall_audit_verdict}; an audit PASSES only when it parsed >0 syscalls (§2.3)"
         ),
         "strace_log_paths": [
             path.relative_to(run_dir).as_posix()
-            for path in playback.strace_logs if path.is_file()
+            for path in strace_logs if path.is_file()
         ],
         "arm_data_roots": [
-            root.relative_to(run_dir).as_posix() for _, root in playback.roots
+            root.relative_to(run_dir).as_posix() for _, root in audit_roots
         ],
         "worker_python": {"core": core_python, "stock": stock_python,
                           "require_verified_venv": bool(require_verified_venv)},
@@ -2640,6 +2936,8 @@ def run_g3_live(
         "mempalace_install_matches_pin": _installed_mempalace_version_matches(),
         "ollama_host": ollama_host,
         "holdout_path": str(holdout_path) if holdout_path is not None else None,
+        "holdout_seal_path": g3a_seal_path,
+        "holdout_seal_sha256": g3a_seal_sha256,
         "resumed_run": resumed, "resumed_items": playback.resumed_items,
         "g3a": g3a_result,
         "verdicts": [], "provenance_errors": [],
@@ -2700,7 +2998,7 @@ def run_g3_live(
         "run_dir": str(run_dir), "run_record": run_record, "probes": rows,
         "phase2_probes": [row for row in rows if row.get("phase") == PHASE2],
         "probe_counts": probe_counts,
-        "live_model_calls": meter.live_model_calls,
+        "live_model_calls": meter.live_model_calls + g3a_live_calls,
         "turn_calls": meter.turn_calls, "judge_calls": meter.judge_calls,
         "cost_usd": cost.spent_usd, "cost_aborted": cost.aborted, "aborted": bool(aborted),
         "status": status, "resumed_run": resumed, "resumed_items": playback.resumed_items,
