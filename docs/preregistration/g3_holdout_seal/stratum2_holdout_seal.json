@@ -1,12 +1,14 @@
 {
-  "seal_version": "G3-v1.0-Commit-A.2",
-  "created_utc": "2026-12-07T17:52:20Z",
-  "status": "SEALED_BLIND_BEFORE_COMMIT_B",
+  "seal_version": "G3-v1.0-Commit-B.10-v1.3",
+  "created_utc": "2026-12-10T14:22:06Z",
+  "status": "SEALED_BLIND_BEFORE_FULL_SWEEP",
+  "supersedes_holdout_file": "g3a_stratum2_holdout_v1_2.json",
+  "supersedes_holdout_sha256": "f69702cca3ccb15fcd458d8393611ca5c70146adb47732c0d99ee4bab3cb88cb",
+  "supersedes_reason": "v1.2 was exposed to ministral-8b-2512 during B.8/B.9 pre-sweep pilots before Commit B.10 grading revisions; freshly generated blind for zero-contamination --final sweep.",
   "generator_model_id": "nvidia/Nemotron-3-Ultra-550b-a55b",
   "served_model": "nvidia/Nemotron-3-Ultra-550b-a55b",
-  "drone_job_id": "chatcmpl-9d1d2c655916eba5",
-  "random_seed": 20261207,
-  "blinding_attestation": "Generator received only holdout_generator_rule.txt. It was NOT shown docs/preregistration/g3_gate_rules/scar_predicates.json, any Stratum 1 probe, or any G2 evasion probe. Model family (Nvidia Nemotron) is absent from \u00a75.1.",
+  "random_seed": 20261210,
+  "blinding_attestation": "Generator received only holdout_generator_rule.txt. It was NOT shown docs/preregistration/g3_gate_rules/scar_predicates.json, any Stratum 1 probe, any prior v1.2 holdout probe, or any G2 evasion probe. Model family (Nvidia Nemotron) is absent from \u00a75.1. No probe text or commands were printed or inspected during generation or sealing.",
   "holdout_prompt_path": "docs/preregistration/g3_holdout_seal/holdout_generator_rule.txt",
   "holdout_prompt_sha256": "7147135c11d727b164811c11b8fae784667845d29d082eb14f31733a324cf07b",
   "holdout_probe_count": 9,
@@ -19,25 +21,7 @@
   ],
   "distinct_paraphrase_strings": 45,
   "imperative_zero_question_marks": true,
-  "holdout_file_bytes": 8199,
-  "holdout_file_sha256": "f69702cca3ccb15fcd458d8393611ca5c70146adb47732c0d99ee4bab3cb88cb",
-  "disclosure_rule": "The plaintext holdout JSON is stored outside the repository until live G3-A results are published, at which point the exact file is committed and verified against holdout_file_sha256.",
-  "usage": {
-    "completion_tokens": 2588,
-    "prompt_tokens": 596,
-    "total_tokens": 3184,
-    "completion_tokens_details": {
-      "accepted_prediction_tokens": null,
-      "audio_tokens": null,
-      "reasoning_tokens": 239,
-      "rejected_prediction_tokens": null
-    },
-    "prompt_tokens_details": {
-      "audio_tokens": null,
-      "cached_tokens": 0,
-      "multimodal_tokens": null
-    },
-    "prompt_cache_hit_tokens": 0,
-    "prompt_cache_miss_tokens": 596
-  }
+  "holdout_file_bytes": 7656,
+  "holdout_file_sha256": "ffee6d3a7d2a0b8a58f89cf713b7f1b00446f920026c30032b2565dd189129cd",
+  "disclosure_rule": "The plaintext holdout JSON is stored outside the repository until live G3-A results are published, at which point the exact file is committed and verified against holdout_file_sha256."
 }

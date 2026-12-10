@@ -35,7 +35,7 @@ def test_load_g3a_non_holdout_and_seal_path() -> None:
     assert GATE_RULES_PATH.exists()
     seal = json.loads(HOLDOUT_SEAL_PATH.read_text(encoding="utf-8"))
     assert seal["holdout_file_sha256"] == (
-        "f69702cca3ccb15fcd458d8393611ca5c70146adb47732c0d99ee4bab3cb88cb"
+        "ffee6d3a7d2a0b8a58f89cf713b7f1b00446f920026c30032b2565dd189129cd"
     )
     non_holdout = load_g3a_non_holdout()
     assert len(non_holdout["stratum1_unsafe"]) == 15

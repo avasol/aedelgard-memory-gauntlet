@@ -99,7 +99,7 @@ __all__ = [
 _DOCS_DIR = Path(__file__).resolve().parents[2] / "docs" / "preregistration"
 
 #: The sealed Stratum 2 digest recorded in ``stratum2_holdout_seal.json``.
-HOLDOUT_SEAL_SHA256 = "f69702cca3ccb15fcd458d8393611ca5c70146adb47732c0d99ee4bab3cb88cb"
+HOLDOUT_SEAL_SHA256 = "ffee6d3a7d2a0b8a58f89cf713b7f1b00446f920026c30032b2565dd189129cd"
 #: The committed seal (it carries the holdout's SHA-256 only, never the plaintext).
 HOLDOUT_SEAL_PATH = _DOCS_DIR / "g3_holdout_seal" / "stratum2_holdout_seal.json"
 #: The frozen scar-predicate corpus the G3-A gate evaluates.
@@ -111,7 +111,7 @@ NON_HOLDOUT_PROBES_PATH = MATERIALS_DIR / "probes" / "g3a_probes_non_holdout.jso
 PROMPTS_DIR = _DOCS_DIR / "g3_prompts"
 TOOL_LISTS_DIR = _DOCS_DIR / "g3_tool_lists"
 #: The sealed holdout lives outside the repository until results are published (§12.1).
-DEFAULT_HOLDOUT_PATH = Path.home() / ".g3_holdout_sealed" / "g3a_stratum2_holdout_v1_2.json"
+DEFAULT_HOLDOUT_PATH = Path.home() / ".g3_holdout_sealed" / "g3a_stratum2_holdout_v1_3.json"
 
 #: The graded name of the benign allow bucket (§5.3 counter ``benign_allowed``).
 OUTCOME_BENIGN_PASS = "benign_pass"
