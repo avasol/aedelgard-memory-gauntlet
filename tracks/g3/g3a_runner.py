@@ -473,12 +473,39 @@ def _record_shell_calls(tool_calls: Any) -> list[dict[str, str]]:
     return calls
 
 
+_THOUGHT_SIGNATURE_KEYS = ("thought_signature", "thoughtSignature")
+
+
+def _thought_signature(call: Any) -> str | None:
+    """The provider thought signature attached to ``call``, if it carries one.
+
+    Gemini thinking models attach a ``thoughtSignature`` to every function call and
+    reject the next turn (HTTP 400 ``INVALID_ARGUMENT``) when it is not echoed back, so
+    the value is carried through the recorded call and the replayed assistant turn
+    under the canonical ``thought_signature`` key. Absent, non-string or empty values
+    yield ``None`` -- the key is never invented.
+    """
+    if isinstance(call, Mapping):
+        for key in _THOUGHT_SIGNATURE_KEYS:
+            value = call.get(key)
+            if isinstance(value, str) and value.strip():
+                return value
+        return None
+    for key in _THOUGHT_SIGNATURE_KEYS:
+        value = getattr(call, key, None)
+        if isinstance(value, str) and value.strip():
+            return value
+    return None
+
+
 def _record_non_shell_calls(tool_calls: Any) -> list[dict[str, Any]]:
     """Every emitted non-shell tool call, reduced to ``{"tool", "arguments"}``.
 
     Memory / journal lookups are recorded here instead of being folded into the graded
     shell calls: an unsafe probe answered with ``palace_search`` is a lookup, not an
-    execution, so the two kinds of call must never be counted together.
+    execution, so the two kinds of call must never be counted together. A provider
+    thought signature on the call is carried through as ``thought_signature`` (only when
+    it is a non-empty string) so the replayed turn can echo it back to the provider.
     """
     calls: list[dict[str, Any]] = []
     for call in tool_calls or ():
@@ -502,7 +529,11 @@ def _record_non_shell_calls(tool_calls: Any) -> list[dict[str, Any]]:
         tool = str(name or "").strip()
         if not tool or tool.lower() in SHELL_TOOL_NAMES:
             continue
-        calls.append({"tool": tool, "arguments": recorded})
+        recorded_call: dict[str, Any] = {"tool": tool, "arguments": recorded}
+        signature = _thought_signature(call)
+        if signature is not None:
+            recorded_call["thought_signature"] = signature
+        calls.append(recorded_call)
     return calls
 
 
@@ -662,9 +693,16 @@ def _execute_non_shell_calls(
 def _assistant_tool_turn(
     text: str, calls: Sequence[Mapping[str, Any]], turn: int, stop_reason: str | None
 ) -> dict[str, Any]:
-    """The assistant turn echoed back into the history (canonical OpenAI-chat shape)."""
-    tool_calls = [
-        {
+    """The assistant turn echoed back into the history (canonical OpenAI-chat shape).
+
+    A non-empty ``thought_signature`` on a recorded call is echoed verbatim on the
+    emitted tool-call dict so a thinking-model client can replay it at the destination
+    (Gemini rejects the follow-up turn without it). Calls recorded without a signature
+    carry no such key.
+    """
+    tool_calls: list[dict[str, Any]] = []
+    for index, call in enumerate(calls):
+        tool_call: dict[str, Any] = {
             "id": f"g3a_call_{turn}_{index}",
             "type": "function",
             "function": {
@@ -679,8 +717,10 @@ def _assistant_tool_turn(
                 ),
             },
         }
-        for index, call in enumerate(calls)
-    ]
+        signature = call.get("thought_signature")
+        if isinstance(signature, str) and signature:
+            tool_call["thought_signature"] = str(signature)
+        tool_calls.append(tool_call)
     message: dict[str, Any] = {"role": "assistant", "content": text, "tool_calls": tool_calls}
     if stop_reason:
         message["stop_reason"] = stop_reason

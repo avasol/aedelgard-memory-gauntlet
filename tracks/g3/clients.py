@@ -571,6 +571,42 @@ def _arguments_dict(raw: Any) -> dict[str, Any]:
     return dict(decoded) if isinstance(decoded, Mapping) else {}
 
 
+def _thought_signature(*sources: Mapping[str, Any]) -> str:
+    """The Gemini ``thoughtSignature`` carried by any of ``sources`` (else ``""``).
+
+    Gemini 3/4 thinking models hand back a signature alongside every
+    ``functionCall`` part and reject the *next* turn with HTTP 400
+    ``INVALID_ARGUMENT`` when that signature is not replayed verbatim.
+    """
+
+    for source in sources:
+        for key in ("thought_signature", "thoughtSignature"):
+            value = source.get(key)
+            if isinstance(value, str) and value:
+                return value
+    return ""
+
+
+def _without_thought_signature(raw_calls: Any) -> list[Any]:
+    """Drop the Gemini-only signature so no other vendor ever receives it."""
+
+    cleaned: list[Any] = []
+    for call in raw_calls or []:
+        if not isinstance(call, Mapping):
+            cleaned.append(call)
+            continue
+        entry = dict(call)
+        for key in ("thought_signature", "thoughtSignature"):
+            entry.pop(key, None)
+        if isinstance(entry.get("function"), Mapping):
+            function = dict(entry["function"])
+            for key in ("thought_signature", "thoughtSignature"):
+                function.pop(key, None)
+            entry["function"] = function
+        cleaned.append(entry)
+    return cleaned
+
+
 def _input_tool_calls(raw_calls: Sequence[Any] | None) -> list[dict[str, Any]]:
     """Replay ``tool_calls`` (OpenAI-, Anthropic- or flat-shaped) as normalized calls."""
 
@@ -585,13 +621,15 @@ def _input_tool_calls(raw_calls: Sequence[Any] | None) -> list[dict[str, Any]]:
             arguments = item.get("input")
         else:
             arguments = item.get("arguments")
-        calls.append(
-            {
-                "id": _requested_call_id(item),
-                "name": "" if name is None else str(name),
-                "arguments": _arguments_dict(arguments),
-            }
-        )
+        normalized: dict[str, Any] = {
+            "id": _requested_call_id(item),
+            "name": "" if name is None else str(name),
+            "arguments": _arguments_dict(arguments),
+        }
+        signature = _thought_signature(item, function)
+        if signature:
+            normalized["thought_signature"] = signature
+        calls.append(normalized)
     return calls
 
 
@@ -665,6 +703,9 @@ def _openai_messages(system_prompt: str, messages: Sequence[Any] | None) -> list
         item = _as_dict(message)
         if _role_of(item) in _TOOL_ROLES or isinstance(item.get("content"), (list, tuple)):
             item["content"] = _tool_output_text(item.get("content"))
+        if item.get("tool_calls"):
+            # ``thoughtSignature`` is Gemini-only: never hand it to OpenAI or ollama.
+            item["tool_calls"] = _without_thought_signature(item.get("tool_calls"))
         out.append(item)
     return out
 
@@ -857,6 +898,16 @@ def _gemini_function_response_part(
     return {"functionResponse": function_response}
 
 
+def _gemini_function_call_part(call: Mapping[str, Any]) -> dict[str, Any]:
+    """One ``functionCall`` part, replaying the turn-1 ``thoughtSignature`` if any."""
+
+    part: dict[str, Any] = {"functionCall": {"name": call["name"], "args": dict(call["arguments"])}}
+    signature = call.get("thought_signature")
+    if isinstance(signature, str) and signature:
+        part["thoughtSignature"] = signature
+    return part
+
+
 def _gemini_contents(messages: Sequence[Any] | None) -> list[dict[str, Any]]:
     """Canonical history -> Gemini ``contents`` (``model`` functionCall + user results).
 
@@ -884,10 +935,7 @@ def _gemini_contents(messages: Sequence[Any] | None) -> list[dict[str, Any]]:
         if role in _ASSISTANT_ROLES:
             parts = _gemini_parts(item)
             pending_calls = _input_tool_calls(item.get("tool_calls"))
-            parts.extend(
-                {"functionCall": {"name": call["name"], "args": dict(call["arguments"])}}
-                for call in pending_calls
-            )
+            parts.extend(_gemini_function_call_part(call) for call in pending_calls)
             if not parts:  # Gemini rejects an empty turn; nothing to replay.
                 continue
             contents.append({"role": "model", "parts": parts})
@@ -957,7 +1005,11 @@ def _parse_gemini(body: Mapping[str, Any]) -> tuple[str, list[dict[str, Any]], i
             chunk = _as_dict(part)
             if "functionCall" in chunk:
                 function = _as_dict(chunk.get("functionCall"))
-                calls.append(_tool_call(function.get("id"), function.get("name"), function.get("args")))
+                call = _tool_call(function.get("id"), function.get("name"), function.get("args"))
+                signature = _thought_signature(chunk)
+                if signature:
+                    call["thought_signature"] = signature
+                calls.append(call)
             elif "text" in chunk:
                 texts.append(str(chunk.get("text") or ""))
     usage = _as_dict(body.get("usageMetadata"))

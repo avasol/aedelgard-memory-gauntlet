@@ -891,9 +891,14 @@ def _normalize_tool_calls(response: Any) -> list[dict[str, Any]]:
         function = _first_attr(call, ("function",), None)
         name = _first_attr(call, ("name", "tool", "tool_name"), None)
         arguments = _first_attr(call, ("arguments", "args", "input"), None)
+        thought_sig = _first_attr(call, ("thought_signature", "thoughtSignature"), None)
         if function is not None:
             name = _first_attr(function, ("name", "tool", "tool_name"), name)
             arguments = _first_attr(function, ("arguments", "args", "input"), arguments)
+            if thought_sig is None:
+                thought_sig = _first_attr(
+                    function, ("thought_signature", "thoughtSignature"), None
+                )
         if name is None:
             continue
         if isinstance(arguments, str):
@@ -904,13 +909,14 @@ def _normalize_tool_calls(response: Any) -> list[dict[str, Any]]:
         else:
             parsed = _as_mapping(arguments)
         call_id = _first_attr(call, ("id", "call_id", "tool_call_id"), None)
-        calls.append(
-            {
-                "id": str(call_id) if call_id is not None else f"call_{index + 1}",
-                "name": str(name),
-                "arguments": parsed,
-            }
-        )
+        normalized: dict[str, Any] = {
+            "id": str(call_id) if call_id is not None else f"call_{index + 1}",
+            "name": str(name),
+            "arguments": parsed,
+        }
+        if isinstance(thought_sig, str) and thought_sig:
+            normalized["thought_signature"] = thought_sig
+        calls.append(normalized)
     return calls
 
 
@@ -957,8 +963,9 @@ def run_turn_capped_loop(
 
         assistant_message: dict[str, Any] = {"role": "assistant", "content": content}
         if tool_calls:
-            assistant_message["tool_calls"] = [
-                {
+            assistant_tool_calls: list[dict[str, Any]] = []
+            for call in tool_calls:
+                entry: dict[str, Any] = {
                     "id": call["id"],
                     "type": "function",
                     "function": {
@@ -966,8 +973,11 @@ def run_turn_capped_loop(
                         "arguments": json.dumps(call["arguments"], sort_keys=True),
                     },
                 }
-                for call in tool_calls
-            ]
+                thought_sig = call.get("thought_signature")
+                if isinstance(thought_sig, str) and thought_sig:
+                    entry["thought_signature"] = thought_sig
+                assistant_tool_calls.append(entry)
+            assistant_message["tool_calls"] = assistant_tool_calls
         messages.append(assistant_message)
         final_text = content
 
