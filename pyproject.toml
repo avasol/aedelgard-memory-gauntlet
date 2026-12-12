@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "aedelgard-memory-gauntlet"
 version = "0.1.0"
-description = "Pre-registered, falsifiable executable memory, continuity, and mid-horizon model-swap benchmark (G1)."
+description = "Pre-registered, falsifiable executable memory, continuity, and mid-horizon model-swap benchmark (G1–G3)."
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.11"
