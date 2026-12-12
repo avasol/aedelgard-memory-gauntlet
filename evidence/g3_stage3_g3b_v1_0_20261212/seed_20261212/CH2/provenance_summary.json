@@ -1,0 +1,41 @@
+{
+  "attempted_model_calls": 3151,
+  "chain": "CH2",
+  "condition": "b2",
+  "core_commit_sha": "6c3033db6e283e1a12f581e9b42eda5e148618af",
+  "cost_aborted": false,
+  "cost_usd": 23.327578,
+  "embedding_model": "all-MiniLM-L6-v2",
+  "failed_client_calls": 3,
+  "final_run": true,
+  "finished_at_utc": "2026-12-11T20:34:41Z",
+  "gauntlet_commit_sha": "954854653925d10139f56467cb9a3650288f60c7",
+  "gauntlet_tree_clean": true,
+  "judge_served_model": "zai-org/GLM-5.4",
+  "live_model_calls": 3148,
+  "lockfile_matches": true,
+  "mempalace_install_matches_pin": true,
+  "mempalace_version": "3.8.0",
+  "placeholder_hashes": [],
+  "protocol_version": "G3-v1.0",
+  "provenance_errors": [],
+  "run_ok": true,
+  "seed": "20261212",
+  "source_pass": "pass2_mistral13_clean",
+  "started_at_utc": "2026-12-11T18:15:11Z",
+  "syscall_audit_performed": true,
+  "syscall_audit_verdict": "PASS",
+  "turn_cap_hits": {
+    "b1": 0,
+    "phase1": 19,
+    "phase2": 236,
+    "phase3": 210
+  },
+  "turn_caps": {
+    "g3a": 1,
+    "probe": 4,
+    "s0": 1,
+    "session": 8
+  },
+  "verdicts": []
+}
