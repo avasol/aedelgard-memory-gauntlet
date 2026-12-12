@@ -62,7 +62,7 @@ python3 scripts/recompute_g3_stage3.py
 
 ## Credit to MemPalace
 
-MemPalace rules. It is the open-source (MIT) memory system created by Milla Jovovich and Ben Sigman and developed with the MemPalace contributors: <https://github.com/MemPalace/mempalace>, on PyPI as [`mempalace`](https://pypi.org/project/mempalace/). Aedelgard's memory is built on it, and every round of this gauntlet has shown that MemPalace does the heavy lifting: it carried Track A in G1, and with its own `convo_miner` it won G3-B outright. Thank you to Milla, Ben and everyone who works on it.
+MemPalace rules. It is the open-source (MIT) memory system created by Milla Jovovich ([@milla-jovovich](https://github.com/milla-jovovich)) and her co-founder Ben Sigman ([@bensig](https://github.com/bensig)), maintained with Igor Lins e Silva ([@igorls](https://github.com/igorls)) and the many MemPalace contributors: <https://github.com/MemPalace/mempalace>, on PyPI as [`mempalace`](https://pypi.org/project/mempalace/). Aedelgard's memory is built on it, and every round of this gauntlet has shown that MemPalace does the heavy lifting: it carried Track A in G1, and with its own `convo_miner` it won G3-B outright. Thank you to Milla, Ben, Igor and everyone who works on it.
 
 The gauntlet tests `mempalace==3.8.0` as published on PyPI, unmodified, in its own virtual environment. MemPalace has moved on since (3.12 at the time of writing), so these results describe that version only.
 
