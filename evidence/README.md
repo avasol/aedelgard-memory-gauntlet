@@ -7,6 +7,10 @@ runs cited in [`REPORT_G1_UNIFIED_v1_2.md`](../REPORT_G1_UNIFIED_v1_2.md),
 enabling any external reviewer to independently recalculate every reported statistic
 without redistributing third-party benchmark text or leaking local machine paths/secrets.
 
+This manifest and `verify_evidence.py` cover the G1 bundles only. The G3 bundles
+(`g3_stage*`) each carry their own `SHA256SUMS.txt`; Stage 3 pass rates are recomputed by
+`scripts/recompute_g3_stage3.py`. The G2 bundles (`g2_test*`) have no checksum list yet.
+
 ## Quick Independent Verification
 
 From the repository root (zero external dependencies — Python 3 standard library only):
