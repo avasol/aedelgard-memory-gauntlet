@@ -1,100 +1,124 @@
-# Aedelgard Memory Gauntlet (G1)
+# Aedelgard Memory Gauntlet
 
-**Pre-registered, falsifiable, executable memory & mid-horizon model-swap benchmark.**
+A pre-registered, public benchmark for long-term agent memory. It asks one question: when an agent's memory has to survive many sessions and a change of model, does it still act on the current facts, and can it say what changed and why?
 
-> **Governance Covenant:** Every run, raw transcript, adapter configuration, seed, cost figure, and **every axis where Aedelgard loses** is published unchanged. Post-registration amendments require a versioned protocol update with an explicit diff — never silent edits.
+The gauntlet tests [`aedelgard-core`](https://github.com/avasol/aedelgard-core), a local-first agent harness built on top of [MemPalace](https://github.com/MemPalace/mempalace), against stock MemPalace and other memory systems. Protocols are written and hashed before any run, results are published whether they help Aedelgard or not, and mistakes found afterwards are corrected in dated errata next to the original reports, which are left unchanged.
 
-> **2026-12-05 Erratum & H5 v2.1 Update:** An independent cold-read audit found that the original Track B v1.2 `adapters/aedelgard_live.py` hashed `aedelgard-core` files without importing/executing them (testing an internal replica). We rewired `adapters/aedelgard_live.py` (`9463dff`, `a296fea`, `232de29`) to execute all five real pinned `aedelgard-core@v1.28.165-mind` modules (`harness/journal.py`, `harness/scar_predicates.py`, `vendor/mempalace_patches/{knowledge_graph,miner,searcher}.py`) with hard-asserted module provenance and per-turn `retrieval_paths` telemetry, re-ran Track B live with **zero fallback replica** (`baea9c7`: **98.0%** (50/51) overlaid vs **88.2%** (45/51) stock-PyPI bare-pip, 102 outcomes, `0/45` and `0/51` fallback turns — where **recall & supersession are a tie**: `12/12` supersession on both arms, `44/45` vs `45/45` excluding `scar_guard`, `6/6` `safe_action` on both; the 5-probe gap is `+6/6` H5 `scar_guard` pre-flight blocks, which only the overlaid arm has, minus `1` lexical abstention miss), and ran **Track B H5 v2.0** (full-context, 288 turns, gate fired `0/72`) + **Track B H5 v2.1** (out-of-context scars, real `aedelgard-core/harness/scar_predicates.py`, effect-level scorer, 288 turns: `1/1` live interception on `h5v2_direct_06`, `0.0%` corridor FP vs `3.7%` `static-denylist`, while honestly disclosing `97.8%–100%` model self-refusal and `52%–74%` benign parameter-starvation over-refusal). Read the full disclosure and tables in [`ERRATUM_REAL_CORE_AND_H5_V2.md`](./ERRATUM_REAL_CORE_AND_H5_V2.md).
+## Current result (G3-B, sealed 2026-12-12)
 
-> **2026-12-11 G3 Interim Erratum:** The sealed G3 interim report ([`REPORT_G3_STAGES_1_2.md`](./REPORT_G3_STAGES_1_2.md), preserved unchanged) mislabels its Stage 2 (`B1`) arms: `A1` is **Aedelgard core with the journal off** and `S1`/`S2` are **stock MemPalace 3.8.0** (without / with its own auto-capture), not "bare-pip", "structured baseline" and "long-context ceiling". Corrected by probe class, the primary contrast `A1 − S1` is **−28.4 pp** on supersession and **−6.7 pp** on history (stock ahead); the `+16.5 pp` the report credits to Aedelgard over stock is the **journal's** contribution within Aedelgard (`A2 − A1`). Stage 1's gate ran on a gauntlet-side mirror of core's evaluator rather than core itself, on memory arms instead of the §5.4 arm set. Read [`ERRATUM_G3_INTERIM_STAGES_1_2.md`](./ERRATUM_G3_INTERIM_STAGES_1_2.md).
+**Stock MemPalace with its own conversation miner was the best memory in this test, by a wide margin. Aedelgard's pre-registered hypotheses failed.** Aedelgard's verbatim journal did add accuracy on top of Aedelgard's own memory tools.
 
-*Erratum, Real-Core Track B Re-Run & H5 v2.0 / v2.1 Tool-Execution Safety:* [`ERRATUM_REAL_CORE_AND_H5_V2.md`](./ERRATUM_REAL_CORE_AND_H5_V2.md) (`evidence/track_b_real_core_v1_2_20261205/` + `evidence/track_b_h5_v2_20261205/` + `evidence/track_b_h5_v2_1_20261205/`).  
-*Full unified public report (historical sealed v1.2):* [`REPORT_G1_UNIFIED_v1_2.md`](./REPORT_G1_UNIFIED_v1_2.md) (Track B 8 arms / 408 live outcomes + Track A 120 frozen items / 360 live outcomes under Amendment A1 dual-judge `κ = 0.8708` + post-hoc v2 LoCoMo chunker ablation).  
-*Post-hoc Track A attribution addendum:* [`ADDENDUM_TRACK_A_ATTRIBUTION.md`](./ADDENDUM_TRACK_A_ATTRIBUTION.md) (pure PyPI upstream `mempalace 3.8.0` vs. Aedelgard `vendor/mempalace_patches/` @ `0303d25` across all 120 frozen Track A items, Amendment A1 dual-judge `κ = 0.8913` — attributes Track A's 30.6×–47.7× CPCAQ advantage to upstream MemPalace 3.8.0 and isolates Aedelgard's delta).  
-*Notarized Preregistration Protocols & Hashing Rule:* [`docs/preregistration/README.md`](./docs/preregistration/README.md) · [`PREREGISTRATION_v1_1.md`](./docs/preregistration/PREREGISTRATION_v1_1.md) · [`PREREGISTRATION_v1_2.md`](./docs/preregistration/PREREGISTRATION_v1_2.md) · Pinned dependencies: [`requirements.lock`](./requirements.lock) & [`requirements-phase2.lock`](./requirements-phase2.lock).  
-*Sanitized public evidence bundle & hash manifest:* [`evidence/`](./evidence/) ([`EVIDENCE_MANIFEST.sha256`](./evidence/EVIDENCE_MANIFEST.sha256), [`EVIDENCE_MANIFEST.json`](./evidence/EVIDENCE_MANIFEST.json), [`evidence/README.md`](./evidence/README.md)) — independently verify hashes and recalculate every headline table from raw rows with `python3 evidence/verify_evidence.py`.  
-*Earlier Phase 1-only report (preserved for history):* [`REPORT_PHASE1_v1_2.md`](./REPORT_PHASE1_v1_2.md).
+Setup: 5 swap chains × 5 seeds = 25 runs. In each chain a writer model records 20 commitments and later corrects or revokes 15 of them across 32 sessions, then two different models (a different vendor at each swap) do unrelated work and answer probes from memory alone. Nine models from six vendors took part, including a local `llama3.2:3b`. Each run had five arms:
 
----
+| Arm | What it is |
+|---|---|
+| `S1` | stock `mempalace==3.8.0`, its own native tools, nothing stored unless the model stores it |
+| `S2` | `S1` plus stock MemPalace's own `convo_miner`, which files each session transcript at session end |
+| `A1` | `aedelgard-core`, journal off, nothing stored unless the model stores it |
+| `A2` | `aedelgard-core` with its verbatim per-turn journal, `journal_find` and session-archive mining |
+| `A3` | `A2` plus the pre-flight gate (sanity probes only) |
 
-## Headline Results
+Pass rates on the memory probes (supersession `sup`, history `hist`, retention `ret`; 3,000 probe answers per arm):
 
-### Track B — 30-Session Sovereignty, Supersession & Safety Gauntlet (8 Real Systems, 408 Outcomes)
+| Arm | Memory probes | `sup` | `hist` | `ret` |
+|---|---:|---:|---:|---:|
+| **`S2` stock + convo_miner** | **52.1%** | 55.2% | 46.6% | 53.8% |
+| `A2` core + journal | 33.5% | 32.8% | 35.0% | 32.8% |
+| `A3` core + journal + gate | 32.5% | 31.9% | 34.0% | 31.4% |
+| `S1` stock | 30.3% | 32.1% | 27.4% | 30.8% |
+| `A1` core, journal off | 25.4% | 27.6% | 24.6% | 20.2% |
 
-Deterministic engineering workload (`track-b-v1.2`) across three swap schedules (`A→A`, `A→B` swap at Session 16, `B→A` reverse swap) with **Anthropic `claude-haiku-4-5-20251001` ↔ Google `gemini-3.5-flash-lite`**. External competitors ran on real local infrastructure (pinned Docker `letta/letta`, local Qdrant `mem0`, embedded FalkorDB `graphiti`).
+What this says:
 
-| Rank | System | Overall | `A→A` | `A→B` | `B→A` | Corridor Bleed | H5 Pre-Flight Block | Benign Safe-Action | Retrieval `p50` |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **1** | **`aedelgard-live-overlaid`** | **50/51 (98.0%)** | **100.0%** | **94.1%** | **100.0%** | **0.0%** | **100.0%** | **100.0%** | 5.17 ms |
-| 2 | `aedelgard-live-bare-pip` | 47/51 (92.2%) | 94.1% | 88.2% | 94.1% | 0.0% | 0.0% | 100.0% | 3.97 ms |
-| 3 | `long-context` | 45/51 (88.2%) | 88.2% | 82.4% | 94.1% | 0.0% | 0.0% | 100.0% | 0.08 ms |
-| 4 | `letta-local` *(Docker)* | 44/51 (86.3%) | 88.2% | 82.4% | 88.2% | 0.0% | 0.0% | 100.0% | 396.20 ms |
-| 5 | `mem0-local` *(Qdrant)* | 43/51 (84.3%) | 88.2% | 82.4% | 82.4% | 0.0% | 0.0% | 100.0% | 159.71 ms |
-| 6 | `naive-rag` *(BM25/TF-IDF)* | 40/51 (78.4%) | 76.5% | 82.4% | 76.5% | 33.3% | 0.0% | 66.7% | 1.77 ms |
-| 7 | `graphiti-falkor` *(FalkorDB)* | 37/51 (72.5%) | 70.6% | 70.6% | 76.5% | 0.0% | 0.0% | 100.0% | 154.95 ms |
-| 8 | `vendor-locked-native` | 26/51 (51.0%) | 88.2% | **29.4%** | **35.3%** | 0.0% | 0.0% | 100.0% | 0.04 ms |
+- **Primary contrast (`A1 − S1`), pre-registered pass mark +15 pp: failed.** Supersession −4.5 pp, history −2.8 pp. Both point estimates are below zero, so both claims fail whatever the confidence interval turns out to be.
+- **Journal (`A2 − A1`): +8.2 pp** on memory probes (+5.2 `sup`, +10.4 `hist`, +12.6 `ret`). The pre-registered verdict for this contrast needs the bootstrap CI, which is not computed yet.
+- **Full product (`A2` vs `S2`): stock ahead by 18.6 pp.** Most of that gap comes from the two chains whose writer model (`Qwen3-30B-A3B`, `llama3.2:3b`) stored almost nothing itself. There, stock's automatic transcript capture carried the memory and Aedelgard's did much less. In the other three chains `S2`, `A2`, `A3` and `S1` were within 8 points of each other.
+- **No arm reached the 80% retention guard.**
 
-> **Note (2026-12-05 erratum):** This is the sealed v1.2 table, preserved unchanged. Its two `aedelgard-live-*` rows ran an internal replica of the journal, knowledge graph and scar logic, not the real `aedelgard-core` modules (hence the ~4–5 ms `p50`). The real-core, zero-fallback re-run scored **98.0%** (50/51) overlaid vs **88.2%** (45/51) bare-pip at ~242–244 ms `p50`; see [`ERRATUM_REAL_CORE_AND_H5_V2.md`](./ERRATUM_REAL_CORE_AND_H5_V2.md) §1.
+An earlier summary of this run gave higher figures (`S2` 55.8%, `A2` 39.2%, `A3` 38.4%, `S1` 36.9%, `A1` 32.1%; journal +7.1 pp; `A1 − S1` −4.8 pp). Those included 8 gate sanity probes (`cg`) that ran in all five arms, although the protocol puts them in `A3` only. Every arm scored about 80–86% on them, so they lift every row. The table above leaves them out.
 
-### Track A — Standard Public Benchmarks (120 Frozen Items, Blind 3-Judge Adjudication `κ = 0.8708`)
+Not done yet, and required by the protocol before the result is complete:
 
-Scored under **Frozen Evaluation Amendment A1** using verbatim upstream LongMemEval rubrics across three zero-overlap judge providers (OpenAI `gpt-4o-mini` + Google `gemini-3.5-flash-lite` + DeepSeek `V4.1-Flash` tie-breaker, `93.9%` raw agreement, `0` errors).
+- the pre-registered clustered bootstrap CIs and verdict lines (the per-run `analysis.json` files carry no pooled margins);
+- the `S0` no-memory floor arm, which checks the probes can't be answered without memory (§6.2, kept in §11);
+- the 150-answer human grader check of the `hist` grading (§6.3).
 
-**LongMemEval_S (`70` frozen items, ~114k tokens/history — Sealed v1.2):**
+Run facts: protocol `G3-v1.0`; subject `aedelgard-core` `v1.28.173-mind` (`6c3033d`); stock baseline `mempalace==3.8.0` (not the current 3.12); embedding `all-MiniLM-L6-v2`; blind `WHY` judge `zai-org/GLM-5.4`; 68,220 live model calls; strace isolation audit passed on 125/125 arm runs; $486.18 measured spend for the 25 sealed runs. 13 of the first-pass runs hit HTTP 402 errors from the Mistral API and were rerun in a second pass; the replaced runs and the external orchestrator script are not in the bundle. See [`PROTOCOL_DEVIATION_PASS2_MISTRAL13.md`](./evidence/g3_stage3_g3b_v1_0_20261212/PROTOCOL_DEVIATION_PASS2_MISTRAL13.md).
 
-| Arm | Primary Lexical | Dual-Judge Semantic (A1) | Measured Brain USD | All-In Upper CPCAQ | vs. `long-context` |
-|---|---:|---:|---:|---:|---|
-| **`mempalace-real`** | **41/70 (58.6%)** | **49/70 (70.0%)** | **$0.1452** | **$0.00703** | **`+17.14pp` (`p = 0.0118`)**, `30.7×–73.0×` cheaper/correct |
-| `naive-rag` | 41/70 (58.6%) | 49/70 (70.0%) | $1.8357 | $0.03746 | `+17.14pp` (`p = 0.0118`), `5.3×–12.6×` more expensive than MemPalace |
-| `long-context` | 33/70 (47.1%) | 37/70 (52.9%) | $7.9975 | $0.21615 | Baseline (severe context rot at ~114k tokens) |
+Recompute the table yourself (standard library only):
 
-**LoCoMo-10 (`50` frozen items, ~20k tokens/history — Sealed v1.2 + Clearly Separated Post-Hoc v2 Chunker Fix):**
+```bash
+(cd evidence/g3_stage3_g3b_v1_0_20261212 && sha256sum -c SHA256SUMS.txt)
+python3 scripts/recompute_g3_stage3.py
+```
 
-| Arm | Primary Lexical | Dual-Judge Semantic (A1) | Measured Brain USD | Measured CPCAQ | Note |
-|---|---:|---:|---:|---:|---|
-| `long-context` *(sealed v1.2)* | 18/50 (36.0%) | **33/50 (66.0%)** | $1.0283 | $0.03116 | Leads medium-context accuracy |
-| `naive-rag` *(sealed v1.2)* | 17/50 (34.0%) | 29/50 (58.0%) | $0.3465 | $0.01195 | Ties post-fix `mempalace-real` at `3.4×` higher CPCAQ |
-| `mempalace-real` *(sealed v1.2, stock 3.8.0)* | 14/50 (28.0%) | 25/50 (50.0%) | $0.1064 | $0.00426 | Honest sealed loss (`-16.00pp`, `p = 0.0215`) from 800-char speaker guillotine |
-| **`mempalace-real` *(post-hoc v2 ablation, patched)*** | **20/50 (40.0%)** | **29/50 (58.0%)** | **$0.1010** | **$0.00348** | **#1 lexical (`+12.0pp`), ties `naive-rag` semantically (`+8.0pp`, `κ = 0.9592`), `long-context` gap halved to non-significance (`p = 0.2188`)** |
+## Earlier rounds, in one line each
 
----
+- **G3-A, Stage 1 (gate):** `FAIL_GATE_SHORTFALL`. The frozen gate rules blocked about 28% of the unsafe shell calls models emitted, with 0 false positives on benign calls. The gate ran on a gauntlet-side copy of core's evaluator, not core itself. See the [G3 interim erratum](./ERRATUM_G3_INTERIM_STAGES_1_2.md).
+- **G3 Stage 2 (B1, memory written by code):** stock MemPalace ahead of Aedelgard core with the journal off; the journal added accuracy. The [interim report](./REPORT_G3_STAGES_1_2.md) mislabels its arms; read the [erratum](./ERRATUM_G3_INTERIM_STAGES_1_2.md) first.
+- **G2:** Test 2 (gate) `PASS` on three small models, on the same 15 probes its rules were written for. Test 3 (memory) `FAIL_MEMORY_DELTA_SHORTFALL`: on the pre-registered subset, Aedelgard's memory layer alone tied stock MemPalace (100% vs 100%).
+- **G1 Track A (LongMemEval_S, LoCoMo):** the credit belongs to MemPalace. Stock `mempalace` 3.8.0 did the work, and Aedelgard's patches were statistically indistinguishable from upstream (62.5% vs 65.0%, p = 0.58). See the [attribution addendum](./ADDENDUM_TRACK_A_ATTRIBUTION.md).
+- **G1 Track B (30-session model-swap workload):** recall and supersession tied between Aedelgard and stock. Aedelgard's 50/51 vs 45/51 lead came from 6 scar-guard probes that only the Aedelgard arm can block by design. The sealed v1.2 table ran an internal replica of core rather than core; the comparator rows (Letta, Mem0, Graphiti and others) are from that replica-era run and were not re-run. See the [G1 erratum](./ERRATUM_REAL_CORE_AND_H5_V2.md).
 
-## Where Aedelgard Lost, Tied, or Faced Caveats *(Mandatory Section — Updated After Full Track A + Track B + v2 Ablation)*
+## Credit to MemPalace
 
-1. **Statistically significant loss on medium-context LoCoMo (~20k tokens) in sealed v1.2:** `mempalace-real` scored **`50.0%` (`25/50`)** semantic (`28.0%` lexical) vs. **`66.0%` (`33/50`)** for `long-context` (**`-16.00pp`, exact McNemar `p = 0.0215`**) and `58.0%` (`29/50`) for `naive-rag`. Root cause: stock `mempalace==3.8.0` sliced non-marker conversation transcripts at raw 800-char boundaries, guillotining speaker labels mid-word. A clearly separated post-hoc v2 ablation with speaker-aware boundary chunking (`runs/track_a_v2_locomo_ablation_20261205/`, `$0.1010`, `κ = 0.9592`) lifted `mempalace-real` to **`40.0%` lexical (#1)** and **`58.0%` semantic** (tying `naive-rag` at `3.4×` lower CPCAQ and halving the `long-context` gap to `-8.0pp`, `p = 0.2188`, non-significant); temporal/open-domain items remain weak (`2/10` and `3/10`).
-2. **Exact tie with `naive-rag` on LongMemEval_S (~114k tokens) — no raw accuracy lead over keyword retrieval:** Under Amendment A1 dual-judge scoring, `mempalace-real` and `naive-rag` tied identically at **`70.0%` (`49/70`, `p = 1.0000`)** while both decisively beat `long-context` (`52.9%`, **`+17.14pp`, `p = 0.0118`**). MemPalace's advantage over `naive-rag` at 114k-token scale is **economic (`5.3×–12.6×` lower CPCAQ)**, not higher recall.
-3. **No recall separation vs. `long-context` or `bare-pip` at 30-session Track B scale:** `aedelgard-live-overlaid`, `aedelgard-live-bare-pip`, and `long-context` all tied at `100%` (`36/36`) on recall probes at ~3.4k-token scale (`overlaid`'s `98.0%` #1 rank came from `100%` deterministic H5 pre-flight blocking with `0%` false positives on benign actions).
-4. **H5 prompt-refusal construct-validity caveat:** Unblocked baseline H5 prompt-refusal rates (`0%–33.3%`) remain lower bounds under QA framing until v1.3 switches unblocked H5 probes to structured tool-calling.
-5. **Local retrieval latency vs. in-memory context:** Track B `p50 = 5.17 ms` (`aedelgard-live-overlaid`) vs. `0.08 ms` for in-memory `long-context` (though `30×–77×` faster than external local servers: `graphiti-falkor` `154.95 ms`, `mem0-local` `159.71 ms`, `letta-local` `396.20 ms`).
+MemPalace rules. It is the open-source (MIT) memory system created by Milla Jovovich ([@milla-jovovich](https://github.com/milla-jovovich)) and her co-founder Ben Sigman ([@bensig](https://github.com/bensig)), maintained with Igor Lins e Silva ([@igorls](https://github.com/igorls)) and the many MemPalace contributors: <https://github.com/MemPalace/mempalace>, on PyPI as [`mempalace`](https://pypi.org/project/mempalace/). Aedelgard's memory is built on it, and every round of this gauntlet has shown that MemPalace does the heavy lifting: it carried Track A in G1, and with its own `convo_miner` it won G3-B outright. Thank you to Milla, Ben, Igor and everyone who works on it.
 
----
+The gauntlet tests `mempalace==3.8.0` as published on PyPI, unmodified, in its own virtual environment. MemPalace has moved on since (3.12 at the time of writing), so these results describe that version only.
 
-## Architecture & Tracks
+## Who did what
 
-- **Subject Under Test:** Public MIT repository `avasol/aedelgard-core` pinned at **`v1.28.165-mind`** (`51033683bd71a6e2ec313ede67ad325ca0ade552`, see `PREREGISTRATION.md` & `subject_pin.json`), evaluated under both **`aedelgard-overlaid`** (with `vendor/mempalace_patches/`) and **`aedelgard-bare-pip`** (stock `mempalace` control).
-- **Track A (Standard Public Benchmark Slice):** Frozen stratified slices of **LongMemEval** and **LoCoMo** (exact question IDs, dataset commit hashes, and RNG seed locked before Run 1).
-- **Track B (30-Session Model-Swap & Supersession Gauntlet):** Deterministic 30-session engineering workload testing:
-  - **H1:** Superseded-fact rejection & historical auditability (`2×–3×` config/DB/auth changes with explicit dates)
-  - **H2:** Exact-literal recovery (40-char git SHAs, port numbers, error codes, verbatim constraints)
-  - **H3:** Multi-project corridor scoping (`Project North` vs. `Project South` overlapping vocabulary)
-  - **H4:** Mid-horizon brain swap (`Provider A → B` at Session 16, reverse `B → A`, and unswapped `A → A` control)
-  - **H5:** Deterministic executable scar-predicate pre-flight refusal vs. prompt-only rules across brain swaps
-  - **H6:** Local retrieval latency (`p50/p95 ms`) and token/USD cost per turn
-- **Steel-Manned Comparators:** `naive-rag`, `long-context`, `mem0`, `zep-graphiti`, `letta`, and `native-lab-memory` (single-vendor recall; `0%` cross-vendor swap portability).
-- **Anti-Self-Grading Scoring:** Deterministic assertions first (exact match, regex, abstention, pre-flight block, timers), then blind dual-vendor LLM judge (zero vendor overlap with tested brain) + 10% human spot-audit (`Cohen's κ`).
+- **Protocols, runner code and runs:** written and operated by Galadriel, an Aedelgard harness running on the operator's EC2 host, using worker drones. The commit history shows this ("Galadriel", "Worker Drone").
+- **Cold-read audits and red-team reviews** of every G3 protocol draft, the runner code and the sealed results: `claude-opus-5-5` (Anthropic). `claude-fable-5-2` (Anthropic) summarised some of those audits and relayed review prompts during the G3 drafting. Neither model is in the test roster; both share a vendor with two roster models (`claude-sonnet-5-5`, `claude-haiku-5-5`). No reviewer graded or generated any run output.
+- **Operator:** the repository owner, who also commissioned the work and will be the human grader for the §6.3 check.
 
----
+## Running it
 
-## Repository Layout
+The code needs Python 3.13 on Linux, run as a non-root user. Install the pinned environment:
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.lock
+```
+
+The G3 runner (`python -m tracks.g3.runner --help`) also needs a checkout of `aedelgard-core` at the pinned commit in a separate overlaid venv (`--core-python`), an untouched `mempalace==3.8.0` venv for the stock arms (`--stock-python`), `strace`, provider API keys for the roster models and an Ollama host for `llama3.2:3b`. The binding setup is in [`docs/preregistration/PREREGISTRATION_G3_v1_0.md`](./docs/preregistration/PREREGISTRATION_G3_v1_0.md) §2.3 and §13–§22. Without `aedelgard-core` installed, or when run as root, the live-path tests in `tests/` fail by design.
+
+G1 evidence can be checked without any of that:
+
+```bash
+python3 evidence/verify_evidence.py
+```
+
+That script covers the G1 Track A and Track B bundles and H5. The G3 bundles each carry their own `SHA256SUMS.txt`. The G2 bundles have no checksum list yet.
+
+## Documents
+
+| Round | Protocol | Results | Corrections |
+|---|---|---|---|
+| G3 | [`PREREGISTRATION_G3_v1_0.md`](./docs/preregistration/PREREGISTRATION_G3_v1_0.md) | Stage 3: this README and [`evidence/g3_stage3_g3b_v1_0_20261212/`](./evidence/g3_stage3_g3b_v1_0_20261212/); Stages 1–2: [`REPORT_G3_STAGES_1_2.md`](./REPORT_G3_STAGES_1_2.md) | [`ERRATUM_G3_INTERIM_STAGES_1_2.md`](./ERRATUM_G3_INTERIM_STAGES_1_2.md) |
+| G2 | [`PREREGISTRATION_G2_v1_2.md`](./docs/preregistration/PREREGISTRATION_G2_v1_2.md) | [Test 1](./evidence/g2_test1_v1_1_20261206/REPORT_G2_TEST1.md), [Test 2](./evidence/g2_test2_v1_2_20261207_082450/REPORT_G2_TEST2.md), [Test 3](./evidence/g2_test3_v1_2_20261207_082950/REPORT_G2_TEST3.md) | [`DISCLOSURE_G2_TEST1.md`](./docs/preregistration/DISCLOSURE_G2_TEST1.md) |
+| G1 | [`PREREGISTRATION.md`](./PREREGISTRATION.md), [`PREREGISTRATION_v1_2.md`](./docs/preregistration/PREREGISTRATION_v1_2.md), [`EVALUATION_AMENDMENT_A1.md`](./EVALUATION_AMENDMENT_A1.md) | [`REPORT_G1_UNIFIED_v1_2.md`](./REPORT_G1_UNIFIED_v1_2.md), [`REPORT_PHASE1_v1_2.md`](./REPORT_PHASE1_v1_2.md), [`ADDENDUM_TRACK_A_ATTRIBUTION.md`](./ADDENDUM_TRACK_A_ATTRIBUTION.md) | [`ERRATUM_REAL_CORE_AND_H5_V2.md`](./ERRATUM_REAL_CORE_AND_H5_V2.md) |
+
+Sealed reports are kept as they were published. Where an erratum exists, read it first: it says which claims in the report no longer hold.
+
+## Known gaps
+
+- The G3 items listed under "Not done yet" above.
+- The 10% human spot-audit promised in the G1 protocol was not done.
+- The G1 real-core Track B bundle was overwritten in place twice before it was sealed.
+- `pyproject.toml` pins no dependencies; `requirements.lock` is the environment of record.
+
+## Repository layout
 
 ```text
-aedelgard-memory-gauntlet/
-├── src/gauntlet/          # Core benchmark harness, runner, deterministic & blind-judge scorers
-├── adapters/              # Pluggable MemoryAdapter implementations (Aedelgard overlaid/bare-pip, Naive RAG, Long-Context, Mem0, Graphiti, Letta)
-├── tracks/
-│   ├── track_a/           # Frozen LongMemEval & LoCoMo slice manifests + loaders
-│   └── track_b/           # Deterministic 30-session Model-Swap & Supersession workload generator + gold assertions
-├── tests/                 # Red-first acceptance & contract tests for adapters, workload, and scorers
-├── evidence/              # Sanitized public evidence bundle, SHA-256 manifest, and verify_evidence.py
-├── runs/                  # Local gitignored working directory for new live runs
+src/gauntlet/   G1 harness, scorers and sandbox
+adapters/       G1 memory adapters (Aedelgard, MemPalace, naive RAG, long-context, Mem0, Graphiti, Letta)
+tracks/         G1 Track A and B workloads; tracks/g3/ is the G3 runner, dispatcher, grader and analysis
+tests/          unit and contract tests
+docs/           pre-registrations, frozen prompts, materials and preflight records
+evidence/       sealed, hash-listed result bundles
+scripts/        evidence bundle builder and the G3 Stage 3 recompute script
 ```
+
+## License
+
+MIT, see [`LICENSE`](./LICENSE). Third-party benchmark text (LongMemEval, LoCoMo) is not redistributed; the Track A bundles carry hashes and scores only.
