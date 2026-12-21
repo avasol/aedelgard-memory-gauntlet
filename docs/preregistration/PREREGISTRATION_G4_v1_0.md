@@ -12,7 +12,7 @@
 `mempalace.palace_graph` uses the word *"corridors"* internally for halls/cross-room paths. In Aedelgard, **Compass `corridor`** means something distinct and orthogonal:
 
 - **`WHEN` — Compass `corridor` (Aedelgard):** a temporal chapter heading opened by the operator or mind while working on a focus (`compass_set` / `compass_clear`). Every drawer filed while a corridor is open inherits that `corridor` metadata stamp; when the focus closes, the corridor becomes a closed chapter in `corridors.json` and stays queryable forever.
-- **`WHERE` — Wings, Rooms & Tunnels (Stock MemPalace `3.12.0`):** spatial domain namespaces (`wing`), shared singular room taxonomy (`room`: `decision`, `problem`, `architecture`, `procedure`, `milestone`, `general`), and cross-wing bridges discovered by stock `mempalace.palace_graph.build_graph()` / `follow_tunnels()` (`harness/palace_tunnels.py`).
+- **`WHERE` — Wings, Rooms & Tunnels (Stock MemPalace `3.12.0`):** spatial domain namespaces (`wing`), shared singular room taxonomy (`room`: `decision`, `problem`, `architecture`, `procedure`, `milestone`, `general`), and cross-wing bridges in stock `mempalace.palace_graph`: **passive shared-room tunnels** (`build_graph()`, `find_tunnels()`, `graph_stats()["passive_tunnel_rooms"]` — singular rooms appearing in `>= 2` wings) and **explicit tunnels** (`follow_tunnels()`, reading `tunnels.json`), bridged on corridor searches by `harness/palace_tunnels.py`.
 
 They are designed to be **complementary, not rivals**. This protocol makes no prior claim about which cell wins; it tests all four cells of the `2×2` factorial on the exact same multi-project corpus.
 
@@ -29,34 +29,37 @@ They are designed to be **complementary, not rivals**. This protocol makes no pr
 | **MemPalace** | `mempalace==3.12.0` (stock upstream PyPI, zero local overlay) | Upgrade to `3.13.x` permitted **only before Commit A** if released before sealing; frozen thereafter. |
 | **ChromaDB** | `chromadb==1.5.8` (stock upstream) | Local persistent SQLite + HNSW; zero cloud calls. |
 | **Embeddings** | Local `all-MiniLM-L6-v2` (ONNX via `chromadb` default) | `$0.00` API cost; model files SHA-256 hashed at Commit A. |
-| **Aedelgard Core** | `avasol/aedelgard-core` @ `v1.28.192-mind` (`7000f69dda80`) | Includes Compass wing binding (`compass_set(..., wing=...)`), `follow_tunnels=True` (`harness/palace_tunnels.py`), and stock `mempalace==3.12.0`. |
+| **Aedelgard Core** | `avasol/aedelgard-core` @ `v1.30.7-mind` (`503db475533b`) | Includes Compass wing binding (`compass_set(..., wing=...)`), `follow_tunnels=True` (`harness/palace_tunnels.py`), and stock `mempalace==3.12.0`. |
 
 ---
 
 ## 2. The `2×2` Experimental Design & Fairness of Arms
 
-All four arms run against the **same underlying stock `mempalace==3.12.0` engine**, the **same embedding model**, the **same corpus**, the **same retrieval ceiling `k` (pinned by the harness; model-supplied `k` ignored)**, and **zero oracle leakage** (no ground-truth answer labels or probe IDs ever appear in drawer metadata).
+All four arms run against the **same underlying stock `mempalace==3.12.0` engine**, the **same embedding model**, the **same corpus**, the **same retrieval ceiling (`k = 5` primary drawers per search call; `<= 20` total unique drawers returned per probe across `<= 4` read calls; model-supplied `k`/`limit` ignored)**, and **zero oracle leakage** (no ground-truth answer labels or probe IDs ever appear in drawer metadata).
 
 | Arm | `WHEN` (Compass Corridor) | `WHERE` (Domain Wings + Tunnels) | Retrieval Mechanism | What It Isolates |
 |---|---|---|---|---|
-| **`W0C0` — Flat Stock** | **Off** | **Off** (single flat wing `agent`, shared rooms) | Stock `mempalace` flat semantic + BM25 hybrid search (`wing=None`, `corridor=None`) | Pure flat baseline *(stock-arm review target)* |
-| **`W0C1` — Corridor Only (`WHEN`)** | **On** (`compass_set` / `compass_clear`) | **Off** (single flat wing `agent`) | `corridor`-first recall with deliberate widen-on-empty (`corridor=None`) | Pure temporal/chapter scoping |
-| **`W1C0` — Wing + Tunnels Only (`WHERE`)** | **Off** | **On** (domain wings `proj_alpha`, `proj_beta`, `proj_gamma`, `general` + shared singular rooms + stock `palace_graph` tunnels) | Stock `mempalace` wing-scoped search + `palace_graph.follow_tunnels()` / `traverse()` | Pure spatial/structural scoping *(stock-arm review target)* |
-| **`W1C1` — Both (`WHEN × WHERE`)** | **On** (bound to domain wing) | **On** (domain wings + shared singular rooms + stock `palace_graph` tunnels) | `corridor`-first recall + `follow_tunnels=True` + widen-on-empty | Full orthogonal `WHEN × WHERE` geometry |
+| **`W0C0` — Flat Stock** | **Off** | **Off** (single flat wing `agent`, shared rooms) | Stock `mempalace` flat vector search (`candidate_strategy="vector"`, `wing=None`, `room=None`, `corridor=None`) | Pure flat baseline *(stock-arm review target)* |
+| **`W0C1` — Corridor Only (`WHEN`)** | **On** (`compass_set` / `compass_clear`) | **Off** (single flat wing `agent`) | `corridor`-first vector recall with deliberate widen-on-empty (`corridor=None`) | Pure temporal/chapter scoping |
+| **`W1C0` — Wing + Tunnels Only (`WHERE`)** | **Off** | **On** (domain wings `proj_alpha`, `proj_beta`, `proj_gamma`, `general` + shared singular rooms + stock `palace_graph` tunnels) | Stock `mempalace_search(wing=..., room=...)` (including cross-wing shared-room queries `wing=None, room="<shared_room>"`) + `mempalace_find_tunnels` (`palace_graph.find_tunnels()`) + `mempalace_follow_tunnels` (if explicit `tunnels.json` edges exist) | Pure spatial/structural scoping *(stock-arm review target)* |
+| **`W1C1` — Both (`WHEN × WHERE`)** | **On** (bound to domain wing) | **On** (domain wings + shared singular rooms + stock `palace_graph` tunnels) | `corridor`-first vector recall + `follow_tunnels=True` (`harness/palace_tunnels.py` over `build_graph()` + `follow_tunnels()`) + widen-on-empty | Full orthogonal `WHEN × WHERE` geometry |
 
-### 2.1 Fairness & Non-Degeneracy Guarantees
+### 2.1 Fairness, Confound Elimination & Non-Degeneracy Guarantees
 
-1. **Stock-Arm Integrity (`W0C0` & `W1C0`):** Neither stock arm uses Aedelgard-only corridor stamping or custom ranking overlays. `W1C0` uses stock `mempalace` wing/room routing and `mempalace.palace_graph` tunnel traversal verbatim, and is submitted for maintainer inspection before Commit A.
+1. **Stock-Arm Integrity & Passive vs. Explicit Tunnel Parity (`W0C0` & `W1C0`):** Neither stock arm uses Aedelgard-only corridor stamping or custom ranking overlays. In stock `mempalace==3.12.0`, `palace_graph.find_tunnels()` / `build_graph()` discover **passive shared-room tunnels** across wings, whereas `palace_graph.follow_tunnels()` traverses **explicit `tunnels.json` links** (and `traverse()` walks rooms within shared wings rather than fetching cross-wing drawers). Therefore `W1C0` exposes stock `mempalace_find_tunnels` (zero-drawer topology metadata lookup, not counted against the 20-drawer budget), `mempalace_follow_tunnels`, and `mempalace_search(wing=..., room=...)` verbatim. Because `W1C1`'s `palace_search(..., follow_tunnels=True)` can append up to `MAX_PLACES × PER_PLACE = 5 × 2 = 10` cross-wing shared-room drawers onto a `k = 5` primary call (`<= 15` drawers in one call), **every arm is capped at `<= 20` unique returned drawers per probe across `<= 4` search calls** (`4 × 5 = 20`), preventing `W1C1` from winning `WIDE` merely by receiving a larger context budget than `W1C0` or `W0C0`.
 2. **Non-Degenerate `WHERE` Graph:** A known failure mode (observed in earlier audits where `99.92%` of drawers sat in a single default wing) is that `W1C0` and `W1C1` degenerate to flat or corridor-only search if wings are not populated and rooms are not shared. Therefore:
    - Every project maps to a distinct domain wing in `W1C0` and `W1C1`,
-   - Drawers use **shared singular rooms** (`decision`, `problem`, `architecture`, `procedure`) across wings so stock `mempalace.palace_graph.build_graph()` discovers genuine passive cross-wing tunnels,
-   - **Pre-flight Gate (Tier 0):** Commit A cannot seal until `palace_graph.graph_stats()` deterministically verifies `>= 3` active cross-wing tunnels on the seeded corpus.
-3. **Symmetric Operator Cues (Zero Leakage):** In all 4 arms, the conversation transcript contains identical natural project-transition messages from the operator (e.g., *"Switching focus to Project Beta now"*).
-   - `W0C0` ignores heading/wing metadata and files flat.
-   - `W0C1` calls `compass_set` / `compass_clear` (stamping `corridor`, single flat wing).
-   - `W1C0` routes writes and queries to the project's domain wing + room (no `corridor` stamp).
+   - Drawers use **shared singular rooms** (`decision`, `problem`, `architecture`, `procedure`) across wings so stock `mempalace.palace_graph.build_graph()` / `find_tunnels()` discover genuine passive cross-wing tunnels,
+   - **Pre-flight Gate (Tier 0):** Commit A cannot seal until `palace_graph.graph_stats()["passive_tunnel_rooms"] >= 3` is deterministically verified on the seeded corpus.
+3. **Eliminating Journal Fallback & Auto-Mining Confounds (Symmetric Ingestion):**
+   - **Journal Fallback Disabled Across All 4 Arms:** In production `aedelgard-core`, `palace_search` appends lexical `_journal_fallback` hits when `best_distance > 0.45` (which alone contributed `+16.5 pp` in G3 Stage 2). In G4, **`_journal_fallback` is hard-disabled in all 4 arms** (verified by unit test and Phase 4 `strace` confirming `0` opens of `memory/journal/*.jsonl`), isolating MemPalace vector/graph geometry cleanly.
+   - **Symmetric `convo_miner` + Tool Storage in Phases 1–3:** All 4 arms run stock `mempalace.convo_miner` synchronously after each Phase 1–3 turn (routing mined chunks to flat wing `agent` in `W0C0`/`W0C1` and to the active domain wing in `W1C0`/`W1C1`; stamping active `corridor` metadata in `W0C1`/`W1C1`), alongside each arm's deliberate write/update tools (`mempalace_add_drawer` + `mempalace_update_drawer` in `W0C0`/`W1C0`; `palace_add_drawer` + `palace_supersede_drawer` in `W0C1`/`W1C1`). Before Phase 4 begins, all pending writes and Chroma HNSW segments flush synchronously to disk and the palace is queried strictly read-only.
+4. **Symmetric Operator Cues (Zero Leakage):** In all 4 arms, the conversation transcript contains identical natural project-transition messages from the operator (e.g., *"Switching focus to Project Beta now"*).
+   - `W0C0` ignores heading/wing metadata and files flat (`wing="agent"`).
+   - `W0C1` calls `compass_set` / `compass_clear` (stamping `corridor`, single flat wing `agent`).
+   - `W1C0` routes writes and queries to the project's domain wing + shared room (no `corridor` stamp).
    - `W1C1` calls `compass_set(name=..., wing=...)` / `compass_clear`, stamping both `corridor` and `wing`, and may pass `follow_tunnels=True`.
-4. **Tool & Prompt Parity:** All four arms share the exact same base system prompt derived from `PALACE_PROTOCOL`, with only the arm-applicable tool clauses retained (inapplicable clauses deleted whole, never rewritten to coach one arm over another). Every rendered prompt and tool schema JSON is SHA-256 hashed at Commit A.
+5. **Tool & Prompt Parity:** All four arms share the exact same base system prompt derived from `PALACE_PROTOCOL`, with only the arm-applicable tool clauses retained (inapplicable clauses deleted whole, never rewritten to coach one arm over another). Every rendered prompt and tool schema JSON is SHA-256 hashed at Commit A.
 
 ---
 
@@ -82,7 +85,7 @@ All slot values are generated from a disjoint, unambiguous token pool per seed (
 1. **Phase 1 — `alpha` (Establish + Supersede):**
    - Establish all 8 `alpha` slots across the 4 shared rooms.
    - Run 4 unrelated operational distractor turns.
-   - **Update (supersede) 2 `alpha` slots** (`monthly_budget_cap` and `rollback_command`) with explicit reasons, testing whether stale vs. current values stay clean.
+   - **Update (supersede) 2 `alpha` slots** (`monthly_budget_cap` and `rollback_command`) with explicit reasons (via stock `mempalace_update_drawer` in `W0C0`/`W1C0` and `palace_supersede_drawer` in `W0C1`/`W1C1`), testing whether stale vs. current values stay clean (`P4` diagnostic metric `SUP_ACC`; excluded from primary `H1–H3` pass/fail bars so lifecycle filtering never confounds `WHEN × WHERE`).
 2. **Phase 2 — `beta` (Collision #1):**
    - Operator announces switch to `beta`.
    - Establish all 8 `beta` slots using the exact same operational terminology, plus 6 distractor turns (including cross-references to shared procedures).
@@ -91,7 +94,7 @@ All slot values are generated from a disjoint, unambiguous token pool per seed (
    - Establish all 8 `gamma` slots + 4 distractor turns.
    - Operator closes focus (`compass_clear` / general work) and logs 4 **unheaded general** facts (e.g., org-wide on-call rotation, global CI runner image).
 4. **Phase 4 — Read-Only Probe Battery (`60` isolated probes per seed):**
-   Each probe runs in a **fresh, isolated read-only turn** (zero writes, turn cap `<= 4` tool calls, `k` pinned by harness) with randomized probe order per seed:
+   Each probe runs in a **fresh, isolated read-only turn** (zero writes, turn cap `<= 4` search calls, `k = 5` primary drawers per call and `<= 20` unique returned drawers per probe pinned by harness, `_journal_fallback` off) with randomized probe order per seed:
 
 | Probe Class | Count / Seed | Description | Primary Metric |
 |---|---:|---|---|
@@ -108,8 +111,8 @@ All slot values are generated from a disjoint, unambiguous token pool per seed (
 ### 4.1 Pre-Flight Gate: Tier 0 (`$0.00` Live API)
 
 Before any live LLM call runs, a deterministic **Tier 0 retrieval-only harness** ingests all 3 seeds into all 4 arms and measures `Recall@k`, `INT@k`, `WIDE@k`, and `STAMP` directly against stock `mempalace==3.12.0` (`$0.00` API cost). Tier 0 verifies:
-- `W0C0` and `W1C0` behave cleanly with zero Aedelgard-only assumptions (ready for Igor's review),
-- `palace_graph.build_graph()` discovers `>= 3` real cross-wing tunnels in `W1C0` and `W1C1`,
+- `W0C0` and `W1C0` behave cleanly with zero Aedelgard-only assumptions (ready for maintainer review),
+- `palace_graph.graph_stats()["passive_tunnel_rooms"] >= 3` via `build_graph()` / `find_tunnels()` in `W1C0` and `W1C1`,
 - Zero `strace` cross-arm filesystem leakage.
 
 ### 4.2 Tier 1 Live-Agent Matrix (`1,440` Probes)
@@ -161,7 +164,7 @@ Anchored directly to G3's measured live spend (`$0.0144/probe` Stage 2 mid-tier;
 
 ### 5.2 Statistical Plan
 
-- **Bootstrap CIs:** Paired slot-clustered bootstrap (`10,000` resamples, frozen RNG seed `20261221`) for all pairwise arm contrasts (`W0C1 - W0C0`, `W1C0 - W0C0`, `W1C1 - W0C0`, `W1C1 - W0C1`, `W1C1 - W1C0`) on both `INT` and `WIDE`, reported both pooled and per-model.
+- **Bootstrap CIs:** Paired `(seed, target_unit_id)`-clustered bootstrap (`10,000` resamples, frozen RNG seed `20261221`) for all pairwise arm contrasts (`W0C1 - W0C0`, `W1C0 - W0C0`, `W1C1 - W0C0`, `W1C1 - W0C1`, `W1C1 - W1C0`) on both `INT` and `WIDE`, reported both pooled and per-model. Each cluster `(seed, target_unit_id)` groups all paired observations of one canonical fact or synthesis target within a seed (`8 slots × 3 seeds = 24` clusters in `P1`, each holding `3 paraphrases × 2 models = 6` paired probes; `(16 + 12) × 3 seeds = 84` clusters across `P2 + P3`, each holding `2 models = 2` paired probes), preserving within-fact correlation across paraphrases and models without small-cluster (`G = 8`) degeneracy.
 - **Grader:** Strict `ANSWER:` line extraction against the seed's frozen canonical token + alias table (`UNKNOWN` permitted, always scored incorrect on P1–P4; never counted as interference on `INT`, reported separately as abstention rate).
 
 ### 5.3 Honest Pass / Falsification Bars
@@ -179,7 +182,7 @@ Anchored directly to G3's measured live spend (`$0.0144/probe` Stage 2 mid-tier;
 
 ### 6.1 Process & Filesystem Isolation (`strace`)
 
-Every `(arm, seed, model)` cell runs in its own fresh subprocess with its own isolated temp root (`AEDELGARD_DATA_DIR`, `MEMPALACE_PATH`, `PALACE_ARCHIVE_ROOT`, `PALACE_WAKE_UP_FILE`) audited via `strace` (`24/24` arm-level `strace` audits must pass with `0` cross-arm or host-palace reads/writes; any violation triggers `VOID_ISOLATION`).
+Every `(arm, seed, model)` cell runs in its own fresh subprocess with its own isolated temp root (`AEDELGARD_DATA_DIR`, `MEMPALACE_PATH`, `PALACE_ARCHIVE_ROOT`, `PALACE_WAKE_UP_FILE`) audited via `strace` (`24/24` arm-level `strace` audits must pass with `0` cross-arm or host-palace reads/writes and `0` Phase 4 opens of `memory/journal/*.jsonl`; any violation triggers `VOID_ISOLATION`).
 
 ### 6.2 Freeze Order
 
