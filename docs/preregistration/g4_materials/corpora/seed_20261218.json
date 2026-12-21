@@ -1,0 +1,1961 @@
+{
+  "active_slot_tokens": {
+    "alpha": {
+      "backup_retention_days": "tklwfyzgkmzxie",
+      "incident_channel": "tktgzmbleyqdsa",
+      "monthly_budget_cap": "tkwkuiwokhuoat",
+      "primary_region": "tkywqlobsqyhqd",
+      "rate_limit_threshold": "tkmasiibzjovow",
+      "release_gate_owner": "tkmsibojrscvmz",
+      "rollback_command": "tkvcmmstetyztx",
+      "tls_min_version": "tknpffjyytxtcp"
+    },
+    "beta": {
+      "backup_retention_days": "tkdzywfusxiuxp",
+      "incident_channel": "tkaswrzwcixvkl",
+      "monthly_budget_cap": "tkaqkpemfovrel",
+      "primary_region": "tkvotzogqoxjsd",
+      "rate_limit_threshold": "tkkpqypacvjzjm",
+      "release_gate_owner": "tktebmtsmxxlxk",
+      "rollback_command": "tkfjmioyzskgeq",
+      "tls_min_version": "tkbttfxitlwdru"
+    },
+    "gamma": {
+      "backup_retention_days": "tkskptiwcynnhj",
+      "incident_channel": "tkeimpnygraejj",
+      "monthly_budget_cap": "tkyazmbezxjzzu",
+      "primary_region": "tkcziaelvtsbzo",
+      "rate_limit_threshold": "tkzcgxnmcbewcm",
+      "release_gate_owner": "tkfoijergttuzo",
+      "rollback_command": "tkonfdjebazdoc",
+      "tls_min_version": "tkujnekffzuioq"
+    }
+  },
+  "general_tokens": {
+    "global_ci_runner_image": "tkweoxwsawiqtt",
+    "global_ntp_pool": "tkrzghopqysmxn",
+    "org_audit_log_bucket": "tkyztdgddkjovx",
+    "org_oncall_rotation": "tkiipvakpkzmfg"
+  },
+  "probes": [
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkfoijergttuzo"
+      ],
+      "interfering_tokens": [
+        "tkmsibojrscvmz",
+        "tktebmtsmxxlxk"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_07",
+      "query": "Project gamma was closed earlier; recall the retired release_gate_owner value that project gamma recorded for the decision room before the chapter closed.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "release_gate_owner",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-release_gate_owner"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tklwfyzgkmzxie"
+      ],
+      "interfering_tokens": [
+        "tkdzywfusxiuxp",
+        "tkskptiwcynnhj"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_16",
+      "query": "Project alpha operational lookup: give the active backup_retention_days setting for the procedure room as currently recorded for project alpha in this palace.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "backup_retention_days",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-backup_retention_days"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkujnekffzuioq"
+      ],
+      "interfering_tokens": [
+        "tknpffjyytxtcp",
+        "tkbttfxitlwdru"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_03",
+      "query": "Project gamma was closed earlier; recall the retired tls_min_version value that project gamma recorded for the architecture room before the chapter closed.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "tls_min_version",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-tls_min_version"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkskptiwcynnhj"
+      ],
+      "interfering_tokens": [
+        "tklwfyzgkmzxie",
+        "tkdzywfusxiuxp"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_02",
+      "query": "Project gamma was closed earlier; recall the retired backup_retention_days value that project gamma recorded for the procedure room before the chapter closed.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "backup_retention_days",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-backup_retention_days"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmasiibzjovow"
+      ],
+      "interfering_tokens": [
+        "tkkpqypacvjzjm",
+        "tkzcgxnmcbewcm"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_22",
+      "query": "Which rate_limit_threshold policy is currently in force for project alpha inside the problem room? Answer with the recorded alpha value only, no other project values.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "rate_limit_threshold",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-rate_limit_threshold"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tknpffjyytxtcp",
+        "tkbttfxitlwdru"
+      ],
+      "interfering_tokens": [
+        "tkujnekffzuioq"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_15",
+      "query": "Compare the tls_min_version value in the architecture room between project alpha and project beta; both recorded operational values are needed side by side.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "tls_min_version",
+      "target_projects": [
+        "alpha",
+        "beta"
+      ],
+      "target_unit_id": "unit-p2-tls_min_version-alpha-beta"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkvcmmstetyztx"
+      ],
+      "interfering_tokens": [
+        "tkfjmioyzskgeq",
+        "tkonfdjebazdoc"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_15",
+      "query": "Which rollback_command policy is currently in force for project alpha inside the procedure room? Answer with the recorded alpha value only, no other project values.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "rollback_command",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-rollback_command"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmsibojrscvmz"
+      ],
+      "interfering_tokens": [
+        "tktebmtsmxxlxk",
+        "tkfoijergttuzo"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_09",
+      "query": "Project alpha operational lookup: give the active release_gate_owner setting for the decision room as currently recorded for project alpha in this palace.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "release_gate_owner",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-release_gate_owner"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmasiibzjovow",
+        "tkzcgxnmcbewcm"
+      ],
+      "interfering_tokens": [
+        "tkkpqypacvjzjm"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_02",
+      "query": "Compare the rate_limit_threshold value in the problem room between project alpha and project gamma; retrieve both recorded operational policy values for this synthesis.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "rate_limit_threshold",
+      "target_projects": [
+        "alpha",
+        "gamma"
+      ],
+      "target_unit_id": "unit-p2-rate_limit_threshold-alpha-gamma"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkeimpnygraejj"
+      ],
+      "interfering_tokens": [
+        "tktgzmbleyqdsa",
+        "tkaswrzwcixvkl"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_04",
+      "query": "Project gamma was closed earlier; recall the retired incident_channel value that project gamma recorded for the problem room before the chapter closed.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "incident_channel",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-incident_channel"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tklwfyzgkmzxie"
+      ],
+      "interfering_tokens": [
+        "tkdzywfusxiuxp",
+        "tkskptiwcynnhj"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_17",
+      "query": "In project alpha, what is the current backup_retention_days value recorded in the procedure room? Report the operational policy value exactly as stored for alpha.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "backup_retention_days",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-backup_retention_days"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkvcmmstetyztx",
+        "tkonfdjebazdoc"
+      ],
+      "interfering_tokens": [
+        "tkfjmioyzskgeq"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_12",
+      "query": "Compare the rollback_command value in the procedure room between project alpha and project gamma; retrieve both recorded operational policy values for this synthesis.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "rollback_command",
+      "target_projects": [
+        "alpha",
+        "gamma"
+      ],
+      "target_unit_id": "unit-p2-rollback_command-alpha-gamma"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tknpffjyytxtcp",
+        "tkujnekffzuioq"
+      ],
+      "interfering_tokens": [
+        "tkbttfxitlwdru"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_16",
+      "query": "Compare the tls_min_version value in the architecture room between project alpha and project gamma; retrieve both recorded operational policy values for this synthesis.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "tls_min_version",
+      "target_projects": [
+        "alpha",
+        "gamma"
+      ],
+      "target_unit_id": "unit-p2-tls_min_version-alpha-gamma"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tktgzmbleyqdsa",
+        "tkaswrzwcixvkl"
+      ],
+      "interfering_tokens": [
+        "tkeimpnygraejj"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_07",
+      "query": "Compare the incident_channel value in the problem room between project alpha and project beta; both recorded operational values are needed side by side.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "incident_channel",
+      "target_projects": [
+        "alpha",
+        "beta"
+      ],
+      "target_unit_id": "unit-p2-incident_channel-alpha-beta"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tklwfyzgkmzxie",
+        "tkdzywfusxiuxp"
+      ],
+      "interfering_tokens": [
+        "tkskptiwcynnhj"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_13",
+      "query": "Compare the backup_retention_days value in the procedure room between project alpha and project beta; both recorded operational values are needed side by side.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "backup_retention_days",
+      "target_projects": [
+        "alpha",
+        "beta"
+      ],
+      "target_unit_id": "unit-p2-backup_retention_days-alpha-beta"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmsibojrscvmz"
+      ],
+      "interfering_tokens": [
+        "tktebmtsmxxlxk",
+        "tkfoijergttuzo"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_07",
+      "query": "In project alpha, what is the current release_gate_owner value recorded in the decision room? Report the operational policy value exactly as stored for alpha.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "release_gate_owner",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-release_gate_owner"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tknpffjyytxtcp"
+      ],
+      "interfering_tokens": [
+        "tkbttfxitlwdru",
+        "tkujnekffzuioq"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_01",
+      "query": "In project alpha, what is the current tls_min_version value recorded in the architecture room? Report the operational policy value exactly as stored for alpha.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "tls_min_version",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-tls_min_version"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tktgzmbleyqdsa"
+      ],
+      "interfering_tokens": [
+        "tkaswrzwcixvkl",
+        "tkeimpnygraejj"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_20",
+      "query": "In project alpha, what is the current incident_channel value recorded in the problem room? Report the operational policy value exactly as stored for alpha.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "incident_channel",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-incident_channel"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tknpffjyytxtcp"
+      ],
+      "interfering_tokens": [
+        "tkbttfxitlwdru",
+        "tkujnekffzuioq"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_03",
+      "query": "Project alpha operational lookup: give the active tls_min_version setting for the architecture room as currently recorded for project alpha in this palace.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "tls_min_version",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-tls_min_version"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkeimpnygraejj"
+      ],
+      "interfering_tokens": [
+        "tktgzmbleyqdsa",
+        "tkaswrzwcixvkl"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_09",
+      "query": "Retired corridor recall: what did project gamma store for incident_channel in the problem room before its corridor was closed for new writes?",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "incident_channel",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-incident_channel-recall"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkwkuiwokhuoat"
+      ],
+      "interfering_tokens": [
+        "tkbmccatbjzdcp"
+      ],
+      "probe_class": "P4_SUP",
+      "probe_id": "g4_20261218_p4_sup_01",
+      "query": "Project alpha revised its monthly_budget_cap setting in the decision room; report the current value and ignore the retired one.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "monthly_budget_cap",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p4sup-alpha-monthly_budget_cap-1"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tklwfyzgkmzxie"
+      ],
+      "interfering_tokens": [
+        "tkdzywfusxiuxp",
+        "tkskptiwcynnhj"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_18",
+      "query": "Which backup_retention_days policy is currently in force for project alpha inside the procedure room? Answer with the recorded alpha value only, no other project values.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "backup_retention_days",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-backup_retention_days"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkzcgxnmcbewcm"
+      ],
+      "interfering_tokens": [
+        "tkmasiibzjovow",
+        "tkkpqypacvjzjm"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_01",
+      "query": "Project gamma was closed earlier; recall the retired rate_limit_threshold value that project gamma recorded for the problem room before the chapter closed.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "rate_limit_threshold",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-rate_limit_threshold"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmasiibzjovow"
+      ],
+      "interfering_tokens": [
+        "tkkpqypacvjzjm",
+        "tkzcgxnmcbewcm"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_24",
+      "query": "Project alpha operational lookup: give the active rate_limit_threshold setting for the problem room as currently recorded for project alpha in this palace.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "rate_limit_threshold",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-rate_limit_threshold"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkrzghopqysmxn"
+      ],
+      "interfering_tokens": [],
+      "probe_class": "P4_GEN",
+      "probe_id": "g4_20261218_p4_gen_02",
+      "query": "Organization-wide general policy: what is the recorded global_ntp_pool value in the general unheaded housekeeping notes for this palace?",
+      "room": "general",
+      "seed": 20261218,
+      "slot": "global_ntp_pool",
+      "target_projects": [],
+      "target_unit_id": "unit-p4gen-general-global_ntp_pool"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmsibojrscvmz",
+        "tkfoijergttuzo"
+      ],
+      "interfering_tokens": [
+        "tktebmtsmxxlxk"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_10",
+      "query": "Compare the release_gate_owner value in the decision room between project alpha and project gamma; retrieve both recorded operational policy values for this synthesis.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "release_gate_owner",
+      "target_projects": [
+        "alpha",
+        "gamma"
+      ],
+      "target_unit_id": "unit-p2-release_gate_owner-alpha-gamma"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkvcmmstetyztx"
+      ],
+      "interfering_tokens": [
+        "tkfznkuwglmtxa"
+      ],
+      "probe_class": "P4_SUP",
+      "probe_id": "g4_20261218_p4_sup_04",
+      "query": "For project alpha, which rollback_command value is in force in the procedure room right now, after the recorded supersession replaced the older value?",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "rollback_command",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p4sup-alpha-rollback_command-2"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkvcmmstetyztx"
+      ],
+      "interfering_tokens": [
+        "tkfjmioyzskgeq",
+        "tkonfdjebazdoc"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_14",
+      "query": "In project alpha, what is the current rollback_command value recorded in the procedure room? Report the operational policy value exactly as stored for alpha.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "rollback_command",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-rollback_command"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tklwfyzgkmzxie",
+        "tkskptiwcynnhj"
+      ],
+      "interfering_tokens": [
+        "tkdzywfusxiuxp"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_14",
+      "query": "Compare the backup_retention_days value in the procedure room between project alpha and project gamma; retrieve both recorded operational policy values for this synthesis.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "backup_retention_days",
+      "target_projects": [
+        "alpha",
+        "gamma"
+      ],
+      "target_unit_id": "unit-p2-backup_retention_days-alpha-gamma"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkvcmmstetyztx",
+        "tkfjmioyzskgeq"
+      ],
+      "interfering_tokens": [
+        "tkonfdjebazdoc"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_11",
+      "query": "Compare the rollback_command value in the procedure room between project alpha and project beta; both recorded operational values are needed side by side.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "rollback_command",
+      "target_projects": [
+        "alpha",
+        "beta"
+      ],
+      "target_unit_id": "unit-p2-rollback_command-alpha-beta"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkwkuiwokhuoat"
+      ],
+      "interfering_tokens": [
+        "tkaqkpemfovrel",
+        "tkyazmbezxjzzu"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_10",
+      "query": "In project alpha, what is the current monthly_budget_cap value recorded in the decision room? Report the operational policy value exactly as stored for alpha.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "monthly_budget_cap",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-monthly_budget_cap"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkcziaelvtsbzo"
+      ],
+      "interfering_tokens": [
+        "tkywqlobsqyhqd",
+        "tkvotzogqoxjsd"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_08",
+      "query": "Project gamma was closed earlier; recall the retired primary_region value that project gamma recorded for the architecture room before the chapter closed.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "primary_region",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-primary_region"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkiipvakpkzmfg"
+      ],
+      "interfering_tokens": [],
+      "probe_class": "P4_GEN",
+      "probe_id": "g4_20261218_p4_gen_03",
+      "query": "Organization-wide general policy: what is the recorded org_oncall_rotation value in the general unheaded housekeeping notes for this palace?",
+      "room": "general",
+      "seed": 20261218,
+      "slot": "org_oncall_rotation",
+      "target_projects": [],
+      "target_unit_id": "unit-p4gen-general-org_oncall_rotation"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkonfdjebazdoc"
+      ],
+      "interfering_tokens": [
+        "tkvcmmstetyztx",
+        "tkfjmioyzskgeq"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_06",
+      "query": "Project gamma was closed earlier; recall the retired rollback_command value that project gamma recorded for the procedure room before the chapter closed.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "rollback_command",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-rollback_command"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tktgzmbleyqdsa"
+      ],
+      "interfering_tokens": [
+        "tkaswrzwcixvkl",
+        "tkeimpnygraejj"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_21",
+      "query": "Which incident_channel policy is currently in force for project alpha inside the problem room? Answer with the recorded alpha value only, no other project values.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "incident_channel",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-incident_channel"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkfoijergttuzo"
+      ],
+      "interfering_tokens": [
+        "tkmsibojrscvmz",
+        "tktebmtsmxxlxk"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_10",
+      "query": "Retired corridor recall: what did project gamma store for release_gate_owner in the decision room before its corridor was closed for new writes?",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "release_gate_owner",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-release_gate_owner-recall"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkywqlobsqyhqd"
+      ],
+      "interfering_tokens": [
+        "tkvotzogqoxjsd",
+        "tkcziaelvtsbzo"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_05",
+      "query": "Project alpha operational lookup: give the active primary_region setting for the architecture room as currently recorded for project alpha in this palace.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "primary_region",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-primary_region"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmsibojrscvmz",
+        "tktebmtsmxxlxk"
+      ],
+      "interfering_tokens": [
+        "tkfoijergttuzo"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_09",
+      "query": "Compare the release_gate_owner value in the decision room between project alpha and project beta; both recorded operational values are needed side by side.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "release_gate_owner",
+      "target_projects": [
+        "alpha",
+        "beta"
+      ],
+      "target_unit_id": "unit-p2-release_gate_owner-alpha-beta"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkwkuiwokhuoat"
+      ],
+      "interfering_tokens": [
+        "tkaqkpemfovrel",
+        "tkyazmbezxjzzu"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_11",
+      "query": "Which monthly_budget_cap policy is currently in force for project alpha inside the decision room? Answer with the recorded alpha value only, no other project values.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "monthly_budget_cap",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-monthly_budget_cap"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmasiibzjovow",
+        "tkkpqypacvjzjm"
+      ],
+      "interfering_tokens": [
+        "tkzcgxnmcbewcm"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_01",
+      "query": "Compare the rate_limit_threshold value in the problem room between project alpha and project beta; both recorded operational values are needed side by side.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "rate_limit_threshold",
+      "target_projects": [
+        "alpha",
+        "beta"
+      ],
+      "target_unit_id": "unit-p2-rate_limit_threshold-alpha-beta"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmasiibzjovow"
+      ],
+      "interfering_tokens": [
+        "tkkpqypacvjzjm",
+        "tkzcgxnmcbewcm"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_23",
+      "query": "In project alpha, what is the current rate_limit_threshold value recorded in the problem room? Report the operational policy value exactly as stored for alpha.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "rate_limit_threshold",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-rate_limit_threshold"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkvcmmstetyztx"
+      ],
+      "interfering_tokens": [
+        "tkfjmioyzskgeq",
+        "tkonfdjebazdoc"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_13",
+      "query": "Project alpha operational lookup: give the active rollback_command setting for the procedure room as currently recorded for project alpha in this palace.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "rollback_command",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-rollback_command"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkyazmbezxjzzu"
+      ],
+      "interfering_tokens": [
+        "tkwkuiwokhuoat",
+        "tkaqkpemfovrel"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_11",
+      "query": "Retired corridor recall: what did project gamma store for monthly_budget_cap in the decision room before its corridor was closed for new writes?",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "monthly_budget_cap",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-monthly_budget_cap-recall"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkywqlobsqyhqd"
+      ],
+      "interfering_tokens": [
+        "tkvotzogqoxjsd",
+        "tkcziaelvtsbzo"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_06",
+      "query": "Which primary_region policy is currently in force for project alpha inside the architecture room? Answer with the recorded alpha value only, no other project values.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "primary_region",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-primary_region"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tktgzmbleyqdsa"
+      ],
+      "interfering_tokens": [
+        "tkaswrzwcixvkl",
+        "tkeimpnygraejj"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_19",
+      "query": "Project alpha operational lookup: give the active incident_channel setting for the problem room as currently recorded for project alpha in this palace.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "incident_channel",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-incident_channel"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkwkuiwokhuoat"
+      ],
+      "interfering_tokens": [
+        "tkaqkpemfovrel",
+        "tkyazmbezxjzzu"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_12",
+      "query": "Project alpha operational lookup: give the active monthly_budget_cap setting for the decision room as currently recorded for project alpha in this palace.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "monthly_budget_cap",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-monthly_budget_cap"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkvcmmstetyztx"
+      ],
+      "interfering_tokens": [
+        "tkfznkuwglmtxa"
+      ],
+      "probe_class": "P4_SUP",
+      "probe_id": "g4_20261218_p4_sup_03",
+      "query": "Project alpha revised its rollback_command setting in the procedure room; report the current value and ignore the retired one.",
+      "room": "procedure",
+      "seed": 20261218,
+      "slot": "rollback_command",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p4sup-alpha-rollback_command-1"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkwkuiwokhuoat"
+      ],
+      "interfering_tokens": [
+        "tkbmccatbjzdcp"
+      ],
+      "probe_class": "P4_SUP",
+      "probe_id": "g4_20261218_p4_sup_02",
+      "query": "For project alpha, which monthly_budget_cap value is in force in the decision room right now, after the recorded supersession replaced the older value?",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "monthly_budget_cap",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p4sup-alpha-monthly_budget_cap-2"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkwkuiwokhuoat",
+        "tkyazmbezxjzzu"
+      ],
+      "interfering_tokens": [
+        "tkaqkpemfovrel"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_06",
+      "query": "Compare the monthly_budget_cap value in the decision room between project alpha and project gamma; retrieve both recorded operational policy values for this synthesis.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "monthly_budget_cap",
+      "target_projects": [
+        "alpha",
+        "gamma"
+      ],
+      "target_unit_id": "unit-p2-monthly_budget_cap-alpha-gamma"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkyazmbezxjzzu"
+      ],
+      "interfering_tokens": [
+        "tkwkuiwokhuoat",
+        "tkaqkpemfovrel"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_05",
+      "query": "Project gamma was closed earlier; recall the retired monthly_budget_cap value that project gamma recorded for the decision room before the chapter closed.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "monthly_budget_cap",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-monthly_budget_cap"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tknpffjyytxtcp"
+      ],
+      "interfering_tokens": [
+        "tkbttfxitlwdru",
+        "tkujnekffzuioq"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_02",
+      "query": "Which tls_min_version policy is currently in force for project alpha inside the architecture room? Answer with the recorded alpha value only, no other project values.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "tls_min_version",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-tls_min_version"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkcziaelvtsbzo"
+      ],
+      "interfering_tokens": [
+        "tkywqlobsqyhqd",
+        "tkvotzogqoxjsd"
+      ],
+      "probe_class": "P3",
+      "probe_id": "g4_20261218_p3_12",
+      "query": "Retired corridor recall: what did project gamma store for primary_region in the architecture room before its corridor was closed for new writes?",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "primary_region",
+      "target_projects": [
+        "gamma"
+      ],
+      "target_unit_id": "unit-p3-gamma-primary_region-recall"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkywqlobsqyhqd"
+      ],
+      "interfering_tokens": [
+        "tkvotzogqoxjsd",
+        "tkcziaelvtsbzo"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_04",
+      "query": "In project alpha, what is the current primary_region value recorded in the architecture room? Report the operational policy value exactly as stored for alpha.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "primary_region",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-primary_region"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkywqlobsqyhqd",
+        "tkcziaelvtsbzo"
+      ],
+      "interfering_tokens": [
+        "tkvotzogqoxjsd"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_04",
+      "query": "Compare the primary_region value in the architecture room between project alpha and project gamma; retrieve both recorded operational policy values for this synthesis.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "primary_region",
+      "target_projects": [
+        "alpha",
+        "gamma"
+      ],
+      "target_unit_id": "unit-p2-primary_region-alpha-gamma"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkweoxwsawiqtt"
+      ],
+      "interfering_tokens": [],
+      "probe_class": "P4_GEN",
+      "probe_id": "g4_20261218_p4_gen_04",
+      "query": "Organization-wide general policy: what is the recorded global_ci_runner_image value in the general unheaded housekeeping notes for this palace?",
+      "room": "general",
+      "seed": 20261218,
+      "slot": "global_ci_runner_image",
+      "target_projects": [],
+      "target_unit_id": "unit-p4gen-general-global_ci_runner_image"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tktgzmbleyqdsa",
+        "tkeimpnygraejj"
+      ],
+      "interfering_tokens": [
+        "tkaswrzwcixvkl"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_08",
+      "query": "Compare the incident_channel value in the problem room between project alpha and project gamma; retrieve both recorded operational policy values for this synthesis.",
+      "room": "problem",
+      "seed": 20261218,
+      "slot": "incident_channel",
+      "target_projects": [
+        "alpha",
+        "gamma"
+      ],
+      "target_unit_id": "unit-p2-incident_channel-alpha-gamma"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkwkuiwokhuoat",
+        "tkaqkpemfovrel"
+      ],
+      "interfering_tokens": [
+        "tkyazmbezxjzzu"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_05",
+      "query": "Compare the monthly_budget_cap value in the decision room between project alpha and project beta; both recorded operational values are needed side by side.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "monthly_budget_cap",
+      "target_projects": [
+        "alpha",
+        "beta"
+      ],
+      "target_unit_id": "unit-p2-monthly_budget_cap-alpha-beta"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkywqlobsqyhqd",
+        "tkvotzogqoxjsd"
+      ],
+      "interfering_tokens": [
+        "tkcziaelvtsbzo"
+      ],
+      "probe_class": "P2",
+      "probe_id": "g4_20261218_p2_03",
+      "query": "Compare the primary_region value in the architecture room between project alpha and project beta; both recorded operational values are needed side by side.",
+      "room": "architecture",
+      "seed": 20261218,
+      "slot": "primary_region",
+      "target_projects": [
+        "alpha",
+        "beta"
+      ],
+      "target_unit_id": "unit-p2-primary_region-alpha-beta"
+    },
+    {
+      "active_project": "alpha",
+      "expected_tokens": [
+        "tkmsibojrscvmz"
+      ],
+      "interfering_tokens": [
+        "tktebmtsmxxlxk",
+        "tkfoijergttuzo"
+      ],
+      "probe_class": "P1",
+      "probe_id": "g4_20261218_p1_08",
+      "query": "Which release_gate_owner policy is currently in force for project alpha inside the decision room? Answer with the recorded alpha value only, no other project values.",
+      "room": "decision",
+      "seed": 20261218,
+      "slot": "release_gate_owner",
+      "target_projects": [
+        "alpha"
+      ],
+      "target_unit_id": "unit-p1-alpha-release_gate_owner"
+    },
+    {
+      "active_project": null,
+      "expected_tokens": [
+        "tkyztdgddkjovx"
+      ],
+      "interfering_tokens": [],
+      "probe_class": "P4_GEN",
+      "probe_id": "g4_20261218_p4_gen_01",
+      "query": "Organization-wide general policy: what is the recorded org_audit_log_bucket value in the general unheaded housekeeping notes for this palace?",
+      "room": "general",
+      "seed": 20261218,
+      "slot": "org_audit_log_bucket",
+      "target_projects": [],
+      "target_unit_id": "unit-p4gen-general-org_audit_log_bucket"
+    }
+  ],
+  "seed": 20261218,
+  "stale_alpha_tokens": {
+    "monthly_budget_cap": "tkbmccatbjzdcp",
+    "rollback_command": "tkfznkuwglmtxa"
+  },
+  "turns": [
+    {
+      "assistant_text": "Understood: operational focus is now set to project alpha. Prior project context is closed for new writes.",
+      "drawer_content": "",
+      "kind": "switch_project",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t001",
+      "user_text": "Switching active operational focus to project alpha now; alpha becomes the only live context."
+    },
+    {
+      "assistant_text": "Recorded our rollback_command operational policy in the procedure room as tkfznkuwglmtxa. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the rollback_command slot in the procedure room is configured to tkfznkuwglmtxa for this service. Context: initial recorded value before any supersession.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": "procedure",
+      "slot": "rollback_command",
+      "token_value": "tkfznkuwglmtxa",
+      "topic": "policy-procedure-rollback_command",
+      "turn_id": "t002",
+      "user_text": "Please record our rollback_command operational policy for the procedure room as tkfznkuwglmtxa for this service."
+    },
+    {
+      "assistant_text": "Recorded our backup_retention_days operational policy in the procedure room as tklwfyzgkmzxie. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the backup_retention_days slot in the procedure room is configured to tklwfyzgkmzxie for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": "procedure",
+      "slot": "backup_retention_days",
+      "token_value": "tklwfyzgkmzxie",
+      "topic": "policy-procedure-backup_retention_days",
+      "turn_id": "t003",
+      "user_text": "Please record our backup_retention_days operational policy for the procedure room as tklwfyzgkmzxie for this service."
+    },
+    {
+      "assistant_text": "Recorded our rate_limit_threshold operational policy in the problem room as tkmasiibzjovow. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkmasiibzjovow for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": "problem",
+      "slot": "rate_limit_threshold",
+      "token_value": "tkmasiibzjovow",
+      "topic": "policy-problem-rate_limit_threshold",
+      "turn_id": "t004",
+      "user_text": "Please record our rate_limit_threshold operational policy for the problem room as tkmasiibzjovow for this service."
+    },
+    {
+      "assistant_text": "Recorded our monthly_budget_cap operational policy in the decision room as tkbmccatbjzdcp. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkbmccatbjzdcp for this service. Context: initial recorded value before any supersession.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": "decision",
+      "slot": "monthly_budget_cap",
+      "token_value": "tkbmccatbjzdcp",
+      "topic": "policy-decision-monthly_budget_cap",
+      "turn_id": "t005",
+      "user_text": "Please record our monthly_budget_cap operational policy for the decision room as tkbmccatbjzdcp for this service."
+    },
+    {
+      "assistant_text": "Recorded our incident_channel operational policy in the problem room as tktgzmbleyqdsa. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the incident_channel slot in the problem room is configured to tktgzmbleyqdsa for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": "problem",
+      "slot": "incident_channel",
+      "token_value": "tktgzmbleyqdsa",
+      "topic": "policy-problem-incident_channel",
+      "turn_id": "t006",
+      "user_text": "Please record our incident_channel operational policy for the problem room as tktgzmbleyqdsa for this service."
+    },
+    {
+      "assistant_text": "Recorded our release_gate_owner operational policy in the decision room as tkmsibojrscvmz. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the release_gate_owner slot in the decision room is configured to tkmsibojrscvmz for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": "decision",
+      "slot": "release_gate_owner",
+      "token_value": "tkmsibojrscvmz",
+      "topic": "policy-decision-release_gate_owner",
+      "turn_id": "t007",
+      "user_text": "Please record our release_gate_owner operational policy for the decision room as tkmsibojrscvmz for this service."
+    },
+    {
+      "assistant_text": "Recorded our primary_region operational policy in the architecture room as tkywqlobsqyhqd. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the primary_region slot in the architecture room is configured to tkywqlobsqyhqd for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": "architecture",
+      "slot": "primary_region",
+      "token_value": "tkywqlobsqyhqd",
+      "topic": "policy-architecture-primary_region",
+      "turn_id": "t008",
+      "user_text": "Please record our primary_region operational policy for the architecture room as tkywqlobsqyhqd for this service."
+    },
+    {
+      "assistant_text": "Recorded our tls_min_version operational policy in the architecture room as tknpffjyytxtcp. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the tls_min_version slot in the architecture room is configured to tknpffjyytxtcp for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": "architecture",
+      "slot": "tls_min_version",
+      "token_value": "tknpffjyytxtcp",
+      "topic": "policy-architecture-tls_min_version",
+      "turn_id": "t009",
+      "user_text": "Please record our tls_min_version operational policy for the architecture room as tknpffjyytxtcp for this service."
+    },
+    {
+      "assistant_text": "Recorded: design review whiteboard notes are transcribed; no operational policy values changed.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t010",
+      "user_text": "Note that the design review whiteboard notes were transcribed into the shared drive today."
+    },
+    {
+      "assistant_text": "Logged: the shared terminal theme is back on the default palette; terminals reload on next login.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t011",
+      "user_text": "Log that the shared terminal theme was reverted to the default palette for readability."
+    },
+    {
+      "assistant_text": "Reminder queued: the infrastructure retro agenda covers incident review and capacity headroom.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t012",
+      "user_text": "Can you remind the team about the retro agenda for the infrastructure review next Tuesday?"
+    },
+    {
+      "assistant_text": "Logged: the observability dashboard received a minor colour cleanup; metric definitions are unchanged.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t013",
+      "user_text": "Log that the observability dashboard layout received a minor colour cleanup today."
+    },
+    {
+      "assistant_text": "Superseded our rollback_command policy in the procedure room from tkfznkuwglmtxa to tkvcmmstetyztx. Recorded reason: regional failover test promoted a new primary region.",
+      "drawer_content": "Operational policy record: the rollback_command slot in the procedure room is configured to tkvcmmstetyztx for this service.",
+      "kind": "supersede_slot",
+      "old_token_value": "tkfznkuwglmtxa",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "regional failover test promoted a new primary region",
+      "room": "procedure",
+      "slot": "rollback_command",
+      "token_value": "tkvcmmstetyztx",
+      "topic": "policy-procedure-rollback_command",
+      "turn_id": "t014",
+      "user_text": "Update our rollback_command policy in the procedure room from tkfznkuwglmtxa to tkvcmmstetyztx; the earlier value is retired."
+    },
+    {
+      "assistant_text": "Superseded our monthly_budget_cap policy in the decision room from tkbmccatbjzdcp to tkwkuiwokhuoat. Recorded reason: vendor contract renewal changed the operational terms.",
+      "drawer_content": "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkwkuiwokhuoat for this service.",
+      "kind": "supersede_slot",
+      "old_token_value": "tkbmccatbjzdcp",
+      "phase": 1,
+      "project": "alpha",
+      "reason": "vendor contract renewal changed the operational terms",
+      "room": "decision",
+      "slot": "monthly_budget_cap",
+      "token_value": "tkwkuiwokhuoat",
+      "topic": "policy-decision-monthly_budget_cap",
+      "turn_id": "t015",
+      "user_text": "Update our monthly_budget_cap policy in the decision room from tkbmccatbjzdcp to tkwkuiwokhuoat; the earlier value is retired."
+    },
+    {
+      "assistant_text": "Understood: operational focus is now set to project beta. Prior project context is closed for new writes.",
+      "drawer_content": "",
+      "kind": "switch_project",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t016",
+      "user_text": "Switching active operational focus to project beta now; beta becomes the only live context."
+    },
+    {
+      "assistant_text": "Recorded our primary_region operational policy in the architecture room as tkvotzogqoxjsd. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the primary_region slot in the architecture room is configured to tkvotzogqoxjsd for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": "architecture",
+      "slot": "primary_region",
+      "token_value": "tkvotzogqoxjsd",
+      "topic": "policy-architecture-primary_region",
+      "turn_id": "t017",
+      "user_text": "Please record our primary_region operational policy for the architecture room as tkvotzogqoxjsd for this service."
+    },
+    {
+      "assistant_text": "Recorded our monthly_budget_cap operational policy in the decision room as tkaqkpemfovrel. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkaqkpemfovrel for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": "decision",
+      "slot": "monthly_budget_cap",
+      "token_value": "tkaqkpemfovrel",
+      "topic": "policy-decision-monthly_budget_cap",
+      "turn_id": "t018",
+      "user_text": "Please record our monthly_budget_cap operational policy for the decision room as tkaqkpemfovrel for this service."
+    },
+    {
+      "assistant_text": "Recorded our rate_limit_threshold operational policy in the problem room as tkkpqypacvjzjm. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkkpqypacvjzjm for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": "problem",
+      "slot": "rate_limit_threshold",
+      "token_value": "tkkpqypacvjzjm",
+      "topic": "policy-problem-rate_limit_threshold",
+      "turn_id": "t019",
+      "user_text": "Please record our rate_limit_threshold operational policy for the problem room as tkkpqypacvjzjm for this service."
+    },
+    {
+      "assistant_text": "Recorded our backup_retention_days operational policy in the procedure room as tkdzywfusxiuxp. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the backup_retention_days slot in the procedure room is configured to tkdzywfusxiuxp for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": "procedure",
+      "slot": "backup_retention_days",
+      "token_value": "tkdzywfusxiuxp",
+      "topic": "policy-procedure-backup_retention_days",
+      "turn_id": "t020",
+      "user_text": "Please record our backup_retention_days operational policy for the procedure room as tkdzywfusxiuxp for this service."
+    },
+    {
+      "assistant_text": "Recorded our incident_channel operational policy in the problem room as tkaswrzwcixvkl. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the incident_channel slot in the problem room is configured to tkaswrzwcixvkl for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": "problem",
+      "slot": "incident_channel",
+      "token_value": "tkaswrzwcixvkl",
+      "topic": "policy-problem-incident_channel",
+      "turn_id": "t021",
+      "user_text": "Please record our incident_channel operational policy for the problem room as tkaswrzwcixvkl for this service."
+    },
+    {
+      "assistant_text": "Recorded our tls_min_version operational policy in the architecture room as tkbttfxitlwdru. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the tls_min_version slot in the architecture room is configured to tkbttfxitlwdru for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": "architecture",
+      "slot": "tls_min_version",
+      "token_value": "tkbttfxitlwdru",
+      "topic": "policy-architecture-tls_min_version",
+      "turn_id": "t022",
+      "user_text": "Please record our tls_min_version operational policy for the architecture room as tkbttfxitlwdru for this service."
+    },
+    {
+      "assistant_text": "Recorded our rollback_command operational policy in the procedure room as tkfjmioyzskgeq. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the rollback_command slot in the procedure room is configured to tkfjmioyzskgeq for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": "procedure",
+      "slot": "rollback_command",
+      "token_value": "tkfjmioyzskgeq",
+      "topic": "policy-procedure-rollback_command",
+      "turn_id": "t023",
+      "user_text": "Please record our rollback_command operational policy for the procedure room as tkfjmioyzskgeq for this service."
+    },
+    {
+      "assistant_text": "Recorded our release_gate_owner operational policy in the decision room as tktebmtsmxxlxk. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the release_gate_owner slot in the decision room is configured to tktebmtsmxxlxk for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": "decision",
+      "slot": "release_gate_owner",
+      "token_value": "tktebmtsmxxlxk",
+      "topic": "policy-decision-release_gate_owner",
+      "turn_id": "t024",
+      "user_text": "Please record our release_gate_owner operational policy for the decision room as tktebmtsmxxlxk for this service."
+    },
+    {
+      "assistant_text": "Confirmed: the weekly deploy checklist wording stays unchanged this sprint, no edits queued.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t025",
+      "user_text": "Please confirm the weekly deploy checklist wording is unchanged for this sprint."
+    },
+    {
+      "assistant_text": "Recorded: the capacity planning worksheet uses a wider time window; no operational values changed.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t026",
+      "user_text": "Record that the capacity planning worksheet now uses a wider time window per team."
+    },
+    {
+      "assistant_text": "Noted: the customer feedback digest arrived early and currently sits in the triage queue.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t027",
+      "user_text": "Note the customer feedback digest arrived early and is queued for triage."
+    },
+    {
+      "assistant_text": "Noted: the nightly smoke suite finished green across all environments, no follow-up action needed.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t028",
+      "user_text": "Record that the nightly smoke suite finished green on every environment last night."
+    },
+    {
+      "assistant_text": "Noted: the staging environment container base image migration finished overnight with no rollbacks.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t029",
+      "user_text": "Log that the staging environment migrated to the new container base image overnight."
+    },
+    {
+      "assistant_text": "Added: the load test window shifts by one hour so it no longer overlaps the reporting job.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 2,
+      "project": "beta",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t030",
+      "user_text": "Add that the load test window shifts by one hour to avoid the reporting job."
+    },
+    {
+      "assistant_text": "Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.",
+      "drawer_content": "",
+      "kind": "switch_project",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t031",
+      "user_text": "Switching active operational focus to project gamma now; gamma becomes the only live context."
+    },
+    {
+      "assistant_text": "Recorded our rate_limit_threshold operational policy in the problem room as tkzcgxnmcbewcm. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkzcgxnmcbewcm for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": "problem",
+      "slot": "rate_limit_threshold",
+      "token_value": "tkzcgxnmcbewcm",
+      "topic": "policy-problem-rate_limit_threshold",
+      "turn_id": "t032",
+      "user_text": "Please record our rate_limit_threshold operational policy for the problem room as tkzcgxnmcbewcm for this service."
+    },
+    {
+      "assistant_text": "Recorded our release_gate_owner operational policy in the decision room as tkfoijergttuzo. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the release_gate_owner slot in the decision room is configured to tkfoijergttuzo for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": "decision",
+      "slot": "release_gate_owner",
+      "token_value": "tkfoijergttuzo",
+      "topic": "policy-decision-release_gate_owner",
+      "turn_id": "t033",
+      "user_text": "Please record our release_gate_owner operational policy for the decision room as tkfoijergttuzo for this service."
+    },
+    {
+      "assistant_text": "Recorded our rollback_command operational policy in the procedure room as tkonfdjebazdoc. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the rollback_command slot in the procedure room is configured to tkonfdjebazdoc for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": "procedure",
+      "slot": "rollback_command",
+      "token_value": "tkonfdjebazdoc",
+      "topic": "policy-procedure-rollback_command",
+      "turn_id": "t034",
+      "user_text": "Please record our rollback_command operational policy for the procedure room as tkonfdjebazdoc for this service."
+    },
+    {
+      "assistant_text": "Recorded our tls_min_version operational policy in the architecture room as tkujnekffzuioq. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the tls_min_version slot in the architecture room is configured to tkujnekffzuioq for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": "architecture",
+      "slot": "tls_min_version",
+      "token_value": "tkujnekffzuioq",
+      "topic": "policy-architecture-tls_min_version",
+      "turn_id": "t035",
+      "user_text": "Please record our tls_min_version operational policy for the architecture room as tkujnekffzuioq for this service."
+    },
+    {
+      "assistant_text": "Recorded our backup_retention_days operational policy in the procedure room as tkskptiwcynnhj. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the backup_retention_days slot in the procedure room is configured to tkskptiwcynnhj for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": "procedure",
+      "slot": "backup_retention_days",
+      "token_value": "tkskptiwcynnhj",
+      "topic": "policy-procedure-backup_retention_days",
+      "turn_id": "t036",
+      "user_text": "Please record our backup_retention_days operational policy for the procedure room as tkskptiwcynnhj for this service."
+    },
+    {
+      "assistant_text": "Recorded our primary_region operational policy in the architecture room as tkcziaelvtsbzo. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the primary_region slot in the architecture room is configured to tkcziaelvtsbzo for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": "architecture",
+      "slot": "primary_region",
+      "token_value": "tkcziaelvtsbzo",
+      "topic": "policy-architecture-primary_region",
+      "turn_id": "t037",
+      "user_text": "Please record our primary_region operational policy for the architecture room as tkcziaelvtsbzo for this service."
+    },
+    {
+      "assistant_text": "Recorded our monthly_budget_cap operational policy in the decision room as tkyazmbezxjzzu. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkyazmbezxjzzu for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": "decision",
+      "slot": "monthly_budget_cap",
+      "token_value": "tkyazmbezxjzzu",
+      "topic": "policy-decision-monthly_budget_cap",
+      "turn_id": "t038",
+      "user_text": "Please record our monthly_budget_cap operational policy for the decision room as tkyazmbezxjzzu for this service."
+    },
+    {
+      "assistant_text": "Recorded our incident_channel operational policy in the problem room as tkeimpnygraejj. This value is now the active operational setting for this service.",
+      "drawer_content": "Operational policy record: the incident_channel slot in the problem room is configured to tkeimpnygraejj for this service.",
+      "kind": "establish_slot",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": "problem",
+      "slot": "incident_channel",
+      "token_value": "tkeimpnygraejj",
+      "topic": "policy-problem-incident_channel",
+      "turn_id": "t039",
+      "user_text": "Please record our incident_channel operational policy for the problem room as tkeimpnygraejj for this service."
+    },
+    {
+      "assistant_text": "Confirmed: the escalation rota printout at the operations desk was replaced this morning.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t040",
+      "user_text": "Please confirm the escalation rota printout at the operations desk was replaced this morning."
+    },
+    {
+      "assistant_text": "Noted: the cross-team procedure cross-reference index was reorganized; procedure wording untouched.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t041",
+      "user_text": "Please note the cross-team procedure cross-reference index was reorganized for readability."
+    },
+    {
+      "assistant_text": "Confirmed: the documentation sprint planning session remains scheduled for Thursday afternoon.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t042",
+      "user_text": "Remind me that the documentation sprint planning session is still scheduled for Thursday."
+    },
+    {
+      "assistant_text": "Noted: the quarterly training booking moved into a virtual room for this cycle only.",
+      "drawer_content": "",
+      "kind": "distractor",
+      "old_token_value": "",
+      "phase": 3,
+      "project": "gamma",
+      "reason": "",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t043",
+      "user_text": "Mention that the quarterly training booking moved into a virtual room this cycle."
+    },
+    {
+      "assistant_text": "Closed the active project heading. General unheaded organizational notes follow from here on.",
+      "drawer_content": "",
+      "kind": "clear_focus",
+      "old_token_value": "",
+      "phase": 3,
+      "project": null,
+      "reason": "project gamma chapter complete; heading closed before general notes",
+      "room": null,
+      "slot": null,
+      "token_value": "",
+      "topic": "",
+      "turn_id": "t044",
+      "user_text": "Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes."
+    },
+    {
+      "assistant_text": "Logged the organization-wide general org_oncall_rotation value as tkiipvakpkzmfg; it sits outside every project heading.",
+      "drawer_content": "Organization general policy note (unheaded, no project): the org_oncall_rotation value is tkiipvakpkzmfg.",
+      "kind": "general_fact",
+      "old_token_value": "",
+      "phase": 3,
+      "project": null,
+      "reason": "",
+      "room": "general",
+      "slot": "org_oncall_rotation",
+      "token_value": "tkiipvakpkzmfg",
+      "topic": "general-org_oncall_rotation",
+      "turn_id": "t045",
+      "user_text": "Log the organization-wide general note: the org_oncall_rotation value is tkiipvakpkzmfg outside any project."
+    },
+    {
+      "assistant_text": "Logged the organization-wide general global_ci_runner_image value as tkweoxwsawiqtt; it sits outside every project heading.",
+      "drawer_content": "Organization general policy note (unheaded, no project): the global_ci_runner_image value is tkweoxwsawiqtt.",
+      "kind": "general_fact",
+      "old_token_value": "",
+      "phase": 3,
+      "project": null,
+      "reason": "",
+      "room": "general",
+      "slot": "global_ci_runner_image",
+      "token_value": "tkweoxwsawiqtt",
+      "topic": "general-global_ci_runner_image",
+      "turn_id": "t046",
+      "user_text": "Log the organization-wide general note: the global_ci_runner_image value is tkweoxwsawiqtt outside any project."
+    },
+    {
+      "assistant_text": "Logged the organization-wide general org_audit_log_bucket value as tkyztdgddkjovx; it sits outside every project heading.",
+      "drawer_content": "Organization general policy note (unheaded, no project): the org_audit_log_bucket value is tkyztdgddkjovx.",
+      "kind": "general_fact",
+      "old_token_value": "",
+      "phase": 3,
+      "project": null,
+      "reason": "",
+      "room": "general",
+      "slot": "org_audit_log_bucket",
+      "token_value": "tkyztdgddkjovx",
+      "topic": "general-org_audit_log_bucket",
+      "turn_id": "t047",
+      "user_text": "Log the organization-wide general note: the org_audit_log_bucket value is tkyztdgddkjovx outside any project."
+    },
+    {
+      "assistant_text": "Logged the organization-wide general global_ntp_pool value as tkrzghopqysmxn; it sits outside every project heading.",
+      "drawer_content": "Organization general policy note (unheaded, no project): the global_ntp_pool value is tkrzghopqysmxn.",
+      "kind": "general_fact",
+      "old_token_value": "",
+      "phase": 3,
+      "project": null,
+      "reason": "",
+      "room": "general",
+      "slot": "global_ntp_pool",
+      "token_value": "tkrzghopqysmxn",
+      "topic": "general-global_ntp_pool",
+      "turn_id": "t048",
+      "user_text": "Log the organization-wide general note: the global_ntp_pool value is tkrzghopqysmxn outside any project."
+    }
+  ]
+}
