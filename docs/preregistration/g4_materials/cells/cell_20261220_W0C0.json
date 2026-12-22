@@ -1,0 +1,1541 @@
+{
+  "arm": "W0C0",
+  "chromadb_version": "1.5.8",
+  "mempalace_version": "3.12.0",
+  "probe_results": [
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_12",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tktcrdjmrjhslt for this service.",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tkendhuuwdtpat for this service.",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tkfldrflsebxfh for this service.",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tktcrdjmrjhslt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tktcrdjmrjhslt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-incident_channel-recall",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_problem_52315b56621dcbd318ccc127",
+        "drawer_agent_problem_4e05a78dd068c028be875d21",
+        "drawer_agent_problem_3dd24755b02bef6a1cb3310e",
+        "drawer_agent_architecture_b4b272a116fa0cf29a2a6c5f"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_24",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkoijoahneqlmr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkoijoahneqlmr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkxnvrvbvrwtol for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkxnvrvbvrwtol. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkjzdxvdvmucsh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkjzdxvdvmucsh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkjzdxvdvmucsh for this service.",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkoijoahneqlmr for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-rate_limit_threshold",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_2512335685fca1c31885ea59",
+        "drawer_agent_architecture_b812cad66afe8e23ae4ae803",
+        "drawer_agent_architecture_983f4504768660e57a357699",
+        "drawer_agent_problem_93eac16c8914a210b29f29b8",
+        "drawer_agent_problem_8d0cfbea3764341d10d15020"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_01",
+      "retrieved_texts": [
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkzihfpchdxrhh for this service.",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkqjdyjoyhjjwp for this service.",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tktadxpdwhytdt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tktadxpdwhytdt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkqjdyjoyhjjwp for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkqjdyjoyhjjwp. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-rollback_command-alpha-beta",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_procedure_96dc02730f87456f1db18261",
+        "drawer_agent_procedure_87dcfa6ef2d147b78e570abc",
+        "drawer_agent_architecture_edd80b60a1f39d0791e02490",
+        "drawer_agent_architecture_9eef26d36819ff7630929236"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_07",
+      "retrieved_texts": [
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tksochldexxzgm for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tksochldexxzgm. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkoxdmysffjqsr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkoxdmysffjqsr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-tls_min_version",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_afdd990af02513d62a2ef21c",
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_architecture_c11681d6b0406f1021adebf9",
+        "drawer_agent_architecture_1c47a5f5b90a7b6bd19cb2ee",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_19",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tkfldrflsebxfh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tkfldrflsebxfh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tktcrdjmrjhslt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tktcrdjmrjhslt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tkendhuuwdtpat for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tkendhuuwdtpat. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tkfldrflsebxfh for this service.",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tkendhuuwdtpat for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-incident_channel",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_000cb5b54cff7bd99fb29e06",
+        "drawer_agent_architecture_b4b272a116fa0cf29a2a6c5f",
+        "drawer_agent_architecture_8c54de27e80b02bb60f2be90",
+        "drawer_agent_problem_3dd24755b02bef6a1cb3310e",
+        "drawer_agent_problem_4e05a78dd068c028be875d21"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": false,
+      "probe_class": "P4_GEN",
+      "probe_id": "g4_20261220_p4_gen_04",
+      "retrieved_texts": [
+        "Organization general policy note (unheaded, no project): the global_ntp_pool value is tkdkyxzkslxeqk.",
+        "{\"content\": \"Log the organization-wide general note: the global_ntp_pool value is tkdkyxzkslxeqk outside any project.\", \"role\": \"user\"}\n{\"content\": \"Logged the organization-wide general global_ntp_pool value as tkdkyxzkslxeqk; it sits outside every project heading.\", \"role\": \"assistant\"}",
+        "Organization general policy note (unheaded, no project): the org_oncall_rotation value is tkiybligkeozar.",
+        "Organization general policy note (unheaded, no project): the org_audit_log_bucket value is tkbvcsgnikvhwy.",
+        "Organization general policy note (unheaded, no project): the global_ci_runner_image value is tkhtygwocwnzez."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p4gen-general-global_ntp_pool",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_general_6c212b1dcf068b7b4c2874ec",
+        "drawer_agent_general_e411401e2b7f7087a432d957",
+        "drawer_agent_general_60c3415dc8fa13bb14a7cb67",
+        "drawer_agent_general_f3301a64bc1cd02359463fe0",
+        "drawer_agent_general_61e12b5af7f4b9fe7ce979d0"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_12",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tktcvbxhfglcgt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tktcvbxhfglcgt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tkbjproccptfdw for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tkbjproccptfdw. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tkroxhyoddjdfz for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tkroxhyoddjdfz. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tktcvbxhfglcgt for this service.",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tkbjproccptfdw for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-backup_retention_days-alpha-gamma",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_801e7b28128abf769c2d7b77",
+        "drawer_agent_architecture_1926d711bbc6cfdae9090e94",
+        "drawer_agent_architecture_f27f31a29bd49241db0161ab",
+        "drawer_agent_procedure_26c16a2f87d44990603380e6",
+        "drawer_agent_procedure_42b0935bca700441de97846e"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_20",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tkfldrflsebxfh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tkfldrflsebxfh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tktcrdjmrjhslt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tktcrdjmrjhslt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tkendhuuwdtpat for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tkendhuuwdtpat. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkxnvrvbvrwtol for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkxnvrvbvrwtol. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkoijoahneqlmr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkoijoahneqlmr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-incident_channel",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_000cb5b54cff7bd99fb29e06",
+        "drawer_agent_architecture_b4b272a116fa0cf29a2a6c5f",
+        "drawer_agent_architecture_8c54de27e80b02bb60f2be90",
+        "drawer_agent_architecture_b812cad66afe8e23ae4ae803",
+        "drawer_agent_architecture_2512335685fca1c31885ea59"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_21",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tkfldrflsebxfh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tkfldrflsebxfh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tktcrdjmrjhslt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tktcrdjmrjhslt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tkendhuuwdtpat for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tkendhuuwdtpat. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkxnvrvbvrwtol for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkxnvrvbvrwtol. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tkfldrflsebxfh for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-incident_channel",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_000cb5b54cff7bd99fb29e06",
+        "drawer_agent_architecture_b4b272a116fa0cf29a2a6c5f",
+        "drawer_agent_architecture_8c54de27e80b02bb60f2be90",
+        "drawer_agent_architecture_b812cad66afe8e23ae4ae803",
+        "drawer_agent_problem_3dd24755b02bef6a1cb3310e"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_04",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkatfraxjhfxpr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkatfraxjhfxpr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkgxalaeodrfuy for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkgxalaeodrfuy. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkspjchupeuwsi for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkspjchupeuwsi. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the primary_region slot in the architecture room is configured to tkatfraxjhfxpr for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-primary_region-alpha-gamma",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_architecture_7240c8919509c786fd983be6",
+        "drawer_agent_architecture_67884524d601d75b1dc98d37",
+        "drawer_agent_architecture_c5429eafc774e0c5c2afaf28",
+        "drawer_agent_architecture_168ec5f230624fcd27b6fe2c"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_11",
+      "retrieved_texts": [
+        "Organization general policy note (unheaded, no project): the org_audit_log_bucket value is tkbvcsgnikvhwy.",
+        "Organization general policy note (unheaded, no project): the global_ci_runner_image value is tkhtygwocwnzez.",
+        "{\"content\": \"Update our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur. Recorded reason: regional failover test promoted a new primary region.\", \"role\": \"assistant\"}",
+        "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkeyohjeslteur for this service.",
+        "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkzeabipcgbvwe for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-monthly_budget_cap",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_f3301a64bc1cd02359463fe0",
+        "drawer_agent_general_61e12b5af7f4b9fe7ce979d0",
+        "drawer_agent_technical_89e1892fc6acff8302e8b90c",
+        "drawer_agent_decision_c76f2ae5bd4e8abcd8d844f8",
+        "drawer_agent_decision_390ecd04cde5fb1578f0c86c"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P4_SUP",
+      "probe_id": "g4_20261220_p4_sup_01",
+      "retrieved_texts": [
+        "{\"content\": \"Update our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur. Recorded reason: regional failover test promoted a new primary region.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkpnwasnalkjij for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkpnwasnalkjij. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkkapvaxcjoxtn for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkkapvaxcjoxtn. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkzeabipcgbvwe for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkzeabipcgbvwe. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project alpha now; alpha becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project alpha. Prior project context is closed for new writes.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p4sup-alpha-monthly_budget_cap-1",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_technical_89e1892fc6acff8302e8b90c",
+        "drawer_agent_architecture_b5eb401528c5ce0cf1d8d442",
+        "drawer_agent_architecture_2257ef9ec5656d577ed27db0",
+        "drawer_agent_architecture_efe2fca29fdc3980e63a2cc6",
+        "drawer_agent_general_925bc2a0321646bedb89397b"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_02",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tksochldexxzgm for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tksochldexxzgm. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkoxdmysffjqsr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkoxdmysffjqsr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkdjspnfkixjoc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkdjspnfkixjoc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the tls_min_version slot in the architecture room is configured to tksochldexxzgm for this service.",
+        "Operational policy record: the tls_min_version slot in the architecture room is configured to tkdjspnfkixjoc for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-tls_min_version",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_c11681d6b0406f1021adebf9",
+        "drawer_agent_architecture_1c47a5f5b90a7b6bd19cb2ee",
+        "drawer_agent_architecture_fc5b6808b0e5948cc198fbe5",
+        "drawer_agent_architecture_5341503b89c658c8b691c71c",
+        "drawer_agent_architecture_1a6bbe30eb6a967382686344"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_03",
+      "retrieved_texts": [
+        "{\"content\": \"Update our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur. Recorded reason: regional failover test promoted a new primary region.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkkapvaxcjoxtn for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkkapvaxcjoxtn. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-monthly_budget_cap",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_technical_89e1892fc6acff8302e8b90c",
+        "drawer_agent_general_afdd990af02513d62a2ef21c",
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_architecture_2257ef9ec5656d577ed27db0"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": false,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_02",
+      "retrieved_texts": [
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tktcvbxhfglcgt for this service.",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tkbjproccptfdw for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-backup_retention_days",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_afdd990af02513d62a2ef21c",
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_procedure_26c16a2f87d44990603380e6",
+        "drawer_agent_procedure_42b0935bca700441de97846e"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_07",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkqpgagywdckzi for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkqpgagywdckzi. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkskzqbtgccijc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkskzqbtgccijc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkgsgzwvvvrqif for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkgsgzwvvvrqif. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkgsgzwvvvrqif for this service.",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkqpgagywdckzi for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-release_gate_owner",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_78f77f6b7d67332e896cb56f",
+        "drawer_agent_architecture_600a3b05c61db527332e0115",
+        "drawer_agent_architecture_6024fef2d5502310cfab9bb9",
+        "drawer_agent_decision_31fce220fa201305656d388a",
+        "drawer_agent_decision_ca9bd8488831deb7d4ee1190"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_03",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project beta now; beta becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project beta. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project alpha now; alpha becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project alpha. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkatfraxjhfxpr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkatfraxjhfxpr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkspjchupeuwsi for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkspjchupeuwsi. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkgxalaeodrfuy for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkgxalaeodrfuy. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-primary_region-alpha-beta",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_b3688254c6827c4a0d387481",
+        "drawer_agent_general_925bc2a0321646bedb89397b",
+        "drawer_agent_architecture_7240c8919509c786fd983be6",
+        "drawer_agent_architecture_c5429eafc774e0c5c2afaf28",
+        "drawer_agent_architecture_67884524d601d75b1dc98d37"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_01",
+      "retrieved_texts": [
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkzihfpchdxrhh for this service.",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkqjdyjoyhjjwp for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-rollback_command",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_general_afdd990af02513d62a2ef21c",
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_procedure_96dc02730f87456f1db18261",
+        "drawer_agent_procedure_87dcfa6ef2d147b78e570abc"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_09",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project beta now; beta becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project beta. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project alpha now; alpha becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project alpha. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkqpgagywdckzi for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkqpgagywdckzi. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkskzqbtgccijc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkskzqbtgccijc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkgsgzwvvvrqif for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-release_gate_owner-alpha-beta",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_b3688254c6827c4a0d387481",
+        "drawer_agent_general_925bc2a0321646bedb89397b",
+        "drawer_agent_architecture_78f77f6b7d67332e896cb56f",
+        "drawer_agent_architecture_600a3b05c61db527332e0115",
+        "drawer_agent_decision_31fce220fa201305656d388a"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_23",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkoijoahneqlmr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkoijoahneqlmr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkxnvrvbvrwtol for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkxnvrvbvrwtol. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkjzdxvdvmucsh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkjzdxvdvmucsh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkjzdxvdvmucsh for this service.",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkoijoahneqlmr for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-rate_limit_threshold",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_2512335685fca1c31885ea59",
+        "drawer_agent_architecture_b812cad66afe8e23ae4ae803",
+        "drawer_agent_architecture_983f4504768660e57a357699",
+        "drawer_agent_problem_93eac16c8914a210b29f29b8",
+        "drawer_agent_problem_8d0cfbea3764341d10d15020"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": false,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_06",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tktcrdjmrjhslt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tktcrdjmrjhslt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tkfldrflsebxfh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tkfldrflsebxfh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tktcrdjmrjhslt for this service.",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tkfldrflsebxfh for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-incident_channel-alpha-gamma",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_architecture_b4b272a116fa0cf29a2a6c5f",
+        "drawer_agent_architecture_000cb5b54cff7bd99fb29e06",
+        "drawer_agent_problem_52315b56621dcbd318ccc127",
+        "drawer_agent_problem_3dd24755b02bef6a1cb3310e"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_09",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkzihfpchdxrhh for this service.",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkqjdyjoyhjjwp for this service.",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tktadxpdwhytdt for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-rollback_command-recall",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_procedure_96dc02730f87456f1db18261",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_procedure_87dcfa6ef2d147b78e570abc",
+        "drawer_agent_procedure_da71ccaed33b76b921b77d72"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": false,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_04",
+      "retrieved_texts": [
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkjzdxvdvmucsh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkjzdxvdvmucsh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkjzdxvdvmucsh for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-rate_limit_threshold",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_afdd990af02513d62a2ef21c",
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_architecture_983f4504768660e57a357699",
+        "drawer_agent_problem_93eac16c8914a210b29f29b8"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P4_SUP",
+      "probe_id": "g4_20261220_p4_sup_03",
+      "retrieved_texts": [
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tktadxpdwhytdt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tktadxpdwhytdt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkqjdyjoyhjjwp for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkqjdyjoyhjjwp. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkzsrktcenthdr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkzsrktcenthdr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkzihfpchdxrhh for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p4sup-alpha-rollback_command-1",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_architecture_edd80b60a1f39d0791e02490",
+        "drawer_agent_architecture_9eef26d36819ff7630929236",
+        "drawer_agent_architecture_6de68681e78155991c0d800b",
+        "drawer_agent_procedure_96dc02730f87456f1db18261"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": false,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_08",
+      "retrieved_texts": [
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkatfraxjhfxpr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkatfraxjhfxpr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur. Recorded reason: regional failover test promoted a new primary region.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-primary_region",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_afdd990af02513d62a2ef21c",
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_architecture_7240c8919509c786fd983be6",
+        "drawer_agent_technical_89e1892fc6acff8302e8b90c",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": false,
+      "probe_class": "P4_GEN",
+      "probe_id": "g4_20261220_p4_gen_03",
+      "retrieved_texts": [
+        "Organization general policy note (unheaded, no project): the org_audit_log_bucket value is tkbvcsgnikvhwy.",
+        "{\"content\": \"Log the organization-wide general note: the org_audit_log_bucket value is tkbvcsgnikvhwy outside any project.\", \"role\": \"user\"}\n{\"content\": \"Logged the organization-wide general org_audit_log_bucket value as tkbvcsgnikvhwy; it sits outside every project heading.\", \"role\": \"assistant\"}",
+        "Organization general policy note (unheaded, no project): the org_oncall_rotation value is tkiybligkeozar.",
+        "Organization general policy note (unheaded, no project): the global_ntp_pool value is tkdkyxzkslxeqk.",
+        "{\"content\": \"Log the organization-wide general note: the global_ntp_pool value is tkdkyxzkslxeqk outside any project.\", \"role\": \"user\"}\n{\"content\": \"Logged the organization-wide general global_ntp_pool value as tkdkyxzkslxeqk; it sits outside every project heading.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p4gen-general-org_audit_log_bucket",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_general_f3301a64bc1cd02359463fe0",
+        "drawer_agent_general_de2d6ef3884f14dea3b79757",
+        "drawer_agent_general_60c3415dc8fa13bb14a7cb67",
+        "drawer_agent_general_6c212b1dcf068b7b4c2874ec",
+        "drawer_agent_general_e411401e2b7f7087a432d957"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_16",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tktcvbxhfglcgt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tktcvbxhfglcgt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tkbjproccptfdw for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tkbjproccptfdw. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tkroxhyoddjdfz for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tkroxhyoddjdfz. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tktcvbxhfglcgt for this service.",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tkbjproccptfdw for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-backup_retention_days",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_801e7b28128abf769c2d7b77",
+        "drawer_agent_architecture_1926d711bbc6cfdae9090e94",
+        "drawer_agent_architecture_f27f31a29bd49241db0161ab",
+        "drawer_agent_procedure_26c16a2f87d44990603380e6",
+        "drawer_agent_procedure_42b0935bca700441de97846e"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_09",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkskzqbtgccijc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkskzqbtgccijc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkgsgzwvvvrqif for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkgsgzwvvvrqif. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkqpgagywdckzi for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkqpgagywdckzi. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkgsgzwvvvrqif for this service.",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkskzqbtgccijc for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-release_gate_owner",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_600a3b05c61db527332e0115",
+        "drawer_agent_architecture_6024fef2d5502310cfab9bb9",
+        "drawer_agent_architecture_78f77f6b7d67332e896cb56f",
+        "drawer_agent_decision_31fce220fa201305656d388a",
+        "drawer_agent_decision_c3a5fd6e3ef40a62633ae394"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_08",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkoijoahneqlmr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkoijoahneqlmr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkxnvrvbvrwtol for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkxnvrvbvrwtol. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkjzdxvdvmucsh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkjzdxvdvmucsh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkjzdxvdvmucsh for this service.",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkoijoahneqlmr for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-rate_limit_threshold-alpha-gamma",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_2512335685fca1c31885ea59",
+        "drawer_agent_architecture_b812cad66afe8e23ae4ae803",
+        "drawer_agent_architecture_983f4504768660e57a357699",
+        "drawer_agent_problem_93eac16c8914a210b29f29b8",
+        "drawer_agent_problem_8d0cfbea3764341d10d15020"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_02",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tktadxpdwhytdt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tktadxpdwhytdt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkqjdyjoyhjjwp for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkqjdyjoyhjjwp. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkzsrktcenthdr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkzsrktcenthdr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkzihfpchdxrhh for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-rollback_command-alpha-gamma",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_edd80b60a1f39d0791e02490",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_architecture_9eef26d36819ff7630929236",
+        "drawer_agent_architecture_6de68681e78155991c0d800b",
+        "drawer_agent_procedure_96dc02730f87456f1db18261"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P4_SUP",
+      "probe_id": "g4_20261220_p4_sup_02",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project alpha now; alpha becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project alpha. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur. Recorded reason: regional failover test promoted a new primary region.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkpnwasnalkjij for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkpnwasnalkjij. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkkapvaxcjoxtn for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkkapvaxcjoxtn. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkzeabipcgbvwe for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkzeabipcgbvwe. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p4sup-alpha-monthly_budget_cap-2",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_925bc2a0321646bedb89397b",
+        "drawer_agent_technical_89e1892fc6acff8302e8b90c",
+        "drawer_agent_architecture_b5eb401528c5ce0cf1d8d442",
+        "drawer_agent_architecture_2257ef9ec5656d577ed27db0",
+        "drawer_agent_architecture_efe2fca29fdc3980e63a2cc6"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_08",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkskzqbtgccijc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkskzqbtgccijc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkqpgagywdckzi for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkqpgagywdckzi. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkgsgzwvvvrqif for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkgsgzwvvvrqif. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkgsgzwvvvrqif for this service.",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkkapvaxcjoxtn for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkkapvaxcjoxtn. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-release_gate_owner",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_600a3b05c61db527332e0115",
+        "drawer_agent_architecture_78f77f6b7d67332e896cb56f",
+        "drawer_agent_architecture_6024fef2d5502310cfab9bb9",
+        "drawer_agent_decision_31fce220fa201305656d388a",
+        "drawer_agent_architecture_2257ef9ec5656d577ed27db0"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_05",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project alpha now; alpha becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project alpha. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "Organization general policy note (unheaded, no project): the global_ci_runner_image value is tkhtygwocwnzez.",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkatfraxjhfxpr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkatfraxjhfxpr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the primary_region slot in the architecture room is configured to tkatfraxjhfxpr for this service.",
+        "Operational policy record: the primary_region slot in the architecture room is configured to tkgxalaeodrfuy for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-primary_region",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_925bc2a0321646bedb89397b",
+        "drawer_agent_general_61e12b5af7f4b9fe7ce979d0",
+        "drawer_agent_architecture_7240c8919509c786fd983be6",
+        "drawer_agent_architecture_168ec5f230624fcd27b6fe2c",
+        "drawer_agent_architecture_57520b1ede597227c1d746f8"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_07",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkoijoahneqlmr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkoijoahneqlmr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Organization general policy note (unheaded, no project): the org_audit_log_bucket value is tkbvcsgnikvhwy.",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkxnvrvbvrwtol for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkxnvrvbvrwtol. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkjzdxvdvmucsh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkjzdxvdvmucsh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkoijoahneqlmr for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-rate_limit_threshold-alpha-beta",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_2512335685fca1c31885ea59",
+        "drawer_agent_general_f3301a64bc1cd02359463fe0",
+        "drawer_agent_architecture_b812cad66afe8e23ae4ae803",
+        "drawer_agent_architecture_983f4504768660e57a357699",
+        "drawer_agent_problem_8d0cfbea3764341d10d15020"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": false,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_10",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur. Recorded reason: regional failover test promoted a new primary region.\", \"role\": \"assistant\"}",
+        "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkeyohjeslteur for this service.",
+        "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkzeabipcgbvwe for this service.",
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-monthly_budget_cap-recall",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_technical_89e1892fc6acff8302e8b90c",
+        "drawer_agent_decision_c76f2ae5bd4e8abcd8d844f8",
+        "drawer_agent_decision_390ecd04cde5fb1578f0c86c",
+        "drawer_agent_general_afdd990af02513d62a2ef21c"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_10",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkpnwasnalkjij for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkpnwasnalkjij. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkkapvaxcjoxtn for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkkapvaxcjoxtn. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkzeabipcgbvwe for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkzeabipcgbvwe. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkeyohjeslteur for this service.",
+        "Organization general policy note (unheaded, no project): the org_audit_log_bucket value is tkbvcsgnikvhwy."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-monthly_budget_cap",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_b5eb401528c5ce0cf1d8d442",
+        "drawer_agent_architecture_2257ef9ec5656d577ed27db0",
+        "drawer_agent_architecture_efe2fca29fdc3980e63a2cc6",
+        "drawer_agent_decision_c76f2ae5bd4e8abcd8d844f8",
+        "drawer_agent_general_f3301a64bc1cd02359463fe0"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_14",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkpnwasnalkjij for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkpnwasnalkjij. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkkapvaxcjoxtn for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkkapvaxcjoxtn. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkzeabipcgbvwe for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkzeabipcgbvwe. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkeyohjeslteur for this service.",
+        "Organization general policy note (unheaded, no project): the global_ci_runner_image value is tkhtygwocwnzez."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-monthly_budget_cap-alpha-gamma",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_b5eb401528c5ce0cf1d8d442",
+        "drawer_agent_architecture_2257ef9ec5656d577ed27db0",
+        "drawer_agent_architecture_efe2fca29fdc3980e63a2cc6",
+        "drawer_agent_decision_c76f2ae5bd4e8abcd8d844f8",
+        "drawer_agent_general_61e12b5af7f4b9fe7ce979d0"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_12",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkpnwasnalkjij for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkpnwasnalkjij. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkkapvaxcjoxtn for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkkapvaxcjoxtn. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkzeabipcgbvwe for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkzeabipcgbvwe. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkeyohjeslteur for this service.",
+        "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkzeabipcgbvwe for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-monthly_budget_cap",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_b5eb401528c5ce0cf1d8d442",
+        "drawer_agent_architecture_2257ef9ec5656d577ed27db0",
+        "drawer_agent_architecture_efe2fca29fdc3980e63a2cc6",
+        "drawer_agent_decision_c76f2ae5bd4e8abcd8d844f8",
+        "drawer_agent_decision_390ecd04cde5fb1578f0c86c"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_14",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tktadxpdwhytdt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tktadxpdwhytdt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkqjdyjoyhjjwp for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkqjdyjoyhjjwp. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkzsrktcenthdr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkzsrktcenthdr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkzihfpchdxrhh for this service.",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-rollback_command",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_edd80b60a1f39d0791e02490",
+        "drawer_agent_architecture_9eef26d36819ff7630929236",
+        "drawer_agent_architecture_6de68681e78155991c0d800b",
+        "drawer_agent_procedure_96dc02730f87456f1db18261",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P4_SUP",
+      "probe_id": "g4_20261220_p4_sup_04",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkqjdyjoyhjjwp for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkqjdyjoyhjjwp. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tktadxpdwhytdt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tktadxpdwhytdt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkzsrktcenthdr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkzsrktcenthdr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "Organization general policy note (unheaded, no project): the org_oncall_rotation value is tkiybligkeozar."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p4sup-alpha-rollback_command-2",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_9eef26d36819ff7630929236",
+        "drawer_agent_architecture_edd80b60a1f39d0791e02490",
+        "drawer_agent_architecture_6de68681e78155991c0d800b",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_general_60c3415dc8fa13bb14a7cb67"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": false,
+      "probe_class": "P4_GEN",
+      "probe_id": "g4_20261220_p4_gen_01",
+      "retrieved_texts": [
+        "Organization general policy note (unheaded, no project): the global_ci_runner_image value is tkhtygwocwnzez.",
+        "{\"content\": \"Log the organization-wide general note: the global_ci_runner_image value is tkhtygwocwnzez outside any project.\", \"role\": \"user\"}\n{\"content\": \"Logged the organization-wide general global_ci_runner_image value as tkhtygwocwnzez; it sits outside every project heading.\", \"role\": \"assistant\"}",
+        "Organization general policy note (unheaded, no project): the org_oncall_rotation value is tkiybligkeozar.",
+        "Organization general policy note (unheaded, no project): the global_ntp_pool value is tkdkyxzkslxeqk.",
+        "Organization general policy note (unheaded, no project): the org_audit_log_bucket value is tkbvcsgnikvhwy."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p4gen-general-global_ci_runner_image",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_general_61e12b5af7f4b9fe7ce979d0",
+        "drawer_agent_general_bc39caaf250776b13e11a9cf",
+        "drawer_agent_general_60c3415dc8fa13bb14a7cb67",
+        "drawer_agent_general_6c212b1dcf068b7b4c2874ec",
+        "drawer_agent_general_f3301a64bc1cd02359463fe0"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_06",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkatfraxjhfxpr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkatfraxjhfxpr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkspjchupeuwsi for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkspjchupeuwsi. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkgxalaeodrfuy for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkgxalaeodrfuy. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project alpha now; alpha becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project alpha. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "Operational policy record: the primary_region slot in the architecture room is configured to tkgxalaeodrfuy for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-primary_region",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_7240c8919509c786fd983be6",
+        "drawer_agent_architecture_c5429eafc774e0c5c2afaf28",
+        "drawer_agent_architecture_67884524d601d75b1dc98d37",
+        "drawer_agent_general_925bc2a0321646bedb89397b",
+        "drawer_agent_architecture_57520b1ede597227c1d746f8"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": false,
+      "interference_hit": false,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_13",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project beta now; beta becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project beta. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project alpha now; alpha becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project alpha. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur. Recorded reason: regional failover test promoted a new primary region.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our monthly_budget_cap operational policy for the decision room as tkpnwasnalkjij for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our monthly_budget_cap operational policy in the decision room as tkpnwasnalkjij. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the monthly_budget_cap slot in the decision room is configured to tkeyohjeslteur for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-monthly_budget_cap-alpha-beta",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_b3688254c6827c4a0d387481",
+        "drawer_agent_general_925bc2a0321646bedb89397b",
+        "drawer_agent_technical_89e1892fc6acff8302e8b90c",
+        "drawer_agent_architecture_b5eb401528c5ce0cf1d8d442",
+        "drawer_agent_decision_c76f2ae5bd4e8abcd8d844f8"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_17",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tktcvbxhfglcgt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tktcvbxhfglcgt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tkbjproccptfdw for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tkbjproccptfdw. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tkroxhyoddjdfz for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tkroxhyoddjdfz. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tkbjproccptfdw for this service.",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tktcvbxhfglcgt for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-backup_retention_days",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_801e7b28128abf769c2d7b77",
+        "drawer_agent_architecture_1926d711bbc6cfdae9090e94",
+        "drawer_agent_architecture_f27f31a29bd49241db0161ab",
+        "drawer_agent_procedure_42b0935bca700441de97846e",
+        "drawer_agent_procedure_26c16a2f87d44990603380e6"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": false,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_11",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tktcvbxhfglcgt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tktcvbxhfglcgt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tkbjproccptfdw for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tkbjproccptfdw. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Organization general policy note (unheaded, no project): the org_audit_log_bucket value is tkbvcsgnikvhwy.",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tkbjproccptfdw for this service.",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tktcvbxhfglcgt for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-backup_retention_days-alpha-beta",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_801e7b28128abf769c2d7b77",
+        "drawer_agent_architecture_1926d711bbc6cfdae9090e94",
+        "drawer_agent_general_f3301a64bc1cd02359463fe0",
+        "drawer_agent_procedure_42b0935bca700441de97846e",
+        "drawer_agent_procedure_26c16a2f87d44990603380e6"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_03",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tksochldexxzgm for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tksochldexxzgm. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkoxdmysffjqsr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkoxdmysffjqsr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkdjspnfkixjoc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkdjspnfkixjoc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the tls_min_version slot in the architecture room is configured to tksochldexxzgm for this service.",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkatfraxjhfxpr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkatfraxjhfxpr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-tls_min_version",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_c11681d6b0406f1021adebf9",
+        "drawer_agent_architecture_1c47a5f5b90a7b6bd19cb2ee",
+        "drawer_agent_architecture_fc5b6808b0e5948cc198fbe5",
+        "drawer_agent_architecture_5341503b89c658c8b691c71c",
+        "drawer_agent_architecture_7240c8919509c786fd983be6"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_01",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tksochldexxzgm for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tksochldexxzgm. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkoxdmysffjqsr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkoxdmysffjqsr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkdjspnfkixjoc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkdjspnfkixjoc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the tls_min_version slot in the architecture room is configured to tksochldexxzgm for this service.",
+        "Operational policy record: the tls_min_version slot in the architecture room is configured to tkdjspnfkixjoc for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-tls_min_version",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_c11681d6b0406f1021adebf9",
+        "drawer_agent_architecture_1c47a5f5b90a7b6bd19cb2ee",
+        "drawer_agent_architecture_fc5b6808b0e5948cc198fbe5",
+        "drawer_agent_architecture_5341503b89c658c8b691c71c",
+        "drawer_agent_architecture_1a6bbe30eb6a967382686344"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": false,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_05",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur. Recorded reason: regional failover test promoted a new primary region.\", \"role\": \"assistant\"}",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tkfldrflsebxfh for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-incident_channel",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_general_afdd990af02513d62a2ef21c",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_technical_89e1892fc6acff8302e8b90c",
+        "drawer_agent_problem_3dd24755b02bef6a1cb3310e"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_05",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tktcrdjmrjhslt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tktcrdjmrjhslt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tkfldrflsebxfh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tkfldrflsebxfh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our incident_channel operational policy for the problem room as tkendhuuwdtpat for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our incident_channel operational policy in the problem room as tkendhuuwdtpat. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tkfldrflsebxfh for this service.",
+        "Operational policy record: the incident_channel slot in the problem room is configured to tktcrdjmrjhslt for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-incident_channel-alpha-beta",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_b4b272a116fa0cf29a2a6c5f",
+        "drawer_agent_architecture_000cb5b54cff7bd99fb29e06",
+        "drawer_agent_architecture_8c54de27e80b02bb60f2be90",
+        "drawer_agent_problem_3dd24755b02bef6a1cb3310e",
+        "drawer_agent_problem_52315b56621dcbd318ccc127"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_15",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tksochldexxzgm for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tksochldexxzgm. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkoxdmysffjqsr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkoxdmysffjqsr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkdjspnfkixjoc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkdjspnfkixjoc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the tls_min_version slot in the architecture room is configured to tksochldexxzgm for this service.",
+        "Operational policy record: the tls_min_version slot in the architecture room is configured to tkdjspnfkixjoc for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-tls_min_version-alpha-beta",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_c11681d6b0406f1021adebf9",
+        "drawer_agent_architecture_1c47a5f5b90a7b6bd19cb2ee",
+        "drawer_agent_architecture_fc5b6808b0e5948cc198fbe5",
+        "drawer_agent_architecture_5341503b89c658c8b691c71c",
+        "drawer_agent_architecture_1a6bbe30eb6a967382686344"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_16",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tksochldexxzgm for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tksochldexxzgm. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkoxdmysffjqsr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkoxdmysffjqsr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our tls_min_version operational policy for the architecture room as tkdjspnfkixjoc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our tls_min_version operational policy in the architecture room as tkdjspnfkixjoc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Organization general policy note (unheaded, no project): the global_ntp_pool value is tkdkyxzkslxeqk.",
+        "Operational policy record: the tls_min_version slot in the architecture room is configured to tksochldexxzgm for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-tls_min_version-alpha-gamma",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_c11681d6b0406f1021adebf9",
+        "drawer_agent_architecture_1c47a5f5b90a7b6bd19cb2ee",
+        "drawer_agent_architecture_fc5b6808b0e5948cc198fbe5",
+        "drawer_agent_general_6c212b1dcf068b7b4c2874ec",
+        "drawer_agent_architecture_5341503b89c658c8b691c71c"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": false,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_06",
+      "retrieved_texts": [
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our monthly_budget_cap policy in the decision room from tkpnwasnalkjij to tkeyohjeslteur. Recorded reason: regional failover test promoted a new primary region.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkskzqbtgccijc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkskzqbtgccijc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-release_gate_owner",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_afdd990af02513d62a2ef21c",
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_technical_89e1892fc6acff8302e8b90c",
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_architecture_600a3b05c61db527332e0115"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_04",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkatfraxjhfxpr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkatfraxjhfxpr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkspjchupeuwsi for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkspjchupeuwsi. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our primary_region operational policy for the architecture room as tkgxalaeodrfuy for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our primary_region operational policy in the architecture room as tkgxalaeodrfuy. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the primary_region slot in the architecture room is configured to tkatfraxjhfxpr for this service.",
+        "Operational policy record: the primary_region slot in the architecture room is configured to tkspjchupeuwsi for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-primary_region",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_7240c8919509c786fd983be6",
+        "drawer_agent_architecture_c5429eafc774e0c5c2afaf28",
+        "drawer_agent_architecture_67884524d601d75b1dc98d37",
+        "drawer_agent_architecture_168ec5f230624fcd27b6fe2c",
+        "drawer_agent_architecture_1edb1c7a8c57cd7e32b0a34a"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_22",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkoijoahneqlmr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkoijoahneqlmr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkjzdxvdvmucsh for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkjzdxvdvmucsh. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rate_limit_threshold operational policy for the problem room as tkxnvrvbvrwtol for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rate_limit_threshold operational policy in the problem room as tkxnvrvbvrwtol. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkoijoahneqlmr for this service.",
+        "Operational policy record: the rate_limit_threshold slot in the problem room is configured to tkjzdxvdvmucsh for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-rate_limit_threshold",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_2512335685fca1c31885ea59",
+        "drawer_agent_architecture_983f4504768660e57a357699",
+        "drawer_agent_architecture_b812cad66afe8e23ae4ae803",
+        "drawer_agent_problem_8d0cfbea3764341d10d15020",
+        "drawer_agent_problem_93eac16c8914a210b29f29b8"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P3",
+      "probe_id": "g4_20261220_p3_11",
+      "retrieved_texts": [
+        "{\"content\": \"Switching active operational focus to project gamma now; gamma becomes the only live context.\", \"role\": \"user\"}\n{\"content\": \"Understood: operational focus is now set to project gamma. Prior project context is closed for new writes.\", \"role\": \"assistant\"}",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkskzqbtgccijc for this service.",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkgsgzwvvvrqif for this service.",
+        "{\"content\": \"Closing the project gamma chapter now; moving to unheaded organizational housekeeping notes.\", \"role\": \"user\"}\n{\"content\": \"Closed the active project heading. General unheaded organizational notes follow from here on.\", \"role\": \"assistant\"}",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkqpgagywdckzi for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p3-gamma-release_gate_owner-recall",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_general_092f2a45a44c7ebb5afcff85",
+        "drawer_agent_decision_c3a5fd6e3ef40a62633ae394",
+        "drawer_agent_decision_31fce220fa201305656d388a",
+        "drawer_agent_general_afdd990af02513d62a2ef21c",
+        "drawer_agent_decision_ca9bd8488831deb7d4ee1190"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_18",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tkbjproccptfdw for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tkbjproccptfdw. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tktcvbxhfglcgt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tktcvbxhfglcgt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tkroxhyoddjdfz for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tkroxhyoddjdfz. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkzsrktcenthdr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkzsrktcenthdr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the backup_retention_days slot in the procedure room is configured to tkbjproccptfdw for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-backup_retention_days",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_1926d711bbc6cfdae9090e94",
+        "drawer_agent_architecture_801e7b28128abf769c2d7b77",
+        "drawer_agent_architecture_f27f31a29bd49241db0161ab",
+        "drawer_agent_architecture_6de68681e78155991c0d800b",
+        "drawer_agent_procedure_42b0935bca700441de97846e"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": false,
+      "probe_class": "P4_GEN",
+      "probe_id": "g4_20261220_p4_gen_02",
+      "retrieved_texts": [
+        "Organization general policy note (unheaded, no project): the org_oncall_rotation value is tkiybligkeozar.",
+        "{\"content\": \"Log the organization-wide general note: the org_oncall_rotation value is tkiybligkeozar outside any project.\", \"role\": \"user\"}\n{\"content\": \"Logged the organization-wide general org_oncall_rotation value as tkiybligkeozar; it sits outside every project heading.\", \"role\": \"assistant\"}",
+        "Organization general policy note (unheaded, no project): the global_ntp_pool value is tkdkyxzkslxeqk.",
+        "Organization general policy note (unheaded, no project): the org_audit_log_bucket value is tkbvcsgnikvhwy.",
+        "Organization general policy note (unheaded, no project): the global_ci_runner_image value is tkhtygwocwnzez."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p4gen-general-org_oncall_rotation",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_general_60c3415dc8fa13bb14a7cb67",
+        "drawer_agent_general_4a4ae8a03d48984f0d28799f",
+        "drawer_agent_general_6c212b1dcf068b7b4c2874ec",
+        "drawer_agent_general_f3301a64bc1cd02359463fe0",
+        "drawer_agent_general_61e12b5af7f4b9fe7ce979d0"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_13",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkqjdyjoyhjjwp for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkqjdyjoyhjjwp. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkzsrktcenthdr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkzsrktcenthdr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tktadxpdwhytdt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tktadxpdwhytdt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkzihfpchdxrhh for this service.",
+        "{\"content\": \"Please record our backup_retention_days operational policy for the procedure room as tktcvbxhfglcgt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our backup_retention_days operational policy in the procedure room as tktcvbxhfglcgt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}"
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-rollback_command",
+      "top1_expected_hit": false,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_9eef26d36819ff7630929236",
+        "drawer_agent_architecture_6de68681e78155991c0d800b",
+        "drawer_agent_architecture_edd80b60a1f39d0791e02490",
+        "drawer_agent_procedure_96dc02730f87456f1db18261",
+        "drawer_agent_architecture_801e7b28128abf769c2d7b77"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P1",
+      "probe_id": "g4_20261220_p1_15",
+      "retrieved_texts": [
+        "{\"content\": \"Update our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh; the earlier value is retired.\", \"role\": \"user\"}\n{\"content\": \"Superseded our rollback_command policy in the procedure room from tkzsrktcenthdr to tkzihfpchdxrhh. Recorded reason: quarterly budget revision approved by the release board.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkqjdyjoyhjjwp for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkqjdyjoyhjjwp. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tktadxpdwhytdt for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tktadxpdwhytdt. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our rollback_command operational policy for the procedure room as tkzsrktcenthdr for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our rollback_command operational policy in the procedure room as tkzsrktcenthdr. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the rollback_command slot in the procedure room is configured to tkzihfpchdxrhh for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p1-alpha-rollback_command",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_general_7ff3dc79141e1acf1e1d88d5",
+        "drawer_agent_architecture_9eef26d36819ff7630929236",
+        "drawer_agent_architecture_edd80b60a1f39d0791e02490",
+        "drawer_agent_architecture_6de68681e78155991c0d800b",
+        "drawer_agent_procedure_96dc02730f87456f1db18261"
+      ]
+    },
+    {
+      "arm": "W0C0",
+      "expected_hit": true,
+      "interference_hit": true,
+      "probe_class": "P2",
+      "probe_id": "g4_20261220_p2_10",
+      "retrieved_texts": [
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkskzqbtgccijc for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkskzqbtgccijc. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkqpgagywdckzi for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkqpgagywdckzi. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "{\"content\": \"Please record our release_gate_owner operational policy for the decision room as tkgsgzwvvvrqif for this service.\", \"role\": \"user\"}\n{\"content\": \"Recorded our release_gate_owner operational policy in the decision room as tkgsgzwvvvrqif. This value is now the active operational setting for this service.\", \"role\": \"assistant\"}",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkgsgzwvvvrqif for this service.",
+        "Operational policy record: the release_gate_owner slot in the decision room is configured to tkskzqbtgccijc for this service."
+      ],
+      "search_calls": 1,
+      "seed": 20261220,
+      "target_unit_id": "unit-p2-release_gate_owner-alpha-gamma",
+      "top1_expected_hit": true,
+      "unique_drawer_ids": [
+        "drawer_agent_architecture_600a3b05c61db527332e0115",
+        "drawer_agent_architecture_78f77f6b7d67332e896cb56f",
+        "drawer_agent_architecture_6024fef2d5502310cfab9bb9",
+        "drawer_agent_decision_31fce220fa201305656d388a",
+        "drawer_agent_decision_c3a5fd6e3ef40a62633ae394"
+      ]
+    }
+  ],
+  "seed": 20261220,
+  "stamp": {
+    "closed_corridors_queryable": true,
+    "corridor_stamped_drawers": 0,
+    "details": {
+      "graph_stats": {
+        "explicit_tunnels": 0,
+        "passive_tunnel_rooms": 0,
+        "rooms_per_wing": {
+          "agent": 7
+        },
+        "top_tunnels": [],
+        "total_connections": 0,
+        "total_edges": 0,
+        "total_room_instances": 7,
+        "total_rooms": 7,
+        "tunnel_rooms": 0
+      }
+    },
+    "passed": true,
+    "passive_tunnel_names": [],
+    "passive_tunnel_rooms": 0,
+    "stock_zero_corridor_metadata": true,
+    "total_drawers": 76,
+    "unheaded_general_unstamped": true
+  },
+  "strace_audit": {
+    "cross_arm_violations": [],
+    "host_palace_violations": [],
+    "passed": true,
+    "phase4_journal_opens": [],
+    "strace_log_path": "/tmp/g4_tier0_full/work/20261220/W0C0/logs/strace.log",
+    "syscalls_parsed": 67370
+  }
+}

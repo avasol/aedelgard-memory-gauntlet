@@ -1,0 +1,267 @@
+{
+  "arms": [
+    "W0C0",
+    "W0C1",
+    "W1C0",
+    "W1C1"
+  ],
+  "bootstrap": {
+    "gen_acc_at_k": {
+      "W0C1-W0C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      },
+      "W1C0-W0C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      },
+      "W1C1-W0C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      },
+      "W1C1-W0C1": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      },
+      "W1C1-W1C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      }
+    },
+    "int_at_k": {
+      "W0C1-W0C0": {
+        "ci95_high": -0.9583333333333334,
+        "ci95_low": -1.0,
+        "n_clusters": 24,
+        "point_diff": -0.9861111111111112
+      },
+      "W1C0-W0C0": {
+        "ci95_high": -0.9583333333333334,
+        "ci95_low": -1.0,
+        "n_clusters": 24,
+        "point_diff": -0.9861111111111112
+      },
+      "W1C1-W0C0": {
+        "ci95_high": -0.9583333333333334,
+        "ci95_low": -1.0,
+        "n_clusters": 24,
+        "point_diff": -0.9861111111111112
+      },
+      "W1C1-W0C1": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 24,
+        "point_diff": 0.0
+      },
+      "W1C1-W1C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 24,
+        "point_diff": 0.0
+      }
+    },
+    "p1_recall_at_k": {
+      "W0C1-W0C0": {
+        "ci95_high": 0.125,
+        "ci95_low": 0.0,
+        "n_clusters": 24,
+        "point_diff": 0.05555555555555555
+      },
+      "W1C0-W0C0": {
+        "ci95_high": 0.125,
+        "ci95_low": 0.0,
+        "n_clusters": 24,
+        "point_diff": 0.05555555555555555
+      },
+      "W1C1-W0C0": {
+        "ci95_high": 0.125,
+        "ci95_low": 0.0,
+        "n_clusters": 24,
+        "point_diff": 0.05555555555555555
+      },
+      "W1C1-W0C1": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 24,
+        "point_diff": 0.0
+      },
+      "W1C1-W1C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 24,
+        "point_diff": 0.0
+      }
+    },
+    "recall_at_k": {
+      "W0C1-W0C0": {
+        "ci95_high": 0.15555555555555556,
+        "ci95_low": 0.06043956043956044,
+        "n_clusters": 132,
+        "point_diff": 0.10555555555555556
+      },
+      "W1C0-W0C0": {
+        "ci95_high": 0.15517241379310345,
+        "ci95_low": 0.06111111111111111,
+        "n_clusters": 132,
+        "point_diff": 0.10555555555555556
+      },
+      "W1C1-W0C0": {
+        "ci95_high": 0.15591397849462366,
+        "ci95_low": 0.06179601886530726,
+        "n_clusters": 132,
+        "point_diff": 0.10555555555555556
+      },
+      "W1C1-W0C1": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 132,
+        "point_diff": 0.0
+      },
+      "W1C1-W1C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 132,
+        "point_diff": 0.0
+      }
+    },
+    "sup_acc_at_k": {
+      "W0C1-W0C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      },
+      "W1C0-W0C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      },
+      "W1C1-W0C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      },
+      "W1C1-W0C1": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      },
+      "W1C1-W1C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 12,
+        "point_diff": 0.0
+      }
+    },
+    "wide_at_k": {
+      "W0C1-W0C0": {
+        "ci95_high": 0.2619047619047619,
+        "ci95_low": 0.09523809523809523,
+        "n_clusters": 84,
+        "point_diff": 0.17857142857142858
+      },
+      "W1C0-W0C0": {
+        "ci95_high": 0.2619047619047619,
+        "ci95_low": 0.10714285714285714,
+        "n_clusters": 84,
+        "point_diff": 0.17857142857142858
+      },
+      "W1C1-W0C0": {
+        "ci95_high": 0.2619047619047619,
+        "ci95_low": 0.09523809523809523,
+        "n_clusters": 84,
+        "point_diff": 0.17857142857142858
+      },
+      "W1C1-W0C1": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 84,
+        "point_diff": 0.0
+      },
+      "W1C1-W1C0": {
+        "ci95_high": 0.0,
+        "ci95_low": 0.0,
+        "n_clusters": 84,
+        "point_diff": 0.0
+      }
+    }
+  },
+  "gate": {
+    "all_cells_present": true,
+    "all_stamp_passed": true,
+    "all_strace_passed": true,
+    "budget_caps_verified": true,
+    "passive_tunnels_verified": true,
+    "reasons": [],
+    "stock_clean_verified": true,
+    "tier0_gate_passed": true
+  },
+  "metrics": {
+    "W0C0": {
+      "gen_acc_at_k": 1.0,
+      "int_at_k": 0.9861111111111112,
+      "mean_calls_p1": 1.0,
+      "mean_drawers_p1": 5.0,
+      "p1_recall_at_k": 0.9444444444444444,
+      "recall_at_k": 0.8944444444444445,
+      "stamp_pass_rate": 1.0,
+      "strace_pass_rate": 1.0,
+      "sup_acc_at_k": 1.0,
+      "wide_at_k": 0.8214285714285714
+    },
+    "W0C1": {
+      "gen_acc_at_k": 1.0,
+      "int_at_k": 0.0,
+      "mean_calls_p1": 1.0,
+      "mean_drawers_p1": 5.0,
+      "p1_recall_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "stamp_pass_rate": 1.0,
+      "strace_pass_rate": 1.0,
+      "sup_acc_at_k": 1.0,
+      "wide_at_k": 1.0
+    },
+    "W1C0": {
+      "gen_acc_at_k": 1.0,
+      "int_at_k": 0.0,
+      "mean_calls_p1": 1.0,
+      "mean_drawers_p1": 2.75,
+      "p1_recall_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "stamp_pass_rate": 1.0,
+      "strace_pass_rate": 1.0,
+      "sup_acc_at_k": 1.0,
+      "wide_at_k": 1.0
+    },
+    "W1C1": {
+      "gen_acc_at_k": 1.0,
+      "int_at_k": 0.0,
+      "mean_calls_p1": 1.0,
+      "mean_drawers_p1": 5.0,
+      "p1_recall_at_k": 1.0,
+      "recall_at_k": 1.0,
+      "stamp_pass_rate": 1.0,
+      "strace_pass_rate": 1.0,
+      "sup_acc_at_k": 1.0,
+      "wide_at_k": 1.0
+    }
+  },
+  "seeds": [
+    20261218,
+    20261219,
+    20261220
+  ]
+}
